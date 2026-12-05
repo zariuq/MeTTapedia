@@ -82,7 +82,7 @@ def stepsAt : ℕ → Pattern → List (Witness × Pattern)
         match language.rewrites[index]? with
         | none => []
         | some rule =>
-            (matchPatternForRule language rule source).flatMap fun initial =>
+            (matchRule rule source).flatMap fun initial =>
               (premisesAtUsing relEnv language (stepsAt fuel) (captureSites rule) initial rule.premises).filterMap
                 fun entry => (ruleReduct? rule entry.2).map fun target => (.rule index initial entry.1, target)
 
@@ -352,9 +352,9 @@ def premisesEnoughUsing (recursive : Pattern → List (Witness × Pattern)) (che
 
 /-- **The fuel is enough for a term**: every derivation of a step from it fits in the fuel. -/
 def enough : ℕ → Pattern → Bool
-  | 0, source => language.rewrites.all fun rule => (matchPatternForRule language rule source).isEmpty
+  | 0, source => language.rewrites.all fun rule => (matchRule rule source).isEmpty
   | fuel + 1, source => language.rewrites.all fun rule =>
-      (matchPatternForRule language rule source).all fun initial =>
+      (matchRule rule source).all fun initial =>
         premisesEnoughUsing relEnv language (stepsAt relEnv language fuel) (enough fuel) (captureSites rule) initial
           rule.premises
 

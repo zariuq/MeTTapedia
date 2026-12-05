@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.List.Basic
 
 /-!
 # Resources held by arena allocations
@@ -27,6 +29,8 @@ in its arena, an older generation, or storage never released; see
 `Machines.Cursor.GenerationalSharing`); this module adds only that the
 resources a live node refers to stay unreleased.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

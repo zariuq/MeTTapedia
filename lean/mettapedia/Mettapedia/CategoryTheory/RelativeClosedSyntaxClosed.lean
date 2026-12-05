@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxCategory
-import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
-import Mathlib.CategoryTheory.Monoidal.Closed.Basic
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxCategory
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
+public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
 
 /-!
 # Actual exponentials of the relative generated category
@@ -13,6 +15,8 @@ naturality follows from those roundtrips and the actual product projections.
 The resulting adjunction supplies a Cartesian closed category. Neither its
 exponential objects nor its adjunction laws are assumed in semantic data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

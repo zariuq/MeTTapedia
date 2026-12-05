@@ -1,5 +1,7 @@
-import Mathlib.Order.Filter.Ultrafilter.Basic
-import Mettapedia.Logic.GunkyMereology
+module
+
+public import Mathlib.Order.Filter.Ultrafilter.Basic
+public import Mettapedia.Logic.GunkyMereology
 
 /-!
 # The ultrainfinitist formal core: relative truth and the precise/open dial
@@ -24,6 +26,8 @@ The wrapper layer the ultrainfinitism paper names as its missing formal core:
 Invariance (`ultraTrue_map`): re-coordinatizing the index re-coordinatizes the One and
 changes nothing else — the indexed-One invariance the paper promises.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Metaphysics
 

@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.PathCategory.Basic
+module
+
+public import Mathlib.CategoryTheory.PathCategory.Basic
 
 /-!
 # Closed values and paths of linear context frames
@@ -9,6 +11,8 @@ has closed values as arrows, while arrows between interfaces are frame paths.
 The action may identify different values or paths; no faithfulness assumption
 is part of this construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

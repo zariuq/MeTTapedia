@@ -868,7 +868,8 @@ theorem sortedInstance_of_reference (valid : language.validate = [])
     have distinct : ((instanceContext (orientedRule equation orientation)).map Prod.fst).Nodup := by
       rw [instanceContext_premiseFree premiseFree]
       exact onObjects.distinct equation member raw
-    exact ⟨⟨0, .declared member raw premiseFree declaredIs sourceObject (matchPattern_iff_matchRel.mpr matchedRel)
+    exact ⟨⟨0, .declared member raw premiseFree declaredIs sourceObject
+      (by rw [EquationRules.orientation_match_eq (declared raw)]; exact matchPattern_iff_matchRel.mpr matchedRel)
       typed (declaredBindings_sorted valid choice typed distinct matchedRel sourceObject)
       (fun name inside => by rw [rightRests] at inside; cases inside) reduct⟩,
       fun _ ⟨_, inside, _⟩ => absurd inside List.not_mem_nil⟩
@@ -1409,13 +1410,16 @@ theorem generator_derives (valid : language.validate = []) (choice : CollectionC
           matchPattern_sound found, passed, by rw [instantiate_oriented language aligned, applied]⟩
     | @declared e orientation _ _ _ _ bindings member notRaw premiseFree declaredIs sourceObject found typed _ _
         reduct =>
+        have binds := bindsDeclared_of_declaredTyping typed
         have inSorts := EquationSorts.orientationSorts_declared_complete valid choice (onObjects.plain e member).1
           (onObjects.plain e member).2 (equations.sorted e member).1 notRaw declaredIs typed
+        have reads := equations.declared e member orientation notRaw (EquationRules.orientationEmitted_of binds inSorts)
+        rw [EquationRules.orientation_match_eq reads] at found
         have passed : PremisesValid relEnv language (captureSitesOf (orientedRule e orientation).left e.premises)
             bindings e.premises [] bindings := by
           rw [premiseFree]
           exact .nil bindings
-        exact ⟨e, orientation, bindings, bindings, [], member, bindsDeclared_of_declaredTyping typed, inSorts,
+        exact ⟨e, orientation, bindings, bindings, [], member, binds, inSorts,
           sourceObject, matchPattern_sound found, passed, reduct⟩
   -- a triple of a sorted instance from the redex
   have viaTriple : ∀ {e : Equation} {orientation : Orientation} {initial final : Bindings}

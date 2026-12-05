@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.Substitution
-import Mathlib.Order.FixedPoints
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mettapedia.Logic.LP.Substitution
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # Logic Programming Kernel: T_P Operator and Least Herbrand Model
@@ -32,6 +34,8 @@ arithmetic: `nat(s(s(0)))` proved in the least Herbrand model).
 - van Emden & Kowalski, "Semantics of predicate logic as a programming language", 1976
 - Lloyd, *Foundations of Logic Programming*, Ch. 2
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

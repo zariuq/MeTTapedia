@@ -42,43 +42,43 @@ structure Inputs (Γ : Ctx Base) (A : Ty Base) where
 
 namespace Inputs
 
-def encode (given : Inputs Γ A) : Term Const Γ (A ⇒ E) :=
-  ConstructorFieldRepresentation.embedding given.raw given.marker given.branches
+def encode (supplied : Inputs Γ A) : Term Const Γ (A ⇒ E) :=
+  ConstructorFieldRepresentation.embedding supplied.raw supplied.marker supplied.branches
 
-def decode (given : Inputs Γ A) : Term Const Γ (E ⇒ A) :=
-  ConstructorFieldRepresentation.decoder given.raw given.payloadSelection given.fieldSelection
+def decode (supplied : Inputs Γ A) : Term Const Γ (E ⇒ A) :=
+  ConstructorFieldRepresentation.decoder supplied.raw supplied.payloadSelection supplied.fieldSelection
 
-def payload (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) : Term Const Γ (E ⇒ .prop) :=
-  ConstructorPredicateRepresentation.lift given.encode source
+def payload (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) : Term Const Γ (E ⇒ .prop) :=
+  ConstructorPredicateRepresentation.lift supplied.encode source
 
-def construct (given : Inputs Γ A) : Term Const Γ IndexedContainerNativeVectorConstructorProgram.RawConstructor :=
-  ConstructorPayloadTransport.constructor given.raw given.decode
+def construct (supplied : Inputs Γ A) : Term Const Γ IndexedContainerNativeVectorConstructorProgram.RawConstructor :=
+  ConstructorPayloadTransport.constructor supplied.raw supplied.decode
 
-def substitute (given : Inputs Γ A) (images : Subst Const Γ Ξ) : Inputs Ξ A where
-  raw := HOL.subst images given.raw
-  marker := HOL.subst images given.marker
-  branches := HOL.subst images given.branches
-  payloadSelection := HOL.subst images given.payloadSelection
-  fieldSelection := HOL.subst images given.fieldSelection
+def substitute (supplied : Inputs Γ A) (images : Subst Const Γ Ξ) : Inputs Ξ A where
+  raw := HOL.subst images supplied.raw
+  marker := HOL.subst images supplied.marker
+  branches := HOL.subst images supplied.branches
+  payloadSelection := HOL.subst images supplied.payloadSelection
+  fieldSelection := HOL.subst images supplied.fieldSelection
 
-@[simp] theorem encode_subst (given : Inputs Γ A) (images : Subst Const Γ Ξ) :
-    HOL.subst images given.encode = (given.substitute images).encode :=
-  ConstructorFieldRepresentation.embedding_subst images given.raw given.marker given.branches
+@[simp] theorem encode_subst (supplied : Inputs Γ A) (images : Subst Const Γ Ξ) :
+    HOL.subst images supplied.encode = (supplied.substitute images).encode :=
+  ConstructorFieldRepresentation.embedding_subst images supplied.raw supplied.marker supplied.branches
 
-@[simp] theorem decode_subst (given : Inputs Γ A) (images : Subst Const Γ Ξ) :
-    HOL.subst images given.decode = (given.substitute images).decode :=
-  ConstructorFieldRepresentation.decoder_subst images given.raw given.payloadSelection given.fieldSelection
+@[simp] theorem decode_subst (supplied : Inputs Γ A) (images : Subst Const Γ Ξ) :
+    HOL.subst images supplied.decode = (supplied.substitute images).decode :=
+  ConstructorFieldRepresentation.decoder_subst images supplied.raw supplied.payloadSelection supplied.fieldSelection
 
-@[simp] theorem payload_subst (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
+@[simp] theorem payload_subst (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
     (images : Subst Const Γ Ξ) :
-    HOL.subst images (given.payload source) = (given.substitute images).payload (HOL.subst images source) := by
+    HOL.subst images (supplied.payload source) = (supplied.substitute images).payload (HOL.subst images source) := by
   rw [payload, ConstructorPredicateRepresentation.lift_subst, encode_subst]
   rfl
 
-@[simp] theorem construct_subst (given : Inputs Γ A) (images : Subst Const Γ Ξ) :
-    HOL.subst images given.construct = (given.substitute images).construct := by
+@[simp] theorem construct_subst (supplied : Inputs Γ A) (images : Subst Const Γ Ξ) :
+    HOL.subst images supplied.construct = (supplied.substitute images).construct := by
   rw [construct, ConstructorPayloadTransport.constructor,
-    CurriedPredicates.abstractFields_subst _ _ _ (ConstructorPayloadTransport.body_natural given.raw given.decode)]
+    CurriedPredicates.abstractFields_subst _ _ _ (ConstructorPayloadTransport.body_natural supplied.raw supplied.decode)]
   change CurriedPredicates.abstractFields [N,Payload N E,N ⇒ E] _ =
     CurriedPredicates.abstractFields [N,Payload N E,N ⇒ E] _
   apply congrArg (CurriedPredicates.abstractFields [N,Payload N E,N ⇒ E])
@@ -88,74 +88,74 @@ def substitute (given : Inputs Γ A) (images : Subst Const Γ Ξ) : Inputs Ξ A 
     HOL.subst_comp]
   rfl
 
-def fieldInjectivity (given : Inputs Γ A)
-    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement given.raw)) :
-    ProofSyntax Const Δ (ConstructorProjections.fieldInjective given.raw) :=
-  .impE (ConstructorInjectivity.fields given.raw) sourceLaw
+def fieldInjectivity (supplied : Inputs Γ A)
+    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement supplied.raw)) :
+    ProofSyntax Const Δ (ConstructorProjections.fieldInjective supplied.raw) :=
+  .impE (ConstructorInjectivity.fields supplied.raw) sourceLaw
 
-theorem fieldInjectivity_free (given : Inputs Γ A)
-    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement given.raw))
-    (free : sourceLaw.FunctionExtensionalityFree) : (given.fieldInjectivity sourceLaw).FunctionExtensionalityFree :=
+theorem fieldInjectivity_free (supplied : Inputs Γ A)
+    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement supplied.raw))
+    (free : sourceLaw.FunctionExtensionalityFree) : (supplied.fieldInjectivity sourceLaw).FunctionExtensionalityFree :=
   ⟨ConstructorInjectivity.fields_free _,free⟩
 
-def roundtrip (given : Inputs Γ A)
-    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle given.payloadSelection))
-    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle given.fieldSelection))
-    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement given.raw)) :
-    ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse given.encode given.decode) :=
-  ConstructorFieldRepresentation.roundtrip_law given.raw given.marker given.branches
-    given.payloadSelection given.fieldSelection payloadChoice fieldChoice (given.fieldInjectivity sourceLaw)
+def roundtrip (supplied : Inputs Γ A)
+    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.payloadSelection))
+    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.fieldSelection))
+    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement supplied.raw)) :
+    ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse supplied.encode supplied.decode) :=
+  ConstructorFieldRepresentation.roundtrip_law supplied.raw supplied.marker supplied.branches
+    supplied.payloadSelection supplied.fieldSelection payloadChoice fieldChoice (supplied.fieldInjectivity sourceLaw)
 
-theorem roundtrip_free (given : Inputs Γ A)
-    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle given.payloadSelection))
-    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle given.fieldSelection))
-    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement given.raw))
+theorem roundtrip_free (supplied : Inputs Γ A)
+    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.payloadSelection))
+    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.fieldSelection))
+    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement supplied.raw))
     (payloadFree : payloadChoice.FunctionExtensionalityFree) (fieldFree : fieldChoice.FunctionExtensionalityFree)
     (sourceFree : sourceLaw.FunctionExtensionalityFree) :
-    (given.roundtrip payloadChoice fieldChoice sourceLaw).FunctionExtensionalityFree :=
+    (supplied.roundtrip payloadChoice fieldChoice sourceLaw).FunctionExtensionalityFree :=
   ConstructorFieldRepresentation.roundtrip_law_free _ _ _ _ _ _ _ _ payloadFree fieldFree
-    (given.fieldInjectivity_free sourceLaw sourceFree)
+    (supplied.fieldInjectivity_free sourceLaw sourceFree)
 
-def retraction (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
-    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle given.payloadSelection))
-    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle given.fieldSelection))
-    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement given.raw)) :
-    ProofSyntax Const Δ (GuardedRetraction.law given.decode given.encode (given.payload source)) :=
-  ConstructorPredicateRepresentation.retraction given.encode given.decode source
-    (given.roundtrip payloadChoice fieldChoice sourceLaw)
+def retraction (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
+    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.payloadSelection))
+    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.fieldSelection))
+    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement supplied.raw)) :
+    ProofSyntax Const Δ (GuardedRetraction.law supplied.decode supplied.encode (supplied.payload source)) :=
+  ConstructorPredicateRepresentation.retraction supplied.encode supplied.decode source
+    (supplied.roundtrip payloadChoice fieldChoice sourceLaw)
 
-theorem retraction_free (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
-    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle given.payloadSelection))
-    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle given.fieldSelection))
-    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement given.raw))
+theorem retraction_free (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
+    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.payloadSelection))
+    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.fieldSelection))
+    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement supplied.raw))
     (payloadFree : payloadChoice.FunctionExtensionalityFree) (fieldFree : fieldChoice.FunctionExtensionalityFree)
     (sourceFree : sourceLaw.FunctionExtensionalityFree) :
-    (given.retraction source payloadChoice fieldChoice sourceLaw).FunctionExtensionalityFree :=
+    (supplied.retraction source payloadChoice fieldChoice sourceLaw).FunctionExtensionalityFree :=
   ConstructorPredicateRepresentation.retraction_free _ _ _ _
-    (given.roundtrip_free payloadChoice fieldChoice sourceLaw payloadFree fieldFree sourceFree)
+    (supplied.roundtrip_free payloadChoice fieldChoice sourceLaw payloadFree fieldFree sourceFree)
 
-def sourceImage (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (stored : Term Const Γ E)
-    (member : ProofSyntax Const Δ (.app (given.payload source) stored)) :
-    ProofSyntax Const Δ (.app (ConstructorFieldRepresentation.image given.encode) stored) :=
-  ConstructorPredicateRepresentation.forget given.encode source stored member
+def sourceImage (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (stored : Term Const Γ E)
+    (member : ProofSyntax Const Δ (.app (supplied.payload source) stored)) :
+    ProofSyntax Const Δ (.app (ConstructorFieldRepresentation.image supplied.encode) stored) :=
+  ConstructorPredicateRepresentation.forget supplied.encode source stored member
 
-theorem sourceImage_free (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (stored : Term Const Γ E)
-    (member : ProofSyntax Const Δ (.app (given.payload source) stored)) (free : member.FunctionExtensionalityFree) :
-    (given.sourceImage source stored member).FunctionExtensionalityFree :=
+theorem sourceImage_free (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (stored : Term Const Γ E)
+    (member : ProofSyntax Const Δ (.app (supplied.payload source) stored)) (free : member.FunctionExtensionalityFree) :
+    (supplied.sourceImage source stored member).FunctionExtensionalityFree :=
   ConstructorPredicateRepresentation.forget_free _ _ _ _ free
 
-def allowed (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
+def allowed (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
     (length : Term Const Γ N) (field : Term Const Γ A)
     (member : ProofSyntax Const Δ (.app source field)) :
-    ProofSyntax Const Δ (sourceAllowed (given.payload source) length (.app given.encode field)
+    ProofSyntax Const Δ (sourceAllowed (supplied.payload source) length (.app supplied.encode field)
       (weakenCtx Γ original.zero)) :=
-  IndexedContainerNativeVectorSourceGuards.allowedOfTag (given.payload source) length (.app given.encode field)
-    (ConstructorPredicateRepresentation.introduce given.encode source field member)
+  IndexedContainerNativeVectorSourceGuards.allowedOfTag (supplied.payload source) length (.app supplied.encode field)
+    (ConstructorPredicateRepresentation.introduce supplied.encode source field member)
 
-theorem allowed_free (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
+theorem allowed_free (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
     (length : Term Const Γ N) (field : Term Const Γ A)
     (member : ProofSyntax Const Δ (.app source field)) (free : member.FunctionExtensionalityFree) :
-    (given.allowed source length field member).FunctionExtensionalityFree :=
+    (supplied.allowed source length field member).FunctionExtensionalityFree :=
   IndexedContainerNativeVectorSourceGuards.allowedOfTag_free _ _ _ _
     (ConstructorPredicateRepresentation.introduce_free _ _ _ _ free)
 
@@ -163,15 +163,15 @@ end Inputs
 
 variable (elementSelection : ClosedTerm Const (SelectionProofs.Selection (N ⇒ E)))
     (arraySelection : ClosedTerm Const (SelectionProofs.Selection (N ⇒ V ⇒ N ⇒ E)))
-    (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
+    (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
 
 def program : Term Const Γ constructorCarrier :=
   IndexedContainerNativeVectorConstructorProgram.program elementSelection arraySelection
-    (given.payload source) given.construct bottom
+    (supplied.payload source) supplied.construct bottom
 
 theorem program_subst (images : Subst Const Γ Ξ) :
-    HOL.subst images (program elementSelection arraySelection given source bottom) =
-      program elementSelection arraySelection (given.substitute images) (HOL.subst images source)
+    HOL.subst images (program elementSelection arraySelection supplied source bottom) =
+      program elementSelection arraySelection (supplied.substitute images) (HOL.subst images source)
         (HOL.subst images bottom) := by
   rw [program, IndexedContainerNativeVectorConstructorProgram.program_subst,
     Inputs.payload_subst, Inputs.construct_subst]
@@ -182,52 +182,52 @@ variable (length : Term Const Γ N) (before : Term Const Γ E) (field : Term Con
 
 def computation : ProofSyntax Const Δ (.eq
     (IndexedContainerNativeVectorConstructorProgram.applySource
-      (program elementSelection arraySelection given source bottom) length before (.app given.encode field) vector after)
+      (program elementSelection arraySelection supplied source bottom) length before (.app supplied.encode field) vector after)
     (IndexedContainerNativeVectorConstructorProgram.constructed elementSelection arraySelection
-      (given.payload source) given.construct bottom length before (.app given.encode field) vector after)) :=
+      (supplied.payload source) supplied.construct bottom length before (.app supplied.encode field) vector after)) :=
   IndexedContainerNativeVectorConstructorProgram.computation elementSelection arraySelection
-    (given.payload source) given.construct bottom length before (.app given.encode field) vector after
+    (supplied.payload source) supplied.construct bottom length before (.app supplied.encode field) vector after
 
 theorem computation_free :
-    (computation (Δ := Δ) elementSelection arraySelection given source bottom length before field vector after).FunctionExtensionalityFree :=
+    (computation (Δ := Δ) elementSelection arraySelection supplied source bottom length before field vector after).FunctionExtensionalityFree :=
   IndexedContainerNativeVectorConstructorProgram.computation_free _ _ _ _ _ _ _ _ _ _
 
 def rootIndex (member : ProofSyntax Const Δ (.app source field)) :
-    ProofSyntax Const Δ ((constructors (given.payload source)).rootIndex given.construct
+    ProofSyntax Const Δ ((constructors (supplied.payload source)).rootIndex supplied.construct
       (IndexedContainerNativeVectorConstructorProgram.constructed elementSelection arraySelection
-        (given.payload source) given.construct bottom length before (.app given.encode field) vector after) .top) :=
+        (supplied.payload source) supplied.construct bottom length before (.app supplied.encode field) vector after) .top) :=
   IndexedContainerNativeVectorConstructorProgram.rootIndex elementSelection arraySelection
-    (given.payload source) given.construct bottom length before (.app given.encode field) vector after
-    (given.allowed source length field member)
+    (supplied.payload source) supplied.construct bottom length before (.app supplied.encode field) vector after
+    (supplied.allowed source length field member)
 
 theorem rootIndex_free (member : ProofSyntax Const Δ (.app source field))
     (free : member.FunctionExtensionalityFree) :
-    (rootIndex elementSelection arraySelection given source bottom length before field vector after member).FunctionExtensionalityFree :=
+    (rootIndex elementSelection arraySelection supplied source bottom length before field vector after member).FunctionExtensionalityFree :=
   IndexedContainerNativeVectorConstructorProgram.rootIndex_free _ _ _ _ _ _ _ _ _ _ _
-    (given.allowed_free source length field member free)
+    (supplied.allowed_free source length field member free)
 
 def programRootIndex (member : ProofSyntax Const Δ (.app source field)) :
-    ProofSyntax Const Δ ((constructors (given.payload source)).rootIndex given.construct
+    ProofSyntax Const Δ ((constructors (supplied.payload source)).rootIndex supplied.construct
       (IndexedContainerNativeVectorConstructorProgram.applySource
-        (program elementSelection arraySelection given source bottom)
-        length before (.app given.encode field) vector after) .top) := by
-  let inventory := constructors (given.payload source)
+        (program elementSelection arraySelection supplied source bottom)
+        length before (.app supplied.encode field) vector after) .top) := by
+  let inventory := constructors (supplied.payload source)
   let point := IndexedContainerNativeVectorConstructorProgram.applySource
-    (program elementSelection arraySelection given source bottom)
-    length before (.app given.encode field) vector after
+    (program elementSelection arraySelection supplied source bottom)
+    length before (.app supplied.encode field) vector after
   let constructed := IndexedContainerNativeVectorConstructorProgram.constructed elementSelection arraySelection
-    (given.payload source) given.construct bottom length before (.app given.encode field) vector after
-  have body : ProofSyntax Const Δ (.app (inventory.rootAt given.construct .top) constructed) :=
-    inventory.rootAt_intro given.construct .top constructed
-      (rootIndex elementSelection arraySelection given source bottom length before field vector after member)
-  have moved : ProofSyntax Const Δ (.app (inventory.rootAt given.construct .top) point) :=
-    .impE (.eqPropER (.eqAppArg (inventory.rootAt given.construct .top)
-      (computation elementSelection arraySelection given source bottom length before field vector after))) body
-  exact inventory.rootAt_elim given.construct .top point moved
+    (supplied.payload source) supplied.construct bottom length before (.app supplied.encode field) vector after
+  have body : ProofSyntax Const Δ (.app (inventory.rootAt supplied.construct .top) constructed) :=
+    inventory.rootAt_intro supplied.construct .top constructed
+      (rootIndex elementSelection arraySelection supplied source bottom length before field vector after member)
+  have moved : ProofSyntax Const Δ (.app (inventory.rootAt supplied.construct .top) point) :=
+    .impE (.eqPropER (.eqAppArg (inventory.rootAt supplied.construct .top)
+      (computation elementSelection arraySelection supplied source bottom length before field vector after))) body
+  exact inventory.rootAt_elim supplied.construct .top point moved
 
 theorem programRootIndex_free (member : ProofSyntax Const Δ (.app source field))
     (free : member.FunctionExtensionalityFree) :
-    (programRootIndex elementSelection arraySelection given source bottom length before field vector after member).FunctionExtensionalityFree := by
+    (programRootIndex elementSelection arraySelection supplied source bottom length before field vector after member).FunctionExtensionalityFree := by
   unfold programRootIndex
   apply IndexedConstructorGuards.ConstructorPrograms.rootAt_elim_free
   constructor
@@ -240,46 +240,46 @@ variable (elements : Term Const Γ (E ⇒ .prop))
 def admission (member : ProofSyntax Const Δ (.app source field))
     (premises : (arrayOperations elementSelection arraySelection).ComputationPremises Δ)
     (arithmetic : SuccessorOrder.PeanoEvidence original.successor original.zero Δ)
-    (beforeMember : ProofSyntax Const Δ (.app (joint (given.payload source) elements given.construct) before))
+    (beforeMember : ProofSyntax Const Δ (.app (joint (supplied.payload source) elements supplied.construct) before))
     (vectorMember : ProofSyntax Const Δ ((arrayOperations elementSelection arraySelection).toSignature.member
-      (joint (given.payload source) elements given.construct) length vector))
-    (afterMember : ProofSyntax Const Δ (.app (joint (given.payload source) elements given.construct) after)) :
+      (joint (supplied.payload source) elements supplied.construct) length vector))
+    (afterMember : ProofSyntax Const Δ (.app (joint (supplied.payload source) elements supplied.construct) after)) :
     ProofSyntax Const Δ (GuardedConstructorProjections.admitted
-      (IndexedContainerNativeVectorConstructorAdmission.domain (given.payload source) given.construct bottom)
-      (numeral Γ 0) (encoded (given.payload source) length (.app given.encode field) (weakenCtx Γ original.zero))
+      (IndexedContainerNativeVectorConstructorAdmission.domain (supplied.payload source) supplied.construct bottom)
+      (numeral Γ 0) (encoded (supplied.payload source) length (.app supplied.encode field) (weakenCtx Γ original.zero))
       ((arrayOperations elementSelection arraySelection).mixed length before vector after bottom)) :=
-  IndexedContainerNativeVectorConstructorAdmission.sourceAdmission (given.payload source) given.construct bottom elements
-    length (.app given.encode field) (weakenCtx Γ original.zero)
+  IndexedContainerNativeVectorConstructorAdmission.sourceAdmission (supplied.payload source) supplied.construct bottom elements
+    length (.app supplied.encode field) (weakenCtx Γ original.zero)
     ((arrayOperations elementSelection arraySelection).mixed length before vector after bottom)
-    (given.allowed source length field member)
-    (sourceChildConditions elementSelection arraySelection (given.payload source) elements given.construct
-      length (.app given.encode field) before vector after bottom (weakenCtx Γ original.zero)
-      (given.allowed source length field member) premises arithmetic beforeMember vectorMember afterMember)
+    (supplied.allowed source length field member)
+    (sourceChildConditions elementSelection arraySelection (supplied.payload source) elements supplied.construct
+      length (.app supplied.encode field) before vector after bottom (weakenCtx Γ original.zero)
+      (supplied.allowed source length field member) premises arithmetic beforeMember vectorMember afterMember)
 
 theorem admission_free (member : ProofSyntax Const Δ (.app source field))
     (premises : (arrayOperations elementSelection arraySelection).ComputationPremises Δ)
     (arithmetic : SuccessorOrder.PeanoEvidence original.successor original.zero Δ)
-    (beforeMember : ProofSyntax Const Δ (.app (joint (given.payload source) elements given.construct) before))
+    (beforeMember : ProofSyntax Const Δ (.app (joint (supplied.payload source) elements supplied.construct) before))
     (vectorMember : ProofSyntax Const Δ ((arrayOperations elementSelection arraySelection).toSignature.member
-      (joint (given.payload source) elements given.construct) length vector))
-    (afterMember : ProofSyntax Const Δ (.app (joint (given.payload source) elements given.construct) after))
+      (joint (supplied.payload source) elements supplied.construct) length vector))
+    (afterMember : ProofSyntax Const Δ (.app (joint (supplied.payload source) elements supplied.construct) after))
     (memberFree : member.FunctionExtensionalityFree) (premisesFree : premises.FunctionExtensionalityFree)
     (arithmeticFree : arithmetic.Free) (beforeFree : beforeMember.FunctionExtensionalityFree)
     (vectorFree : vectorMember.FunctionExtensionalityFree) (afterFree : afterMember.FunctionExtensionalityFree) :
-    (admission elementSelection arraySelection given source bottom length before field vector after elements
+    (admission elementSelection arraySelection supplied source bottom length before field vector after elements
       member premises arithmetic beforeMember vectorMember afterMember).FunctionExtensionalityFree :=
   IndexedContainerNativeVectorConstructorAdmission.sourceAdmission_free
-    (given.payload source) given.construct bottom elements length (.app given.encode field)
+    (supplied.payload source) supplied.construct bottom elements length (.app supplied.encode field)
     (weakenCtx Γ original.zero) ((arrayOperations elementSelection arraySelection).mixed length before vector after bottom)
-    (given.allowed source length field member)
-    (sourceChildConditions elementSelection arraySelection (given.payload source) elements given.construct
-      length (.app given.encode field) before vector after bottom (weakenCtx Γ original.zero)
-      (given.allowed source length field member) premises arithmetic beforeMember vectorMember afterMember)
-    (given.allowed_free source length field member memberFree)
-    (sourceChildConditions_free elementSelection arraySelection (given.payload source) elements given.construct
-      length (.app given.encode field) before vector after bottom (weakenCtx Γ original.zero)
-      (given.allowed source length field member) premises arithmetic beforeMember vectorMember afterMember
-      (given.allowed_free source length field member memberFree) premisesFree arithmeticFree
+    (supplied.allowed source length field member)
+    (sourceChildConditions elementSelection arraySelection (supplied.payload source) elements supplied.construct
+      length (.app supplied.encode field) before vector after bottom (weakenCtx Γ original.zero)
+      (supplied.allowed source length field member) premises arithmetic beforeMember vectorMember afterMember)
+    (supplied.allowed_free source length field member memberFree)
+    (sourceChildConditions_free elementSelection arraySelection (supplied.payload source) elements supplied.construct
+      length (.app supplied.encode field) before vector after bottom (weakenCtx Γ original.zero)
+      (supplied.allowed source length field member) premises arithmetic beforeMember vectorMember afterMember
+      (supplied.allowed_free source length field member memberFree) premisesFree arithmeticFree
       beforeFree vectorFree afterFree)
 
 #print axioms Inputs.roundtrip

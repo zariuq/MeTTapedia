@@ -1440,7 +1440,7 @@ theorem compiled_root_reference_iff {target : Pattern} :
       (providerRelEnv (serviceEnvironment [zero,zero]).provider) (serviceEnvironment [zero,zero]).language start
       (.rule 0 initial witnesses) target := by
   refine root_iff_reference _ (providerRelEnv_reads _) (by cbv) (by cbv) (by rfl) rfl (by cbv) (by cbv) (by cbv)
-    (by decide) (GeneralFirstOrderProjection.checkFirstOrder_sound (by cbv))
+    (by cbv) (by decide) (GeneralFirstOrderProjection.checkFirstOrder_sound (by cbv))
     (GeneralFirstOrderProjection.checkFirstOrder_sound (by cbv))
     (checkHasType_sound (by cbv)) (checkHasType_sound (by cbv)) service_shapes (by cbv) (by cbv)
     (checkOpenPatternWellSorted_sound (by cbv))
@@ -1550,7 +1550,7 @@ theorem missing_member_root_refused {trace : List GeneralScopedMatchMachine.BagC
     ¬ RootFiring (serviceEnvironment [zero,one]) [] term start 0 trace captured completed history target := by
   intro fired
   obtain ⟨initial,witnesses,reference⟩ := root_toReference _ (providerRelEnv_reads _) (by rfl) rfl (by cbv)
-    (by cbv) (GeneralFirstOrderProjection.checkFirstOrder_sound (by cbv))
+    (by cbv) (by cbv) (GeneralFirstOrderProjection.checkFirstOrder_sound (by cbv))
     (GeneralFirstOrderProjection.checkFirstOrder_sound (by cbv)) service_shapes (by cbv) fired
   exact missing_member_reference_refused ⟨.rule 0 initial witnesses,reference⟩
 
@@ -1587,8 +1587,10 @@ theorem compiled_reference_to_authored {elements : List Pattern} {target : Patte
         simp only [ReferenceStep.captureSites,compiled_core.1,compiled_core.2.2]
       have originalPremises := premises_reference_language (second := serviceLanguage) _ service_shapes premises
       rw [sitesSame,compiled_core.2.2] at originalPremises
-      have originalMatch : initial ∈ ReflectiveCanonical.matchPatternForRule serviceLanguage serviceRule start := by
-        simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic,compiled_core.1] using matched
+      have originalMatch : initial ∈ ReferenceStep.matchRule serviceRule start := by
+        rw [ReferenceStep.matchRule_eq_matchPattern (rule := serviceRule) (by cbv), ← compiled_core.1,
+          ← ReferenceStep.matchRule_eq_matchPattern (rule := compiledRule.rule) (by cbv)]
+        exact matched
       exact ⟨.rule 0 initial witnesses,ReferenceStep.StepValid.rule (rule := serviceRule) rfl originalMatch
         originalPremises (compiled_reduct ▸ reduced)⟩
 
@@ -1612,9 +1614,10 @@ theorem authored_reference_to_compiled {elements : List Pattern} {target : Patte
       have compiledPremises := premises_reference_language
         (second := (serviceEnvironment elements).language) _ originalShapes premises
       rw [← sitesSame,← compiled_core.2.2] at compiledPremises
-      have compiledMatch : initial ∈ ReflectiveCanonical.matchPatternForRule
-          (serviceEnvironment elements).language compiledRule.rule start := by
-        simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic,compiled_core.1] using matched
+      have compiledMatch : initial ∈ ReferenceStep.matchRule compiledRule.rule start := by
+        rw [ReferenceStep.matchRule_eq_matchPattern (rule := compiledRule.rule) (by cbv), compiled_core.1,
+          ← ReferenceStep.matchRule_eq_matchPattern (rule := serviceRule) (by cbv)]
+        exact matched
       exact ⟨.rule 0 initial witnesses,ReferenceStep.StepValid.rule (rule := compiledRule.rule) rfl compiledMatch
         compiledPremises (compiled_reduct.symm ▸ reduced)⟩
 
@@ -1772,7 +1775,7 @@ theorem profile_good : DirectedProfile (directedEnvironment [start,start]) := by
     subst rule
     refine ⟨by cbv,by cbv,by decide,
       GeneralFirstOrderProjection.checkFirstOrder_sound (by cbv),
-      GeneralFirstOrderProjection.checkFirstOrder_sound (by cbv),?_,?_,?_,by cbv,by cbv,by cbv⟩
+      GeneralFirstOrderProjection.checkFirstOrder_sound (by cbv),?_,?_,?_,by cbv,by cbv,by cbv,by cbv⟩
   · exact ⟨"Start",[],rfl⟩
   · exact ⟨term,checkHasType_sound (by cbv),checkHasType_sound (by cbv)⟩
   · exact directed_shapes serviceCompiled (by simp)
@@ -1821,6 +1824,14 @@ theorem compiled_byCapture (tasks : List Pattern) :
 theorem authored_byCapture : ∀ rule ∈ directedLanguage.rewrites, ReferenceStep.readsByCapture rule = true :=
   List.all_eq_true.mp (by cbv)
 
+/-- The compiled and the authored rules read their left sides by the capture convention. -/
+theorem compiled_leftByCapture (tasks : List Pattern) :
+    ∀ rule ∈ (directedEnvironment tasks).language.rewrites, ReferenceStep.leftByCapture rule = true :=
+  List.all_eq_true.mp (by cbv)
+
+theorem authored_leftByCapture : ∀ rule ∈ directedLanguage.rewrites, ReferenceStep.leftByCapture rule = true :=
+  List.all_eq_true.mp (by cbv)
+
 theorem uniform_directed_profile : UniformDirectedProfile (fun schema => Mettapedia.OSLF.MeTTaIL.Match.binderFree schema = true)
     (directedEnvironment [start,start]) [term] := UniformDirectedProfile.of_check uniform_directed_checked
 
@@ -1842,7 +1853,8 @@ theorem actual_authored_step_iff {source target : Pattern}
       index trace captured completed history target) ↔
     ReferenceStep.Step (providerRelEnv (directedEnvironment [start,start]).provider) directedLanguage source target :=
   (uniform_directed_profile.roots_iff_reference _ (providerRelEnv_reads _) (by simp) typed).trans
-    (reference_step_same_core_iff (actual_core _) (compiled_byCapture _) authored_byCapture _)
+    (reference_step_same_core_iff (actual_core _) (compiled_byCapture _) authored_byCapture
+      (compiled_leftByCapture _) authored_leftByCapture _)
 
 /-- Every source witness on a Lift application uses the actual lifted rule
 ordinal. The other two authored constructor heads cannot match it. -/
@@ -1858,15 +1870,17 @@ theorem lift_ordinal {tasks : List Pattern} {body target : Pattern} {index : Nat
       rcases branches with rfl | rfl | rfl
       · have selected := Option.some.inj (declared.symm.trans rfl)
         subst rule
-        have noMatch : ReflectiveCanonical.matchPatternForRule (directedEnvironment tasks).language
-            serviceCompiled.rule (lifted body) = [] := by cbv
+        have noMatch : ReferenceStep.matchRule serviceCompiled.rule (lifted body) = [] := by
+          rw [ReferenceStep.matchRule_eq_matchPattern (rule := serviceCompiled.rule) (by cbv)]
+          cbv
         rw [noMatch] at matched
         cases matched
       · rfl
       · have selected := Option.some.inj (declared.symm.trans rfl)
         subst rule
-        have noMatch : ReflectiveCanonical.matchPatternForRule (directedEnvironment tasks).language
-            allCompiled.rule (lifted body) = [] := by cbv
+        have noMatch : ReferenceStep.matchRule allCompiled.rule (lifted body) = [] := by
+          rw [ReferenceStep.matchRule_eq_matchPattern (rule := allCompiled.rule) (by cbv)]
+          cbv
         rw [noMatch] at matched
         cases matched
 
@@ -1877,7 +1891,8 @@ theorem lift_authored_iff {body target : Pattern}
       1 trace captured completed history target) ↔
     ReferenceStep.Step (providerRelEnv (directedEnvironment [start,start]).provider)
       directedLanguage (lifted body) target := by
-  rw [← reference_step_same_core_iff (actual_core [start,start]) (compiled_byCapture _) authored_byCapture]
+  rw [← reference_step_same_core_iff (actual_core [start,start]) (compiled_byCapture _) authored_byCapture
+    (compiled_leftByCapture _) authored_leftByCapture]
   constructor
   · rintro ⟨trace,captured,completed,history,fired⟩
     obtain ⟨initial,witnesses,step⟩ := directed_root_toReference profile_good _ (providerRelEnv_reads _) fired
@@ -2675,7 +2690,7 @@ theorem recursive_profile (present : Bool) :
       have selected := Option.some.inj (declared.symm.trans rfl)
       subst rule
       refine ⟨by cbv,by cbv,by decide,
-        by cbv,by cbv,?_,?_,?_,?_,?_,by cbv⟩
+        by cbv,by cbv,?_,?_,?_,?_,?_,by cbv,by cbv⟩
     · exact ⟨"B",[],rfl⟩
     · exact ⟨term,checkHasType_sound (by cbv),checkHasType_sound (by cbv)⟩
     · exact recursive_shapes childRule (by simp [language])
@@ -2879,7 +2894,7 @@ theorem petri_forward_profile :
   all_goals
     cbv at declared
     cases Option.some.inj declared
-    refine ⟨?_,by cbv,by cbv,?_,by cbv⟩
+    refine ⟨?_,by cbv,by cbv,?_,by cbv,by cbv⟩
     · exact ⟨_,by cbv,by cbv,by cbv⟩
     · intro premise member
       change premise ∈ [] at member
@@ -2897,7 +2912,7 @@ theorem graph_forward_profile :
   subst index
   cbv at declared
   cases Option.some.inj declared
-  refine ⟨?_,by cbv,by cbv,?_,by cbv⟩
+  refine ⟨?_,by cbv,by cbv,?_,by cbv,by cbv⟩
   · exact ⟨_,by cbv,by cbv,by cbv⟩
   · intro premise member
     change premise ∈ [] at member
@@ -2917,6 +2932,15 @@ theorem petri_byCapture : ∀ rule ∈ Mettapedia.GSLT.LanguageDef.CollectionCon
 
 theorem graph_byCapture : ∀ rule ∈ Mettapedia.GSLT.LanguageDef.CollectionConsumers.reachability.rewrites,
     ReferenceStep.readsByCapture rule = true :=
+  List.all_eq_true.mp (by cbv)
+
+/-- The source rules read their left sides by the capture convention. -/
+theorem petri_leftByCapture : ∀ rule ∈ Mettapedia.GSLT.LanguageDef.CollectionConsumers.petri.rewrites,
+    ReferenceStep.leftByCapture rule = true :=
+  List.all_eq_true.mp (by cbv)
+
+theorem graph_leftByCapture : ∀ rule ∈ Mettapedia.GSLT.LanguageDef.CollectionConsumers.reachability.rewrites,
+    ReferenceStep.leftByCapture rule = true :=
   List.all_eq_true.mp (by cbv)
 
 theorem petri_uniform_checked :
@@ -2941,7 +2965,8 @@ theorem petri_uniform_source_iff {bound : List TypeExpr} {source target : Patter
         Mettapedia.GSLT.LanguageDef.CollectionConsumers.petri source target :=
   (petri_uniform_profile.roots_iff_reference (providerRelEnv petriEnvironment.provider)
     (providerRelEnv_reads _) (by simp) sourceTyped).trans
-      (reference_step_same_core_iff petri_source_core petri_forward_profile.byCapture petri_byCapture _)
+      (reference_step_same_core_iff petri_source_core petri_forward_profile.byCapture petri_byCapture
+        petri_forward_profile.leftByCapture petri_leftByCapture _)
 
 /-- Set-valued graph roots use the same derived source eligibility. The
 profile fixes Graph rather than inferring a carrier from an empty set. -/
@@ -2953,7 +2978,8 @@ theorem graph_uniform_source_iff {bound : List TypeExpr} {source target : Patter
         Mettapedia.GSLT.LanguageDef.CollectionConsumers.reachability source target :=
   (graph_uniform_profile.roots_iff_reference (providerRelEnv graphEnvironment.provider)
     (providerRelEnv_reads _) (by simp) sourceTyped).trans
-      (reference_step_same_core_iff graph_source_core graph_forward_profile.byCapture graph_byCapture _)
+      (reference_step_same_core_iff graph_source_core graph_forward_profile.byCapture graph_byCapture
+        graph_forward_profile.leftByCapture graph_leftByCapture _)
 
 theorem petri_auxiliary_sort_is_not_root_carrier :
     checkUniformDirectedProfile petriEnvironment [.base "Place"] = false := by cbv
@@ -2976,7 +3002,8 @@ theorem petri_source_sound {bound : List TypeExpr} {expected : TypeExpr} {source
       Mettapedia.GSLT.LanguageDef.CollectionConsumers.petri source target := by
   have step := directed_step_toReference_of_forward petri_forward_profile _ (providerRelEnv_reads _)
     ⟨index,trace,captured,completed,history,fired⟩
-  exact (reference_step_same_core_iff petri_source_core petri_forward_profile.byCapture petri_byCapture _).mp step
+  exact (reference_step_same_core_iff petri_source_core petri_forward_profile.byCapture petri_byCapture
+        petri_forward_profile.leftByCapture petri_leftByCapture _).mp step
 
 /-- This is literal source soundness for the actual graph rule. Equational
 set-retention branches still require their separate internal-policy bridge. -/
@@ -2988,7 +3015,8 @@ theorem graph_source_sound {bound : List TypeExpr} {expected : TypeExpr} {source
       Mettapedia.GSLT.LanguageDef.CollectionConsumers.reachability source target := by
   have step := directed_step_toReference_of_forward graph_forward_profile _ (providerRelEnv_reads _)
     ⟨index,trace,captured,completed,history,fired⟩
-  exact (reference_step_same_core_iff graph_source_core graph_forward_profile.byCapture graph_byCapture _).mp step
+  exact (reference_step_same_core_iff graph_source_core graph_forward_profile.byCapture graph_byCapture
+        graph_forward_profile.leftByCapture graph_leftByCapture _).mp step
 
 
 
@@ -3006,7 +3034,7 @@ theorem produced_petri_forward_profile :
   all_goals
     cbv at declared
     cases Option.some.inj declared
-    refine ⟨?_,by cbv,by cbv,?_,by cbv⟩
+    refine ⟨?_,by cbv,by cbv,?_,by cbv,by cbv⟩
     · exact ⟨_,by cbv,by cbv,by cbv⟩
     · intro premise member
       change premise ∈ ([Premise.relationQuery "produce" [.fvar "made"]] : List Premise) at member
@@ -4118,6 +4146,10 @@ theorem actual_four_node_source_core : environment.language.rewrites.map ruleCor
 theorem twoRoute_byCapture : ∀ rule ∈ twoRouteLanguage.rewrites, ReferenceStep.readsByCapture rule = true :=
   List.all_eq_true.mp (by cbv)
 
+/-- The source rules read their left sides by the capture convention. -/
+theorem twoRoute_leftByCapture : ∀ rule ∈ twoRouteLanguage.rewrites, ReferenceStep.leftByCapture rule = true :=
+  List.all_eq_true.mp (by cbv)
+
 /-- Every actual source witness at the Graph fibre reconstructs through the
 shared recursive inverse with its own initial and final binding lookups. -/
 theorem original_step_reconstructs_bindings (relEnv : Engine.RelationEnv)
@@ -4135,7 +4167,8 @@ theorem original_step_reconstructs_bindings (relEnv : Engine.RelationEnv)
         BindingAgreement (premisesFlow environment.language environment.provider rule spec
           rule.left.freeFvarNames rule.premises).available completed referenceFinal := by
   have compiled := reference_step_same_core actual_four_node_source_core.symm twoRoute_byCapture
-    (actual_four_node_profile.forward (type := .base "Graph") (by simp)).byCapture relEnv stepped
+    (actual_four_node_profile.forward (type := .base "Graph") (by simp)).byCapture twoRoute_leftByCapture
+    (actual_four_node_profile.forward (type := .base "Graph") (by simp)).leftByCapture relEnv stepped
   have sourceTyped : OpenPatternWellSorted environment.language environment.free [] (.base "Graph") source :=
     (GeneralPlanEnvironment.typing_iff twoRoutePlan [] (.base "Graph") source).mpr typed
   have reads : ReadsProvider relEnv environment.provider := ReadsProvider.empty relEnv
@@ -4354,17 +4387,15 @@ theorem two_route_source_typed :
     OpenPatternWellSorted twoRouteLanguage FreeTypeContext.empty [] (.base "Graph") twoRouteSource :=
   checkOpenPatternWellSorted_sound (by cbv)
 
-theorem route_match_B : routeBindings "B" ∈
-    ReflectiveCanonical.matchPatternForRule twoRouteLanguage transitiveAuthoredRule twoRouteSource := by
-  rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic, original_rule_metadata.2.1]
+theorem route_match_B : routeBindings "B" ∈ ReferenceStep.matchRule transitiveAuthoredRule twoRouteSource := by
+  rw [ReferenceStep.matchRule_eq_matchPattern (rule := transitiveAuthoredRule) (by cbv), original_rule_metadata.2.1]
   unfold routeBindings
   rw [actual_left]
   cbv
   exact .head _
 
-theorem route_match_C : routeBindings "C" ∈
-    ReflectiveCanonical.matchPatternForRule twoRouteLanguage transitiveAuthoredRule twoRouteSource := by
-  rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic, original_rule_metadata.2.1]
+theorem route_match_C : routeBindings "C" ∈ ReferenceStep.matchRule transitiveAuthoredRule twoRouteSource := by
+  rw [ReferenceStep.matchRule_eq_matchPattern (rule := transitiveAuthoredRule) (by cbv), original_rule_metadata.2.1]
   unfold routeBindings
   rw [actual_left]
   cbv
@@ -4404,9 +4435,8 @@ theorem source_routes_same_fact :
 
 /-- No literal transitive match in the actual source uses D as its
 intermediate. The fallback is not accepted as an original rule witness. -/
-theorem absent_route_refused : routeBindings "D" ∉
-    ReflectiveCanonical.matchPatternForRule twoRouteLanguage transitiveAuthoredRule twoRouteSource := by
-  rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic, original_rule_metadata.2.1]
+theorem absent_route_refused : routeBindings "D" ∉ ReferenceStep.matchRule transitiveAuthoredRule twoRouteSource := by
+  rw [ReferenceStep.matchRule_eq_matchPattern (rule := transitiveAuthoredRule) (by cbv), original_rule_metadata.2.1]
   unfold routeBindings
   rw [actual_left]
   cbv
@@ -4609,8 +4639,8 @@ theorem canonical_root_original_key (relEnv : Engine.RelationEnv)
     have roots := captureTyped.rootValues zero
     obtain ⟨redex, bindings, same, step, agreement⟩ := canonical_transitive_primitive_reference_with_bindings
       relEnv twoRouteLanguage _ original_rule_metadata.1 original_rule_metadata.2.1
-      (by cbv : transitiveAuthoredRule.right = actualRule.right) original_rule_metadata.2.2 (by cbv) matched roots
-      reduced
+      (by cbv : transitiveAuthoredRule.right = actualRule.right) original_rule_metadata.2.2 (by cbv) (by cbv) matched
+      roots reduced
     have typed : OpenPatternWellSorted twoRouteLanguage FreeTypeContext.empty [] (.base "Graph") source :=
       (GeneralPlanEnvironment.typing_iff twoRoutePlan [] (.base "Graph") source).mp sourceSorted
     refine ⟨redex, bindings, typed_graph_same_reference_equivalent relEnv twoRouteLanguage

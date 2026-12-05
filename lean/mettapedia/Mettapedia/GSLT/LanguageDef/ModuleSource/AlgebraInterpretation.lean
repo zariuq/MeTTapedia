@@ -452,7 +452,8 @@ theorem equation_holds (base : BasePremiseEvaluator) {language : LanguageDef} {r
       (applyBindings environment row.left) (applyBindings environment row.right) := by
     have raw : readsRaw row = true := by
       simp [readsRaw, binderFree_of_firstOrder leftShape, binderFree_of_firstOrder rightShape]
-    refine ⟨0, .forward member raw (matchRel_complete matched) ?_ rightRead⟩
+    refine ⟨0, .forward member raw (matchRel_complete matched) ?_ rightRead
+      (keepsPlace_of_binderFree (binderFree_of_firstOrder leftShape) (binderFree_of_firstOrder rightShape))⟩
     simpa only [unconditional] using (PremisesAt.nil bindings : PremisesAt base language 0 bindings [] bindings)
   have equivalent : EquationEquiv base language
       (applyBindings environment row.left) (applyBindings environment row.right) :=

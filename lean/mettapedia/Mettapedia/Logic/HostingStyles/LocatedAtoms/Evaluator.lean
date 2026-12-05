@@ -44,7 +44,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics
 open Mettapedia.GSLT.LanguageDef.Contexts (contextTheory termSetoid TermStep)
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
-open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars_zero)
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVars_zero lowerBVars? lowerBVars?_liftBVars)
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.Languages.MeTTa
 open Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef
@@ -136,7 +136,7 @@ theorem unlocate_of_clean (pattern : Pattern) :
 is the atom.** -/
 theorem unlocate_push (space : Pattern) (pattern : Pattern) :
     tokens runLabel pattern = 0 → unlocate (push space pattern) = pattern := by
-  induction pattern using Pattern.inductionOn with
+  induction pattern using Pattern.inductionOn generalizing space with
   | hbvar index => intro _; rw [push, unlocate_runPattern, unlocate]
   | hfvar name => intro _; rw [push, unlocate_runPattern, unlocate]
   | happly label arguments ih =>
@@ -149,11 +149,11 @@ theorem unlocate_push (space : Pattern) (pattern : Pattern) :
       · rw [unlocate_apply_of_ne noRun, List.map_map]
         congr 1
         exact (List.map_congr_left (g := id) fun argument member =>
-          ih argument member (each argument member)).trans (List.map_id arguments)
+          ih argument member space (each argument member)).trans (List.map_id arguments)
       · exact absurd isRun.1 noRun
       · rw [unlocate_runPattern]
         exact unlocate_of_clean _ clean
-  | hlambda binder body ih => intro clean; rw [push, unlocate, ih (by rwa [tokens] at clean)]
+  | hlambda binder body ih => intro clean; rw [push, unlocate, ih _ (by rwa [tokens] at clean)]
   | hmultiLambda arity binders body _ =>
       intro clean
       rw [push, unlocate_runPattern]
@@ -171,7 +171,8 @@ theorem unlocate_push (space : Pattern) (pattern : Pattern) :
 
 mutual
   /-- **The space of the first run of a pattern**, read from the left and
-  through the nodes that are no run. -/
+  through the nodes that are no run, lowered past the binders above the run:
+  none if it uses one of them. -/
   def headSpace? : Pattern → Option Pattern
     | .apply label arguments =>
         if label = "prime-run" then
@@ -179,7 +180,7 @@ mutual
           | [space, _] => some space
           | _ => none
         else headSpaceList? arguments
-    | .lambda _ body => headSpace? body
+    | .lambda _ body => (headSpace? body).bind (lowerBVars? 0 1)
     | .bvar _ => none
     | .fvar _ => none
     | .multiLambda _ _ _ => none
@@ -203,7 +204,7 @@ theorem headSpace?_runPattern (space subject : Pattern) :
 space.** -/
 theorem headSpace?_push (space : Pattern) (pattern : Pattern) :
     tokens runLabel pattern = 0 → headSpace? (push space pattern) = some space := by
-  induction pattern using Pattern.inductionOn with
+  induction pattern using Pattern.inductionOn generalizing space with
   | hbvar index => intro _; rw [push, headSpace?_runPattern]
   | hfvar name => intro _; rw [push, headSpace?_runPattern]
   | happly label arguments ih =>
@@ -215,14 +216,16 @@ theorem headSpace?_push (space : Pattern) (pattern : Pattern) :
       split_ifs with spread isRun
       · match arguments, spread, ih, each with
         | [first, second], _, ih, each =>
-            have head := ih first (by simp) (each first (by simp))
+            have head := ih first (by simp) space (each first (by simp))
             simp [headSpace?, noRun, headSpaceList?, head]
         | [], spread, _, _ => simp [distributes] at spread
         | [_], spread, _, _ => simp [distributes] at spread
         | _ :: _ :: _ :: _, spread, _, _ => simp [distributes] at spread
       · exact absurd isRun.1 noRun
       · exact headSpace?_runPattern space _
-  | hlambda binder body ih => intro clean; rw [push, headSpace?, ih (by rwa [tokens] at clean)]
+  | hlambda binder body ih =>
+      intro clean
+      rw [push, headSpace?, ih _ (by rwa [tokens] at clean), Option.bind_some, lowerBVars?_liftBVars]
   | hmultiLambda arity binders body _ => intro _; rw [push, headSpace?_runPattern]
   | hsubst body replacement _ _ => intro _; rw [push, headSpace?_runPattern]
   | hcollection kind elements rest _ => intro _; rw [push, headSpace?_runPattern]

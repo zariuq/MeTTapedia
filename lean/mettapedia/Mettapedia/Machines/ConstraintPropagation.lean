@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic
 
 /-!
 # Constraint propagation and dependency-directed worklists
@@ -19,6 +21,8 @@ termination, rather than treating fuel exhaustion as quiescence.
 This is a machine component specification, not a proof of the C implementation,
 foreign attributed-variable transport, or higher-order elaboration.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.ConstraintPropagation
 

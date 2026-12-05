@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.BudgetedObservations
+module
+
+public import Mettapedia.GSLT.Logic.BudgetedObservations
 
 /-!
 # The first distinguishing test and its dyadic distance
@@ -8,6 +10,8 @@ The general weighted supremum is exactly `2^(-first)` when `first` is the
 least distinguishing index. Surjective re-enumeration preserves the zero
 kernel; preserving the numerical distance additionally requires prices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

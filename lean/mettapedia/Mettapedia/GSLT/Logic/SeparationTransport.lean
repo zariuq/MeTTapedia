@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.SeparationAlgebra
-import Mathlib.Data.Multiset.MapFold
+module
+
+public import Mettapedia.GSLT.Logic.SeparationAlgebra
+public import Mathlib.Data.Multiset.MapFold
 
 /-!
 # Transport of separating predicates
@@ -14,6 +16,8 @@ The conditions compose. Mapping individual occurrences in a bag lifts every
 decomposition, even when distinct occurrences have the same image. Lifting every
 extension additionally follows when the map on occurrences is surjective.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.GuardedTimeModeTheory
+module
+
+public import Mettapedia.TypeTheory.GuardedTimeModeTheory
 
 /-!
 # Term introduction along a selected class of modalities
@@ -17,6 +19,8 @@ still commute in the ambient product.
 No language, surface quotation form, clock calculus, or native mode package is
 selected here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

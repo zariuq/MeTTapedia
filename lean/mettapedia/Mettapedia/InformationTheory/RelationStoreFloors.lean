@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.InformationTheory.BinomialEntropy
+module
+
+public import Mathlib
+public import Mettapedia.InformationTheory.BinomialEntropy
 
 /-!
 # Memory floors for stored relations
@@ -29,6 +31,8 @@ Two representations meet the floor:
   symbol of an alphabet of `M`, against a floor of at least
   `N · log (M / N) - log (M + 1)` (`pow_le_succ_mul_choose_mul_pow`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.RelationStoreFloors
 

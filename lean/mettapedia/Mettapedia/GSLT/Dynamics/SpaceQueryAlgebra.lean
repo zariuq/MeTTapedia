@@ -1,5 +1,7 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Order.Lattice
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Order.Lattice
 
 /-!
 # The two-level algebra of spaces and queries
@@ -30,6 +32,8 @@ dissolved:
 Everything is finite and elementary; no choice principles are needed
 anywhere in the module.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.SpaceQueryAlgebra
 

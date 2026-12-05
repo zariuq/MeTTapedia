@@ -1,4 +1,6 @@
-import Mettapedia.Order.AccessibilityCode
+module
+
+public import Mettapedia.Order.AccessibilityCode
 
 /-!
 # The accessibility route, read in Lean
@@ -22,6 +24,8 @@ recursor computes the function its measure-based twin computes, and every fact
 about it follows from the unfolding equation alone. An instance exists
 (`InertRecursor.ofAcc`, through Lean's `Acc.rec`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

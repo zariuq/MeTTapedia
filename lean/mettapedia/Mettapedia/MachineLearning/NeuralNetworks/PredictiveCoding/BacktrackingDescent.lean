@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ZILExactness
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.ZILExactness
 
 /-!
 # Backtracking descent for predictive-coding settling
@@ -13,6 +15,8 @@ The result also certifies the weaker fail-closed monotone acceptance rule used
 by the running error-based predictive-coding experiment: every Armijo-accepted
 step is non-increasing, and geometric shrinking eventually reaches one.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

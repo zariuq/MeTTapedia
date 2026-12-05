@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryPathDiagram
-import Mettapedia.CategoryTheory.InternalCategoryDiagramMaps
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryPathDiagram
+public import Mettapedia.CategoryTheory.InternalCategoryDiagramMaps
 
 /-!
 # Internal path functors from full event-graph maps
@@ -9,6 +11,8 @@ stage naturality then gives a category-valued diagram transformation. The
 resulting internal functor maps every singleton occurrence to its supplied
 edge image, and composes arbitrary retained paths on the actual pullback.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

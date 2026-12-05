@@ -175,17 +175,8 @@ theorem dead_decided_of_firing (strengthening : EqualStrengthening S.R)
         deadRound facts roots heads algebra rigid complete declared choices reducer root normalizes
           certifyNormal headTypingUnique rootComplete strengthening larger problem ≠ .stuck)
     {Θ : Context S.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run ((deadFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete strengthening).solver larger) problem larger =
-        run ((deadFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete strengthening).solver budget) problem budget ∧
-      ((∃ state finished, run ((deadFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete strengthening).solver larger) problem larger =
-              .solved state finished ∧ (frames S.levels).Principal problem state.answer) ∨
-        (∃ absent, run ((deadFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete strengthening).solver larger) problem larger =
-              .refuted absent)) :=
+    (deadFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
+      certifyNormal headTypingUnique rootComplete strengthening).DecidesAtJointBudget problem :=
   dead_decided_of_sn facts roots heads algebra rigid complete declared choices reducer root normalizes certifyNormal
     headTypingUnique rootComplete strengthening stable sn firing
     (cumulativeRound_closure facts roots heads algebra rigid complete declared choices reducer root normalizes
@@ -215,11 +206,7 @@ theorem tower_dead_decided_of_firing
     (firing : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)}, PermutedMiller setting.levels problem →
       problem ≠ [] → ∃ bound, ∀ larger, bound ≤ larger → deadTower.round larger problem ≠ .stuck)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (deadTower.solver larger) problem larger = run (deadTower.solver budget) problem budget ∧
-      ((∃ state finished, run (deadTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (deadTower.solver larger) problem larger = .refuted absent)) :=
+    deadTower.DecidesAtJointBudget problem :=
   tower_dead_decided_of_rules firing
     (fun fuel => open_obligations (S := setting) TowerModel.facts TowerModel.roots TowerModel.heads TowerModel.algebra
       ContextualDependentPiSpine.Controls.rigid TowerModel.complete

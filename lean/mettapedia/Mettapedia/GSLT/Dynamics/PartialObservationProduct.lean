@@ -1,3 +1,5 @@
+module
+
 /-!
 # Independent and synchronized products of partial observations
 
@@ -11,6 +13,8 @@ independent pair exactly when the two coordinates are defined together.
 This boundary is independent of any event language, valuation algebra, or
 foundational calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

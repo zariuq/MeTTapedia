@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Entropy-form bounds for binomial coefficients
@@ -15,6 +17,8 @@ logarithms:
 These are the workhorse estimates for large-deviation counting bounds on
 binomial slices, e.g. bounding `C(w, q) · C(n-w, k-q)` against `C(n, k)`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory
 

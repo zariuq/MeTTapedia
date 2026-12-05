@@ -1,4 +1,6 @@
-import Lean.Elab.Tactic.Omega
+module
+
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Signature-indexed abstract binding trees
@@ -13,6 +15,8 @@ The carrier is intentionally parameterized by structural heads.  Binding
 indices are the only distinguished leaves, so object-language constants,
 names, and indices of other sorts can remain ordinary head data.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 

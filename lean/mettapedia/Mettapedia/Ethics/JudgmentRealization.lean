@@ -1,4 +1,6 @@
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Exact realization of judgments
@@ -8,6 +10,8 @@ one representative of each judgment; normalization forgets the additional data.
 Translations preserve the supplied readout and compose through any intermediate
 realization, without asserting equivalence of the original representations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

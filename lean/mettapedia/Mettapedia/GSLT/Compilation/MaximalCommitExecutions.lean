@@ -250,18 +250,81 @@ theorem compiled [DecidableEq P] {env : RelationEnv} {authored canonical : Langu
     (restricted_moves (S := objectSystem env canonical bound type) D rows closed covers (row canonical bound type) (sem legal).1)
     s physical view (CommittedStopping.initialized ..) read f
 
-namespace Controls
-
-private theorem silent_seed {x : Expr} {b : Multiset Expr} (atRow : AtRow R [] x b) :
-    DemandCommitTraces.Fired R [] [0] (seedRule 0) b none (demand 0 x ::ₘ b) := by
-  apply DemandCommitTraces.Fired.seed (.head _)
+private theorem silent_seed {relation : Nat} (member : relation ∈ moves) {x : Expr} {b : Multiset Expr} (atRow : AtRow R p x b) :
+    DemandCommitTraces.Fired R p moves (seedRule relation) b none (demand relation x ::ₘ b) := by
+  apply DemandCommitTraces.Fired.seed member
   obtain ⟨rest,layout,_,_⟩ := atRow
   have present : current x ∈ b := layout ▸ Multiset.mem_cons_self _ _
   have step := readRule_fires (R := R) (θ := fun _ => x) (bag := b) (read := [currentRow (.var 0)])
-    (produce := [demandRow 0 (.var 0)]) (conditions := [])
+    (produce := [demandRow relation (.var 0)]) (conditions := [])
     (fun q h => by obtain rfl := List.mem_singleton.mp h; simpa using present)
     (fun _ h => absurd h List.not_mem_nil)
   simpa [seedRule] using step
+
+/-- Repeated seed firings give a single infinite execution on actual occurrences.
+Every source move available at the initial row can still be realized after
+each finite prefix of this execution. A visible-completeness theorem alone
+therefore gives no progress guarantee for an arbitrary physical scheduler. -/
+theorem silent_run_preserves_options [Infinite O] (moded : ∀ c ∈ p, Moded c)
+    {relation : Nat} (member : relation ∈ moves) {x : Expr} {s : SState O} {b : Multiset Expr}
+    (reads : ReadsBag s b) (row : AtRow R p x b) :
+    ∃ path : Nat → SState O, path 0 = s ∧
+      (∀ n, DemandCommitTraces.Occurrences.Occurs R p moves none (path n) (path (n+1))) ∧
+      ∀ n y, Moves R p moves x y → ∃ t, Observed R p moves (path n) [y] t := by
+  let Valid := { t : SState O // ∃ view, ReadsBag t view ∧ AtRow R p x view }
+  have extend (z : Valid) : ∃ t : Valid, DemandCommitTraces.Occurrences.Occurs R p moves none z.val t.val := by
+    obtain ⟨bag,read,valid⟩ := z.property
+    have seed := silent_seed member valid
+    obtain ⟨t,firing,view⟩ := DemandCommitTraces.Occurrences.lift_firing moded read valid seed
+    exact ⟨⟨t,_,view,DemandCommitTraces.read_firing valid seed⟩,firing⟩
+  let path (n : Nat) : Valid := Nat.rec ⟨s,_,reads,row⟩ (fun _ z => (extend z).choose) n
+  refine ⟨fun n => (path n).val,rfl,fun n => (extend (path n)).choose_spec,?_⟩
+  intro n y move
+  obtain ⟨view,read,valid⟩ := (path n).property
+  obtain ⟨t,_,observed,_,_⟩ := (DemandCommitTraces.Occurrences.trace_iff moded read valid [y] y).mp
+    (.cons ⟨move,rfl⟩ (.nil _))
+  exact ⟨t,observed⟩
+
+/-- A silent prefix can change the physical store. The existence of a
+future commit is invariant along every such prefix. -/
+theorem silent_noNext_iff [Infinite O] (moded : ∀ c ∈ p, Moded c)
+    {x : Expr} {s t : SState O} {b : Multiset Expr} (reads : ReadsBag s b) (row : AtRow R p x b)
+    (silent : Observed R p moves s [] t) : NoNext R p moves s ↔ NoNext R p moves t := by
+  obtain ⟨bag,word,read⟩ := DemandCommitTraces.Occurrences.read_observed moded reads row silent
+  obtain ⟨_,steps,atEnd⟩ := DemandCommitTraces.read_word row word
+  cases steps
+  exact (noNext_iff moded reads row).trans (noNext_iff moded read atEnd).symm
+
+/-- An empty sequence of commitments is a complete observation exactly at
+a terminal source row, even when some physical executions never commit. -/
+theorem terminal_iff [Infinite O] (moded : ∀ c ∈ p, Moded c)
+    {x : Expr} {s : SState O} {b : Multiset Expr} (reads : ReadsBag s b) (row : AtRow R p x b) :
+    Physical R p moves s x (.finite 0 (fun _ => x)) ↔ ¬ ∃ y, Moves R p moves x y := by
+  rw [← noNext_iff moded reads row]
+  constructor
+  · rintro ⟨_,t,h,done_⟩
+    have silent : Observed R p moves s [] t := by simpa using h
+    exact (silent_noNext_iff moded reads row silent).mpr done_
+  · exact fun done_ => ⟨rfl,s,⟨[],.nil _,rfl⟩,done_⟩
+
+/-- A raw scheduler can stay silent forever even though a singleton
+visible execution cannot be maximal. Any specific source successor
+remains obtainable after each finite silent prefix. -/
+theorem starvation_at_live_row [Infinite O] (moded : ∀ c ∈ p, Moded c)
+    {x y : Expr} {s : SState O} {b : Multiset Expr} (reads : ReadsBag s b) (row : AtRow R p x b)
+    (live : Moves R p moves x y) :
+    (¬ Physical R p moves s x (.finite 0 (fun _ => x))) ∧
+    ∃ path : Nat → SState O, path 0 = s ∧
+      (∀ n, DemandCommitTraces.Occurrences.Occurs R p moves none (path n) (path (n+1))) ∧
+      ∀ n, ∃ t, Observed R p moves (path n) [y] t := by
+  constructor
+  · exact fun finished => ((terminal_iff moded reads row).mp finished) ⟨y,live⟩
+  · obtain ⟨rel,mem,_⟩ := id live
+    obtain ⟨path,first,steps,available⟩ := silent_run_preserves_options moded mem reads row
+    exact ⟨path,first,steps,fun n => available n y live⟩
+
+
+namespace Controls
 
 /-- With an empty clause program and one queried move relation, seeding
 continues forever on actual fresh occurrences. No answer can be derived,
@@ -279,14 +342,8 @@ theorem terminal_with_silent_work (R : Relations) (x : Expr) (s : SState Nat)
     rintro ⟨_,_,_,depth,derives⟩
     cases depth <;> simp_all [DerivesAt]
   refine ⟨⟨rfl,s,⟨[],.nil _,rfl⟩,done⟩,FiniteTemporalEnds.no_next_at_end _ _ _ ,?_⟩
-  let Valid := { t : SState Nat // ∃ b, ReadsBag t b ∧ AtRow R [] x b }
-  have extend (z : Valid) : ∃ t : Valid, DemandCommitTraces.Occurrences.Occurs R [] [0] none z.val t.val := by
-    obtain ⟨b,read,valid⟩ := z.property
-    have seed := silent_seed valid
-    obtain ⟨t,firing,view⟩ := DemandCommitTraces.Occurrences.lift_firing moded read valid seed
-    exact ⟨⟨t,_,view,DemandCommitTraces.read_firing valid seed⟩,firing⟩
-  let path (n : Nat) : Valid := Nat.rec ⟨s,_,reads,row⟩ (fun _ z => (extend z).choose) n
-  exact ⟨fun n => (path n).val,rfl,fun n => (extend (path n)).choose_spec⟩
+  obtain ⟨path,first,steps,_⟩ := silent_run_preserves_options moded (List.mem_singleton_self 0) reads row
+  exact ⟨path,first,steps⟩
 
 end Controls
 end Mettapedia.GSLT.Compilation.MaximalCommitExecutions

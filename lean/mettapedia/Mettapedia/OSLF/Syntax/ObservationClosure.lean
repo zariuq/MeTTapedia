@@ -1,4 +1,6 @@
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Logic.Relation
 
 /-!
 # From a raw distinction to an equation theory, and what survives the climb
@@ -46,6 +48,8 @@ the converse needs the contextual step and is not claimed here.  Getting this
 the wrong way round is easy and was got wrong once: the theorems below reach the
 equivalence rung, and a presentation's quotient is above it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Syntax.ObservationClosure
 

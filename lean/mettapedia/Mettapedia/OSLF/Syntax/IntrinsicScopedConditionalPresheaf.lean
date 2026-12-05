@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.MultiSortedCloneOperationPresheaf
 import Mettapedia.OSLF.Syntax.IntrinsicScopedConditionalSubstitutionModels
 import Mettapedia.OSLF.Syntax.BindingCloneContextComparison
 import Mettapedia.GSLT.LanguageDef.MultiSortedCloneFiniteProducts
@@ -49,57 +50,18 @@ def programs (A : BindingCloneAlgebra.Algebra.{u} S) (s : S.Srt) :
 /-- A represented program is precisely a semantic term of its declared sort. -/
 def programsAtEquiv (A : BindingCloneAlgebra.Algebra.{u} S)
     (s : S.Srt) (X : Base A) :
-    (programs A s).obj X ≃ A.substitution.Carrier X.unop.context s where
-  toFun f := f (0 : Fin 1)
-  invFun term := A.substitution.toClone.operationAsSingletonMorphism term
-  left_inv f := by
-    funext i
-    refine Fin.cases ?_ (fun impossible => Fin.elim0 impossible) i
-    rfl
-  right_inv _ := rfl
+    (programs A s).obj X ≃ A.substitution.Carrier X.unop.context s :=
+  ((A.substitution.toClone.operationPresheafYonedaIso s).symm.app X).toEquiv
 
-/-- The explicit semantic carrier of one sort, reindexed by clone
-substitution. -/
+/-- Semantic terms of one sort, reindexed by clone substitution. -/
 def semanticPrograms (A : BindingCloneAlgebra.Algebra.{u} S)
-    (s : S.Srt) : (Base A) ⥤ Type u where
-  obj X := A.substitution.Carrier X.unop.context s
-  map f := TypeCat.ofHom (fun term =>
-    A.substitution.toClone.substitute term f.unop)
-  map_id X := by
-    apply ConcreteCategory.hom_ext
-    intro term
-    exact A.substitution.toClone.substitute_projects term
-  map_comp f g := by
-    apply ConcreteCategory.hom_ext
-    intro term
-    exact (A.substitution.toClone.substitute_assoc term f.unop g.unop).symm
+    (s : S.Srt) : (Base A) ⥤ Type u :=
+  A.substitution.toClone.operationPresheaf s
 
-/-- The semantic program presheaf is represented by a one-variable context,
-including naturality under every contextual substitution. -/
+/-- The semantic program presheaf is represented by a one-variable context. -/
 def programsIso (A : BindingCloneAlgebra.Algebra.{u} S) (s : S.Srt) :
-    programs A s ≅ semanticPrograms A s where
-  hom := {
-    app X := TypeCat.ofHom (programsAtEquiv A s X)
-    naturality X Y f := by
-      apply ConcreteCategory.hom_ext
-      intro term
-      rfl
-  }
-  inv := {
-    app X := TypeCat.ofHom (programsAtEquiv A s X).symm
-    naturality X Y f := by
-      apply ConcreteCategory.hom_ext
-      intro term
-      funext i
-      refine Fin.cases ?_ (fun impossible => Fin.elim0 impossible) i
-      rfl
-  }
-  hom_inv_id := by
-    ext X term
-    exact (programsAtEquiv A s X).left_inv term
-  inv_hom_id := by
-    ext X term
-    exact (programsAtEquiv A s X).right_inv term
+    programs A s ≅ semanticPrograms A s :=
+  (A.substitution.toClone.operationPresheafYonedaIso s).symm
 
 private abbrev CloneContext (A : BindingCloneAlgebra.Algebra.{u} S) :=
   ContextObject A.substitution.toClone

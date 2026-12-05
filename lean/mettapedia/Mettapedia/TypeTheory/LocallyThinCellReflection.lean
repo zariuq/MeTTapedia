@@ -1,4 +1,6 @@
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Logic.Relation
 
 /-!
 # Pointwise reflection of proof-relevant cells into a locally thin boundary
@@ -14,6 +16,8 @@ by a declared observation is a precise obstruction to local thinness.  Merely
 having proof-relevant terms or receipts elsewhere is not such an obstruction:
 the discriminator must live in the cell fibre being reflected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

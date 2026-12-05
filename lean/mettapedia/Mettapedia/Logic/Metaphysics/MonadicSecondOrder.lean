@@ -1,6 +1,8 @@
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Set.Basic
+module
+
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Monadic second-order logic over the Boolean-algebra signature, with standard and Henkin semantics
@@ -35,6 +37,8 @@ Main definitions and results:
 No proof calculus is defined; "consistency" statements downstream are *satisfiability*
 (model-existence) statements, relative to Lean's metatheory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Metaphysics
 

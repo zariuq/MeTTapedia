@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Core
+module
+
+public import Mettapedia.Logic.LP.Core
 
 /-!
 # Function-Free Fragment of LP (Datalog Territory)
@@ -19,6 +21,8 @@ with stated motive to avoid motive elaboration failures.
 - Lloyd, *Foundations of Logic Programming*, Ch. 1 (Datalog fragment)
 - Tantow et al., *Certifying Datalog Reasoning in Lean 4*, ITP 2025
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

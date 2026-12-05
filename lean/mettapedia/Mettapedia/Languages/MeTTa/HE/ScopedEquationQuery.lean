@@ -279,7 +279,7 @@ theorem queryResults_mem_iff (space : Space) (live : List Atom) (query : Atom)
       List.mem_zipIdx_iff_getElem?.mpr stored, ?_⟩
     change hit ∈ (ruleResults live query specIncoming incoming
       (counter + hit.position) hit.lhs hit.rhs).map
-      (fun result => ⟨hit.position, hit.lhs, hit.rhs, result⟩)
+      (fun result => LocatedHit.mk hit.position hit.lhs hit.rhs result)
     exact List.mem_map.mpr ⟨hit.result, executed, by cases hit; rfl⟩
 
 /-- A semantic occurrence using this query's actual fresh pair supplies a

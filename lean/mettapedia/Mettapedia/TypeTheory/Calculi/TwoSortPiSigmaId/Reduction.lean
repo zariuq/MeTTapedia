@@ -1,5 +1,9 @@
-import Mathlib.Logic.Relation
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
+module
+
+public import Mathlib.Logic.Relation
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Reduction
 

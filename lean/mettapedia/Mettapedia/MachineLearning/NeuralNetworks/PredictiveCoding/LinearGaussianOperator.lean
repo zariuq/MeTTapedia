@@ -1,5 +1,7 @@
-import Mathlib.Probability.Distributions.Gaussian.Multivariate
-import Mathlib.Tactic
+module
+
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Tactic
 
 /-!
 # Operator-level linear-Gaussian residual models
@@ -13,6 +15,8 @@ equilibrium is exactly the conditional multivariate-Gaussian posterior mean.
 Scalar and vector predictive-coding chains are adapters to this theorem.  No
 chain-specific completion-of-squares argument is duplicated here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

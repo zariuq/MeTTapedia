@@ -223,32 +223,15 @@ certified refutation, constant at every larger budget. At the tower the hypothes
 they stop postponed (`UnificationWithLevels.DependentFibre.cross_postponed`). -/
 theorem tower_base_decided_of_unread
     (unread : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)},
-      PermutedMiller setting.levels problem → problem ≠ [] → ∀ threshold,
-        (∀ larger, threshold ≤ larger → towerPrepare larger problem = towerPrepare threshold problem) →
-        ∀ equation ∈ (towerPrepare threshold problem).remaining,
-          ContextualDependentNormalizing.NormalEquation (fun _ => (0 : Nat)) equation → ClassifiedHead equation →
-          ContextualDependentShortClosure.FragmentSidesMiller equation →
-          Kind (openedFlexible (piCount equation.1.1.code))
-            (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
-              (expandTo (piCount equation.1.1.code) equation.1.2.code))
-            (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
-              (expandTo (piCount equation.1.1.code) equation.2.2.code)) →
-          ¬ BaseCoveredHead equation → ∃ bound, ∀ larger, bound ≤ larger → TowerBaseReads larger problem)
+      PermutedMiller setting.levels problem → problem ≠ [] →
+        TowerUncoveredHeadReads problem @BaseCoveredHead (fun larger => TowerBaseReads larger problem))
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (baseTower.solver larger) problem larger = run (baseTower.solver budget) problem budget ∧
-      ((∃ state finished, run (baseTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ missing, run (baseTower.solver larger) problem larger = .refuted missing)) :=
+    baseTower.DecidesAtJointBudget problem :=
   tower_base_decided_of_baseReads (fun {_} {problem} permuted nonempty => by
       obtain ⟨threshold, constant, equation, member, normal, head⟩ := tower_stable_classified_head permuted nonempty
       by_cases covered : BaseCoveredHead equation
       · exact tower_baseReads_of_covered constant member normal head.1 covered
-      · have prepared := ContextualDependentCumulativeClosure.prepare_keeps (S := setting) (fun _ => none)
-          (ContextualDependentNormalizing.tower_rootComplete (fun _ => (0 : Nat))) TowerModel.facts TowerModel.roots
-          TowerModel.heads ContextualDependentPiSpine.Controls.rigid tower_stronglyNormalizing threshold problem
-          permuted
-        have sides := PermutedMiller.sides_of_mem prepared member
+      · have sides := tower_prepared_millerSides permuted member
         exact unread permuted nonempty threshold constant equation member normal head sides
           (eta_kind sides normal.2.1 normal.2.2.2) covered)
     inside

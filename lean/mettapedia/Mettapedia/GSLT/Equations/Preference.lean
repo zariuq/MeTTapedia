@@ -1,5 +1,7 @@
-import Mathlib.Logic.Relation
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.List.Perm.Basic
 
 /-! # Equation classes and their presentations
 
@@ -9,6 +11,8 @@ vertices in sink strongly connected components. Reversal changes the
 preference, not the equality being presented. No sorting order for
 admissible representatives is prescribed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

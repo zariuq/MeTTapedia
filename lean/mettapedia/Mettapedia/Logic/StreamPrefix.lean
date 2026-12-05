@@ -1,6 +1,10 @@
-import Mathlib.Data.List.OfFn
+module
+
+public import Mathlib.Data.List.OfFn
 
 /-! # A finite observation of a discrete-time stream -/
+
+@[expose] public section
 namespace Mettapedia.Logic.StreamPrefix
 variable {A : Type*}
 

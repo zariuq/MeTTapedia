@@ -498,17 +498,8 @@ theorem sigma_decided_of_firing
         sigmaRound facts roots heads algebra rigid complete declared choices reducer root normalizes
           certifyNormal headTypingUnique rootComplete strengthening larger problem ≠ .stuck)
     {Θ : Context S.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run ((sigmaFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete strengthening).solver larger) problem larger =
-        run ((sigmaFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete strengthening).solver budget) problem budget ∧
-      ((∃ state finished, run ((sigmaFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete strengthening).solver larger) problem larger =
-              .solved state finished ∧ (frames S.levels).Principal problem state.answer) ∨
-        (∃ absent, run ((sigmaFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete strengthening).solver larger) problem larger =
-              .refuted absent)) :=
+    (sigmaFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
+      certifyNormal headTypingUnique rootComplete strengthening).DecidesAtJointBudget problem :=
   (sigmaSettledOfConst facts roots heads algebra rigid complete declared choices reducer root normalizes
     certifyNormal headTypingUnique rootComplete strengthening stable (fun problem => PermutedMiller S.levels problem)
     (fun held nonempty => by
@@ -556,11 +547,7 @@ theorem tower_sigma_decided_of_firing
     (firing : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)}, PermutedMiller setting.levels problem →
       problem ≠ [] → ∃ bound, ∀ larger, bound ≤ larger → sigmaTower.round larger problem ≠ .stuck)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (sigmaTower.solver larger) problem larger = run (sigmaTower.solver budget) problem budget ∧
-      ((∃ state finished, run (sigmaTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (sigmaTower.solver larger) problem larger = .refuted absent)) :=
+    sigmaTower.DecidesAtJointBudget problem :=
   sigma_decided_of_firing (S := setting) TowerModel.facts TowerModel.roots TowerModel.heads TowerModel.algebra
     ContextualDependentPiSpine.Controls.rigid TowerModel.complete
     ContextualDependentInversion.Controls.declarations_formed ExecutableTowerChoices.choices
@@ -579,11 +566,7 @@ theorem tower_sigma_decided_of_sigmaReads
     (reads : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)}, PermutedMiller setting.levels problem →
       problem ≠ [] → ∃ bound, ∀ larger, bound ≤ larger → TowerSigmaReads larger problem)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (sigmaTower.solver larger) problem larger = run (sigmaTower.solver budget) problem budget ∧
-      ((∃ state finished, run (sigmaTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (sigmaTower.solver larger) problem larger = .refuted absent)) :=
+    sigmaTower.DecidesAtJointBudget problem :=
   tower_sigma_decided_of_firing (fun permuted nonempty => by
       obtain ⟨bound, eventually⟩ := reads permuted nonempty
       exact ⟨bound, fun larger enough => sigmaRound_not_stuck_of_sigmaReads (S := setting) TowerModel.facts

@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
 
 /-!
 # Observational and interventional causal-direction boundary for quadratic PC
@@ -29,6 +31,8 @@ The structural-equation frame is also checked against Halpern,
 *Axiomatizing Causal Reasoning* (2000), local PDF SHA-256
 `af8987f17d4dafe51f9ff46af7d817ec172f1bf748e138a4bb4b24b4ceefca5a`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

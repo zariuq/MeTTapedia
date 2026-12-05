@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Functor.FullyFaithful
-import Mathlib.Algebra.Group.Action.Basic
+module
+
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+public import Mathlib.Algebra.Group.Action.Basic
 
 /-!
 # A monoid of contexts acting on closed values
@@ -9,6 +11,8 @@ endomorphism is identity, no context returns to the origin, and the actual
 context monoid acts on closed values. A map of these local actions earns a
 functor; independent bijections on contexts and values earn full faithfulness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

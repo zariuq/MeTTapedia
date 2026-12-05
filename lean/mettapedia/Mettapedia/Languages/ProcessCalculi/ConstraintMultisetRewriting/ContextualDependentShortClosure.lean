@@ -197,16 +197,8 @@ theorem decided_of_settling_miller
               certifyNormal headTypingUnique rootComplete larger problem = .progress update smaller →
             StratifiedMiller S.levels update.remaining)
     {Θ : Context S.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run ((cumulativeFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete).solver larger) problem larger =
-        run ((cumulativeFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete).solver budget) problem budget ∧
-      ((∃ state finished, run ((cumulativeFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete).solver larger) problem larger =
-              .solved state finished ∧ (frames S.levels).Principal problem state.answer) ∨
-        (∃ absent, run ((cumulativeFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete).solver larger) problem larger = .refuted absent)) :=
+    (cumulativeFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
+      certifyNormal headTypingUnique rootComplete).DecidesAtJointBudget problem :=
   (cumulativeSettledOfConst facts roots heads algebra rigid complete declared choices reducer root normalizes
     certifyNormal headTypingUnique rootComplete stable (fun problem => StratifiedMiller S.levels problem)
     eventual).decided (stratifiedMiller_of_fragment inside)

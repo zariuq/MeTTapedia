@@ -1,10 +1,13 @@
-import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
-import Mathlib.Order.Heyting.Basic
-import Mathlib.Order.GaloisConnection.Defs
+module
+
+public import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Category.GaloisConnection
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Defs
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+public import Mathlib.Order.Heyting.Basic
+public import Mathlib.Order.GaloisConnection.Defs
 
 /-!
 # Indexed first-order and higher-order predicate doctrines
@@ -19,6 +22,8 @@ The higher-order extension has a generic predicate whose substitutions classify
 every predicate uniquely. Its characteristic maps are not assumed to classify
 arbitrary proof-valued dependent families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -158,29 +163,13 @@ def existsFunctor {X Y : B} (f : X ⟶ Y) : D.Fiber X ⥤ D.Fiber Y :=
 def forallFunctor {X Y : B} (f : X ⟶ Y) : D.Fiber X ⥤ D.Fiber Y :=
   (D.forall_mono f).functor
 
-/-- A Galois connection gives the categorical hom bijection, retaining both
-directions rather than only its unit or counit inequality. -/
-private def orderHomEquiv {A : Type*} {E : Type*} [Preorder A] [Preorder E]
-    {f : A → E} {g : E → A} (adj : GaloisConnection f g) (a : A) (e : E) :
-    (f a ⟶ e) ≃ (a ⟶ g e) where
-  toFun arrow := homOfLE ((adj a e).mp arrow.le)
-  invFun arrow := homOfLE ((adj a e).mpr arrow.le)
-  left_inv _ := Subsingleton.elim _ _
-  right_inv _ := Subsingleton.elim _ _
-
 def existsAdjunction {X Y : B} (f : X ⟶ Y) :
     D.existsFunctor f ⊣ D.toIndexedHeyting.reindexFunctor f :=
-  Adjunction.mkOfHomEquiv
-    { homEquiv := orderHomEquiv (D.exists_adj f)
-      homEquiv_naturality_left_symm := by intros; apply Subsingleton.elim
-      homEquiv_naturality_right := by intros; apply Subsingleton.elim }
+  (D.exists_adj f).adjunction
 
 def forallAdjunction {X Y : B} (f : X ⟶ Y) :
     D.toIndexedHeyting.reindexFunctor f ⊣ D.forallFunctor f :=
-  Adjunction.mkOfHomEquiv
-    { homEquiv := orderHomEquiv (D.forall_adj f)
-      homEquiv_naturality_left_symm := by intros; apply Subsingleton.elim
-      homEquiv_naturality_right := by intros; apply Subsingleton.elim }
+  (D.forall_adj f).adjunction
 
 variable [CartesianMonoidalCategory B]
 

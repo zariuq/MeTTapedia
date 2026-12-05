@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Image
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Data.List.Basic
 
 /-!
 # Ordered checked union of finite declarations
@@ -10,6 +12,8 @@ compatibility relation supplies the extensional admission contract; successful
 union retains the existing order and never invents an entry. The relation is
 explicit, allowing distinct module-origin contracts to share this operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -45,7 +45,7 @@ variable [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functi
 theorem prepend {A : Type*} (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     (agenda : NativeAgendaRecords.Layout cap) (positive : 0 < cap) (short : 24 * cap ≤ 2 ^ 31)
     (bank : shared.bank = (context shared agenda positive short).bank)
-    (facts : SymbolicExecution.Equations σ) (machine : P1WordExecution.State)
+    (facts : SymbolicExecution.Equations σ) (machine : WordExecution.State)
     (prototype : Cursor σ slot) (same : prototype.arena.size = size) (cell : prototype.rootCell = root)
     (tells : List (Encoded (context shared agenda positive short)))
     (fit : size + tells.length ≤ cap) (probe : prototype.arena.size + tells.length ≤ cap)

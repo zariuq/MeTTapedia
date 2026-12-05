@@ -62,7 +62,7 @@ theorem shift_for_reciprocal (divisor : Nat) (positive : 0 < divisor)
   have upperPred := log_upper (divisor - 1) (by omega)
   exact ⟨by omega, by omega⟩
 
-theorem shift_fits_p1 (divisor : Word) : (divisor.toNat - 1).log2 < 64 := by
+theorem shift_fits_tisa (divisor : Word) : (divisor.toNat - 1).log2 < 64 := by
   by_cases zero : divisor.toNat - 1 = 0
   · simp [zero, Nat.log2_zero]
   · apply (Nat.log2_lt zero).mpr

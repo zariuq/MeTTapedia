@@ -44,13 +44,13 @@ theorem sorted_bindings_original (prepared : Prepared) (ambient : Maude.Variable
 theorem root_is_original_equation (prepared : Prepared) (ambient : Maude.VariableContext)
     (base : BasePremiseEvaluator) {equation : Equation} {source target : Pattern} {bindings : Bindings}
     (member : equation ∈ prepared.language.equations.take prepared.source.equations.length)
-    (raw : readsRaw equation = true) (empty : equation.premises = [])
+    (raw : readsRaw equation = true) (plain : keepsPlace equation = true) (empty : equation.premises = [])
     (matched : bindings ∈ matchPattern (ScopedEquationExecution.orientedRule equation .forward).left source)
     (applied : applyBindings bindings (ScopedEquationExecution.orientedRule equation .forward).right = target)
     (sorted : SortedBindings (language prepared) (freeContext ambient) [] BinderScope.empty equation.typeContext bindings) :
     OpenSortedEquationInstance (freeContext ambient) base prepared.language source target := by
   refine ⟨0, OpenSortedEquationInstanceAt.forward (initialBindings := bindings) (finalBindings := bindings)
-    (List.mem_of_mem_take member) raw matched ?_ (sorted_bindings_original prepared ambient sorted) applied⟩
+    (List.mem_of_mem_take member) raw matched ?_ (sorted_bindings_original prepared ambient sorted) applied plain⟩
   rw [empty]
   exact PremisesAt.nil bindings
 

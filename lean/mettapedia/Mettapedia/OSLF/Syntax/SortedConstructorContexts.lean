@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.GroundPathRelativePushout
-import Mathlib.Data.Finset.Sum
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mettapedia.CategoryTheory.GroundPathRelativePushout
+public import Mathlib.Data.Finset.Sum
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Sorted closed constructors and linear frame contexts
@@ -11,6 +13,8 @@ by constructor filling. Closed terms remain constructor trees, including the
 distinguished cut when an interactive signature supplies one; they are not
 replaced by opaque class identifiers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

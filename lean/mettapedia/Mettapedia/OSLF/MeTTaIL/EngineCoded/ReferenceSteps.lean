@@ -1,6 +1,6 @@
 import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferencePremises
 import Mettapedia.OSLF.MeTTaIL.EngineCoded.Rewriting
-import Mettapedia.OSLF.MeTTaIL.EngineCoded.DeclaredInstantiation
+import Mettapedia.OSLF.MeTTaIL.EngineCoded.ReferenceMatching
 import Mettapedia.Computability.CodedRelations
 
 /-!
@@ -28,7 +28,6 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.PatternCode
 open CodeComputable
@@ -82,6 +81,11 @@ theorem ruleReductAt_computable :
     CodeComputable fun input : ℕ × Bindings => ruleReduct? (ruleAt language input.1) input.2 :=
   atRule_computable language (evaluate := fun rule bindings => ruleReduct? rule bindings) ruleReduct?_computable
 
+/-- **The reference match of the rule at a position is computable on codes.** -/
+theorem matchRuleAt_computable :
+    CodeComputable fun input : ℕ × Pattern => matchRule (ruleAt language input.1) input.2 :=
+  atRule_computable language (evaluate := matchRule) matchRule_computable
+
 /-! ## One layer as rounds of questions -/
 
 /-- A rule instance under way: the rule's position, the bindings from matching its left side, the
@@ -91,7 +95,7 @@ abbrev Item := ℕ × Bindings × Bindings × List Witness
 /-- The rule instances that match a term. -/
 def startOf (source : Pattern) : List Item :=
   (List.range language.rewrites.length).flatMap fun index =>
-    (matchPatternForRule language (ruleAt language index) source).map fun initial => (index, initial, initial, [])
+    (matchRule (ruleAt language index) source).map fun initial => (index, initial, initial, [])
 
 /-- What an instance asks in a round: what the premise of its rule there asks. -/
 def itemQuestions (round : ℕ) (item : Item) : List Pattern :=
@@ -157,13 +161,13 @@ theorem passItem_eq (recursive : Pattern → List (Witness × Pattern)) (round :
           (item.1, item.2.1, rest.2, item.2.2.2 ++ rest.1) := by
   unfold passItem countAt
   by_cases within : round < (ruleAt language item.1).premises.length
-  · rw [if_pos within, List.getElem?_eq_getElem within, Option.toList_some]
+  · rw [ite_eq_left within, List.getElem?_eq_getElem within, Option.toList_some]
     have same : premiseAt language item.1 round = (ruleAt language item.1).premises[round] := by
       unfold premiseAt
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem within, Option.getD_some]
     rw [same, premisesAtUsing_single, List.map_map]
     rfl
-  · rw [if_neg within, List.getElem?_eq_none (Nat.le_of_not_lt within), Option.toList_none]
+  · rw [ite_eq_right within, List.getElem?_eq_none (Nat.le_of_not_lt within), Option.toList_none]
     simp [premisesAtUsing]
 
 /-- **After `r` rounds, the instances are the derivations of the first `r` premises of each rule.** -/
@@ -215,9 +219,9 @@ theorem stepsAt_succ_eq (k : ℕ) (source : Pattern) :
 
 theorem startOf_computable : CodeComputable (startOf language) := by
   have image : CodeComputable₂ fun (source : Pattern) (index : ℕ) =>
-      (matchPatternForRule language (ruleAt language index) source).map fun initial =>
+      (matchRule (ruleAt language index) source).map fun initial =>
         ((index, initial, initial, []) : Item) :=
-    list_map ((matchAt_computable language).comp (pair snd fst))
+    list_map ((matchRuleAt_computable language).comp (pair snd fst))
       (pair (snd.comp fst) (pair snd (pair snd (const []))))
   exact (list_flatMap (list_range (const language.rewrites.length)) image).of_eq fun _ => rfl
 

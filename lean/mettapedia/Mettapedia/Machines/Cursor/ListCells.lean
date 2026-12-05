@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.Option.NAry
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.Option.NAry
 
 /-!
 # Open-cons list cells on the PeTTa lane
@@ -26,6 +29,8 @@ flat form reads as the value does and holds no tag, so structural matching
 against it decides unification of the readings (`flat_value_exact`).  Only a
 partial list, a chain ending in a variable, keeps its cells.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -605,8 +610,8 @@ theorem denote_flatCons (h t : Tm) :
   | expr ys =>
     rw [flatCons]
     by_cases hc : IsCell (expr ys) ∨ IsCell (expr (h :: ys))
-    · rw [if_pos hc]; rfl
-    · rw [if_neg hc]
+    · rw [ite_eq_left hc]; rfl
+    · rw [ite_eq_right hc]
       obtain ⟨hys, hhys⟩ := not_or.mp hc
       rw [denote_expr hhys, denoteList_cons, denote_expr hys]
 
@@ -618,8 +623,8 @@ theorem flatCons_isExpr (h t : Tm) : ∃ zs, flatCons h t = expr zs := by
   | expr ys =>
     rw [flatCons]
     by_cases hc : IsCell (expr ys) ∨ IsCell (expr (h :: ys))
-    · rw [if_pos hc]; exact ⟨_, rfl⟩
-    · rw [if_neg hc]; exact ⟨_, rfl⟩
+    · rw [ite_eq_left hc]; exact ⟨_, rfl⟩
+    · rw [ite_eq_right hc]; exact ⟨_, rfl⟩
 
 /-- Only the tag flattens to the tag. -/
 theorem eq_tag_of_flat {x : Tm} (h : x.flat = tag) : x = tag := by
@@ -702,7 +707,7 @@ theorem Closed.tagFree_flat {a : Tm} (ha : Closed a) : TagFree a.flat := by
       injection e with e
       injection e with e₀
       exact ihh.ne_tag e₀
-    rw [flatCons, if_neg (not_or.mpr ⟨hzs, hcons⟩)]
+    rw [flatCons, ite_eq_right (not_or.mpr ⟨hzs, hcons⟩)]
     cases iht with
     | expr _ hzs' =>
       refine .expr _ fun y hy => ?_

@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Action.Concrete
-import Mathlib.CategoryTheory.Monad.Adjunction
-import Mathlib.CategoryTheory.Types.Basic
-import Mettapedia.CategoryTheory.MonadResolutionObstruction
+module
+
+public import Mathlib.CategoryTheory.Action.Concrete
+public import Mathlib.CategoryTheory.Monad.Adjunction
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mettapedia.CategoryTheory.MonadResolutionObstruction
 
 /-!
 # Writer accounts as free monoid actions
@@ -15,6 +17,8 @@ different erasure.
 This comparison supplies reusable account algebra.  It does not identify
 resource-gated language transformations with writer enrichment.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Category
 

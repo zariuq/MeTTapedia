@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Std
 
 /-!
 Adapted from godelclaw/MeTTapedia commit
@@ -18,13 +21,19 @@ of a lost receipt. Correlated ownership, routing and snapshot checks remain
 separate preconditions, represented by `authorized` and `current`.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Machines.AdmissionFrontier
 
 inductive Kind where | observation | effect
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionFrontier.Kind
 
 inductive Status where | issued | uncertain | returned
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionFrontier.Status
 
 structure Attempt where
   ticket : Nat
@@ -32,7 +41,9 @@ structure Attempt where
   status : Status
   receipt : Bool := false
   observed : Bool := false
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionFrontier.Attempt
 
 def outstanding (a : Attempt) : Bool :=
   match a.status with
@@ -54,7 +65,9 @@ def prefixKind (commands : List Kind) (limit : Nat) : Kind :=
 
 inductive Denial where
   | unavailable | paused | pending | allowance | cooldown
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq, Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionFrontier.Denial
 
 structure Controls where
   available : Bool := true
@@ -63,7 +76,9 @@ structure Controls where
   allowance : Option Nat := none
   cooldown : Nat := 0
   now : Nat := 0
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionFrontier.Controls
 
 def thoughtDenial (c : Controls) : Option Denial :=
   if !c.available then some .unavailable
@@ -77,7 +92,9 @@ structure State where
   controls : Controls := {}
   next : Nat := 0
   rows : List Attempt := []
-  deriving DecidableEq, Repr, Inhabited
+  deriving DecidableEq, Inhabited
+
+derive_exposed_repr _root_.Mettapedia.Machines.AdmissionFrontier.State
 
 def capture (s : State) : Option State :=
   if thoughtDenial s.controls = none then

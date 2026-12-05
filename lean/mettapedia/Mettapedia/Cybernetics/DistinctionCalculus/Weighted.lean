@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
 
 /-!
 # Pair-weighted distinction and observation change
@@ -10,6 +12,8 @@ Mean distortion is a quantitative diagnostic, not an admission judgment: it
 implies pointwise preservation only on positive-mass pairs. Full support is
 stated when needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

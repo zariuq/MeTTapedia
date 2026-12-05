@@ -2,10 +2,10 @@ import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPortCode
 import Mettapedia.Machines.TIsa.Derivation.SymbolicSearch
 
 /-!
-# A prepared symbolic firing on p1
+# A prepared symbolic firing on t-ISA
 
 Preparing a rule chooses its opening and occurrence ports, not
-an answer to the equations. The p1 prefix reconstructs the selected
+an answer to the equations. The t-ISA prefix reconstructs the selected
 ports and their equations from the current occurrence store.
 -/
 
@@ -133,7 +133,7 @@ def emitPorts (a : Prepared (rules := rules) (before := before)) (next : Code σ
 variable [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
 
 theorem execute_prefix (a : Prepared (rules := rules) (before := before))
-    (machine : P1WordExecution.State) (fits : before.live.length < 2 ^ 64) (next : Code σ) :
+    (machine : WordExecution.State) (fits : before.live.length < 2 ^ 64) (next : Code σ) :
     ∃ st : Frame σ, st.store = storeOf before ∧ SameFuel (enter machine before) st ∧ st.levels (level a) = entered a ∧
       SymbolicExecution.execute before.state.knowledge (enter machine before) (emitPorts a next) =
         SymbolicExecution.execute before.state.knowledge st next := by

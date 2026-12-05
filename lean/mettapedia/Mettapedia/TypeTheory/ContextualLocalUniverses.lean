@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.GSLT.Core.ContextualTypeReindexing
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.GSLT.Core.ContextualTypeReindexing
 
 /-!
 # Local family presentations of contextual types
@@ -15,6 +17,8 @@ contexts are external family presentations; no internal universe type or
 universe decoding axiom is introduced. Strictly stable logical constructors
 require additional parameter-space constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

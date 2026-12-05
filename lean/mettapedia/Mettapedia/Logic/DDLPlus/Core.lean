@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Carmo-Jones Dyadic Deontic Logic (DDL+) — Core Types and Operators
@@ -27,6 +29,8 @@ the Isabelle/HOL formalization from `GewirthPGCProof/CJDDLplus.thy` and
 - `GewirthPGCProof/CJDDLplus.thy` (Isabelle source)
 - `GewirthPGCProof/ExtendedDDL.thy` (Isabelle source)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.DDLPlus.Core
 

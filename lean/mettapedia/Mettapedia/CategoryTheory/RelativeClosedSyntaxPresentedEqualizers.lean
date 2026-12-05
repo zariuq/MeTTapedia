@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxLimits
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxLimits
 
 /-!
 # Equalizers with independently supplied raw presentations
@@ -9,6 +11,8 @@ Their generated condition, lifts and complete uniqueness earn an actual
 limit. The resulting comparison isomorphism preserves the entire inclusion
 arrow; it does not equate the two raw object codes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

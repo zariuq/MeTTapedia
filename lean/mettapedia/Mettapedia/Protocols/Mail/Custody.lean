@@ -1,4 +1,7 @@
-import Mathlib.Logic.Function.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Custody under crashes: synced before acknowledged
@@ -33,6 +36,8 @@ order in which a file system writes unsynced data, NFS, and the 24-hour
 timer.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Mail.Custody
@@ -41,7 +46,8 @@ namespace Mettapedia.Protocols.Mail.Custody
 inductive Dir
   | tmp
   | new
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Mail.Custody.Dir
 
 /-- A directory entry. -/
 abbrev Key := Dir × String

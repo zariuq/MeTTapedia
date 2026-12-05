@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # State-threaded interpretation of adaptive read programs
@@ -9,6 +11,8 @@ The interpreter threads that service state through nested continuations and
 records the actual ordered replies. It does not re-evaluate a query or erase
 repeated read occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

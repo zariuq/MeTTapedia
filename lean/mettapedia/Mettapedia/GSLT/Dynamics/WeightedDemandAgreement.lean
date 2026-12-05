@@ -57,7 +57,7 @@ theorem sharedPair_apply [DecidableEq X] (A : Ans K X) (x y : X) :
   rw [sharedPair, Ans.map_eq_mapDomain]
   split_ifs with h
   · subst h
-    exact Finsupp.mapDomain_apply (fun a b h => (Prod.mk.inj h).1) A x
+    exact Finsupp.mapDomain_apply_of_injective (fun a b h => (Prod.mk.inj h).1) A x
   · apply Finsupp.mapDomain_of_notMem_range
     rintro ⟨z, hz⟩
     exact h ((Prod.mk.inj hz).1.symm.trans (Prod.mk.inj hz).2)
@@ -69,7 +69,7 @@ theorem resampledPair_apply [DecidableEq X] (A : Ans K X) (x y : X) :
     rw [Ans.map_eq_mapDomain]
     split_ifs with h
     · subst h
-      exact Finsupp.mapDomain_apply (Prod.mk_right_injective z) A y
+      exact Finsupp.mapDomain_apply_of_injective (Prod.mk_right_injective z) A y
     · apply Finsupp.mapDomain_of_notMem_range
       rintro ⟨w, hw⟩
       exact h (Prod.mk.inj hw).1

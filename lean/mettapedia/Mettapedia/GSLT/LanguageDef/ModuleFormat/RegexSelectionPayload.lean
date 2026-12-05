@@ -288,11 +288,17 @@ namespace Controls
 theorem canonical_positive : decode? "97" = some 97 := decode_encode 97
 theorem zero_positive : decode? "0" = some 0 := decode_encode 0
 theorem noncanonical_negative : decode? "097" = none := by
+  have digits : ∀ c ∈ "097".toList, c.isDigit := by
+    intro c member
+    change c ∈ ['0', '9', '7'] at member
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at member
+    rcases member with rfl | rfl | rfl <;> decide
   have parsed : "097".toNat? = some 97 := by
-    rw [String.toNat?_eq_some_ofDigitChars (String.isNat_of_isDigit (by decide) (by decide))]
+    rw [String.toNat?_eq_some_ofDigitChars (String.isNat_of_isDigit (by decide) digits)]
     rfl
   simp [decode?, parsed, encode]
   decide
+
 theorem negative_integer_is_not_a_natural : decode? "-1" = none := by
   have parsed : "-1".toNat? = none := by
     apply String.toNat?_eq_none

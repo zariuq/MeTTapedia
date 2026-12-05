@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.PredicateDoctrine
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrine
 
 /-!
 # Guarded predicates at a selected rewrite position
@@ -14,6 +16,8 @@ instance and its postcondition. It does not choose a data witness from an
 erased existential predicate. Supplied instances are read separately by
 the operational consumer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

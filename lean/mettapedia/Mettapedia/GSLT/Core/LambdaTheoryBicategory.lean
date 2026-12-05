@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.LambdaTheory
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mathlib.CategoryTheory.Bicategory.Strict.Basic
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheory
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.Bicategory.Strict.Basic
 
 /-!
 # The strict 2-category of supplied closed lambda theories
@@ -12,6 +14,8 @@ The associators and unitors satisfy every bicategory law and are the
 corresponding equality cells, yielding a genuine strict 2-category.
 Forgetting to Cat retains the complete functor and natural transformation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

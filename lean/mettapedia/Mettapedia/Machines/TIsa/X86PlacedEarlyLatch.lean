@@ -1,4 +1,4 @@
-import Mettapedia.Machines.TIsa.P1EarlyLoopContinuation
+import Mettapedia.Machines.TIsa.EarlyLoopContinuation
 import Mettapedia.Machines.TIsa.X86PlacedJcc
 import Mettapedia.Machines.TIsa.X86BranchGate
 import Mettapedia.Machines.TIsa.X86RegisterIncrement
@@ -20,10 +20,10 @@ namespace Mettapedia.Machines.TIsa.X86PlacedEarlyLatch
 open _root_.X86Registers X86RegisterRefinement X86Execution
 open X86PlacedInstruction (At)
 open X86PlacedScalar (Code registerCode handlers)
-open P1EarlyLoopContinuation (LoopRegisters)
+open EarlyLoopContinuation (LoopRegisters)
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-abbrev physical (register : P1Source.Reg) : Fin 16 :=
+abbrev physical (register : SourceSyntax.Reg) : Fin 16 :=
   placed (Registers.canonical .x86_64) (Registers.canonical_admitted .x86_64)
     (Registers.logicalSlot register)
 
@@ -64,10 +64,10 @@ instance (layout : Layout) (image : NativeImage.View) : Decidable (layout.Checke
 
 abbrev writes (layout : Layout) : Finset Register := X86RegisterIncrement.writes (physical layout.registers.index)
 
-private theorem outside_flags : ∀ register : P1Source.Reg,
+private theorem outside_flags : ∀ register : SourceSyntax.Reg,
     key (physical register) ∉ ({.rflags, .rip} : Finset Register) := by decide
 
-private theorem outside_index : ∀ register index : P1Source.Reg, register ≠ index →
+private theorem outside_index : ∀ register index : SourceSyntax.Reg, register ≠ index →
     key (physical register) ∉ X86RegisterIncrement.writes (physical index) := by decide
 
 private theorem test (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
@@ -234,12 +234,12 @@ theorem executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
       (Finset.union_subset coversFlags (Finset.union_subset (Finset.Subset.refl _) coversFlags))
     have indexNow := (readOnly.lookup _ (outside_flags layout.registers.index)).trans advanced
     refine ⟨after, ran, footprint, indexNow, ?_⟩
-    simpa only [P1EarlyLoopContinuation.index_successor index bound inside, Layout.target, if_true] using reached
+    simpa only [EarlyLoopContinuation.index_successor index bound inside, Layout.target, if_true] using reached
 
 theorem refines (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     (vector : VectorOpcodeHandlers) {image : NativeImage.View} {state : State} {base : BitVec 48}
     {layout : Layout} (point : At image state base layout.start) (checked : layout.Checked image)
-    (model : P1WordExecution.State) (live : Finset P1Source.Reg)
+    (model : WordExecution.State) (live : Finset SourceSyntax.Reg)
     (indexed : layout.registers.index ∈ live) (bounded : layout.registers.bound ∈ live)
     (guarded : layout.registers.condition ∈ live) (readback : Represents live model.registers state)
     (enabled : Bool) (condition : model.registers layout.registers.condition = booleanWord enabled)
@@ -250,7 +250,7 @@ theorem refines (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
       RegisterFrame (writes layout) state after ∧
       Nonempty (At image after base
         (layout.target (model.registers layout.registers.index) (model.registers layout.registers.bound) enabled)) ∧
-      Represents live (P1EarlyLoopContinuation.increments layout.registers model enabled).registers after := by
+      Represents live (EarlyLoopContinuation.increments layout.registers model enabled).registers after := by
   let : OtherOpcodeHandlers := handlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨after, ran, frame, index, reached⟩ :=
@@ -260,9 +260,9 @@ theorem refines (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
   intro register member
   by_cases same : register = layout.registers.index
   · subst register
-    cases enabled <;> simpa [P1EarlyLoopContinuation.increments, P1WordExecution.State.write] using index
+    cases enabled <;> simpa [EarlyLoopContinuation.increments, WordExecution.State.write] using index
   · have kept := frame.lookup _ (outside_index register layout.registers.index same)
-    cases enabled <;> simpa [P1EarlyLoopContinuation.increments, P1WordExecution.State.write, same] using
+    cases enabled <;> simpa [EarlyLoopContinuation.increments, WordExecution.State.write, same] using
       kept.trans (readback register member)
 
 end Mettapedia.Machines.TIsa.X86PlacedEarlyLatch

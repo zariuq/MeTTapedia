@@ -22,9 +22,9 @@ abbrev Program := X86BlockCompiler.Program Instruction
 noncomputable def spec : X86BlockCompiler.Spec Instruction World :=
   X86LibrarySum.combine X86ScalarLibrary.spec X86ShiftLibrary.spec
 
-def p1 : Instruction → P1Source.Instr
-  | .inl instruction => X86ScalarLibrary.p1 instruction
-  | .inr instruction => X86ShiftLibrary.p1 instruction
+def tisa : Instruction → SourceSyntax.Instr
+  | .inl instruction => X86ScalarLibrary.tisa instruction
+  | .inr instruction => X86ShiftLibrary.tisa instruction
 
 def destination : Instruction → Fin 12
   | .inl instruction => (X86ScalarLibrary.effect instruction).destination
@@ -52,14 +52,14 @@ theorem correct (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (X86ShiftLibrary.correct other extra vector) rfl rfl
 
 theorem source_wp_step (instruction : Instruction) (values : Fin 12 → Word) (result : Word)
-    (computed : P1Scalar.evaluate (p1 instruction) ((p1 instruction).reads.map values) = some result)
+    (computed : ScalarInstructions.evaluate (tisa instruction) ((tisa instruction).reads.map values) = some result)
     (post : Unit → World → Prop)
     (expected : post () (Cells.encode Finset.univ (Function.update values (destination instruction) result))) :
     (Prog.prim instruction).wp spec.action post (Cells.encode Finset.univ values) := by
   cases instruction with
   | inl instruction =>
     apply X86ScalarLibrary.source_wp_step instruction values result _ post expected
-    rw [X86ScalarLibrary.source_evaluate_p1]
+    rw [X86ScalarLibrary.source_evaluate_tisa]
     exact computed
   | inr instruction =>
     have same : X86ShiftLibrary.evaluate instruction values = result :=

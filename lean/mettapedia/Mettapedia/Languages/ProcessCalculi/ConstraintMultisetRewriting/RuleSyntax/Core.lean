@@ -14,7 +14,8 @@ constraint multiset rewriting whose admission is computed from syntax. Its choic
 
 Each choice is one option among others studied beside it: bags of matches in `JointFirings`,
 rules held by the state in `RuleOccurrences`, knowledge located at worlds in `Worlds`, guards asked
-before the tells in `TellDependentGuards`. Nothing here says which options are right.
+before the tells in `TellDependentGuards`. The metagraph rule language in `RuleSyntax.Metagraph.RuleDomains` reuses this firing on a declared
+domain of addresses. Its `roots_exact` proves that selecting whole occurrences retains this step.
 
 ## Syntax
 
@@ -24,13 +25,13 @@ before the tells in `TellDependentGuards`. Nothing here says which options are r
   dependent telescopes it adds helpers.
 * **A rule** (`Rule`) has its own frame of schematic unknowns and, at that frame, take patterns,
   read patterns, told equations, checks (equation guards, predicate queries and count aggregates:
-  the tree's `Check`), made rows, and collect patterns. The body is the tree's `RuleInstance` at the rule's own
+  the tree's `Check`), produced atoms, and collect patterns. The body is the tree's `RuleInstance` at the rule's own
   frame. A **program** is a set of rules.
 * **A state** (`State`) is a frame, its knowledge, the present occurrences, and their labels, terms at
   the frame.
 * **A firing** of a program at a frame (`Firing`) is a rule of the program, an extension of the frame,
   an **opening** of the rule's unknowns into the extended frame, a selection of occurrences (taken,
-  read, made), and for each collect pattern the set of rows it claims to see.
+  read, made), and for each collect pattern the set of occurrences it claims to see.
 
 ## What is derived
 
@@ -39,25 +40,25 @@ From these alone (`Firing.opened`, `Firing.information`, `Firing.Fresh`, `Firing
 
 * the **opened rule**: the rule's body along the opening;
 * the **information**: the knowledge carried along the extension, the equations of each opened take
-  and read pattern with the label of its selected row read at the extended frame, and the opened tells;
+  and read pattern with the label of its selected occurrence read at the extended frame, and the opened tells;
 * **freshness** of the opening: any instantiation of the state's frame and any instantiation of the
   rule's unknowns are realized together, on the terms the state mentions and the terms of the rule.
   At one frame, on first-order terms, an opening that renames the rule's unknown apart from the
   state's is fresh (`Examples.answer_fresh`) and one that captures the state's unknown is not
   (`Examples.capture_not_fresh`); at declaration frames the canonical opening is fresh at every state,
   by the coproduct property (`Contextual.canonical_fresh`);
-* the **shapes**: freshness, distinct takes and made identities, one row per pattern, one made row per
+* the **shapes**: freshness, distinct takes and made identities, one selected occurrence per pattern, one produced atom per
   made identity, one seen set per collect pattern;
 * the **guard predicate** at a solution: every opened check holds there, predicate queries and counts read
-  through the solution, and each collect pattern sees exactly its claimed rows;
+  through the solution, and each collect pattern sees exactly its claimed occurrences;
 * **admission**: the shapes, the enabling of the selection, solvability of the information, and the
   guard predicate at every solution of the information;
 * the **result**: the extended frame, the information as knowledge, the fired occurrences, and made
-  identities labelled by the opened made rows.
+  identities labelled by the opened produced atoms.
 
 `step X O E P` is then an `Interface.Step.Standard` whose admission is this derived predicate
 (`admits_iff`); it is supplied by no field. Takes and reads constrain (`take_solved`, `read_solved`),
-and the result carries the opened made rows (`result_label_made`, `result_label_other`).
+and the result carries the opened produced atoms (`result_label_made`, `result_label_other`).
 -/
 
 set_option autoImplicit false
@@ -87,7 +88,7 @@ def Extensions.identity (X : Frames Tm Hom) : Extensions.{uO, uH, uE} Hom where
   weaken {a} _ := X.id a
 
 /-- **A rule**: its own frame of schematic unknowns, and at that frame its take and read patterns,
-told equations, checks (guards, predicate queries and count aggregates), made rows (the tree's
+told equations, checks (guards, predicate queries and count aggregates), produced atoms (the tree's
 `RuleInstance`),
 and its collect patterns. -/
 structure Rule (Tm : Obj → Type uT) where
@@ -106,7 +107,7 @@ structure State (Tm : Obj → Type uT) (O : Type uOcc) where
   label : O → Tm frame
 
 /-- **A firing of a program at a frame**: a rule of the program, an extension of the frame, an opening
-of the rule's unknowns into the extended frame, a selection of occurrences, and the set of rows each
+of the rule's unknowns into the extended frame, a selection of occurrences, and the set of occurrences each
 collect pattern claims to see. -/
 structure Firing (O : Type uOcc) (E : Extensions.{uO, uH, uE} Hom) (P : Program Tm) (a : Obj) where
   rule : Rule Tm
@@ -127,7 +128,7 @@ def Rule.terms (r : Rule Tm) : List (Tm r.locals) :=
   r.body.take ++ r.body.read ++ r.body.tell.map Prod.fst ++ r.body.tell.map Prod.snd ++
     r.body.checks.flatMap checkTerms ++ r.body.produce ++ r.collect
 
-/-- The terms a state mentions: its knowledge and the labels of its present rows. -/
+/-- The terms a state mentions: its knowledge and the labels of its present occurrences. -/
 def State.Mentions {O : Type uOcc} (s : State Tm O) (t : Tm s.frame) : Prop :=
   t ∈ s.knowledge.map Prod.fst ∨ t ∈ s.knowledge.map Prod.snd ∨ ∃ o ∈ s.present, s.label o = t
 
@@ -137,7 +138,7 @@ section Checks
 
 variable (X : Frames Tm Hom) {O : Type uOcc}
 
-/-- The present rows a solution equates with a pattern. -/
+/-- The present occurrences whose labels a solution equates with a pattern. -/
 noncomputable def matchesAt {a b : Obj} (σ : Hom a b) (row : O → Tm a) (present : Finset O)
     (pattern : Tm a) : Finset O := by
   classical
@@ -151,7 +152,7 @@ theorem mem_matchesAt {a b : Obj} (σ : Hom a b) (row : O → Tm a) (present : F
   convert Finset.mem_filter
 
 /-- **A check at a solution**: an equation guard holds, the predicate query's quantifier holds of the
-present rows matching its pattern, or exactly the counted number of present rows match. Rows are read
+present occurrences matching its pattern, or exactly the counted number of present occurrences match. Occurrence labels are read
 through the solution. -/
 def checkHolds {a b : Obj} (σ : Hom a b) (row : O → Tm a) (present : Finset O) : Check (Tm a) → Prop
   | .equal left right => X.E (X.act σ left) (X.act σ right)
@@ -179,7 +180,7 @@ end Checks
 
 /-! ## What a firing determines -/
 
-/-- Relabel the made identities by the made rows, in order; every other identity keeps its label. -/
+/-- Relabel the made identities by the produced atoms, in order; every other identity keeps its label. -/
 def relabel {O : Type uOcc} [DecidableEq O] {a : Obj} (old : O → Tm a) :
     List O → List (Tm a) → O → Tm a
   | o' :: rest, t :: ts, o => if o = o' then t else relabel old rest ts o
@@ -203,10 +204,10 @@ end Opening
 variable (X : Frames Tm Hom) {O : Type uOcc} {E : Extensions.{uO, uH, uE} Hom} {P : Program Tm}
   (s : State Tm O) (f : Firing O E P s.frame)
 
-/-- A row of the state, read at the extended frame. -/
+/-- The atom at a selected occurrence, read at the extended frame. -/
 def row (o : O) : Tm (E.target f.ext) := X.act (E.weaken f.ext) (s.label o)
 
-/-- The equations of patterns with the rows selected for them. -/
+/-- The equations of patterns with the labels of the selected occurrences. -/
 def matching (patterns : List (Tm (E.target f.ext))) (selected : List O) :
     EquationStore (Tm (E.target f.ext)) :=
   patterns.zipWith (fun pattern o => (pattern, f.row X s o)) selected
@@ -225,8 +226,8 @@ def Fresh : Prop :=
     (∀ t, s.Mentions t → X.E (X.act u (X.act (E.weaken f.ext) t)) (X.act g t)) ∧
       ∀ t ∈ f.rule.terms, X.E (X.act u (X.act f.opening t)) (X.act h t)
 
-/-- **The shapes**: a fresh opening, distinct takes and made identities, one row per pattern, one made
-row per made identity, one seen set per collect pattern. -/
+/-- **The shapes**: a fresh opening, distinct takes and made identities, one selected occurrence per pattern, one produced
+atom per made identity, one seen set per collect pattern. -/
 def Shapes : Prop :=
   f.Fresh X s ∧ f.selection.taken.Nodup ∧ f.selection.made.Nodup ∧
     f.rule.body.take.length = f.selection.taken.length ∧
@@ -235,7 +236,7 @@ def Shapes : Prop :=
     f.rule.collect.length = f.seen.length
 
 /-- **The guard predicate at a solution**: every opened check holds, and each collect pattern sees
-exactly its claimed rows. -/
+exactly its claimed occurrences. -/
 def Holds {b : Obj} (σ : Hom (E.target f.ext) b) : Prop :=
   (∀ c ∈ (f.opened X).checks, checkHolds X σ (f.row X s) s.present c) ∧
     ∀ q ∈ (f.collectOpened X).zip f.seen, matchesAt X σ (f.row X s) s.present q.1 = q.2
@@ -249,7 +250,7 @@ def Admits : Prop :=
     X.Solvable (f.information X s) ∧ X.Entails (f.information X s) (fun _ σ => f.Holds X s σ)
 
 /-- **The result**: the extended frame, the information as knowledge, the fired occurrences, and the
-made identities labelled by the opened made rows. -/
+made identities labelled by the opened produced atoms. -/
 def result : State Tm O :=
   ⟨E.target f.ext, f.information X s, fire s.present (f.selection.commit (T := Unit)),
     relabel (f.row X s) f.selection.made (f.opened X).produce⟩
@@ -315,7 +316,7 @@ theorem admits_iff {s : State Tm O} (f : Firing O E P s.frame) :
 theorem result_eq {s : State Tm O} (f : Firing O E P s.frame) (admitted : (step X O E P).Admits f) :
     (step X O E P).result f admitted = f.result X s := rfl
 
-/-! ## Takes and reads constrain; results carry the made rows -/
+/-! ## Takes and reads constrain; results carry the produced atoms -/
 
 namespace Firing
 
@@ -386,7 +387,7 @@ theorem relabel_zip {a : Obj} (old : O → Tm a) :
         simp only [relabel, ite_eq_right notHead]
         exact relabel_zip old rest ts (List.nodup_cons.mp nodup).2 (Nat.succ.inj lengths) x later
 
-/-- **A made identity carries its opened made row.** -/
+/-- **A made identity carries its opened produced atom.** -/
 theorem result_label_made (shapes : f.Shapes X s) {o : O} {t : Tm (E.target f.ext)}
     (inside : (o, t) ∈ f.selection.made.zip (f.opened X).produce) :
     (f.result X s).label o = t := by

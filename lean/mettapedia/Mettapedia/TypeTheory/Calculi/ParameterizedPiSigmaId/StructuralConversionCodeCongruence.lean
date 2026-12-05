@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
 
 /-!
 # Computed congruence of finite conversion certificates
@@ -9,6 +11,8 @@ conversion of substitution images then computes conversion of the substituted
 term, including beneath binders. These are operations on existing certificates,
 not conversion search or a new equality rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

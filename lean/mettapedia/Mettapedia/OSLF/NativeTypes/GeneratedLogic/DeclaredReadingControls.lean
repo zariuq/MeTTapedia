@@ -128,6 +128,7 @@ theorem memberSteps_modulo : ModuloSetLanguage RelationEnv.empty memberSteps hfR
         exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_empty
   byCapture := SetReadings.memberSteps_language.byCapture
+  leftByCapture := SetReadings.memberSteps_language.leftByCapture
 
 abbrev memberForms : CanonicalForms RelationEnv.empty memberSteps 2 := moduloForms memberSteps_modulo 2
 

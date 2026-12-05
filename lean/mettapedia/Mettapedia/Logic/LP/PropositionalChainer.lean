@@ -1,6 +1,9 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Card
+import Mettapedia.Logic.StableIteration
 
 /-!
 # Propositional Horn Chainer (Didactic PoC)
@@ -14,6 +17,8 @@ This file provides a minimal forward-chaining ATP core for propositional Horn ru
 The setup is intentionally small and didactic:
 finite proposition universe `α`, finite rule set, finite fact base.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 
@@ -125,62 +130,38 @@ lemma index_le_card_of_strict
         hstrict n (Nat.lt_succ_self n)
       exact Nat.succ_le_of_lt (lt_of_le_of_lt ih' hlt)
 
+omit [Fintype α] in
+lemma iterate_eq_function_iterate (P : PropProgram α) (facts : Finset α) (n : ℕ) :
+    iterate P facts n = (step P)^[n] facts := by
+  induction n with
+  | zero => rfl
+  | succ k ih => rw [Function.iterate_succ_apply', ← ih]; rfl
+
 lemma exists_fixedpoint_le_card (P : PropProgram α) (facts : Finset α) :
     ∃ k ≤ Fintype.card α, iterate P facts k = iterate P facts (k + 1) := by
-  by_contra hnone
-  have hneq : ∀ k ≤ Fintype.card α, iterate P facts k ≠ iterate P facts (k + 1) := by
-    intro k hk heq
-    exact hnone ⟨k, hk, heq⟩
-  have hstrict :
-      ∀ k < Fintype.card α + 1,
-        (iterate P facts k).card < (iterate P facts (k + 1)).card := by
-    intro k hk
-    have hk' : k ≤ Fintype.card α := Nat.le_of_lt_succ hk
-    exact iterate_card_lt_of_ne P facts k (hneq k hk')
-  have hlow :
-      Fintype.card α + 1 ≤ (iterate P facts (Fintype.card α + 1)).card :=
-    index_le_card_of_strict P facts (Fintype.card α + 1) hstrict
-  have hup :
-      (iterate P facts (Fintype.card α + 1)).card ≤ Fintype.card α :=
-    Finset.card_le_univ (s := iterate P facts (Fintype.card α + 1))
-  exact (Nat.not_succ_le_self (Fintype.card α)) (Nat.le_trans hlow hup)
+  have fixed := Mettapedia.Logic.StableIteration.finset_fixed
+    (Mettapedia.Logic.StableIteration.ascends_of_inflationary (step_inflationary P) facts)
+    Finset.univ (fun _ => Finset.subset_univ _)
+  rw [Finset.card_univ] at fixed
+  exact ⟨_, le_rfl, by simpa only [iterate_eq_function_iterate, Function.iterate_succ_apply'] using fixed.symm⟩
 
 omit [Fintype α] in
 lemma fixedpoint_shift (P : PropProgram α) (facts : Finset α) {k : Nat}
     (hk : iterate P facts k = iterate P facts (k + 1)) :
-    ∀ t, iterate P facts (k + t) = iterate P facts (k + t + 1)
-  | 0 => by simpa using hk
-  | t + 1 =>
-      have ih : iterate P facts (k + t) = iterate P facts (k + t + 1) :=
-        fixedpoint_shift (P := P) (facts := facts) hk t
-      have hfix : step P (iterate P facts (k + t + 1)) = iterate P facts (k + t + 1) := by
-        calc
-          step P (iterate P facts (k + t + 1))
-              = step P (iterate P facts (k + t)) := by rw [← ih]
-          _ = iterate P facts (k + t + 1) := by rfl
-      calc
-        iterate P facts (k + (t + 1))
-            = iterate P facts (k + t + 1) := by simp [Nat.add_assoc]
-        _ = step P (iterate P facts (k + t + 1)) := by rw [hfix]
-        _ = iterate P facts (k + t + 2) := by rfl
-        _ = iterate P facts (k + (t + 1) + 1) := by simp [Nat.add_assoc]
+    ∀ t, iterate P facts (k + t) = iterate P facts (k + t + 1) := by
+  intro t
+  have stable := Mettapedia.Logic.StableIteration.stages_constant_of_fixed
+    (f := step P) (iterate P facts) (fun _ => rfl) hk.symm
+  exact (stable _ (Nat.le_add_right k t)).trans
+    (stable _ ((Nat.le_add_right k t).trans (Nat.le_succ _))).symm
 
 lemma saturate_fixed (P : PropProgram α) (facts : Finset α) :
     step P (saturate P facts) = saturate P facts := by
-  rcases exists_fixedpoint_le_card P facts with ⟨k, hkle, hk⟩
-  let N : Nat := Fintype.card α
-  have hshift :
-      iterate P facts (N + 1) = iterate P facts (N + 2) := by
-    have h := fixedpoint_shift P facts hk (N + 1 - k)
-    have hkN1 : k ≤ N + 1 := Nat.le_trans hkle (Nat.le_succ _)
-    have hk1 : k + (N + 1 - k) = N + 1 := Nat.add_sub_of_le hkN1
-    have hk2 : k + (N + 1 - k) + 1 = N + 2 := by
-      simp [hk1, Nat.add_assoc]
-    simpa [hk1, hk2] using h
-  unfold saturate maxSteps
-  -- `iterate ... (N+2) = step ... (iterate ... (N+1))`
-  change iterate P facts ((Fintype.card α + 1) + 1) = iterate P facts (Fintype.card α + 1)
-  simpa [N, Nat.add_assoc] using hshift.symm
+  obtain ⟨k, before, fixed⟩ := exists_fixedpoint_le_card P facts
+  have leFuel : k ≤ maxSteps (α := α) := before.trans (Nat.le_succ _)
+  have shifted := fixedpoint_shift P facts fixed (maxSteps (α := α) - k)
+  rw [Nat.add_sub_of_le leFuel] at shifted
+  exact shifted.symm
 
 lemma saturate_contains_facts (P : PropProgram α) (facts : Finset α) :
     facts ⊆ saturate P facts := by

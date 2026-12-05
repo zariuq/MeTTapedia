@@ -1,4 +1,6 @@
-import Mettapedia.Coalgebra.CoherentPrefixTower
+module
+
+public import Mettapedia.Coalgebra.CoherentPrefixTower
 
 /-!
 # Streams as coherent finite observations
@@ -7,6 +9,8 @@ Streams instantiate the general finite-view interface. Their prefix towers
 are already the canonical coherent towers, so the compatibility equivalence
 is the identity. Each fixed Boolean prefix remains lossy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

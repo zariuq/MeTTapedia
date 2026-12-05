@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalPredicateFunctionObject
-import Mettapedia.CategoryTheory.PredicateDoctrine
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateFunctionObject
+public import Mettapedia.CategoryTheory.PredicateDoctrine
 
 /-!
 # The finite predicate object of an earned higher-order doctrine
@@ -9,6 +11,8 @@ diagrams follow from classification and the fibre operations. Complete
 generalized predicate maps and functions are identified with the original
 doctrine fibres, retaining their substitution and order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

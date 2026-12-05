@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.Recurrent
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.Recurrent
 
 /-!
 # Carrier execution semantics
@@ -8,6 +10,8 @@ fast-state behavior.  They are independent of the rule used to train slow
 parameters.  This module gives the first exact boundaries between fixed states
 and nontrivial observation itineraries.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

@@ -6,6 +6,9 @@ program or evaluator.  A source record identifies the exact OEIS snapshot entry
 from which a formalization was prepared; it does not by itself assert that the
 formalization faithfully translates the human entry.
 -/
+module
+
+@[expose] public section
 
 namespace Mettapedia.Sequences.OEIS
 

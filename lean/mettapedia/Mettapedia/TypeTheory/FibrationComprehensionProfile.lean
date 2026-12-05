@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.FibrationTwoCategory
-import Mathlib.CategoryTheory.FiberedCategory.HasFibers
-import Mathlib.CategoryTheory.Comma.Arrow
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mettapedia.CategoryTheory.FibrationTwoCategory
+public import Mathlib.CategoryTheory.FiberedCategory.HasFibers
+public import Mathlib.CategoryTheory.Comma.Arrow
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Full closed comprehension profiles on actual fibrations
@@ -13,6 +15,8 @@ Dependent sums and products are genuine adjoints to those substitutions.
 Strong sums concern the domain map of the canonical total arrow formed
 from the sum unit followed by the Cartesian lift.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

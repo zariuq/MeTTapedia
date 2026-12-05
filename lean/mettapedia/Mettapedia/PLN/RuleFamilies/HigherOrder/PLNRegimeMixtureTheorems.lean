@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.NNReal.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.NNReal.Basic
 
 /-!
 # Finite Regime-Mixture Theorems
@@ -22,6 +24,8 @@ The goal is to prove the first clean theoremic layer for:
 - mixture optimality under squared loss,
 - reveal/value-of-information criteria.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
 

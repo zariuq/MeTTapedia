@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafFunctions
-import Mathlib.CategoryTheory.Elements
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFunctions
+public import Mathlib.CategoryTheory.Elements
 
 /-!
 # Predicate families over a category of elements
@@ -11,6 +13,8 @@ with the world; they need not extend to global natural sections.
 The equivalence retains the value and the actual restriction arrow. Taking
 the subtype of a predicate retains its support, not distinct proof histories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

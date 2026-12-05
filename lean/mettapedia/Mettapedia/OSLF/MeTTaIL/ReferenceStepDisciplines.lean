@@ -11,22 +11,18 @@ import Mettapedia.GSLT.LanguageDef.BagNormalFormTyping
 An authored equation declares, in its type context, the sort each schema variable ranges over. The reference
 relation's equations (`ReferenceStep.AuthoredEquation`) match a side of the equation with the ordinary pattern matcher
 and do not read that context, so a variable declared to be a name may be bound to a process. That is the **syntax
-theory** of the equations. The disciplines below read the context, each in its own way, and live beside it:
+theory** of the equations. A value may use the binders the matched side captured it under, and an orientation that uses
+it outside one of them is not read (`readsOriented`): the η-law `Lam (λx. App F x) = F` relates `F` to its expansion,
+where `x` does not occur in `F`. The disciplines below read the context, each in its own way, and live beside it:
 
 - `raw`: every binding is admitted; the syntax theory (`disciplinedEquation_raw_iff`);
 - `sorted`: each declared variable is bound to a pattern of its declared type in some context, as the derived
   collection laws already require of their elements. A variable occurring under a binder of the term may still be
   bound to that binder's variable;
-- `fresh`: sorted, and **scoped values** (`ScopedValues`): a variable that the instantiated side uses outside a binder
-  the matched side captured it under is bound to a closed pattern. The scoped instantiation lifts a value used deeper
-  than it was captured but does not lower one used shallower, so without this a bound variable of the value would
-  change binder: `λy. Lam (λx. App x x)` would be an η-instance of `λy. y`. With it, the η-law `Lam (λx. App F x) = F`
-  reads its side condition, `x` not free in `F`;
-- `closed`: each declared variable is bound to a closed object term of its declared type, with scoped values.
+- `closed`: each declared variable is bound to a closed object term of its declared type.
 
-A closed binding is fresh, a fresh binding is sorted, and a sorted binding is admitted raw (`BindingsAdmitted.mono`,
-`ScopeAdmitted.mono`), so the disciplined equivalences are contained in one another (`DisciplinedEquivalent.mono`,
-`DisciplinedEquivalent.toEquivalent`). In an
+A closed binding is sorted, and a sorted binding is admitted raw (`BindingsAdmitted.mono`), so the disciplined
+equivalences are contained in one another (`DisciplinedEquivalent.mono`, `DisciplinedEquivalent.toEquivalent`). In an
 equation-free language every discipline is equality (`disciplinedEquivalent_iff_eq_of_isEquationFree`). The closed
 discipline is the one the generated equation theory already states (`EquationSemantics.SortedBindings`,
 `bindingsAdmitted_closed_iff`). The disciplines differ only on authored equations: a language whose equations are all
@@ -41,13 +37,14 @@ Frames that keep types carry the judgment (`TypedEquivalent.fill`), in particula
 
 **The sorted equation theory** (`EquationSemantics.SortedEquationEquiv`) reads each orientation of an equation the
 ordinary matcher reads as a rule, lifting a value captured outside a binder to its use under it, and an equation with
-binders declaring its binding dependencies under its declaration, matched by the ordinary matcher. Its instances are
+binders declaring its binding dependencies under its declaration, matched through the declaration
+(`ReferenceStep.matchRule`), so that repeated metavariables are compared by the value they read. Its instances are
 reference instances (`authoredEquation_of_sortedEquationInstance`) on an aligned language whose orientations read by
 the ordinary matcher are aligned rules (`OrientationsAligned`) and whose declared orientations have admitted
-declarations and linear matched sides (`DeclaredEquationsRead`): a declared instance is then a firing of the scoped
-executor, whose matcher reads at each binding occurrence the contextual value of the ordinary match, at an ambient
-context holding the place and the support of the bindings (`scopedFiring_of_declaredTyping`). Its theory of closed
-terms is contained in the reference equivalence (`equivalent_of_sortedEquationEquiv`), declared equations included.
+declarations (`DeclaredEquationsRead`): a declared instance is then a firing of the scoped executor, whose matcher
+captures at each occurrence the contextual value of the reference match's binding, at an ambient context holding the
+place and the support of the bindings (`scopedFiring_of_declaredTyping`). Its theory of closed terms is contained in
+the reference equivalence (`equivalent_of_sortedEquationEquiv`), declared equations included.
 -/
 
 set_option autoImplicit false
@@ -93,81 +90,8 @@ namespace Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-mutual
-/-- **The occurrences of a pattern are of its metavariables, in their order.** -/
-theorem spineOccurrences_map_name (capture : String → Nat) (site : RulePatternSite) :
-    ∀ (path : List Nat) (depth : Nat) (pattern : Pattern),
-      (spineOccurrences capture site path depth pattern).map (·.occurrence.name) = pattern.freeFvarNames
-  | _, _, .bvar _ => by simp [spineOccurrences, Pattern.freeFvarNames]
-  | _, _, .fvar _ => by simp [spineOccurrences, Pattern.freeFvarNames]
-  | path, depth, .apply _ arguments => by
-      simp only [spineOccurrences, Pattern.freeFvarNames]
-      exact spineOccurrencesList_map_name capture site path depth 0 arguments
-  | path, depth, .lambda _ body => by
-      simp only [spineOccurrences, Pattern.freeFvarNames]
-      exact spineOccurrences_map_name capture site _ _ body
-  | path, depth, .multiLambda _ _ body => by
-      simp only [spineOccurrences, Pattern.freeFvarNames]
-      exact spineOccurrences_map_name capture site _ _ body
-  | path, depth, .subst body replacement => by
-      simp only [spineOccurrences, Pattern.freeFvarNames, List.map_append,
-        spineOccurrences_map_name capture site _ _ body, spineOccurrences_map_name capture site _ _ replacement]
-  | path, depth, .collection _ elements rest => by
-      simp only [spineOccurrences, Pattern.freeFvarNames, List.map_append,
-        spineOccurrencesList_map_name capture site path depth 0 elements]
-      cases rest <;> simp
-
-/-- The ordered companion. -/
-theorem spineOccurrencesList_map_name (capture : String → Nat) (site : RulePatternSite) :
-    ∀ (path : List Nat) (depth start : Nat) (patterns : List Pattern),
-      (spineOccurrencesList capture site path depth start patterns).map (·.occurrence.name) =
-        Pattern.freeFvarNamesList patterns
-  | _, _, _, [] => by simp [spineOccurrencesList, Pattern.freeFvarNamesList]
-  | path, depth, start, pattern :: patterns => by
-      simp only [spineOccurrencesList, Pattern.freeFvarNamesList, List.map_append,
-        spineOccurrences_map_name capture site _ _ pattern,
-        spineOccurrencesList_map_name capture site path depth (start + 1) patterns]
-end
-
 end Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec
 
-namespace Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
-
-open Mettapedia.OSLF.MeTTaIL.Syntax
-open Mettapedia.OSLF.MeTTaIL.Match (captureDepth)
-open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (SpineOccurrence spineOccurrences spineOccurrences_map_name)
-open Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement (firstOccurrence?_of_mem)
-
-/-- **In a linear pattern every occurrence is its metavariable's first**, captured under its own binders. -/
-theorem firstOccurrence?_of_linear {capture : String → Nat} {site : RulePatternSite} {depth : Nat}
-    {pattern : Pattern} (linear : pattern.freeFvarNames.Nodup) {entry : SpineOccurrence}
-    (inside : entry ∈ spineOccurrences capture site [] depth pattern) :
-    firstOccurrence? entry.occurrence.name pattern = some entry.occurrence.path ∧
-      captureDepth entry.occurrence.name depth pattern = some entry.depth := by
-  obtain ⟨path, found⟩ := firstOccurrence?_of_mem entry.occurrence.name pattern
-    (mem_freeFvarNames_of_mem_spineOccurrences capture site [] depth pattern entry inside)
-  obtain ⟨first, firstInside, named, address, captured⟩ :=
-    firstOccurrence?_entry capture site entry.occurrence.name [] depth pattern found
-  have same : first = entry := List.inj_on_of_nodup_map
-    (by rw [spineOccurrences_map_name]; exact linear) firstInside inside named
-  subst same
-  rw [List.nil_append] at address
-  exact ⟨address ▸ found, captured⟩
-
-/-- **At a binding occurrence the scoped matcher captures the contextual value**, in every ambient context that
-contains the value's reach past its capture binders. -/
-theorem occurrenceCapture_eq_contextualValue? {rule : RewriteRule} {spec : RuleBindingSpec} {sites : Pattern}
-    {ambient : Nat} {entry : SpineOccurrence} {value : Pattern}
-    (first : firstOccurrence? entry.occurrence.name rule.left = some entry.occurrence.path)
-    (captured : captureDepth entry.occurrence.name 0 sites = some entry.depth)
-    (fits : value.looseBVarRange - entry.depth ≤ ambient) :
-    occurrenceCapture rule spec ambient .left entry value =
-      contextualValue? rule spec sites ambient entry.occurrence.name value := by
-  rw [contextualValue?_eq_recoverValue? (by rw [captured, Option.getD_some]; exact fits)]
-  simp only [occurrenceCapture, captured, Option.getD_some, bindingArguments?, first]
-  rfl
-
-end Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
 
 namespace Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping
 
@@ -296,23 +220,20 @@ inductive EquationDiscipline where
   | raw
   /-- Each declared variable is bound to a pattern of its declared type in some context. -/
   | sorted
-  /-- Sorted, with scoped values: no bound variable of a value changes binder. -/
-  | fresh
-  /-- Each declared variable is bound to a closed object of its declared type, with scoped values. -/
+  /-- Each declared variable is bound to a closed object of its declared type. -/
   | closed
   deriving DecidableEq, Repr
 
-/-- The inclusion order of the disciplines: closed, then fresh, then sorted, then raw. -/
+/-- The inclusion order of the disciplines: closed, then sorted, then raw. -/
 def EquationDiscipline.rank : EquationDiscipline → ℕ
   | .closed => 0
-  | .fresh => 1
-  | .sorted => 2
-  | .raw => 3
+  | .sorted => 1
+  | .raw => 2
 
 /-- **The bindings a discipline admits** for an equation's type context. -/
 def BindingsAdmitted (language : LanguageDef) : EquationDiscipline → List (String × TypeExpr) → Bindings → Prop
   | .raw, _, _ => True
-  | .sorted, typeContext, bindings | .fresh, typeContext, bindings => ∀ name type, (name, type) ∈ typeContext →
+  | .sorted, typeContext, bindings => ∀ name type, (name, type) ∈ typeContext →
       ∃ free bound, HasType language free bound (applyBindings bindings (.fvar name)) type
   | .closed, typeContext, bindings =>
       Mettapedia.GSLT.LanguageDef.EquationSemantics.SortedBindings language FreeTypeContext.empty []
@@ -326,84 +247,30 @@ theorem BindingsAdmitted.mono {language : LanguageDef} :
   | _, .raw, _, _, _, _ => trivial
   | .raw, .sorted, order, _, _, _ => absurd order (by decide)
   | .sorted, .sorted, _, _, _, admitted => admitted
-  | .fresh, .sorted, _, _, _, admitted => admitted
   | .closed, .sorted, _, _, _, admitted => fun name type member =>
-    ⟨FreeTypeContext.empty, [], (admitted name type member).1⟩
-  | .raw, .fresh, order, _, _, _ => absurd order (by decide)
-  | .sorted, .fresh, order, _, _, _ => absurd order (by decide)
-  | .fresh, .fresh, _, _, _, admitted => admitted
-  | .closed, .fresh, _, _, _, admitted => fun name type member =>
     ⟨FreeTypeContext.empty, [], (admitted name type member).1⟩
   | .raw, .closed, order, _, _, _ => absurd order (by decide)
   | .sorted, .closed, order, _, _, _ => absurd order (by decide)
-  | .fresh, .closed, order, _, _, _ => absurd order (by decide)
   | .closed, .closed, _, _, _, admitted => admitted
-
-/-! ## Scoped values -/
-
-mutual
-/-- The depths, under the binders of a pattern, at which it uses a metavariable. -/
-def useDepths (name : String) : ℕ → Pattern → List ℕ
-  | depth, .fvar other => if other == name then [depth] else []
-  | _, .bvar _ => []
-  | depth, .apply _ arguments => useDepthsList name depth arguments
-  | depth, .lambda _ body => useDepths name (depth + 1) body
-  | depth, .multiLambda arity _ body => useDepths name (depth + arity) body
-  | depth, .subst body replacement => useDepths name (depth + 1) body ++ useDepths name depth replacement
-  | depth, .collection _ elements rest =>
-    useDepthsList name depth elements ++ (if rest == some name then [depth] else [])
-
-/-- The depths at which a list of patterns uses a metavariable. -/
-def useDepthsList (name : String) : ℕ → List Pattern → List ℕ
-  | _, [] => []
-  | depth, pattern :: patterns => useDepths name depth pattern ++ useDepthsList name depth patterns
-end
-
-/-- **Scoped values**: a metavariable that the instantiated side uses at fewer binders than the matched side captured
-it under is bound to a closed pattern, so that the scoped instantiation, which lifts values used deeper but does not
-lower values used shallower, changes the binder of no bound variable. -/
-def ScopedValues (matched instantiated : Pattern) (bindings : Bindings) : Prop :=
-  ∀ name captured, captureDepth name 0 matched = some captured → (∃ used ∈ useDepths name 0 instantiated, used < captured) →
-    (applyBindings bindings (.fvar name)).isWellScopedAt 0 = true
-
-/-- **What a discipline asks of the scope of an instance**: scoped values for the fresh and closed disciplines. -/
-def EquationDiscipline.ScopeAdmitted : EquationDiscipline → Pattern → Pattern → Bindings → Prop
-  | .raw, _, _, _ | .sorted, _, _, _ => True
-  | .fresh, matched, instantiated, bindings | .closed, matched, instantiated, bindings =>
-    ScopedValues matched instantiated bindings
-
-/-- **A stricter discipline asks more of the scope.** -/
-theorem EquationDiscipline.ScopeAdmitted.mono :
-    ∀ {strict loose : EquationDiscipline}, strict.rank ≤ loose.rank →
-      ∀ {matched instantiated : Pattern} {bindings : Bindings},
-        strict.ScopeAdmitted matched instantiated bindings → loose.ScopeAdmitted matched instantiated bindings
-  | _, .raw, _, _, _, _, _ | _, .sorted, _, _, _, _, _ => trivial
-  | .raw, .fresh, order, _, _, _, _ | .sorted, .fresh, order, _, _, _, _
-  | .raw, .closed, order, _, _, _, _ | .sorted, .closed, order, _, _, _, _
-  | .fresh, .closed, order, _, _, _, _ => absurd order (by decide)
-  | .fresh, .fresh, _, _, _, _, admitted | .closed, .fresh, _, _, _, _, admitted
-  | .closed, .closed, _, _, _, _, admitted => admitted
 
 variable (relEnv : RelationEnv) (language : LanguageDef)
 
 /-- **A disciplined equation instance**: an authored instance whose bindings the discipline admits. -/
 inductive DisciplinedEquation (discipline : EquationDiscipline) : Pattern → Pattern → Prop
   | forward {equation : Equation} {source : Pattern} {initial final : Bindings} {witnesses : List Witness} :
-      equation ∈ language.equations → readsRaw equation = true →
+      equation ∈ language.equations → readsOriented equation .forward = true →
       initial ∈ matchPattern equation.left source →
       PremisesValid relEnv language (captureSitesOf equation.left equation.premises) initial equation.premises
         witnesses final →
       BindingsAdmitted language discipline equation.typeContext final →
-      discipline.ScopeAdmitted (captureSitesOf equation.left equation.premises) equation.right final →
       DisciplinedEquation discipline source
         (applyBindingsScoped (captureSitesOf equation.left equation.premises) final 0 equation.right)
   | reverse {equation : Equation} {source : Pattern} {initial final : Bindings} {witnesses : List Witness} :
-      equation ∈ language.equations → readsRaw equation = true →
+      equation ∈ language.equations → readsOriented equation .reverse = true →
       initial ∈ matchPattern equation.right source →
       PremisesValid relEnv language (captureSitesOf equation.right equation.premises) initial equation.premises
         witnesses final →
       BindingsAdmitted language discipline equation.typeContext final →
-      discipline.ScopeAdmitted (captureSitesOf equation.right equation.premises) equation.left final →
       DisciplinedEquation discipline source
         (applyBindingsScoped (captureSitesOf equation.right equation.premises) final 0 equation.left)
   /-- An equation with binders declaring its binding dependencies, read through the declaration. The scoped route checks scope
@@ -448,12 +315,10 @@ theorem DisciplinedEquation.mono {strict loose : EquationDiscipline} (order : st
     {source target : Pattern} (instance_ : DisciplinedEquation relEnv language strict source target) :
     DisciplinedEquation relEnv language loose source target := by
   cases instance_ with
-  | forward member undeclared matched valid admitted scope =>
-    exact .forward member undeclared matched valid (BindingsAdmitted.mono order admitted)
-      (EquationDiscipline.ScopeAdmitted.mono order scope)
-  | reverse member undeclared matched valid admitted scope =>
-    exact .reverse member undeclared matched valid (BindingsAdmitted.mono order admitted)
-      (EquationDiscipline.ScopeAdmitted.mono order scope)
+  | forward member read matched valid admitted =>
+    exact .forward member read matched valid (BindingsAdmitted.mono order admitted)
+  | reverse member read matched valid admitted =>
+    exact .reverse member read matched valid (BindingsAdmitted.mono order admitted)
   | declared raw member notRaw produced =>
     subst raw
     cases loose <;> first | exact .declared rfl member notRaw produced | exact absurd order (by decide)
@@ -482,14 +347,14 @@ theorem disciplinedEquation_raw_iff {source target : Pattern} :
   constructor
   · intro instance_
     cases instance_ with
-    | forward member undeclared matched valid _ _ => exact .forward member undeclared matched valid
-    | reverse member undeclared matched valid _ _ => exact .reverse member undeclared matched valid
+    | forward member read matched valid _ => exact .forward member read matched valid
+    | reverse member read matched valid _ => exact .reverse member read matched valid
     | declared _ member notRaw produced => exact .declared member notRaw produced
     | premised _ member notRaw premised declaredPremised => exact .premised member notRaw premised declaredPremised
   · intro authored
     cases authored with
-    | forward member undeclared matched valid => exact .forward member undeclared matched valid trivial trivial
-    | reverse member undeclared matched valid => exact .reverse member undeclared matched valid trivial trivial
+    | forward member read matched valid => exact .forward member read matched valid trivial
+    | reverse member read matched valid => exact .reverse member read matched valid trivial
     | declared member notRaw produced => exact .declared rfl member notRaw produced
     | premised member notRaw premised declaredPremised => exact .premised rfl member notRaw premised declaredPremised
 
@@ -703,30 +568,28 @@ are bound, the two read alike, binder motion included.
 The sorted theory reads an equation with binders declaring its binding dependencies under its declaration: the
 ordinary matcher matches the orientation's matched side, and the reduct instantiates each occurrence with the arguments
 the declaration gives it (`ruleReduct?`). The reference relation reads it with the scoped matcher and instantiator, at
-an ambient context. On a linear matched side, each occurrence is the binding occurrence of its metavariable, which the
-typing against the declaration reads through a permutation of its capture binders, so the scoped matcher captures
-there the contextual value of the ordinary match (`DeclaredInstantiation.matchRuleAt_of_matchPattern`), at an ambient
-context holding the place and the support of the bindings. The typing binds every metavariable and rest of the
-produced side, a rest to a closed collection of its own kind, so the scoped instantiation at those values is the
-reduct. The scoped executor fires a declaration only when it is admitted. So on declared orientations with admitted
-declarations and linear matched sides (`DeclaredEquationsRead`) a declared instance is a firing of the scoped executor
-(`scopedFiring_of_declaredTyping`), every sorted instance is a reference instance, and the sorted theory is contained
-in the reference one. -/
+an ambient context. Both read the matched side through the declaration: the sorted theory's match is the orientation's
+reference match (`ReferenceStep.matchRule`), which binds each metavariable to the value its occurrences read, and the
+scoped matcher captures there, at every occurrence, the contextual value of that binding
+(`DeclaredInstantiation.matchRuleAt_of_matchRule`), at an ambient context holding the place and the support of the
+bindings. The typing binds every metavariable and rest of the produced side, a rest to a closed collection of its own
+kind, so the scoped instantiation at those values is the reduct. The scoped executor fires a declaration only when it
+is admitted. So on declared orientations with admitted declarations (`DeclaredEquationsRead`) a declared instance is a
+firing of the scoped executor (`scopedFiring_of_declaredTyping`), repeated metavariables included, every sorted
+instance is a reference instance, and the sorted theory is contained in the reference one. -/
 
 open Mettapedia.GSLT.LanguageDef.WellSorted (OpenPatternWellSorted hasType_collection_inversion
   restFree_of_isObjectPattern)
 open Mettapedia.OSLF.MeTTaIL.RuleBinding (admittedFor)
 open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (spineOccurrences)
-open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (firstOccurrence?_entry firstOccurrence?_of_linear occurrenceCapture
-  occurrenceCapture_eq_contextualValue? contextualValue? bindingArguments? assignment lookup_assignment support
-  reach_le_support declaredReduct? declaredReduct?_ambient matchRuleAt_of_matchPattern)
+open Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation (contextualValue? assignment lookup_assignment support
+  reach_le_support declaredReduct? declaredReduct?_ambient matchRuleAt_of_matchRule)
 open Mettapedia.OSLF.MeTTaIL.ScopedRuleMatching (AgreeOn literalBodyComparison matchRuleAt reduct?
   instantiateAt?_congr)
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (Orientation orientedRule)
 open Mettapedia.GSLT.LanguageDef.SortedRewriting (instanceContext restNames RestsSpliced mem_of_ofList_eq_some)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope SortedBindings)
 open Mettapedia.GSLT.LanguageDef.DeclaredSchemaTyping (DeclaredTyping applyBindings_fvar_of_find)
-open Mettapedia.GSLT.LanguageDef.DeclaredOccurrences (contextualValue?_permutation length_of_perm_range)
 open Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement (firstOccurrence?_of_mem bound_of_sortedBindings)
 
 /-- The two orientations of an equation. -/
@@ -757,12 +620,11 @@ theorem orientationsAligned_iff {language : LanguageDef} :
 instance : DecidablePred OrientationsAligned := fun _ => decidable_of_iff _ orientationsAligned_iff.symm
 
 /-- **Declared equations the reference relation reads as the sorted theory does**: every orientation of an equation
-with binders declaring its binding dependencies has an admitted declaration and a linear matched side. -/
+with binders declaring its binding dependencies has an admitted declaration. -/
 def DeclaredEquationsRead (language : LanguageDef) : Prop :=
   ∀ equation ∈ language.equations, readsRaw equation = false → ∀ orientation spec,
     (orientedRule equation orientation).bindings = some spec →
-      admittedFor (orientedRule equation orientation) spec = true ∧
-        (orientedRule equation orientation).left.freeFvarNames.Nodup
+      admittedFor (orientedRule equation orientation) spec = true
 
 /-- `DeclaredEquationsRead` is decided equation by equation, in both orientations. -/
 theorem declaredEquationsRead_iff {language : LanguageDef} :
@@ -770,10 +632,9 @@ theorem declaredEquationsRead_iff {language : LanguageDef} :
       language.equations.all (fun equation => readsRaw equation ||
         [Orientation.forward, .reverse].all fun orientation =>
           (orientedRule equation orientation).bindings.all fun spec =>
-            admittedFor (orientedRule equation orientation) spec &&
-              decide (orientedRule equation orientation).left.freeFvarNames.Nodup) = true := by
+            admittedFor (orientedRule equation orientation) spec) = true := by
   simp only [DeclaredEquationsRead, List.all_eq_true, Bool.or_eq_true, List.mem_cons, List.not_mem_nil, or_false,
-    forall_eq_or_imp, forall_eq, Option.all_eq_true, Bool.and_eq_true, decide_eq_true_eq]
+    forall_eq_or_imp, forall_eq, Option.all_eq_true]
   refine forall₂_congr fun equation _ => ?_
   rw [forall_orientation]
   cases readsRaw equation <;> simp
@@ -791,16 +652,40 @@ theorem find?_of_mem {bindings : Bindings} {name : String} {value : Pattern} (me
       subst keyIs
       exact ⟨found, rfl⟩
 
-/-- **A declared reading of a premise-free rule is a firing of the scoped executor**: on an ordinary match of a linear
-matched side against an object term of a place, at values that are object terms of their sorts in their scopes and
-rests spliced, the reduct of a rule typed against an admitted declaration is one the scoped matcher and instantiator
-give, in an ambient context holding the binders of the place and the support of the bindings. -/
+/-- **Sorted bindings whose rests splice cover the produced side of a declared rule**: each metavariable occurring
+there is bound, and each rest to a closed collection of its own kind. -/
+theorem coverRight_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
+    {scope : BinderScope} {type : TypeExpr} {bound : List TypeExpr} {bindings : Bindings}
+    (typed : DeclaredTyping language rule spec scope type)
+    (sorted : SortedBindings language FreeTypeContext.empty bound scope (instanceContext rule) bindings)
+    (spliced : RestsSpliced rule.right bindings) : CoverRight rule bindings := by
+  intro entry inside
+  obtain ⟨sort, declaredSort, rest⟩ := typed.right.occurrence_declared (captureOf rule) .right [] 0 entry inside
+  have member := mem_of_ofList_eq_some declaredSort
+  obtain ⟨value, valueIn⟩ := bound_of_sortedBindings sorted _ member
+  obtain ⟨found, findIs⟩ := find?_of_mem valueIn
+  refine ⟨found, by simp [Bindings.lookup, findIs], fun kind restIs => ?_⟩
+  obtain ⟨restName, elementType, rfl⟩ := rest kind restIs
+  obtain ⟨actual, values, splicedIs⟩ := spliced _ restName
+  rw [applyBindings_fvar_of_find findIs] at splicedIs
+  subst splicedIs
+  have valueSorted := sorted _ _ member
+  rw [applyBindings_fvar_of_find findIs] at valueSorted
+  rcases hasType_collection_inversion valueSorted.1 with ⟨_, sameType, _⟩ | ⟨_, _, _, _, _, wrongType, _⟩
+  · cases sameType
+    exact ⟨values, rfl⟩
+  · cases wrongType
+
+/-- **A declared reading of a premise-free rule is a firing of the scoped executor**: on a reference match of the
+matched side against an object term of a place, repeated metavariables included, at values that are object terms of
+their sorts in their scopes and rests spliced, the reduct of a rule typed against an admitted declaration is one the
+scoped matcher and instantiator give, in an ambient context holding the binders of the place and the support of the
+bindings. -/
 theorem scopedFiring_of_declaredTyping {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
     {scope : BinderScope} {type : TypeExpr} {bound : List TypeExpr} {source target : Pattern} {bindings : Bindings}
     (premiseFree : rule.premises = []) (declared : rule.bindings = some spec) (admitted : admittedFor rule spec = true)
-    (linear : rule.left.freeFvarNames.Nodup)
     (object : OpenPatternWellSorted language FreeTypeContext.empty bound type source)
-    (matched : bindings ∈ matchPattern rule.left source) (typed : DeclaredTyping language rule spec scope type)
+    (matched : bindings ∈ matchRule rule source) (typed : DeclaredTyping language rule spec scope type)
     (sorted : SortedBindings language FreeTypeContext.empty bound scope (instanceContext rule) bindings)
     (spliced : RestsSpliced rule.right bindings) (reduct : ruleReduct? rule bindings = some target) :
     ∃ ambient captured, source.isWellScopedAt ambient = true ∧ target.isWellScopedAt ambient = true ∧
@@ -808,93 +693,24 @@ theorem scopedFiring_of_declaredTyping {language : LanguageDef} {rule : RewriteR
   obtain ⟨ambient, boundFits, supportFits⟩ : ∃ ambient,
       bound.length ≤ ambient ∧ support (captureSites rule) bindings ≤ ambient :=
     ⟨_, le_max_left _ _, le_max_right _ _⟩
-  -- A bound value reaches no further past its capture binders than the ambient context.
-  have fits : ∀ {name : String} {value : Pattern}, bindings.lookup name = some value →
-      value.looseBVarRange - (captureDepth name 0 (captureSites rule)).getD 0 ≤ ambient := by
-    intro name value found
-    simp only [Bindings.lookup, Option.map_eq_some_iff] at found
-    obtain ⟨⟨key, value'⟩, findIs, rfl⟩ := found
-    have keyIs : key = name := by simpa using List.find?_some findIs
-    subst keyIs
-    exact le_trans (reach_le_support (List.mem_of_find?_eq_some findIs)) supportFits
-  -- Every occurrence of the linear matched side is a binding occurrence, typed against the declaration, so the
-  -- scoped matcher captures there the contextual value of the binding.
-  have reads : ∀ entry ∈ spineOccurrences (fun _ => 0) .left [] 0 rule.left, ∀ value,
-      bindings.lookup entry.occurrence.name = some value →
-        occurrenceCapture rule spec ambient .left entry value =
-            contextualValue? rule spec (captureSites rule) ambient entry.occurrence.name value ∧
-          (contextualValue? rule spec (captureSites rule) ambient entry.occurrence.name value).isSome := by
-    intro entry inside value found
-    obtain ⟨first, captured⟩ := firstOccurrence?_of_linear linear inside
-    have sitesCaptured : captureDepth entry.occurrence.name 0 (captureSites rule) = some entry.depth := by
-      rw [captureSites, captureDepth_captureSitesOf first, captured]
-    have reach := fits found
-    rw [sitesCaptured, Option.getD_some] at reach
-    refine ⟨occurrenceCapture_eq_contextualValue? first sitesCaptured reach, ?_⟩
-    have binding := typed.binding _ _ first
-    have depthIs : entry.depth = (scope entry.occurrence.name).length := by
-      have bindingCaptured := binding.captured
-      rw [captured] at bindingCaptured
-      exact Option.some.inj bindingCaptured
-    obtain ⟨dependencies, indices, declaredDependencies, bindingArgs, permutation, argumentsTyped⟩ := binding.spine
-    have arity : dependencies.length = (scope entry.occurrence.name).length := by
-      rw [← argumentsTyped.length_eq, List.length_map, length_of_perm_range permutation]
-    have atBinding : bindingArguments? rule spec (scope entry.occurrence.name).length entry.occurrence.name =
-        some (indices.map .bvar) := by
-      simp only [bindingArguments?, first, bindingArgs]
-    rw [depthIs] at sitesCaptured reach
-    rw [contextualValue?_permutation (by rw [sitesCaptured, Option.getD_some]) declaredDependencies atBinding
-      permutation arity reach]
-    rfl
-  obtain ⟨captured, capturedIn, lookups, -⟩ := matchRuleAt_of_matchPattern (compare := literalBodyComparison)
-    (spec := spec) (ambient := ambient) matched linear (restFree_of_isObjectPattern object.2.2.1)
-    fun entry inside value found => by
-      rw [(reads entry inside value found).1]
-      exact (reads entry inside value found).2
-  -- A metavariable of the produced side is one of the instances, so the sorted bindings bind it.
-  have produced : ∀ entry ∈ spineOccurrences (captureOf rule) .right [] 0 rule.right, ∃ sort found,
-      (entry.occurrence.name, sort) ∈ instanceContext rule ∧
-        bindings.find? (·.1 == entry.occurrence.name) = some (entry.occurrence.name, found) ∧
-        ∀ kind, entry.restKind = some kind →
-          entry.occurrence.name ∈ restNames rule.right ∧ ∃ elementType, sort = .collection kind elementType := by
-    intro entry inside
-    obtain ⟨sort, declaredSort, rest⟩ := typed.right.occurrence_declared (captureOf rule) .right [] 0 entry inside
-    have member := mem_of_ofList_eq_some declaredSort
-    obtain ⟨value, valueIn⟩ := bound_of_sortedBindings sorted _ member
-    obtain ⟨found, findIs⟩ := find?_of_mem valueIn
-    exact ⟨sort, found, member, findIs, rest⟩
-  -- The scoped match agrees with the declared reading on the produced side.
+  have sourceFits : source.isWellScopedAt ambient = true := ScopedPattern.isWellScopedAt_mono object.2.2.2 boundFits
+  -- The scoped matcher captures, at every occurrence, the contextual value of the reference match's binding.
+  obtain ⟨captured, capturedIn, lookups⟩ :=
+    matchRuleAt_of_matchRule declared matched (restFree_of_isObjectPattern object.2.2.1) sourceFits
+  -- A premise-free rule binds its metavariables where its left side does.
+  have sitesAlike : ∀ name, captureDepth name 0 (captureSites rule) = captureDepth name 0 rule.left := by
+    intro name
+    simp only [captureSites, captureSitesOf, premiseFree, List.foldl_nil, captureDepth, captureDepthList]
+    cases captureDepth name 0 rule.left <;> rfl
   have agree : AgreeOn captured (assignment rule spec (captureSites rule) ambient bindings)
       rule.right.freeFvarNames := by
-    intro name inRight
-    obtain ⟨path, found⟩ := firstOccurrence?_of_mem name rule.right inRight
-    obtain ⟨entry, inside, named, -, -⟩ := firstOccurrence?_entry (captureOf rule) .right name [] 0 rule.right found
-    obtain ⟨sort, value, member, findIs, -⟩ := produced entry inside
-    rw [named] at member findIs
-    obtain ⟨leftPath, leftFirst⟩ := typed.bound _ member
-    obtain ⟨leftEntry, leftInside, leftNamed, -, -⟩ :=
-      firstOccurrence?_entry (fun _ => 0) .left name [] 0 rule.left leftFirst
-    have lookupIs : bindings.lookup leftEntry.occurrence.name = some value := by
-      simp [Bindings.lookup, leftNamed, findIs]
-    have here := lookups leftEntry leftInside value lookupIs
-    rw [(reads leftEntry leftInside value lookupIs).1, leftNamed] at here
-    rw [here, lookup_assignment, findIs, Option.bind_some]
-  -- The produced side's occurrences are bound, a rest to a closed collection of its kind.
-  have covers : CoverRight rule bindings := by
-    intro entry inside
-    obtain ⟨sort, value, member, findIs, rest⟩ := produced entry inside
-    refine ⟨value, by simp [Bindings.lookup, findIs], fun kind restIs => ?_⟩
-    obtain ⟨restName, elementType, rfl⟩ := rest kind restIs
-    obtain ⟨actual, values, splicedIs⟩ := spliced _ restName
-    rw [applyBindings_fvar_of_find findIs] at splicedIs
-    subst splicedIs
-    have valueSorted := sorted _ _ member
-    rw [applyBindings_fvar_of_find findIs] at valueSorted
-    rcases hasType_collection_inversion valueSorted.1 with ⟨_, sameType, _⟩ | ⟨_, _, _, _, _, wrongType, _⟩
-    · cases sameType
-      exact ⟨values, rfl⟩
-    · cases wrongType
-  refine ⟨ambient, captured, ScopedPattern.isWellScopedAt_mono object.2.2.2 boundFits,
+    intro name _
+    rw [lookups name, lookup_assignment]
+    simp only [Bindings.lookup]
+    cases bindings.find? (·.1 == name) with
+    | none => rfl
+    | some entry => simp only [Option.map_some, Option.bind_some, contextualValue?, sitesAlike]
+  refine ⟨ambient, captured, sourceFits,
     ScopedPattern.isWellScopedAt_mono (typed.reduct_wellSorted premiseFree declared sorted spliced reduct).2.2.2
       boundFits, capturedIn, ?_⟩
   have sameReduct : reduct? rule spec ambient captured =
@@ -905,17 +721,44 @@ theorem scopedFiring_of_declaredTyping {language : LanguageDef} {rule : RewriteR
   cases byCapture : readsByCapture rule with
   | false => rw [← ruleReduct?_of_declared declared byCapture]; exact reduct
   | true =>
-      rw [declaredReduct?_of_readsByCapture declared byCapture covers, ← ruleReduct?_of_readsByCapture byCapture]
+      rw [declaredReduct?_of_readsByCapture declared byCapture (coverRight_of_declaredTyping typed sorted spliced),
+        ← ruleReduct?_of_readsByCapture byCapture]
       exact reduct
 
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (SortedEquationInstance SortedEquationInstanceAt
   SortedEquationGenerator SortedEquationContextStep SortedEquationEquiv derivedInstance_of_sorted)
+open Mettapedia.GSLT.LanguageDef.SortedRewriting (RuleTyping weakeningContext_of_ruleUseContext weakeningContext_eq_some)
+
+/-- **An orientation typed as a rule is read**, when the ordinary matcher reads its equation and its matched side reads
+by capture: the produced side is typed where the binders extend each metavariable's scope, so it uses every value under
+at least its capture binders. -/
+theorem readsOriented_of_ruleTyping {language : LanguageDef} {equation : Equation} {orientation : Orientation}
+    {scope : BinderScope} {type : TypeExpr} (raw : readsRaw equation = true)
+    (byCapture : leftByCapture (orientedRule equation orientation) = true)
+    (typed : RuleTyping language (orientedRule equation orientation) scope type) :
+    readsOriented equation orientation = true := by
+  have left : leftByCapture { orientedRule equation orientation with bindings := none } = true := by
+    simp only [leftByCapture, List.all_eq_true, Bool.and_eq_true, Bool.and_true] at byCapture ⊢
+    exact fun entry inside => (byCapture entry inside).1
+  have uses : keepsCaptures (orientedRule equation orientation).left (orientedRule equation orientation).right =
+      true := by
+    simp only [keepsCaptures, List.all_eq_true, Option.all_eq_true, decide_eq_true_eq]
+    intro entry inside captured found
+    obtain ⟨binders, sort, length, lookup⟩ :=
+      Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement.ScopedHasType.occurrence_answered _ .right
+        (typed.right.mono weakeningContext_of_ruleUseContext) [] entry inside
+    obtain ⟨suffix, -⟩ := weakeningContext_eq_some lookup
+    have depthIs := Mettapedia.GSLT.LanguageDef.CaptureScope.RuleTyping.captureDepth_left_eq typed
+      (Option.isSome_iff_exists.mpr ⟨_, found⟩)
+    rw [found, Option.some.injEq] at depthIs
+    rw [depthIs, ← length]
+    exact suffix.length_le
+  exact Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨raw, left⟩, uses⟩
 
 variable {relEnv : RelationEnv} {language : LanguageDef}
 
 /-- **A sorted equation instance is a reference instance**, on an aligned language whose orientations read by the
-ordinary matcher are aligned rules and whose declared orientations have admitted declarations and linear matched
-sides. An instance read by the ordinary matcher has premise witnesses at the orientation's binding sites, and the
+ordinary matcher are aligned rules and whose declared orientations have admitted declarations. An instance read by the ordinary matcher has premise witnesses at the orientation's binding sites, and the
 reference instantiation, which lifts each value from its capture depth, is the rule applier's. A declared instance is
 a firing of the scoped executor, at an ambient context holding its place and the support of its bindings. -/
 theorem authoredEquation_of_sortedEquationInstance (profile : ReferenceProfile language)
@@ -925,8 +768,9 @@ theorem authoredEquation_of_sortedEquationInstance (profile : ReferenceProfile l
     AuthoredEquation relEnv language source target := by
   obtain ⟨fuel, instance'⟩ := sorted
   cases instance' with
-  | @oriented equation orientation _ _ _ _ final member raw _ matched premises _ _ _ applied =>
+  | @oriented equation orientation _ _ _ _ final member raw _ matched premises typed _ _ applied =>
       have ruleIs := aligned equation member raw orientation
+      have read := readsOriented_of_ruleTyping raw (ruleAligned_leftByCapture ruleIs) typed
       have instantiated := instantiate_right language final ruleIs
       rw [applied] at instantiated
       have premisesAligned := (ruleAligned_parts ruleIs).2.1
@@ -934,16 +778,16 @@ theorem authoredEquation_of_sortedEquationInstance (profile : ReferenceProfile l
       | forward =>
           obtain ⟨witnesses, valid⟩ := premisesValid_of_premisesAt relEnv language profile premisesAligned premises
           rw [← instantiated]
-          exact .forward member raw matched valid
+          exact .forward member read matched valid
       | reverse =>
           obtain ⟨witnesses, valid⟩ := premisesValid_of_premisesAt relEnv language profile premisesAligned premises
           rw [← instantiated]
-          exact .reverse member raw matched valid
+          exact .reverse member read matched valid
   | declared member notRaw premiseFree declared object matched typed sortedBindings spliced reduct =>
-      obtain ⟨admitted, linear⟩ := read _ member notRaw _ _ declared
+      have admitted := read _ member notRaw _ _ declared
       obtain ⟨ambient, captured, sourceScoped, targetScoped, capturedIn, applied⟩ :=
         scopedFiring_of_declaredTyping (by rw [ScopedEquationExecution.orientedRule_premises]; exact premiseFree)
-          declared admitted linear object matched typed sortedBindings spliced reduct
+          declared admitted object matched typed sortedBindings spliced reduct
       exact .declared member notRaw ((ScopedEquationExecution.mem_applyEquationAt_iff language ambient _ _ source
         target).mpr ⟨premiseFree, sourceScoped, targetScoped, _, captured, declared, admitted, capturedIn, applied⟩)
 

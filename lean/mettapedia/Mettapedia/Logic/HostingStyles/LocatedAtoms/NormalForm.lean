@@ -1,5 +1,6 @@
 import Mettapedia.Logic.HostingStyles.LocatedAtoms.Language
 import Mettapedia.Logic.HostingStyles.AmbientSpace.Tokens
+import Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution
 
 /-!
 # A normal form for located atoms
@@ -12,7 +13,9 @@ the four equations from the run outside to the runs inside.
 
 * `push space pattern` places a run in `space` at every leaf of `pattern`
   that is not yet beneath a run: it descends through application, abstraction
-  and product, it stops at a run, and it wraps every other node.  A pattern
+  and product, lifting the space past each binder, it stops at a run, and it
+  wraps every other node.  Pushing commutes with lifting (`push_liftBVars`),
+  and so does the normal form (`settle_liftBVars`).  A pattern
   that is pushed stays as it is when it is pushed again, in any space
   (`push_push`): the inner run wins, which is the equation of a run of a run.
 * `settle pattern` normalizes a pattern, innermost first: a quotation of a
@@ -31,15 +34,15 @@ What changes against the candidate in which atoms reduce, with witnesses:
 * **the run of a term is no longer alone in its class** (`run_not_alone`):
   the run of an application and the application of the runs are two terms of
   one class;
-* **the normal form of a term need not be a term** (`settle_not_term`): the
-  run of an abstraction in a space that is a bound variable of sort `Space`
-  normalizes to a pattern in which that variable stands beneath the binder of
-  the abstraction, where the variable of that index is an atom;
-* **the two equations with a binder capture** (`binder_captures`): the run of
-  an abstraction, in a space that stores the variable of an enclosing binder,
-  is equal to the abstraction whose body runs in the space that stores the
-  variable of the abstraction itself, and not to the one that stores the
-  enclosing variable.  Equations are instantiated without a shift.
+* **the normal form keeps the scope of a space** (`settle_spaceVariableRun`):
+  the run of an abstraction in a space that is a bound variable of sort
+  `Space` normalizes to a term, the variable lifted past the binder of the
+  abstraction;
+* **the two equations with a binder lift the space** (`binder_lifts`): the run
+  of an abstraction, in a space that stores the variable of an enclosing
+  binder, is equal to the abstraction whose body runs in the space that still
+  stores the enclosing variable, and not to the one that stores the variable
+  of the abstraction itself.
 -/
 
 set_option autoImplicit false
@@ -55,6 +58,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVarsList_eq_map)
+open Mettapedia.OSLF.MeTTaIL.ExplicitSubstitution (liftBVars_liftBVars_of_le)
 open Mettapedia.Languages.MeTTa
 open Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef
 open Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles
@@ -88,12 +93,13 @@ def pushRoot (space : Pattern) (label : String) (arguments pushed : List Pattern
 
 mutual
   /-- **Push a space to the leaves of a pattern.**  Every leaf that is not
-  beneath a run is placed in a run in `space`. -/
+  beneath a run is placed in a run in `space`, lifted past the binders above
+  the leaf. -/
   def push (space : Pattern) : Pattern → Pattern
     | .bvar index => runPattern space (.bvar index)
     | .fvar name => runPattern space (.fvar name)
     | .apply label arguments => pushRoot space label arguments (pushList space arguments)
-    | .lambda binder body => .lambda binder (push space body)
+    | .lambda binder body => .lambda binder (push (liftBVars 0 1 space) body)
     | .multiLambda arity binders body => runPattern space (.multiLambda arity binders body)
     | .subst body replacement => runPattern space (.subst body replacement)
     | .collection kind elements rest => runPattern space (.collection kind elements rest)
@@ -122,11 +128,11 @@ theorem push_app (space function argument : Pattern) :
   simp [push_apply, pushRoot, distributes]
 
 /-- A run distributes over an abstraction and over a product, beneath the
-binder. -/
+binder in the space lifted past it. -/
 theorem push_binder {label : String} (binding : label = "Lam" ∨ label = "Pi")
     (space domain body : Pattern) (binder : Option String) :
     push space (.apply label [domain, .lambda binder body]) =
-      .apply label [push space domain, .lambda binder (push space body)] := by
+      .apply label [push space domain, .lambda binder (push (liftBVars 0 1 space) body)] := by
   rcases binding with rfl | rfl <;> simp [push, pushRoot, distributes, isAbstraction]
 
 /-- **Negative**: a run is not pushed into: the inner run wins. -/
@@ -170,7 +176,7 @@ theorem distributes_map_push (space : Pattern) (label : String) (arguments : Lis
 space. -/
 theorem push_push (outer space : Pattern) (pattern : Pattern) :
     push outer (push space pattern) = push space pattern := by
-  induction pattern using Pattern.inductionOn with
+  induction pattern using Pattern.inductionOn generalizing outer space with
   | hbvar index => simp [push, push_runPattern]
   | hfvar name => simp [push, push_runPattern]
   | happly label arguments ih =>
@@ -180,13 +186,68 @@ theorem push_push (outer space : Pattern) (pattern : Pattern) :
       · rw [push_apply, pushRoot,
           if_pos (by rw [distributes_map_push]; exact spread), List.map_map]
         congr 1
-        exact List.map_congr_left fun argument member => ih argument member
+        exact List.map_congr_left fun argument member => ih argument member outer space
       · rw [push_apply, pushRoot, if_neg spread, if_pos isRun]
       · exact push_runPattern outer space _
   | hlambda binder body ih => simp only [push, ih]
   | hmultiLambda arity binders body _ => simp [push, push_runPattern]
   | hsubst body replacement _ _ => simp [push, push_runPattern]
   | hcollection kind elements rest _ => simp [push, push_runPattern]
+
+
+/-! ## Pushing and lifting -/
+
+/-- Lifting keeps whether a pattern is an abstraction node. -/
+theorem isAbstraction_liftBVars (cutoff shift : Nat) (pattern : Pattern) :
+    isAbstraction (liftBVars cutoff shift pattern) = isAbstraction pattern := by
+  cases pattern with
+  | bvar index => simp only [liftBVars]; split <;> rfl
+  | fvar name => rfl
+  | apply label arguments => rfl
+  | lambda binder body => rfl
+  | multiLambda arity binders body => rfl
+  | subst body replacement => rfl
+  | collection kind elements rest => rfl
+
+/-- Lifting keeps whether a run distributes over a node. -/
+theorem distributes_map_liftBVars (cutoff shift : Nat) (label : String) (arguments : List Pattern) :
+    distributes label (arguments.map (liftBVars cutoff shift)) = distributes label arguments := by
+  match arguments with
+  | [] => rfl
+  | [_] => rfl
+  | [_, second] => simp [distributes, isAbstraction_liftBVars]
+  | _ :: _ :: _ :: _ => rfl
+
+/-- **Pushing commutes with lifting**: a space and a pattern lifted alike push to the lift of the push. -/
+theorem push_liftBVars (pattern : Pattern) :
+    ∀ (cutoff shift : Nat) (space : Pattern),
+      push (liftBVars cutoff shift space) (liftBVars cutoff shift pattern) =
+        liftBVars cutoff shift (push space pattern) := by
+  induction pattern using Pattern.inductionOn with
+  | hbvar index =>
+      intro cutoff shift space
+      simp only [liftBVars]
+      split <;> simp [push, runPattern, liftBVars, *]
+  | hfvar name => intro cutoff shift space; simp [push, runPattern, liftBVars]
+  | happly label arguments ih =>
+      intro cutoff shift space
+      have each : (arguments.map (liftBVars cutoff shift)).map (push (liftBVars cutoff shift space)) =
+          (arguments.map (push space)).map (liftBVars cutoff shift) := by
+        simp only [List.map_map]
+        exact List.map_congr_left fun argument member => ih argument member cutoff shift space
+      simp only [liftBVars, liftBVarsList_eq_map]
+      rw [push_apply, push_apply, each]
+      unfold pushRoot
+      rw [distributes_map_liftBVars, List.length_map]
+      split_ifs <;> simp [runPattern, liftBVars]
+  | hlambda binder body ih =>
+      intro cutoff shift space
+      simp only [push, liftBVars]
+      rw [liftBVars_liftBVars_of_le space 1 shift (Nat.zero_le cutoff), ih]
+  | hmultiLambda arity binders body _ => intro cutoff shift space; simp [push, runPattern, liftBVars]
+  | hsubst body replacement _ _ => intro cutoff shift space; simp [push, runPattern, liftBVars]
+  | hcollection kind elements rest _ => intro cutoff shift space; simp [push, runPattern, liftBVars]
+
 
 /-! ## The normal form -/
 
@@ -261,6 +322,60 @@ theorem settle_binder {label : String} (binding : label = "Lam" ∨ label = "Pi"
 theorem settle_quoted_dropped (name : Pattern) : settle (quoted (dropped name)) = settle name := by
   simp [quoted, dropped, settle_apply, settleRoot, contractRoot]
 
+/-- Contraction at a node commutes with lifting: lifting keeps the labels and the arities. -/
+theorem contractRoot_liftBVars (cutoff shift : Nat) (label : String) (arguments : List Pattern) :
+    contractRoot label (arguments.map (liftBVars cutoff shift)) =
+      liftBVars cutoff shift (contractRoot label arguments) := by
+  unfold contractRoot
+  split_ifs with quote
+  · match arguments with
+    | [.apply inner [name]] =>
+        simp only [List.map_cons, List.map_nil, liftBVars, liftBVarsList_eq_map]
+        split_ifs <;> simp [liftBVars, liftBVarsList_eq_map]
+    | [] => simp [liftBVars]
+    | [.bvar index] => by_cases h : cutoff ≤ index <;> simp [liftBVars, h, liftBVarsList_eq_map]
+    | [.fvar _] => simp [liftBVars]
+    | [.apply _ []] => simp [liftBVars]
+    | [.apply _ (_ :: _ :: _)] => simp [liftBVars]
+    | [.lambda _ _] => simp [liftBVars]
+    | [.multiLambda _ _ _] => simp [liftBVars]
+    | [.subst _ _] => simp [liftBVars]
+    | [.collection _ _ _] => simp [liftBVars]
+    | _ :: _ :: _ => simp [liftBVars]
+  · simp [liftBVars]
+
+/-- **The normal form commutes with lifting.** -/
+theorem settle_liftBVars (pattern : Pattern) :
+    ∀ (cutoff shift : Nat), settle (liftBVars cutoff shift pattern) = liftBVars cutoff shift (settle pattern) := by
+  induction pattern using Pattern.inductionOn with
+  | hbvar index => intro cutoff shift; simp only [liftBVars]; split <;> simp [settle, liftBVars, *]
+  | hfvar name => intro cutoff shift; simp [settle, liftBVars]
+  | happly label arguments ih =>
+      intro cutoff shift
+      have each : (arguments.map (liftBVars cutoff shift)).map settle =
+          (arguments.map settle).map (liftBVars cutoff shift) := by
+        simp only [List.map_map]
+        exact List.map_congr_left fun argument member => ih argument member cutoff shift
+      simp only [liftBVars, liftBVarsList_eq_map]
+      rw [settle_apply, settle_apply, each]
+      unfold settleRoot
+      split_ifs with isRun
+      · generalize arguments.map settle = settled
+        rcases settled with _ | ⟨space, _ | ⟨subject, _ | ⟨third, rest⟩⟩⟩
+        · simp [liftBVars]
+        · simp [liftBVars]
+        · exact push_liftBVars subject cutoff shift space
+        · simp [liftBVars]
+      · exact contractRoot_liftBVars cutoff shift label _
+  | hlambda binder body ih => intro cutoff shift; simp [settle, liftBVars, ih]
+  | hmultiLambda arity binders body ih => intro cutoff shift; simp [settle, liftBVars, ih]
+  | hsubst body replacement ihBody ihReplacement =>
+      intro cutoff shift; simp [settle, liftBVars, ihBody, ihReplacement]
+  | hcollection kind elements rest ih =>
+      intro cutoff shift
+      simp only [settle, liftBVars, liftBVarsList_eq_map, settleList_eq_map, List.map_map]
+      congr 1
+      exact List.map_congr_left fun element member => ih element member cutoff shift
 /-- The normal form is compositional: it is determined by the normal forms of
 the parts. -/
 theorem settle_fill (context : OneHoleContext) {first second : Pattern}
@@ -284,12 +399,12 @@ theorem Law.settle_eq {left right : Pattern} (law : Law left right) :
   | quoteDrop name => exact settle_quoted_dropped _
   | application space function argument =>
       simp only [settle_runPattern, settle_app, push_app]
-  | abstraction space domain body first second =>
+  | abstraction space domain body binder =>
       simp only [settle_runPattern, settle_binder (label := "Lam") (.inl rfl),
-        push_binder (label := "Lam") (.inl rfl)]
-  | product space domain body first second =>
+        push_binder (label := "Lam") (.inl rfl), settle_liftBVars]
+  | product space domain body binder =>
       simp only [settle_runPattern, settle_binder (label := "Pi") (.inr rfl),
-        push_binder (label := "Pi") (.inr rfl)]
+        push_binder (label := "Pi") (.inr rfl), settle_liftBVars]
   | inner outer space subject => simp only [settle_runPattern, push_push]
 
 variable {base : BasePremiseEvaluator}
@@ -423,7 +538,7 @@ theorem plain_function_apart (base : BasePremiseEvaluator) :
       (.apply "App" [unitAtom, runPattern emptySpace unitAtom]) :=
   fun equivalent => absurd (settle_eq_of_equiv equivalent) (by decide)
 
-/-! ## The normal form of a term need not be a term -/
+/-! ## The normal form keeps the scope of a space -/
 
 /-- The run of an abstraction in a space that is a bound variable of sort
 `Space`. -/
@@ -432,15 +547,15 @@ def spaceVariableRun :
   ⟨runPattern (.bvar 0) (.apply "Lam" [unitAtom, .lambda none unitAtom]),
     checkOpenPatternWellSorted_sound (by decide +kernel)⟩
 
-/-- **The normal form of a term need not be a term.**  Pushed beneath the
-binder of the abstraction, the variable of the space is the variable of an
-atom. -/
-theorem settle_not_term :
-    ¬ OpenPatternWellSorted located FreeTypeContext.empty [.base "Space"] (.base "Atom")
+/-- **The normal form keeps the scope of a space.**  Pushed beneath the binder
+of the abstraction, the variable of the space is lifted past it, so it still
+names the space and the normal form is a term. -/
+theorem settle_spaceVariableRun :
+    OpenPatternWellSorted located FreeTypeContext.empty [.base "Space"] (.base "Atom")
       (settle spaceVariableRun.1) :=
-  fun sorted => absurd (checkOpenPatternWellSorted_complete sorted) (by decide +kernel)
+  checkOpenPatternWellSorted_sound (by decide +kernel)
 
-/-! ## The equations with a binder capture -/
+/-! ## The equations with a binder lift the space -/
 
 /-- The space that stores one bound variable. -/
 def storesVariable (index : Nat) : Pattern := addAtom (.bvar index) emptySpace
@@ -452,34 +567,37 @@ def runBeneathBinder : Contexts.Term located AtomsReduce.closedAtom :=
       (runPattern (storesVariable 0) (.apply "Lam" [unitAtom, .lambda none unitAtom]))],
     checkOpenPatternWellSorted_sound (by decide +kernel)⟩
 
-/-- The same with the run distributed as the equation of abstraction does:
-beneath the inner binder the space stores the variable of index zero, which
-there is the variable of the inner binder. -/
+/-- The same with the run distributed without lifting the space: beneath the
+inner binder the space stores the variable of index zero, which there is the
+variable of the inner binder. -/
 def runCaptured : Contexts.Term located AtomsReduce.closedAtom :=
   ⟨.apply "Lam" [unitAtom, .lambda none
       (.apply "Lam" [runPattern (storesVariable 0) unitAtom,
         .lambda none (runPattern (storesVariable 0) unitAtom)])],
     checkOpenPatternWellSorted_sound (by decide +kernel)⟩
 
-/-- The same with the space shifted beneath the inner binder: it stores the
-variable of the outer binder. -/
+/-- The same with the run distributed as the equation of abstraction does: the
+space is lifted beneath the inner binder, so it stores the variable of the
+outer binder. -/
 def runShifted : Contexts.Term located AtomsReduce.closedAtom :=
   ⟨.apply "Lam" [unitAtom, .lambda none
       (.apply "Lam" [runPattern (storesVariable 0) unitAtom,
         .lambda none (runPattern (storesVariable 1) unitAtom)])],
     checkOpenPatternWellSorted_sound (by decide +kernel)⟩
 
-/-- **The equation of abstraction captures**: the run of an abstraction in a
-space that stores the variable of an enclosing binder is equal to the
-abstraction whose body runs in the space that stores the variable of the
-abstraction itself, and is not equal to the one whose body runs in the space
-that stores the enclosing variable. -/
-theorem binder_captures (base : BasePremiseEvaluator) :
-    (termSetoid base located AtomsReduce.closedAtom).r runBeneathBinder runCaptured ∧
-      ¬ (termSetoid base located AtomsReduce.closedAtom).r runBeneathBinder runShifted :=
+/-- **The equation of abstraction lifts the space**: the run of an abstraction
+in a space that stores the variable of an enclosing binder is equal to the
+abstraction whose body runs in the space that still stores the enclosing
+variable, and is not equal to the one whose body runs in the space that
+stores the variable of the abstraction itself. -/
+theorem binder_lifts (base : BasePremiseEvaluator) :
+    (termSetoid base located AtomsReduce.closedAtom).r runBeneathBinder runShifted ∧
+      ¬ (termSetoid base located AtomsReduce.closedAtom).r runBeneathBinder runCaptured :=
   ⟨Relation.EqvGen.rel _ _
       (EquationContextStep.inContext (.apply "Lam" [unitAtom] (.lambda none .hole) [])
-        (Or.inl (runAbstraction_instance (storesVariable 0) unitAtom unitAtom none))),
+        (Or.inl (by
+          simpa [storesVariable, addAtom, emptySpace, liftBVars, runPattern] using
+            runAbstraction_instance (base := base) (storesVariable 0) unitAtom unitAtom none))),
     fun related => absurd (settle_eq_of_related related) (by decide)⟩
 
 #print axioms push_push
@@ -491,7 +609,9 @@ theorem binder_captures (base : BasePremiseEvaluator) :
 #print axioms settle_ruleSpace
 #print axioms run_not_alone
 #print axioms plain_function_apart
-#print axioms settle_not_term
-#print axioms binder_captures
+#print axioms push_liftBVars
+#print axioms settle_liftBVars
+#print axioms settle_spaceVariableRun
+#print axioms binder_lifts
 
 end Mettapedia.Logic.HostingStyles.LocatedAtoms

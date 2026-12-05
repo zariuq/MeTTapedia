@@ -1,3 +1,4 @@
+import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
 import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.DescentExpand
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.RootFamily
@@ -981,17 +982,29 @@ def viewHeads (head : String) : Bool :=
 
 theorem view_checked : viewLibrary.check = true := by decide +kernel
 
-theorem view_agreement : ProgramAgreementOn viewHeads viewLibrary.runtime
-    CollectionOccurrenceSearchExecution.SelectedNativeSource.runtime := by
-  apply programAgreementOn_of_retained_rows
-  · decide +kernel
-  · decide +kernel
-
 theorem lower_view_agreement : ProgramAgreementOn lowerViewHeads viewLibrary.runtime
     RuleExecutionProgram.interpretedPremiseProgram := by
   apply programAgreementOn_of_retained_rows
   · decide +kernel
   · decide +kernel
+
+theorem view_agreement : ProgramAgreementOn viewHeads viewLibrary.runtime
+    CollectionOccurrenceSearchExecution.SelectedNativeSource.runtime := by
+  let owned := fun head : String => head.startsWith "gslt:collection-continuation:"
+  have lower : ProgramAgreementOn lowerViewHeads viewLibrary.runtime
+      CollectionOccurrenceSearchExecution.SelectedNativeSource.runtime :=
+    agreement_trans lower_view_agreement
+      (CollectionOccurrenceSearchExecution.SelectedNativeSource.agreement_of_replacement_rows lowerViewHeads
+        (by decide +kernel) (by decide +kernel) (by decide +kernel))
+  have sameOwned : ProgramAgreementOn owned viewLibrary.runtime continuationProofLibrary.runtime := by
+    apply programAgreementOn_of_retained_rows <;> decide +kernel
+  have inherited : ProgramAgreementOn owned continuationProofLibrary.runtime
+      CollectionOccurrenceSearchExecution.SelectedNativeSource.runtime := by
+    apply agreement_mono (more := continuationProofHeads) _ continuationProof_agreement
+    intro head supported
+    change head.startsWith "gslt:collection-continuation:" = true at supported
+    simp [continuationProofHeads, continuationProofLibrary, Library.owns, supported]
+  exact lower.union (agreement_trans sameOwned inherited)
 
 theorem view_equation_count : viewLibrary.runtime.equations.length = 7 := by decide +kernel
 

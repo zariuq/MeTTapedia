@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+
+@[expose] public section
 
 set_option linter.dupNamespace false
 

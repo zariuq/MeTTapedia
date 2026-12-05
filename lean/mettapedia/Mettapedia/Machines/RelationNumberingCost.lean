@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A relation's numbering: ids released exactly, numbers rebuilt when the
@@ -25,6 +27,8 @@ held.  This file proves:
   and the room within twice that or `c₀`;
 * `work_amortized`: the work of any run stays within `3 a` per operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

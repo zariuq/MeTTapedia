@@ -124,14 +124,14 @@ noncomputable def mend (term : Atom) : Atom :=
 
 theorem mend_spell (source : Atom) : mend (spell source) = spell source := by
   unfold mend
-  exact if_pos ⟨source, rfl⟩
+  exact ite_eq_left ⟨source, rfl⟩
 
 theorem mend_is_a_spelling (term : Atom) : ∃ source, spell source = mend term := by
   unfold mend
   by_cases spelled : ∃ source, spell source = term
-  · rw [if_pos spelled]
+  · rw [ite_eq_left spelled]
     exact spelled
-  · rw [if_neg spelled]
+  · rw [ite_eq_right spelled]
     exact ⟨.expression [], by simp⟩
 
 /-- A spelled value that is a cell is a list with a first item. -/
@@ -298,9 +298,9 @@ theorem arguments_accept_iff (frame : patternReading.Frame) (patterns values : L
           SolutionsOf CellPatternHolds (patterns.zip values)).Nonempty := by
   unfold tellArguments
   by_cases same : patterns.length = values.length
-  · rw [if_pos same, byCells_accepts_iff]
+  · rw [ite_eq_left same, byCells_accepts_iff]
     exact ⟨fun solvable => ⟨same, solvable⟩, fun both => both.2⟩
-  · rw [if_neg same]
+  · rw [ite_eq_right same]
     simp [same]
 
 /-- The frame a selected candidate's body goes on with means the valuations the caller's
@@ -311,9 +311,9 @@ theorem arguments_mean {frame next : patternReading.Frame} {patterns values : Li
       patternReading.Denotes frame ∩ SolutionsOf CellPatternHolds (patterns.zip values) := by
   unfold tellArguments at selected
   by_cases same : patterns.length = values.length
-  · rw [if_pos same] at selected
+  · rw [ite_eq_left same] at selected
     exact byCells_means selected
-  · rw [if_neg same] at selected
+  · rw [ite_eq_right same] at selected
     cases selected
 
 /-! ## Controls, each measured on both hosts -/
@@ -431,7 +431,7 @@ theorem arguments_with_an_unknown_are_accepted :
     (tellArguments patternReading.empty [viewOf "h" "t", .var "y"]
         [.var "l", .symbol "p"]).isSome = true := by
   unfold tellArguments
-  rw [if_pos (by decide), tellAll_along]
+  rw [ite_eq_left (by decide), tellAll_along]
   simp only [List.zip_cons_cons, List.zip_nil_right, List.map_cons, List.map_nil,
     patternEquation, viewOf, readPattern_view, readPattern_var, spell_var]
   decide +kernel
@@ -440,7 +440,7 @@ theorem arguments_with_an_unknown_are_accepted :
 theorem arguments_of_another_number_are_refused :
     (tellArguments patternReading.empty [viewOf "h" "t", .var "y"] [.var "l"]).isSome = false := by
   unfold tellArguments
-  rw [if_neg (by decide)]
+  rw [ite_eq_right (by decide)]
   rfl
 
 end Mettapedia.Languages.MeTTa.PeTTa.ListView

@@ -17,7 +17,7 @@ connections. Equal premise formulas need not identify their proof trees.
 set_option autoImplicit false
 namespace Mettapedia.Languages.Micromath.Checking
 
-def basis (axioms : List Claim) : Set Claim := fun claim => claim ∈ axioms
+def basis (axioms : List Claim) : Set Claim := {claim | claim ∈ axioms}
 
 inductive RuleInstance (axioms : List Claim) : List Claim → Claim → Prop where
   | assumption {claim : Claim} : claim ∈ axioms → RuleInstance axioms [] claim

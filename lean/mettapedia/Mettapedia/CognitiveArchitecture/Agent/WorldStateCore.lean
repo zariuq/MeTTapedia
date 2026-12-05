@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Typed Agent World State and Query-Relative Context Core
@@ -28,6 +30,8 @@ without making the executable agent models depend on Mathlib. Compaction
 contracts must name a relevant query family instead of claiming universal
 semantic preservation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Agent.WorldState
 

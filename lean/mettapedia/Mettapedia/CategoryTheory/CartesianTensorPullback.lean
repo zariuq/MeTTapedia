@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!+# Independent Cartesian coordinates give an actual pullback
 
@@ -8,6 +10,8 @@ square. Its factorization retains both supplied coordinates, including
 when either map identifies values. This applies to the chosen Cartesian
 tensor, without identifying it with another choice of binary product.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,7 @@
 import Mathlib.CategoryTheory.Endofunctor.Algebra
 import Mathlib.CategoryTheory.Limits.Preserves.Basic
 import Mathlib.CategoryTheory.Limits.Types.Pullbacks
-import Mathlib.Data.Set.Lattice
+import Mathlib.Data.Set.Lattice.Bounded
 
 /-!
 # Well-founded coalgebras
@@ -50,7 +50,7 @@ def PreservesFiniteIntersections (F : Type u ⥤ Type u) : Prop :=
 variable {F : Type u ⥤ Type u}
 
 /-- The inclusion of a subset into the carrier of a coalgebra. -/
-def inclusion {V : Type u} (P : Set V) : Subtype P ⟶ V :=
+def inclusion {V : Type u} (P : Set V) : Subtype (· ∈ P) ⟶ V :=
   ↾ Subtype.val
 
 theorem inclusion_injective {V : Type u} (P : Set V) :
@@ -63,7 +63,7 @@ theorem mono_inclusion {V : Type u} (P : Set V) : Mono (inclusion P) :=
 /-- A state lies in `Next P` when its structure is the `F`-image of the
 inclusion of `P`. -/
 def Next (V : Coalgebra F) (P : Set V.V) : Set V.V :=
-  fun a => ∃ t : F.obj (Subtype P), F.map (inclusion P) t = V.str a
+  {a | ∃ t : F.obj (Subtype (· ∈ P)), F.map (inclusion P) t = V.str a}
 
 /-- `P` is inductive when next-time does not leave `P`. -/
 def Inductive (V : Coalgebra F) (P : Set V.V) : Prop :=
@@ -82,7 +82,7 @@ def IsWellFounded (V : Coalgebra F) : Prop :=
 theorem next_mono (V : Coalgebra F) {P Q : Set V.V} (hPQ : P ⊆ Q) :
     Next V P ⊆ Next V Q := by
   intro a ⟨t, ht⟩
-  let j : Subtype P ⟶ Subtype Q := ↾ fun x => ⟨x.1, hPQ x.2⟩
+  let j : Subtype (· ∈ P) ⟶ Subtype (· ∈ Q) := ↾ fun x => ⟨x.1, hPQ x.2⟩
   have hcomp : inclusion P = j ≫ inclusion Q := by
     apply ConcreteCategory.hom_ext
     intro x
@@ -148,7 +148,7 @@ def IsCartesianWellFounded (V : Coalgebra F) : Prop :=
 /-- Membership of a fixed point in its own next-time set. One proof term, so
 `Classical.choose` and `Classical.choose_spec` meet. -/
 theorem fixedPoint_mem_next (V : Coalgebra F) {P : Set V.V} (hfix : Next V P = P)
-    (x : Subtype P) : x.1 ∈ Next V P := by
+    (x : Subtype (· ∈ P)) : x.1 ∈ Next V P := by
   rw [hfix]
   exact x.2
 
@@ -157,11 +157,11 @@ from the fixed-point equation. Preservation of monomorphisms makes the
 witness unique, so the square is a pullback. -/
 noncomputable def fixedPointCoalgebra (V : Coalgebra F) (P : Set V.V)
     (hfix : Next V P = P) (_hF : PreservesMonomorphisms F) : Coalgebra F where
-  V := Subtype P
+  V := Subtype (· ∈ P)
   str := ↾ fun x => Classical.choose (fixedPoint_mem_next V hfix x)
 
 theorem fixedPointCoalgebra_str_spec (V : Coalgebra F) (P : Set V.V)
-    (hfix : Next V P = P) (hF : PreservesMonomorphisms F) (x : Subtype P) :
+    (hfix : Next V P = P) (hF : PreservesMonomorphisms F) (x : Subtype (· ∈ P)) :
     F.map (inclusion P) ((fixedPointCoalgebra V P hfix hF).str x) = V.str x.1 :=
   Classical.choose_spec (fixedPoint_mem_next V hfix x)
 
@@ -190,7 +190,7 @@ theorem fixedPoint_isCartesian (V : Coalgebra F) (P : Set V.V)
     have ha : a ∈ P := by
       have : a ∈ Next V P := ⟨t, ht⟩
       rwa [hfix] at this
-    let x : Subtype P := ⟨a, ha⟩
+    let x : Subtype (· ∈ P) := ⟨a, ha⟩
     have hinj : Function.Injective (F.map (inclusion P)) :=
       (mono_iff_injective _).mp (hF (inclusion P) (mono_inclusion P))
     have hchosen := fixedPointCoalgebra_str_spec V P hfix hF x
@@ -204,21 +204,21 @@ theorem cartesian_range_fixed (V : Coalgebra F) {W : Coalgebra F} (φ : W ⟶ V)
   let R : Set V.V := Set.range (φ.f : W.V → V.V)
   apply Set.Subset.antisymm
   · intro a ⟨t, ht⟩
-    let section_ : Subtype R → W.V := fun x => Classical.choose x.2
-    have section_spec (x : Subtype R) : φ.f (section_ x) = x.1 :=
+    let section_ : Subtype (· ∈ R) → W.V := fun x => Classical.choose x.2
+    have section_spec (x : Subtype (· ∈ R)) : φ.f (section_ x) = x.1 :=
       Classical.choose_spec x.2
     have hfac : inclusion R = (↾ section_) ≫ φ.f := by
       apply ConcreteCategory.hom_ext
       intro x
       exact (section_spec x).symm
     have ht' : F.map φ.f (F.map (↾ section_) t) = V.str a := by
-      have hmap := congrArg (fun f : Subtype R ⟶ V.V => F.map f t) hfac
+      have hmap := congrArg (fun f : Subtype (· ∈ R) ⟶ V.V => F.map f t) hfac
       rw [Functor.map_comp, CategoryTheory.comp_apply] at hmap
       exact hmap.symm.trans ht
     obtain ⟨w, -, hwφ⟩ := exists_of_isPullback hcart.2 (F.map (↾ section_) t) a ht'
     exact ⟨w, hwφ⟩
   · intro a ⟨w, hw⟩
-    let toRange : W.V → Subtype R := fun z => ⟨φ.f z, ⟨z, rfl⟩⟩
+    let toRange : W.V → Subtype (· ∈ R) := fun z => ⟨φ.f z, ⟨z, rfl⟩⟩
     refine ⟨F.map (↾ toRange) (W.str w), ?_⟩
     have hfac : (↾ toRange) ≫ inclusion R = φ.f := by
       apply ConcreteCategory.hom_ext

@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.ValuesAndLocations.Readings
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mettapedia.SetTheory.ValuesAndLocations.Readings
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Values held in cells: an update may be done in place exactly when no one else can see it
@@ -54,6 +56,8 @@ Otherwise, and always on `applyKeep`, it copies.
 The model leaves out cells that reference cells; with them an observer is any root from which the
 cell can be reached, and `Persistent` treats the structure-sharing case.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

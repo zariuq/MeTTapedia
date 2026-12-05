@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.LambdaTheoryCategory
-import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheoryCategory
+public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 
 /-!
 # Closed theories with equality
@@ -14,6 +16,8 @@ Theory maps preserve finite limits and the actual canonical exponential
 comparison. The older Frame-enriched interface has an explicit forgetful
 bridge into this categorical interface.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
-import Mathlib.Algebra.Group.Action.Defs
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
+public import Mathlib.Algebra.Group.Action.Defs
 
 /-!
 # Complete internal actions in a cartesian category
@@ -12,6 +14,8 @@ action diagrams give their actions on edge sections.
 Endpoint compatibility is a separate property. It is not a replacement for
 the unit or associativity diagram on the edge object.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

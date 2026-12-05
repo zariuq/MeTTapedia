@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # SwitchHead's exact symbolic cost boundary
@@ -20,6 +22,8 @@ The storage equation is the source's smart-kernel model.  It proves symbolic
 independence from expert count, not that a particular runtime implements the
 required fusion or attains the declared memory usage.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

@@ -35,7 +35,8 @@ set_option autoImplicit false
 namespace Mettapedia.OSLF.Framework.BackwardBinders
 
 open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.Match
-open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVarsList_eq_map instantiateBVarAt instantiateBVar freeVars)
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVarsList_eq_map instantiateBVarAt instantiateBVar freeVars
+  lowerBVars? lowerBVars?_liftBVars)
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchArgsRel matchPattern_sound matchRel_complete
   mergeBindings_subsumed_left mergeBindings_subsumed_right)
 open Mettapedia.OSLF.Framework.PredFiniteSufficient (lookupOrFvar BindingsValued mergeBindings_some_of_valued)
@@ -353,68 +354,6 @@ theorem subtermsList_eq (depth : ℕ) :
 theorem root_mem_subtermsAt (depth : ℕ) (pattern : Pattern) : (depth, pattern) ∈ subtermsAt depth pattern := by
   cases pattern <;> simp [subtermsAt]
 
-mutual
-/-- Lower the bound variables from a cutoff by a shift; none when one of them falls in between. -/
-def lowerBVars? (cutoff shift : ℕ) : Pattern → Option Pattern
-  | .bvar index =>
-      if index < cutoff then some (.bvar index)
-      else if index < cutoff + shift then none
-      else some (.bvar (index - shift))
-  | .fvar name => some (.fvar name)
-  | .apply label arguments => (lowerList? cutoff shift arguments).map (.apply label)
-  | .lambda name body => (lowerBVars? (cutoff + 1) shift body).map (.lambda name)
-  | .multiLambda arity names body => (lowerBVars? (cutoff + arity) shift body).map (.multiLambda arity names)
-  | .subst body nested =>
-      (lowerBVars? (cutoff + 1) shift body).bind fun body' => (lowerBVars? cutoff shift nested).map (.subst body')
-  | .collection kind elements rest => (lowerList? cutoff shift elements).map (.collection kind · rest)
-
-def lowerList? (cutoff shift : ℕ) : List Pattern → Option (List Pattern)
-  | [] => some []
-  | pattern :: patterns =>
-      (lowerBVars? cutoff shift pattern).bind fun first => (lowerList? cutoff shift patterns).map (first :: ·)
-end
-
-theorem lowerList?_map (cutoff shift : ℕ) :
-    ∀ patterns : List Pattern, (∀ pattern ∈ patterns, lowerBVars? cutoff shift (liftBVars cutoff shift pattern) = some pattern) →
-      lowerList? cutoff shift (patterns.map (liftBVars cutoff shift)) = some patterns
-  | [], _ => rfl
-  | pattern :: patterns, lowered => by
-    simp only [List.map_cons, lowerList?, lowered pattern List.mem_cons_self, Option.bind_some,
-      lowerList?_map cutoff shift patterns fun other member => lowered other (List.mem_cons_of_mem _ member),
-      Option.map_some]
-
-/-- **Lowering undoes lifting.** -/
-theorem lower_lift (pattern : Pattern) :
-    ∀ cutoff shift, lowerBVars? cutoff shift (liftBVars cutoff shift pattern) = some pattern := by
-  induction pattern using Pattern.inductionOn with
-  | hbvar index =>
-    intro cutoff shift
-    simp only [liftBVars]
-    by_cases above : index ≥ cutoff
-    · simp only [above, ↓reduceIte, lowerBVars?]
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), Nat.add_sub_cancel]
-    · simp only [above, ↓reduceIte, lowerBVars?]
-      rw [ite_eq_left (by omega)]
-  | hfvar name => intro _ _; rfl
-  | happly label arguments ih =>
-    intro cutoff shift
-    simp only [liftBVars, liftBVarsList_eq_map, lowerBVars?,
-      lowerList?_map cutoff shift arguments fun argument member => ih argument member cutoff shift, Option.map_some]
-  | hlambda name body ih =>
-    intro cutoff shift
-    simp only [liftBVars, lowerBVars?, ih (cutoff + 1) shift, Option.map_some]
-  | hmultiLambda arity names body ih =>
-    intro cutoff shift
-    simp only [liftBVars, lowerBVars?, ih (cutoff + arity) shift, Option.map_some]
-  | hsubst body nested bodyIh nestedIh =>
-    intro cutoff shift
-    simp only [liftBVars, lowerBVars?, bodyIh (cutoff + 1) shift, nestedIh cutoff shift, Option.bind_some,
-      Option.map_some]
-  | hcollection kind elements rest ih =>
-    intro cutoff shift
-    simp only [liftBVars, liftBVarsList_eq_map, lowerBVars?,
-      lowerList?_map cutoff shift elements fun element member => ih element member cutoff shift, Option.map_some]
-
 /-- **Where the hole was filled, the lifted replacement occurs.** -/
 theorem occurs_of_hole (replacement : Pattern) (body : Pattern) :
     ∀ depth, hasHole depth body = true →
@@ -471,7 +410,7 @@ def candidates (target : Pattern) : List Pattern :=
 theorem mem_candidates {replacement body : Pattern} (present : hasHole 0 body = true) :
     replacement ∈ candidates (instantiateBVarAt 0 replacement body) := by
   obtain ⟨inner, found⟩ := occurs_of_hole replacement body 0 present
-  exact List.mem_filterMap.mpr ⟨_, found, lower_lift replacement 0 inner⟩
+  exact List.mem_filterMap.mpr ⟨_, found, lowerBVars?_liftBVars 0 inner replacement⟩
 
 /-! ## Matching right sides backward -/
 

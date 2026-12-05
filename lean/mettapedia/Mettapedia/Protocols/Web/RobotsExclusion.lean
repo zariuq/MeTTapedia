@@ -27,6 +27,10 @@ Paths are characters after percent-encoding normalisation (RFC 3986 §6.2.2),
 where one character is one octet; product tokens are compared lowercased.
 Core Lean only.
 -/
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+@[expose] public section
 
 namespace Mettapedia.Protocols.Web.RobotsExclusion
 
@@ -34,7 +38,8 @@ namespace Mettapedia.Protocols.Web.RobotsExclusion
 inductive Tok where
   | lit (c : Char)
   | star
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Web.RobotsExclusion.Tok
 
 /-- Whether `f` holds of some suffix of the path, the path itself included. -/
 def anySuffix (f : List Char → Bool) : List Char → Bool
@@ -60,7 +65,8 @@ structure Rule where
   allow : Bool
   toks : List Tok
   anchored : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Web.RobotsExclusion.Rule
 
 /-- The rule's path length, `*` and `$` included: the RFC's measure of how
 specific a match is. -/
@@ -330,7 +336,8 @@ fetch, one page at a time), or as an automated traversal of a site. -/
 inductive Purpose where
   | task
   | crawl
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Web.RobotsExclusion.Purpose
 
 /-- robots.txt governs crawling; a read for the task is not crawling. -/
 def mayFetch : Purpose → List Rule → List Char → Bool

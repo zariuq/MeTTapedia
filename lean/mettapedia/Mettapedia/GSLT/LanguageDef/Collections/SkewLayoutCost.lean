@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.Collections.SkewLayout
-import Mettapedia.Machines.SharedPrependCost
-import Mathlib.Data.Nat.Log
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.SkewLayout
+public import Mettapedia.Machines.SharedPrependCost
+public import Mathlib.Data.Nat.Log
 
 /-!
 # The cost model of the skew layout
@@ -30,6 +32,8 @@ times.
   for every `c` (`flat_exceeds_skew`). Both carry the same lists
   (`sharedSkew_elements`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

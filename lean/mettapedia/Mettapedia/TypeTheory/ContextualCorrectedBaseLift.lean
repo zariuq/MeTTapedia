@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualDisplayCartesianFactor
-import Mettapedia.GSLT.Core.ContextualPseudoCwfTransformation
+module
+
+public import Mettapedia.TypeTheory.ContextualDisplayCartesianFactor
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfTransformation
 
 /-!
 # Cartesian lifting of context transformations
@@ -10,6 +12,8 @@ therefore supplies the displayed component. Its naturality and corrected
 comprehension square follow from the original context naturality and display
 preservation; they are not independent input fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

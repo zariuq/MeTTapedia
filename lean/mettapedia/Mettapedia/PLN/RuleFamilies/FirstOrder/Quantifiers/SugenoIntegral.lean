@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyMeasureCore
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyMeasureCore
 
 /-!
 # Sugeno Integral
@@ -6,6 +8,8 @@ import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyMeasureCore
 Lean-friendly Sugeno-integral core for `[0,1]`-valued fuzzy profiles and
 capacity-style fuzzy measures on crisp subsets.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

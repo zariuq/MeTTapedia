@@ -1,7 +1,11 @@
-import Mettapedia.Languages.MM0.Kernel.Term
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalData
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Term
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalData
 
 /-! # MM0 preterms as constructor data for shared equation programs -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

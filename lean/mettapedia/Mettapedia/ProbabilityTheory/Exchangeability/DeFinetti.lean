@@ -1,17 +1,19 @@
-import Mettapedia.ProbabilityTheory.Exchangeability.Core
-import Mettapedia.ProbabilityTheory.Moments.MomentSequences
-import Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.MeasureTheory.Integral.IntegrableOn
-import Mathlib.MeasureTheory.Measure.WithDensity
-import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Algebra.Group.ForwardDiff
-import Mathlib.Logic.Equiv.Fin.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.Exchangeability.Core
+public import Mettapedia.ProbabilityTheory.Moments.MomentSequences
+public import Mettapedia.ProbabilityTheory.Moments.HausdorffMoment
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Logic.Equiv.Fin.Basic
 
 /-!
 # De Finetti's Representation Theorem
@@ -54,6 +56,8 @@ where k = #{i : xᵢ = 1}.
 - [McCall 2004](https://onlinelibrary.wiley.com/doi/abs/10.1111/j.0026-1386.2004.00190.x)
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.DeFinetti
 

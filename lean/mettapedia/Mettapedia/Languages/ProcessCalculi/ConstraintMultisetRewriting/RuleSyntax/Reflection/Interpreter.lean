@@ -284,7 +284,7 @@ structure ClosedFragment (F : Set (Rule Tm)) : Prop where
 /-! ## Codes are closed -/
 
 theorem ruleCode_closed {r : Rule Tm} (frag : Fragment r) : (ruleCode r).closed := by
-  unfold ruleCode code
+  unfold ruleCode Expr.code
   simp only [closed, Bool.and_eq_true]
   refine ⟨trivial, closed_lst ?_⟩
   intro a inside
@@ -313,9 +313,9 @@ theorem nf_subst_codeColumn (h : ℕ → Expr) (sh : Shape) (k : ℕ) :
         (List.range (sh.len k)).map fun i => nf (h (slotVar k i))) := by
   unfold codeColumn
   by_cases seven : k = 7
-  · rw [if_pos seven, if_pos seven, subst_of_closed h (closed_lst (kinds_closed sh)),
+  · rw [ite_eq_left seven, ite_eq_left seven, subst_of_closed h (closed_lst (kinds_closed sh)),
       nf_of_closed (closed_lst (kinds_closed sh))]
-  · rw [if_neg seven, if_neg seven, subst_lst, nf_lst, List.map_map, List.map_map]
+  · rw [ite_eq_right seven, ite_eq_right seven, subst_lst, nf_lst, List.map_map, List.map_map]
     rfl
 
 theorem nf_subst_codePattern (h : ℕ → Expr) (sh : Shape) :
@@ -337,9 +337,9 @@ theorem decode {sh : Shape} {r : Rule Tm} {h : ℕ → Expr}
     ∃ lengths : sh.len k = (partsAt r k).length,
       ∀ (i : ℕ) (inside : i < sh.len k), nf (h (slotVar k i)) = quote ((partsAt r k)[i]'(lengths ▸ inside)) := by
   rw [nf_subst_codePattern, ruleCode] at same
-  simp only [code, Expr.cell.injEq, true_and] at same
+  simp only [Expr.code, Expr.cell.injEq, true_and] at same
   have outer := List.map_inj_left.mp (lst_injective same) k (List.mem_range.mpr hk)
-  simp only [if_neg hk7] at outer
+  simp only [ite_eq_right hk7] at outer
   have inner := lst_injective outer
   have lengths : sh.len k = (partsAt r k).length := by
     simpa using congrArg List.length inner
@@ -353,9 +353,9 @@ theorem decode {sh : Shape} {r : Rule Tm} {h : ℕ → Expr}
 theorem decode_kinds {sh : Shape} {r : Rule Tm} {h : ℕ → Expr}
     (same : nf (subst h (codePattern sh)) = ruleCode r) : sh.kinds = r.body.checks.map kindOf := by
   rw [nf_subst_codePattern, ruleCode] at same
-  simp only [code, Expr.cell.injEq, true_and] at same
+  simp only [Expr.code, Expr.cell.injEq, true_and] at same
   have outer := List.map_inj_left.mp (lst_injective same) 7 (List.mem_range.mpr (by decide))
-  rw [if_pos (rfl : (7 : ℕ) = 7)] at outer
+  rw [ite_eq_left (rfl : (7 : ℕ) = 7)] at outer
   have inner := lst_injective outer
   have terms : sh.kinds.map Kind.term = (r.body.checks.map kindOf).map Kind.term := by
     rw [inner]
@@ -389,7 +389,7 @@ theorem nf_subst_opened_objectOf (h : ℕ → Expr) (v : ℕ) {p : Expr} (free :
     nf (subst h (opened v)) = nf (subst (objectOf h) p) := by
   rw [nf_subst_objectOf h free]
   show inst (nf (h v)) (nf (h 0)) = _
-  rw [coded, inst, if_pos (quote_closed free), fill_quote _ free]
+  rw [coded, inst, ite_eq_left (quote_closed free), fill_quote _ free]
   rfl
 
 /-! ## The interpreter instantiation of an object instantiation -/
@@ -415,7 +415,7 @@ theorem uInst_slot (r : Rule Tm) (g : ℕ → Expr) {k : ℕ} (hk : k < 9) (i : 
   have nonzero : slotVar k i ≠ 0 := by unfold slotVar; omega
   have modulo : (slotVar k i - 1) % 9 = k := by unfold slotVar; omega
   have quotient : (slotVar k i - 1) / 9 = i := by unfold slotVar; omega
-  rw [uInst, if_neg nonzero, modulo, quotient]
+  rw [uInst, ite_eq_right nonzero, modulo, quotient]
 
 theorem nf_uInst_slot {r : Rule Tm} (frag : Fragment r) (g : ℕ → Expr) {k : ℕ} (hk : k < 9) {i : ℕ}
     (inside : i < (partsAt r k).length) :
@@ -434,9 +434,9 @@ theorem nf_subst_uInst_codePattern {r : Rule Tm} (frag : Fragment r) (g : ℕ �
   congr 1
   by_cases seven : k = 7
   · subst seven
-    rw [if_pos rfl]
+    rw [ite_eq_left rfl]
     simp [shapeOf, partsAt, parts, Kind.quote_term]
-  · rw [if_neg seven, len_shapeOf r hk, ← map_range_getD quote (partsAt r k) nil]
+  · rw [ite_eq_right seven, len_shapeOf r hk, ← map_range_getD quote (partsAt r k) nil]
     apply List.map_congr_left
     intro i member
     rw [uInst_slot r g hk, nf_of_closed]
@@ -451,7 +451,7 @@ theorem nf_subst_uInst_opened {r : Rule Tm} (frag : Fragment r) (g : ℕ → Exp
   have free := partsAt_dropFree frag (List.getElem_mem inside)
   have coded := nf_uInst_slot frag g hk inside
   show inst (nf (uInst r g (slotVar k i))) (nf (uInst r g 0)) = _
-  rw [coded, inst, if_pos (quote_closed free), fill_quote _ free, uInst_zero,
+  rw [coded, inst, ite_eq_left (quote_closed free), fill_quote _ free, uInst_zero,
     nf_subst_dropFree g free]
   apply subst_congr
   intro w below
@@ -473,7 +473,7 @@ theorem specialize_entry {r : Rule Tm} (frag : Fragment r) {k : ℕ} (hk : k < 9
   have nonzero : slotVar k i ≠ 0 := by unfold slotVar; omega
   have coded : nf (specialize r (slotVar k i)) = quote ((partsAt r k)[i]) := by
     show nf (if slotVar k i = 0 then var 0 else uInst r var (slotVar k i)) = _
-    rw [if_neg nonzero]
+    rw [ite_eq_right nonzero]
     exact nf_uInst_slot frag var hk inside
   rw [nf_subst_opened_objectOf (specialize r) (slotVar k i) free coded,
     nf_subst_objectOf (specialize r) free]
@@ -490,7 +490,7 @@ theorem specialize_reads_code {r : Rule Tm} (frag : Fragment r) :
     intro k i
     have nonzero : slotVar k i ≠ 0 := by unfold slotVar; omega
     show nf (if slotVar k i = 0 then var 0 else uInst r var (slotVar k i)) = _
-    rw [if_neg nonzero]
+    rw [ite_eq_right nonzero]
   rw [← nf_subst_uInst_codePattern frag var, nf_subst_codePattern, nf_subst_codePattern]
   simp only [agree]
 
@@ -530,7 +530,7 @@ theorem fresh_shift {P : Program Tm} {s : State Tm O} (f : Firing O Ext P s.fram
     congr 1
     apply subst_congr
     intro v below
-    exact if_pos (lt_of_lt_of_le below (le_trans (bound_le_stateBound mentions) above))
+    exact ite_eq_left (lt_of_lt_of_le below (le_trans (bound_le_stateBound mentions) above))
   · intro t _
     show nf (subst _ (subst f.opening t)) = nf (subst h t)
     rw [opening, subst_subst]

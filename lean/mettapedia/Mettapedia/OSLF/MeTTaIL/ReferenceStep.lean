@@ -1,5 +1,5 @@
 import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
-import Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation
+import Mettapedia.OSLF.MeTTaIL.ReferenceMatching
 
 /-!
 # The reference step relation
@@ -11,13 +11,17 @@ checked by computation. The relation (`Step`) is the existence of a valid witnes
 
 A witness records:
 - for a rule step: the position of the rule in the language, the bindings from matching its left
-  side, and the evidence for its premises, in order;
+  side by the rule's reading (`matchRule`), and the evidence for its premises, in order;
 - for a freshness or relation premise: the bindings it produces, which the language's evaluator
   (`premiseStepWithEnv`) must offer;
 - for a step premise (a congruence, or a step under premise-local binders): the witness of the step
   of the instantiated source, its target, the bindings from matching the premise target against it,
   and the merged bindings;
 - for a quantified premise: the evidence for its body at each element of the collection.
+
+**Matching.** A rule's left side is matched as the inverse of its instantiation (`matchRule`): each metavariable
+is bound to its value at its binding occurrence, and every other occurrence of it must meet that value's instance
+there, so repeated occurrences are compared as contextual values, not as raw subterms.
 
 **Scopes.** Every instantiation is scope-correct. A metavariable has a capture depth: the number of
 binders above its first binding site, in the rule's left side or in an earlier premise target
@@ -524,21 +528,21 @@ inductive PremisesValid (relEnv : RelationEnv) (language : LanguageDef) :
       PremisesValid relEnv language sites initial (premise :: premises) (witness :: witnesses) final
         (.presented present)
 
-/-- **A valid step witness**: the rule at `index` matches the source, its premises hold, and the
+/-- **A valid step witness**: the rule at `index` matches the source (`matchRule`), its premises hold, and the
 target is its reduct at the final bindings (`ruleReduct?`). -/
 inductive StepValid (relEnv : RelationEnv) (language : LanguageDef) :
     Pattern → Witness → Pattern → optParam InternalBoundaryPolicy .presentation → Prop
   | rule {source target : Pattern} {index : ℕ} {rule : RewriteRule} {initial final : Bindings}
       {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
-      initial ∈ matchPatternForRule language rule source →
+      initial ∈ matchRule rule source →
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final →
       ruleReduct? rule final = some target →
       StepValid relEnv language source (.rule index initial witnesses) target
   | equationalRule {theory : Setoid Pattern} {source target : Pattern} {index : ℕ} {rule : RewriteRule}
       {initial final : Bindings} {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
-      initial ∈ matchPatternForRule language rule source →
+      initial ∈ matchRule rule source →
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final
         (.equational theory) →
       ruleReduct? rule final = some target →
@@ -546,7 +550,7 @@ inductive StepValid (relEnv : RelationEnv) (language : LanguageDef) :
   | presentedRule {present : Pattern → List Pattern} {source target : Pattern} {index : ℕ} {rule : RewriteRule}
       {initial final : Bindings} {witnesses : List Witness} :
       language.rewrites[index]? = some rule →
-      initial ∈ matchPatternForRule language rule source →
+      initial ∈ matchRule rule source →
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final
         (.presented present) →
       ruleReduct? rule final = some target →
@@ -576,7 +580,7 @@ def checkStep (source : Pattern) : Witness → Option Pattern
       match language.rewrites[index]? with
       | none => none
       | some rule =>
-          if initial ∈ matchPatternForRule language rule source then
+          if initial ∈ matchRule rule source then
             (checkPremises (captureSites rule) initial rule.premises witnesses).bind (ruleReduct? rule)
           else none
   | _ => none

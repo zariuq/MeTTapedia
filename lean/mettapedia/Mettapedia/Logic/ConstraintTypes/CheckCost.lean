@@ -1,4 +1,6 @@
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Tactic.Ring
 
 /-!
 # The cost of element-wise checks
@@ -18,6 +20,8 @@ checks can be skipped without changing any answer. A check whose meaning can
 change between calls, such as one that reads declarations a body may edit, is not
 covered by this law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

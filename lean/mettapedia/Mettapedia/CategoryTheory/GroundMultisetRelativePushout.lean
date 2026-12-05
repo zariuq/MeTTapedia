@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.GroundMonoidActionCategory
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
-import Mathlib.Data.Multiset.UnionInter
-import Mathlib.Algebra.Order.Sub.Unbundled.Basic
+module
+
+public import Mettapedia.CategoryTheory.GroundMonoidActionCategory
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+public import Mathlib.Data.Multiset.UnionInter
+public import Mathlib.Algebra.Order.Sub.Unbundled.Basic
 
 /-!
 # Complete relative pushouts for grounded multiset contexts
@@ -12,6 +14,8 @@ remaining common multiset. The origin cannot be a competing context apex.
 All origin-based spans have RPOs, including identity-origin spans; IPOs of
 closed agents are exactly bounds with disjoint label and reaction context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

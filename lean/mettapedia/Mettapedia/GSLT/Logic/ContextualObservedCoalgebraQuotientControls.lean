@@ -77,10 +77,10 @@ def retainedResult : results.sections :=
     exact result_follows step⟩
 
 def point (stage reading : Nat) : quotient.Elements :=
-  ⟨world stage, projection.app (world stage) (state stage reading 0 false false)⟩
+  { obj := world stage, val := projection.app (world stage) (state stage reading 0 false false) }
 
 def advancePoint (stage reading : Nat) : point stage reading ⟶ point (stage + 1) reading :=
-  CategoryOfElements.homMk _ _ (IndexedCoalgebraQuotientControls.advance stage) rfl
+  Functor.Elements.homMk (IndexedCoalgebraQuotientControls.advance stage) rfl
 
 def newlyAdmitted (stage reading : Nat) : results.obj (point (stage + 1) reading) :=
   ⟨reading + (stage + 1), Nat.le_refl _⟩

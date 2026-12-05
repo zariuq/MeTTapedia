@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Nat.Find
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Nat.Find
 
 /-!
 # The first unoccupied name in an injective ordinal family
@@ -9,6 +11,8 @@ the allocator must pick the first available ordinal at or beyond its cursor.
 Finite support and injectivity earn termination and the exact choice. No name
 is reserved merely because a different spelling decodes to the same number.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

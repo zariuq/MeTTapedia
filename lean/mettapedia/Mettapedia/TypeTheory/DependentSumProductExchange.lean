@@ -1,4 +1,6 @@
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Uniform origins in dependent sum/product exchange
@@ -10,6 +12,8 @@ image is exactly the functions with a common origin. Thus the universal
 property of forward dependent-sum transport does not make that forward
 functor preserve dependent products.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

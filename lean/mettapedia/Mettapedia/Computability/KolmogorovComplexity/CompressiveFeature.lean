@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalPlainComplexity
 
 /-!
 # Compressive features and residual decompositions
@@ -13,6 +15,8 @@ incremental-compression literature.  Logarithmic-slack results use a separate
 structure so that an approximate implication cannot silently inhabit the exact
 feature interface.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

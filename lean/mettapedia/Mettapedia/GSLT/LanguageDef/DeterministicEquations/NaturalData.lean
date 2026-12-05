@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Data
-import Std.Data.String.ToNat
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Data
+public import Std.Data.String.ToNat
 
 /-!
 # Natural-number data and small computational primitives
@@ -9,6 +11,8 @@ here are zero testing and predecessor; neither interprets a guest term or
 checks a guest proof. Native implementations must realize these same
 unbounded natural operations, or report resource exhaustion separately.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

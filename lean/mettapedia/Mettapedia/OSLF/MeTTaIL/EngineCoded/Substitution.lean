@@ -5,8 +5,9 @@ import Mettapedia.OSLF.MeTTaIL.EngineCoded.Bindings
 
 The parts of a pattern and a pattern rebuilt from new parts are computable on
 codes. By structural recursion on codes, so are the free names of a pattern
-(`freeVars`), the elimination of one bound level (`instantiateBVarAt`) and the
-application of bindings to a pattern (`applyBindings`).
+(`freeVars`), the elimination of one bound level (`instantiateBVarAt`), the
+lowering of bound levels (`lowerBVars?`) and the application of bindings to a
+pattern (`applyBindings`).
 -/
 
 set_option autoImplicit false
@@ -162,6 +163,122 @@ theorem instantiateBVarAt_computable :
 
 theorem instantiateBVar_computable : CodeComputable₂ instantiateBVar :=
   (instantiateBVarAt_computable.comp (pair (pair (const 0) fst) snd)).of_eq fun _ => rfl
+
+/-! ## Lowering bound levels -/
+
+/-- The values of a list of optional patterns, when every one is present. -/
+def allSome (options : List (Option Pattern)) : Option (List Pattern) :=
+  if options.all Option.isSome then some (options.filterMap id) else none
+
+theorem allSome_cons (first : Option Pattern) (rest : List (Option Pattern)) :
+    allSome (first :: rest) = first.bind fun value => (allSome rest).map (value :: ·) := by
+  cases first with
+  | none => simp [allSome]
+  | some value =>
+      by_cases present : rest.all Option.isSome = true
+      · simp [allSome, present]
+      · simp [allSome, present]
+
+theorem lowerBVarsList?_eq_allSome (cutoff shift : ℕ) :
+    ∀ patterns : List Pattern,
+      lowerBVarsList? cutoff shift patterns = allSome (patterns.map (lowerBVars? cutoff shift))
+  | [] => by simp [lowerBVarsList?, allSome]
+  | pattern :: patterns => by
+      rw [lowerBVarsList?, List.map_cons, allSome_cons, lowerBVarsList?_eq_allSome cutoff shift patterns]
+
+/-- The parts of a pattern, each with the cutoff moved under its binders, for a shift. -/
+def lowerCalls (parameter : ℕ × ℕ) (pattern : Pattern) : List ((ℕ × ℕ) × Pattern) :=
+  (underCalls (· + ·) parameter.1 pattern).map fun call => ((call.1, parameter.2), call.2)
+
+/-- Lowering a bound variable by a shift at a cutoff: below the cutoff it stays, among the `shift` levels just above
+it there is none, and above them it moves down by the shift. -/
+def lowerLeaf (parameter : ℕ × ℕ) (index : ℕ) : Option Pattern :=
+  if index < parameter.1 then some (.bvar index)
+  else if index < parameter.1 + parameter.2 then none
+  else some (.bvar (index - parameter.2))
+
+/-- Lowering at a node, from the lowerings of its parts: a node lowers when all its parts do, to the node rebuilt
+from them. -/
+def lowerCombine (parameter : ℕ × ℕ) (pattern : Pattern) (values : List (Option Pattern)) : Option Pattern :=
+  @Pattern.casesOn (fun _ => Option Pattern) pattern (fun index => lowerLeaf parameter index)
+    (fun _ => (allSome values).map (withParts pattern)) (fun _ _ => (allSome values).map (withParts pattern))
+    (fun _ _ => (allSome values).map (withParts pattern)) (fun _ _ _ => (allSome values).map (withParts pattern))
+    (fun _ _ => (allSome values).map (withParts pattern)) (fun _ _ _ => (allSome values).map (withParts pattern))
+
+theorem lower_node (parameter : ℕ × ℕ) (pattern : Pattern) :
+    lowerBVars? parameter.1 parameter.2 pattern = lowerCombine parameter pattern
+      ((lowerCalls parameter pattern).map fun call => lowerBVars? call.1.1 call.1.2 call.2) := by
+  obtain ⟨cutoff, shift⟩ := parameter
+  cases pattern with
+  | bvar index => rfl
+  | fvar name => rfl
+  | apply label arguments =>
+      simp [lowerBVars?, lowerCombine, lowerCalls, underCalls, partBinders, parts, zip_zeros, Function.comp_def,
+        lowerBVarsList?_eq_allSome]
+      rfl
+  | lambda binder body =>
+      simp only [lowerBVars?, lowerCombine, lowerCalls, underCalls, partBinders, parts, List.zip_cons_cons,
+        List.zip_nil_left, List.map_cons, List.map_nil, allSome_cons]
+      cases lowerBVars? (cutoff + 1) shift body <;> rfl
+  | multiLambda arity binders body =>
+      simp only [lowerBVars?, lowerCombine, lowerCalls, underCalls, partBinders, parts, List.zip_cons_cons,
+        List.zip_nil_left, List.map_cons, List.map_nil, allSome_cons]
+      cases lowerBVars? (cutoff + arity) shift body <;> rfl
+  | subst body replacement =>
+      simp only [lowerBVars?, lowerCombine, lowerCalls, underCalls, partBinders, parts, List.zip_cons_cons,
+        List.zip_nil_left, List.map_cons, List.map_nil, allSome_cons, Nat.add_zero]
+      cases lowerBVars? (cutoff + 1) shift body <;> cases lowerBVars? cutoff shift replacement <;> rfl
+  | collection kind elements rest =>
+      simp [lowerBVars?, lowerCombine, lowerCalls, underCalls, partBinders, parts, zip_zeros, Function.comp_def,
+        lowerBVarsList?_eq_allSome]
+      rfl
+
+theorem allSome_computable : CodeComputable allSome :=
+  (CodeComputable.ite (list_all CodeComputable.id (option_isSome snd))
+    (option_some (list_filterMap CodeComputable.id snd)) (const none)).of_eq fun _ => rfl
+
+theorem lowerLeaf_computable : CodeComputable₂ lowerLeaf := by
+  have cutoff : CodeComputable fun input : (ℕ × ℕ) × ℕ => input.1.1 := fst.comp fst
+  have shift : CodeComputable fun input : (ℕ × ℕ) × ℕ => input.1.2 := snd.comp fst
+  refine (CodeComputable.ite (nat_lt snd cutoff) (option_some (bvar snd))
+    (CodeComputable.ite (nat_lt snd (nat_add cutoff shift)) (const none)
+      (option_some (bvar (nat_sub snd shift))))).of_eq fun input => ?_
+  by_cases below : input.2 < input.1.1 <;> by_cases among : input.2 < input.1.1 + input.1.2 <;>
+    simp [lowerLeaf, below, among]
+
+theorem lowerCalls_computable : CodeComputable₂ lowerCalls :=
+  list_map ((underCalls_codeComputable Primrec.nat_add.to_comp).comp (pair (fst.comp fst) snd))
+    (pair (pair (fst.comp snd) (snd.comp (fst.comp fst))) (snd.comp snd))
+
+theorem lowerCalls_smaller (parameter : ℕ × ℕ) (pattern : Pattern) :
+    ∀ call ∈ lowerCalls parameter pattern, patternCode call.2 < patternCode pattern := by
+  intro call member
+  simp only [lowerCalls, List.mem_map] at member
+  obtain ⟨inner, inside, rfl⟩ := member
+  exact underCalls_smaller _ _ _ inner inside
+
+/-- **Lowering the bound variables at or above a cutoff by a shift is computable on codes.** -/
+theorem lowerBVars?_computable :
+    CodeComputable fun input : (ℕ × ℕ) × Pattern => lowerBVars? input.1.1 input.1.2 input.2 := by
+  have rebuilt : CodeComputable fun input : (ℕ × ℕ) × Pattern × List (Option Pattern) =>
+      (allSome input.2.2).map (withParts input.2.1) :=
+    option_map (allSome_computable.comp (snd.comp snd)) (withParts_computable.comp (pair (fst.comp (snd.comp fst)) snd))
+  have combine : CodeComputable fun input : (ℕ × ℕ) × Pattern × List (Option Pattern) =>
+      lowerCombine input.1 input.2.1 input.2.2 :=
+    (casesOn (pattern := fun input : (ℕ × ℕ) × Pattern × List (Option Pattern) => input.2.1)
+      (onBVar := fun input index => lowerLeaf input.1 index)
+      (onFVar := fun input _ => (allSome input.2.2).map (withParts input.2.1))
+      (onApply := fun input _ _ => (allSome input.2.2).map (withParts input.2.1))
+      (onLambda := fun input _ _ => (allSome input.2.2).map (withParts input.2.1))
+      (onMultiLambda := fun input _ _ _ => (allSome input.2.2).map (withParts input.2.1))
+      (onSubst := fun input _ _ => (allSome input.2.2).map (withParts input.2.1))
+      (onCollection := fun input _ _ _ => (allSome input.2.2).map (withParts input.2.1)) (fst.comp snd)
+      (lowerLeaf_computable.comp (pair (fst.comp fst) snd)) (rebuilt.comp fst) (rebuilt.comp fst)
+      (rebuilt.comp fst) (rebuilt.comp fst) (rebuilt.comp fst) (rebuilt.comp fst)).of_eq fun input => by
+        rcases input with ⟨parameter, pattern, values⟩
+        cases pattern <;> rfl
+  exact structural (value := fun parameter pattern => lowerBVars? parameter.1 parameter.2 pattern)
+    (calls := lowerCalls) (combine := lowerCombine) lower_node lowerCalls_smaller lowerCalls_computable combine
 
 /-! ## Applying bindings -/
 
@@ -341,4 +458,5 @@ end Mettapedia.OSLF.MeTTaIL.EngineCoded
 
 #print axioms Mettapedia.OSLF.MeTTaIL.EngineCoded.freeVars_computable
 #print axioms Mettapedia.OSLF.MeTTaIL.EngineCoded.instantiateBVarAt_computable
+#print axioms Mettapedia.OSLF.MeTTaIL.EngineCoded.lowerBVars?_computable
 #print axioms Mettapedia.OSLF.MeTTaIL.EngineCoded.applyBindings_computable

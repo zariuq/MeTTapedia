@@ -1,5 +1,8 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Logic.Function.Iterate
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Logic.Function.Iterate
+import Mettapedia.Logic.StableIteration
 
 /-!
 # Propositional hypothetical Datalog
@@ -31,6 +34,8 @@ number of hypothesis atoms is enough (`derives_iff`).
 * `Derives.of_dominates`: clauses may be replaced by dominating ones, whose
   premises are axioms or ask for the same atom under more hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -218,44 +223,7 @@ theorem iterate_union_stable (add : Finset Atom → Finset Atom) (bound : Finset
     (inside : ∀ set, add set ⊆ bound) (start : Finset Atom) :
     add ((fun set => set ∪ add set)^[bound.card + 1] start) ⊆
       (fun set => set ∪ add set)^[bound.card + 1] start := by
-  set step : Finset Atom → Finset Atom := fun set => set ∪ add set with step_def
-  have fixed : ∀ set, add set ⊆ set → step set = set := fun set stable =>
-    Finset.union_eq_left.mpr stable
-  have grows : ∀ set, ¬ add set ⊆ set → (set ∩ bound).card < (step set ∩ bound).card := by
-    intro set unstable
-    obtain ⟨atom, added, missing⟩ := Finset.not_subset.mp unstable
-    apply Finset.card_lt_card
-    refine Finset.ssubset_iff_subset_ne.mpr ⟨?_, ?_⟩
-    · exact Finset.inter_subset_inter_right Finset.subset_union_left
-    · intro equal
-      have inStep : atom ∈ step set ∩ bound :=
-        Finset.mem_inter.mpr ⟨Finset.mem_union_right _ added, inside set added⟩
-      rw [← equal] at inStep
-      exact missing (Finset.mem_inter.mp inStep).1
-  have key : ∀ rounds, (∃ earlier ≤ rounds, add (step^[earlier] start) ⊆ step^[earlier] start) ∨
-      rounds ≤ (step^[rounds] start ∩ bound).card := by
-    intro rounds
-    induction rounds with
-    | zero => exact Or.inr (Nat.zero_le _)
-    | succ rounds ih =>
-        rcases ih with ⟨earlier, before, stable⟩ | counted
-        · exact Or.inl ⟨earlier, Nat.le_succ_of_le before, stable⟩
-        · by_cases stable : add (step^[rounds] start) ⊆ step^[rounds] start
-          · exact Or.inl ⟨rounds, Nat.le_succ rounds, stable⟩
-          · right
-            rw [Function.iterate_succ_apply']
-            exact Nat.succ_le_of_lt (lt_of_le_of_lt counted (grows _ stable))
-  rcases key (bound.card + 1) with ⟨earlier, before, stable⟩ | counted
-  · have settled : step^[bound.card + 1] start = step^[earlier] start := by
-      rw [show bound.card + 1 = (bound.card + 1 - earlier) + earlier by omega,
-        Function.iterate_add_apply]
-      exact Function.iterate_fixed (fixed _ stable) _
-    rw [settled]
-    exact stable
-  · exfalso
-    have := Finset.card_le_card (Finset.inter_subset_right :
-      step^[bound.card + 1] start ∩ bound ⊆ bound)
-    omega
+  exact Mettapedia.Logic.StableIteration.finset_union_stable add bound inside start (Nat.le_succ _)
 
 theorem subset_iterate_grow (hypotheses : Finset Atom) (inner : Finset Atom → Finset Atom)
     (rounds : Nat) (start : Finset Atom) :

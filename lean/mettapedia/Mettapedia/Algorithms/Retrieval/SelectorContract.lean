@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Data.Finset.Card
 
 /-!
 # View identity and guarantees for reusable candidate selectors
@@ -14,6 +16,8 @@ Difference is different: completeness requires the right operand to be exact
 (or at least have no false positives). A superset's complement is unsound.
 Approximate candidates cannot be admitted as complete without another proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

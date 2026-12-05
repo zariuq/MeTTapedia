@@ -65,7 +65,7 @@ def tryAbandoned (limit : Nat) (state : Owned Label) (actions : List (LocalActio
 
 theorem refused_trial (limit : Nat) (state : Owned Label) (actions : List (LocalAction (TermNode Label)))
     (exceeded : limit < charge actions) : tryAbandoned limit state actions = none :=
-  if_neg (Nat.not_le_of_gt exceeded)
+  ite_eq_right (Nat.not_le_of_gt exceeded)
 
 theorem accepted_trial_restores (limit : Nat) (state : Owned Label)
     (actions : List (LocalAction (TermNode Label))) (within : charge actions ≤ limit) :
@@ -75,7 +75,7 @@ theorem accepted_trial_restores (limit : Nat) (state : Owned Label)
       ∀ slot, after.machine.heap.read slot = state.machine.heap.read slot := by
   obtain ⟨after, finishes, choices, frontier, reads⟩ := backtrack_interval_exact state.machine actions
   refine ⟨⟨after, state.holders⟩, ?_, rfl, choices, frontier, reads⟩
-  simp only [tryAbandoned, if_pos within, finishes, Option.map_some]
+  simp only [tryAbandoned, ite_eq_left within, finishes, Option.map_some]
 
 def repeatAbandoned (limit : Nat) (state : Owned Label) :
     List (List (LocalAction (TermNode Label))) → Option (Owned Label)

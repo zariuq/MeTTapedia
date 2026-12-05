@@ -70,15 +70,15 @@ theorem prepend_free (coverage : MixedCoverage successor zero active length Δ) 
 end MixedCoverage
 
 def interiorAt (active : Term Const Γ (number ⇒ .prop)) (length position : Term Const Γ number)
-    (given : ProofSyntax Const Δ (interiorCoverage successor active length)) :
+    (provided : ProofSyntax Const Δ (interiorCoverage successor active length)) :
     ProofSyntax Const Δ (.imp (.app (.app (weakenCtx Γ (less successor)) position) length)
       (.app active (.app (weakenCtx Γ successor) position))) := by
-  apply ProofSyntax.castIndices rfl ?_ (.allE position given)
+  apply ProofSyntax.castIndices rfl ?_ (.allE position provided)
   simp only [instantiate,HOL.subst,subst_weakenCtx,Subst.single,PredicateFixedPoint.subst_single_weaken]
 
 theorem interiorAt_free (active : Term Const Γ (number ⇒ .prop)) (length position : Term Const Γ number)
-    (given : ProofSyntax Const Δ (interiorCoverage successor active length)) (free : given.FunctionExtensionalityFree) :
-    (interiorAt successor active length position given).FunctionExtensionalityFree := by
+    (provided : ProofSyntax Const Δ (interiorCoverage successor active length)) (free : provided.FunctionExtensionalityFree) :
+    (interiorAt successor active length position provided).FunctionExtensionalityFree := by
   simpa only [interiorAt,ProofSyntax.functionExtensionalityFree_castIndices,ProofSyntax.FunctionExtensionalityFree] using free
 
 def inactiveAtEqual (active : Term Const Γ (number ⇒ .prop)) (first second : Term Const Γ number)

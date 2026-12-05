@@ -1,5 +1,7 @@
-import Mathlib.Logic.Relation
-import Mathlib.Data.Set.Basic
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Safety of replacement checkers
@@ -17,6 +19,8 @@ in which the already installed checkers preserve that equivalence. The
 resulting admission is the largest one certified by a common observable
 equivalence preserved by ordinary actions and attempted replacements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

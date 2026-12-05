@@ -257,14 +257,14 @@ import Mettapedia.Machines.TIsa.StoreInstructions.GroundSpecialization
 /-!
 # t-ISA with store instructions
 
-The extension of p1's semantics with the store instructions of the transform calculus' derived
+The extension of t-ISA's semantics with the store instructions of the transform calculus' derived
 machine (`Execution`), and the compiled firing loop with its simulation of the derived machine
 (`FiringLoop`).
 -/
 
 namespace Mettapedia.Machines.TIsa.StoreInstructions
 
-#print axioms execute_ofP1
+#print axioms execute_ofTIsa
 #print axioms loop_searched
 #print axioms body_searched
 #print axioms program_fires
@@ -361,7 +361,7 @@ namespace Mettapedia.Machines.TIsa.StoreInstructions
 #print axioms SymbolicGuardScan.Examples.two_assured_occurrences_have_constant_count
 #print axioms SymbolicGuardScan.Examples.uncertainty_is_neither_presence_nor_absence
 #print axioms SymbolicGuardScan.Examples.assured_presence_survives_uncertainty
-#print axioms executeWith_ofP1
+#print axioms executeWith_ofTIsa
 #print axioms takesFrom_execute
 #print axioms makesFrom_execute
 #print axioms SymbolicExecution.propose_records

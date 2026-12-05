@@ -1,5 +1,6 @@
 import Mettapedia.OSLF.MeTTaIL.EngineCoded.RuleApplication
 import Mettapedia.OSLF.MeTTaIL.ContextualStep
+import Batteries.Tactic.OpenPrivate
 
 /-!
 # Base premises computed on codes
@@ -118,7 +119,7 @@ theorem matchRelationArgs_computable : ∀ arguments : List Pattern,
       cases values with
       | nil => simp [matchRelationArgs]
       | cons value values =>
-          simp only [List.length_cons, Nat.add_one_ne_zero, decide_false, Bool.false_eq_true, if_false,
+          simp only [List.length_cons, Nat.add_one_ne_zero, decide_false, Bool.false_eq_true, ite_false,
             List.getD_cons_zero, List.tail_cons]
           rw [matchRelationArgs]
           congr 1

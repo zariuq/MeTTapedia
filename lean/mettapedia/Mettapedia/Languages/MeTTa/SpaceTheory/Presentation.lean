@@ -168,6 +168,22 @@ def aliasEquations (anchor : Pattern) (members : List Pattern) : List Equation :
     { name := "space alias", typeContext := [], premises := []
       left := anchor, right := t }
 
+/-- A first-order ground term has no binder. -/
+private theorem binderFree_of_firstOrder {term : Pattern} (first : FirstOrder term) :
+    Mettapedia.OSLF.MeTTaIL.Match.binderFree term = true := by
+  induction first with
+  | @apply constructor arguments _ inner =>
+    have all : ∀ patterns : List Pattern, (∀ pattern ∈ patterns, Mettapedia.OSLF.MeTTaIL.Match.binderFree pattern = true) →
+        Mettapedia.OSLF.MeTTaIL.Match.binderFreeList patterns = true := by
+      intro patterns
+      induction patterns with
+      | nil => intro _; rfl
+      | cons pattern patterns rest =>
+        intro each
+        simp only [Mettapedia.OSLF.MeTTaIL.Match.binderFreeList, each pattern (by simp),
+          rest (fun other member => each other (by simp [member])), Bool.and_self]
+    simpa only [Mettapedia.OSLF.MeTTaIL.Match.binderFree] using all arguments inner
+
 theorem aliasEquations_connect (base : BasePremiseEvaluator) (language : LanguageDef)
     (anchor : Pattern) (members : List Pattern) (groundAnchor : FirstOrder anchor)
     (groundMembers : ∀ t ∈ members, FirstOrder t)
@@ -184,7 +200,9 @@ theorem aliasEquations_connect (base : BasePremiseEvaluator) (language : Languag
       apply equationInstance_equivalent
       refine ⟨0, EquationInstanceAt.forward (equation := eqn) (initialBindings := [])
         (finalBindings := []) (authored (List.mem_map.mpr ⟨t, member, rfl⟩))
-        (readsRaw_of_none rfl) ?_ (.nil []) ?_⟩
+        (readsRaw_of_none rfl) ?_ (.nil []) ?_
+        (keepsPlace_of_binderFree (binderFree_of_firstOrder groundAnchor)
+          (binderFree_of_firstOrder (groundMembers t member)))⟩
       · change [] ∈ Mettapedia.OSLF.MeTTaIL.Match.matchPattern anchor anchor
         simp [(ground_match groundAnchor).2.2]
       · exact (ground_match (groundMembers t member)).2.1 []

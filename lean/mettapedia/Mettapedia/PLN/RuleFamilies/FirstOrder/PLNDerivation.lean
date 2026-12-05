@@ -1,8 +1,10 @@
-import Mettapedia.ProbabilityTheory.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.Probability.ConditionalProbability
-import Mettapedia.ProbabilityTheory.TermLogic.MiddleTerm
+module
+
+public import Mettapedia.ProbabilityTheory.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.MeasureTheory.Measure.MeasureSpace
+public import Mathlib.Probability.ConditionalProbability
+public import Mettapedia.ProbabilityTheory.TermLogic.MiddleTerm
 
 /-!
 # PLN strength formulas derived from probability
@@ -30,6 +32,8 @@ conclusion confidence is derived through credal intervals in
 
 - Goertzel, Iklé, Goertzel and Heljakka, *Probabilistic Logic Networks* (2009).
 -/
+
+@[expose] public section
 
 noncomputable section
 

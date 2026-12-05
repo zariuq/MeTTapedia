@@ -50,6 +50,7 @@ open Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles
 open Mettapedia.Logic.HostingStyles.AtomsReduce
 open Mettapedia.Logic.HostingStyles.ContextReadings (tokens tokensList tokensList_eq_zero)
 open Mettapedia.Logic.HostingStyles.AmbientSpace (tokens_apply_eq_zero_iff tokens_eq_zero_of_mem)
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars)
 
 variable {base : BasePremiseEvaluator}
 
@@ -254,7 +255,7 @@ theorem wellSorted_run_inv {bound : List TypeExpr} {space subject : Pattern}
 
 /-- A pushed pattern has a run. -/
 theorem tokens_push_pos (space pattern : Pattern) : 0 < tokens runLabel (push space pattern) := by
-  induction pattern using Pattern.inductionOn with
+  induction pattern using Pattern.inductionOn generalizing space with
   | hbvar index => simp [push, runPattern, tokens, runLabel]
   | hfvar name => simp [push, runPattern, tokens, runLabel]
   | happly label arguments ih =>
@@ -263,7 +264,7 @@ theorem tokens_push_pos (space pattern : Pattern) : 0 < tokens runLabel (push sp
       split_ifs with spread isRun
       · match arguments, spread, ih with
         | [first, second], _, ih =>
-            have positive := ih first (by simp)
+            have positive := ih first (by simp) space
             simp only [List.map_cons, List.map_nil, tokens, tokensList]
             omega
         | [], spread, _ => simp [distributes] at spread
@@ -274,7 +275,7 @@ theorem tokens_push_pos (space pattern : Pattern) : 0 < tokens runLabel (push sp
       · simp [runPattern, tokens, runLabel]
   | hlambda binder body ih =>
       rw [push, tokens]
-      exact ih
+      exact ih _
   | hmultiLambda arity binders body _ => simp [push, runPattern, tokens, runLabel]
   | hsubst body replacement _ _ => simp [push, runPattern, tokens, runLabel]
   | hcollection kind elements rest _ => simp [push, runPattern, tokens, runLabel]
@@ -359,10 +360,12 @@ theorem push_atomAt_cases (space : Pattern) (depth : Nat) (term : LF.Term) :
         [push space (atomAt depth function), push space (atomAt depth argument)]) ∨
     (∃ domain body, term = .lam domain body ∧
       push space (atomAt depth term) = .apply "Lam"
-        [push space (atomAt depth domain), .lambda none (push space (atomAt (depth + 1) body))]) ∨
+        [push space (atomAt depth domain),
+          .lambda none (push (liftBVars 0 1 space) (atomAt (depth + 1) body))]) ∨
     (∃ domain body, term = .pi domain body ∧
       push space (atomAt depth term) = .apply "Pi"
-        [push space (atomAt depth domain), .lambda none (push space (atomAt (depth + 1) body))]) := by
+        [push space (atomAt depth domain),
+          .lambda none (push (liftBVars 0 1 space) (atomAt (depth + 1) body))]) := by
   cases term with
   | var index => exact .inl ⟨isLeaf_atomAt_var depth index, (isLeaf_atomAt_var depth index).push_eq _⟩
   | srt sort => exact .inl ⟨isLeaf_atomAt_srt depth sort, (isLeaf_atomAt_srt depth sort).push_eq _⟩
@@ -487,18 +490,18 @@ theorem spelled_run_of_settle {space : Pattern} (plain : PlainSpace space) (patt
         · rw [located] at pushed
           simp only [Pattern.apply.injEq] at pushed
           rcases binding with rfl | rfl <;> exact absurd pushed.1 (by decide)
-        · rw [located] at pushed
+        · rw [located, plain.lifted] at pushed
           simp only [Pattern.apply.injEq, List.cons.injEq, Pattern.lambda.injEq, and_true,
             true_and] at pushed
           obtain ⟨rfl, sameDomain, sameBody⟩ := pushed
           exact Spells.run_binder (.inl rfl) ((ih domain (by simp)).1 sortedDomain sameDomain)
-            ((ih (.lambda none body) (by simp)).2 rfl sortedBody sameBody)
-        · rw [located] at pushed
+            (Spells.run_of_lift plain ((ih (.lambda none body) (by simp)).2 rfl sortedBody sameBody))
+        · rw [located, plain.lifted] at pushed
           simp only [Pattern.apply.injEq, List.cons.injEq, Pattern.lambda.injEq, and_true,
             true_and] at pushed
           obtain ⟨rfl, sameDomain, sameBody⟩ := pushed
           exact Spells.run_binder (.inr rfl) ((ih domain (by simp)).1 sortedDomain sameDomain)
-            ((ih (.lambda none body) (by simp)).2 rfl sortedBody sameBody)
+            (Spells.run_of_lift plain ((ih (.lambda none body) (by simp)).2 rfl sortedBody sameBody))
       · simp only [runPattern, Pattern.apply.injEq] at shape
         obtain ⟨rfl, rfl⟩ := shape
         have normal : settle (Pattern.apply "prime-run" [inner, subject]) =

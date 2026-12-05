@@ -70,7 +70,7 @@ theorem wellFounded_solution_unique {V : Coalgebra F} (hwf : IsWellFounded V)
       apply ConcreteCategory.hom_ext
       intro x
       exact x.2
-    have hmap := congrArg (fun f : Subtype P ⟶ A.a => (F.map f) t) hagree
+    have hmap := congrArg (fun f : Subtype (· ∈ P) ⟶ A.a => (F.map f) t) hagree
     rw [F.map_comp, CategoryTheory.comp_apply, F.map_comp, CategoryTheory.comp_apply] at hmap
     rw [ht] at hmap
     have heq : h₁ a = h₂ a := by

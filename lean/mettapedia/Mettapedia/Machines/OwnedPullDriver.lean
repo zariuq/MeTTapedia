@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Perm.Basic
-import Mettapedia.Coalgebra.CoherentPrefixTower
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Perm.Basic
+public import Mettapedia.Coalgebra.CoherentPrefixTower
 
 /-!
 # Explicit frames for owned child computations
@@ -40,6 +42,8 @@ their delivered histories reaches the same shared world (`interpret_interleaving
 `Owned.Host.shared_world`), while each owner keeps its own order. Without the
 condition the interleaving is observable (the controls).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.OwnedPullDriver
 

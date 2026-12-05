@@ -1,5 +1,7 @@
-import Mettapedia.Logic.WorldModel.Basic
-import Mathlib.Data.List.Fold
+module
+
+public import Mettapedia.Logic.WorldModel.Basic
+public import Mathlib.Data.List.Fold
 
 /-!
 # Observations and translations of general world models
@@ -9,6 +11,8 @@ translates states, queries and values and proves that the two ways of answering
 a query agree. Preserving revision is additional structure. A value map may
 forget information; injectivity is required when reflecting distinctions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel
 

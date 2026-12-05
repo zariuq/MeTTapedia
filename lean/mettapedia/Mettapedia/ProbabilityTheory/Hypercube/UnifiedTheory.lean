@@ -24,12 +24,15 @@ The differences are captured by TYPE PARAMETERS:
 3. **Morphisms for free**: Specialization/generalization relationships emerge
 4. **New theories**: The framework suggests unexplored vertices!
 -/
+module
 
-import Mathlib.Order.Lattice
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
-import Mettapedia.ProbabilityTheory.Hypercube.Basic
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+public import Mettapedia.ProbabilityTheory.Hypercube.Basic
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.UnifiedTheory
 

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Gated workspace dynamics
@@ -7,6 +9,8 @@ This file formalizes the structural update shared by typed workspace decoders.
 The results are algebraic: they cover state-dependent reads, transforms, gates,
 and writes, but make no neural-network training or nonlinear settling claim.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

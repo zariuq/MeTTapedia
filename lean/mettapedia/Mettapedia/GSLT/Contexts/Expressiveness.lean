@@ -1,5 +1,7 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Basic.IsEmpty.Basic
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Basic.IsEmpty.Basic
 
 /-!
 # Expressive power: eliminable constructs and abstraction-preserving translations
@@ -38,6 +40,8 @@ The last point is why every separation proved for MeTTa-family calculi states
 its observer: a quotation observer separates everything, including pure
 syntactic sugar.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

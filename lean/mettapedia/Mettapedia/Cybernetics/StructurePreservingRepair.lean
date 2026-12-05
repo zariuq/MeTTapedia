@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.MultiscaleGoal
+module
+
+public import Mettapedia.Cybernetics.MultiscaleGoal
 
 /-!
 # Structure-preserving repair of represented misfit
@@ -26,6 +28,8 @@ Reference:
 - C. Alexander, *Systems Generating Systems* (1967), for the distinction
   between a generated object and a system that generates fitting form.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

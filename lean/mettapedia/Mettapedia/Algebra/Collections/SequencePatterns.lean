@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Infix
-import Mathlib.Logic.Function.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Infix
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Sequence patterns: associative matching
@@ -30,6 +33,8 @@ equation in the free monoid whose right side is ground.
   variables has at most `(n + 1) ^ k` matchers against a list of length `n`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Algebra.Collections.SequencePatterns
@@ -46,7 +51,8 @@ inductive Item (A : Type u) (E : Type v) (X : Type w) where
   | elem (y : E)
   /-- A sequence variable: any finite sequence, possibly empty. -/
   | seq (x : X)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Algebra.Collections.SequencePatterns.Item
 
 /-- A total assignment of the variables. -/
 structure Assignment (A : Type u) (E : Type v) (X : Type w) where

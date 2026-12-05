@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.MMMeasure
-import Mettapedia.Logic.LP.UnificationComplete
+module
+
+public import Mettapedia.Logic.LP.MMMeasure
+public import Mettapedia.Logic.LP.UnificationComplete
 
 /-!
 # Total Martelli--Montanari unification
@@ -11,6 +13,8 @@ language rejection.  This module runs the same rules by well-founded recursion
 on the already-proved Martelli--Montanari lexicographic measure.  Consequently
 `none` here is a genuine conflict or occurs-check failure, never incompleteness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

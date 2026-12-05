@@ -25,7 +25,6 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchArgsRel MatchBagRel matchPattern_iff_matchRel)
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (arrange arrange_mem arrange_eq_of_presents)
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars_zero)
 
@@ -47,6 +46,8 @@ def membership : LanguageDef :=
   { name := "SetReadings.Membership", types := [⟨"Set", .ast⟩], terms := [hfRule], equations := [],
     rewrites := [memberRule] }
 
+theorem memberRule_leftByCapture : leftByCapture memberRule = true := leftByCapture_of_binderFree rfl rfl
+
 theorem membership_hereditary : HereditaryLanguage membership hfRule :=
   ⟨rfl, by decide, ⟨by simp [membership], ⟨"members", rfl⟩, rfl⟩⟩
 
@@ -66,6 +67,11 @@ theorem membership_flat : FlatSetLanguage membership hfRule 1 where
     rw [show membership.rewrites = [memberRule] from rfl, List.mem_singleton] at member
     subst member
     rfl
+  leftByCapture := by
+    intro rule member
+    rw [show membership.rewrites = [memberRule] from rfl, List.mem_singleton] at member
+    subst member
+    exact memberRule_leftByCapture
 
 /-- The language has no atoms: its only constructor takes a set. -/
 theorem membership_pure (label : String) : ¬ AtomOf membership hfRule.category label := by
@@ -95,11 +101,11 @@ theorem member_fires (values : List Pattern) (index : ℕ) (bound : index < valu
       (.rule 0 [("rest", .collection .hashSet (values.eraseIdx index) none), ("x", values[index])] [])
       values[index] := by
   have matched : [("rest", Pattern.collection .hashSet (values.eraseIdx index) none), ("x", values[index])] ∈
-      matchPatternForRule membership memberRule (set values) := by
-    rw [matchPatternForRule_eq_syntactic]
+      matchRule memberRule (set values) := by
+    rw [matchRule_eq_matchPattern memberRule_leftByCapture]
     exact matchPattern_iff_matchRel.mpr (.collection (by decide) (.cons index bound .fvar .nilRest
       (member_bindings _ _)))
-  have fired := StepValid.rule (relEnv := relEnv) (index := 0) rfl matched (.nil _) rfl
+  have fired := StepValid.rule (relEnv := relEnv) (language := membership) (index := 0) rfl matched (.nil _) rfl
   rwa [member_instance] at fired
 
 /-- **Every step of a presentation of a set leads to one of its members.** -/
@@ -111,7 +117,7 @@ theorem member_of_step {values : List Pattern} {witness : Witness} {contractum :
     subst isMember
     cases premises
     cases reduced
-    rw [matchPatternForRule_eq_syntactic] at matched
+    rw [matchRule_eq_matchPattern memberRule_leftByCapture] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>

@@ -81,7 +81,7 @@ theorem admitted_shape {F : Set (Rule Tm)} {s u : State Tm O} (rep : Represents 
     rw [← reads]
     exact readsG
   have codeRead := (List.forall₂_cons.mp readsG').1
-  have isCode : ∃ c, nf (subst τ₀ (subst g.opening (codePattern sh))) = code c := by
+  have isCode : ∃ c, nf (subst τ₀ (subst g.opening (codePattern sh))) = Expr.code c := by
     rw [subst_subst, nf_subst_codePattern]
     exact ⟨_, rfl⟩
   obtain ⟨r, hr, coded⟩ := coded_of_read rep c₀present known codeRead isCode
@@ -304,13 +304,13 @@ theorem wideFiring_admitted (n : ℕ) : (wideFiring n).Admits X (wideStore n) :=
           nf (subst var (wideLabel n o))) (List.replicate n (obj tokZ)) (List.range n)
       refine forall₂_of_index (by simp) fun i h₁ h₂ => ?_
       have below : i < n := by simpa using h₂
-      rw [List.getElem_replicate, List.getElem_range, wideLabel, if_pos below]
+      rw [List.getElem_replicate, List.getElem_range, wideLabel, ite_eq_left below]
       rfl
     · show List.Forall₂ (fun p o => nf (subst var (subst (shift (stateBound (wideStore n))) p)) =
           nf (subst var (wideLabel n o))) [ruleCode (wide n)] [n]
       refine List.Forall₂.cons ?_ List.Forall₂.nil
       show nf (subst var (subst _ (ruleCode (wide n)))) = nf (subst var (wideLabel n n))
-      rw [wideLabel, if_neg (Nat.lt_irrefl n), subst_ruleCode (wide_mem n).1,
+      rw [wideLabel, ite_eq_right (Nat.lt_irrefl n), subst_ruleCode (wide_mem n).1,
         subst_ruleCode (wide_mem n).1]
     · intro e inside
       simp [wideFiring, storedFiring, stored, wide] at inside

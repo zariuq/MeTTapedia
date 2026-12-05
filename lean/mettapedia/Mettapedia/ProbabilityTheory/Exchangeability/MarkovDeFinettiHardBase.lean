@@ -8,8 +8,10 @@ LLM primer:
   `aemeasurable_into_markovParam`
 - `comapMS f m` = pullback σ-algebra {f⁻¹(t) | t ∈ m}
 -/
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Order.Filter.CountableInter
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Order.Filter.CountableInter
 
 /-!
 # Markov de Finetti Hard Base (Active Minimal Interface)
@@ -36,6 +38,8 @@ an impossibly strong condition for `Measure.map`. The wordProb-generated
 * `measurable_into_markovParam` : `g` measurable ⟸ all `wordProb ∘ g` measurable
 * `aemeasurable_into_markovParam` : `g` AE-measurable ⟸ all `wordProb ∘ g` AE-measurable
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

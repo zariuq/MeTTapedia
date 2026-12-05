@@ -2053,6 +2053,9 @@ theorem instance_similar (fuel : Nat) {base : BasePremiseEvaluator} {premiseFuel
       · exact absurd raw (by rw [exchange_raw]; decide)
       · exact absurd raw (by rw [extrusion_raw]; decide)
       · exact absurd raw (by rw [emptyUnit_raw]; decide)
+  | moving member notPlain read =>
+      exact absurd (keepsPlace_of_blockLaw (laws.equations ▸ member)
+        (Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_readsOriented read)) (by simp [notPlain])
   | @declared equation orientation ambient _ _ member notRaw declared =>
       obtain ⟨spec, captured, final, bound, _, sourceScoped, matched, premises, applied, _⟩ := declared
       rcases laws.equations_mem member with rfl | rfl | rfl | ⟨label, listed, rfl⟩
@@ -2592,6 +2595,9 @@ theorem generator_notLambda {base : BasePremiseEvaluator} {source target : Patte
         · exact absurd raw (by rw [exchange_raw]; decide)
         · exact absurd raw (by rw [extrusion_raw]; decide)
         · exact absurd raw (by rw [emptyUnit_raw]; decide)
+    | moving member notPlain read =>
+        exact absurd (keepsPlace_of_blockLaw (laws.equations ▸ member)
+          (Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_readsOriented read)) (by simp [notPlain])
     | @declared equation orientation ambient _ _ member notRaw declared =>
         obtain ⟨spec, captured, final, bound, _, _, matched, premises, applied, _⟩ := declared
         rcases laws.equations_mem member with rfl | rfl | rfl | ⟨label, listed, rfl⟩

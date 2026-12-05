@@ -1,7 +1,9 @@
-import Mathlib.Data.Sym.Sym2
-import Mathlib.Data.Fin.VecNotation
-import Mettapedia.Protocols.Symbolic.Equational
-import Mettapedia.Protocols.Symbolic.Invariant
+module
+
+public import Mathlib.Data.Sym.Sym2
+public import Mathlib.Data.Fin.VecNotation
+public import Mettapedia.Protocols.Symbolic.Equational
+public import Mettapedia.Protocols.Symbolic.Invariant
 
 /-!
 # A Dolev–Yao message algebra
@@ -43,6 +45,8 @@ an uncompromised key was allowed by the signing predicate.
 Not modelled: lengths, padding, nonces of the encryption scheme, algebraic properties beyond
 the listed equations (no exponent arithmetic, no XOR), and any computational aspect.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic
 

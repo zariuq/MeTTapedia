@@ -283,8 +283,8 @@ theorem outcome_unique {st : Store (GroundTerm sig)}
 
 /-! ## Positive: t-ISA -/
 
-/-- A p1 machine state with an allowance of ten units. -/
-def machine₀ : P1WordExecution.State :=
+/-- A t-ISA machine state with an allowance of ten units. -/
+def machine₀ : WordExecution.State :=
   ⟨fun _ => 0, fun _ => ⟨0, 0, .absent⟩, fun _ => 0, fun _ => none, 10, 0⟩
 
 /-- The t-ISA state holding the start store. -/

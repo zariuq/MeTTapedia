@@ -36,6 +36,19 @@ def conversionReplayAccepted (fuel : Nat) {n : Nat} (source target : Tm Head n) 
   | none => false
   | some conversion => conversion.check R.headEq decoder.decode source target
 
+omit [DecidableRel R.headTyping] [DecidablePred R.isUniverse]
+    [∀ u v w, Decidable (R.join u v w)] [DecidableRel R.cumulative] in
+/-- Presence suffices when every chosen certificate passes independent replay. -/
+theorem conversionReplayAccepted_eq_isSome_of_checked {n : Nat} (fuel : Nat)
+    (source target : Tm Head n)
+    (checked : ∀ code, choices.conversion fuel source target = some code →
+      code.check R.headEq decoder.decode source target = true) :
+    conversionReplayAccepted R decoder choices fuel source target =
+      (choices.conversion fuel source target).isSome := by
+  cases selected : choices.conversion fuel source target with
+  | none => simp [conversionReplayAccepted, selected]
+  | some code => simp [conversionReplayAccepted, selected, checked code selected]
+
 def alignReplayGuard : Nat → {n : Nat} → Ctx Head n → Tm Head n → Tm Head n → Bool
   | 0, _, _, _, _ => false
   | fuel+1, _, context, source, target =>
@@ -103,8 +116,7 @@ theorem align_replay_factor (fuel : Nat) {n : Nat} (context : Ctx Head n)
     · cases source <;> cases target <;>
         simp only [align,alignReplayGuard,same,ite_false]
       all_goals try exact fallback
-      all_goals
-        split_ifs <;> simp only [*]
+      split_ifs <;> simp only [*]
       all_goals first
         | exact fallback
         | simp [StructuralTypingReplay.check]

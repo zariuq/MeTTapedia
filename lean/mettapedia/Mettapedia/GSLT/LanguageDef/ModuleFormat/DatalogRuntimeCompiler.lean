@@ -6,7 +6,8 @@ import Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalogSourcePrinter
 import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogIRClosureWire
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.SnapshotClosureExecution
 import Mettapedia.Machines.SelectiveRowCapture
-import Mettapedia.GSLT.LanguageDef.ModuleFormat.SourceCatalogueVerification
+import Mettapedia.GSLT.LanguageDef.ModuleFormat.PreparedCatalogueVerification
+import Mettapedia.GSLT.LanguageDef.ModuleFormat.DatalogGrammarImage
 import Mettapedia.Data.HexBytes
 
 /-! Pure preparation for an in-process source compiler provider. Source
@@ -145,7 +146,12 @@ def readSourceEvidence (packet forest identity allowance : String) : Except Stri
   pure ⟨packets,forestBytes,identityBytes,rounds⟩
 
 def verificationSpec : Portable.SyntaxDescription :=
-  ⟨SouffleDatalog.SourceViews.grammar, SouffleDatalog.SourceViews.profile⟩
+  DatalogGrammarImage.spec
+
+/-- This closed value belongs to the language, not to an invocation. No
+parser evidence, program text or facts are retained in the grammar plan. -/
+private def verificationPlan := DatalogGrammarImage.image
+private def indexedGrammar := verificationPlan.map PreparedCatalogueVerification.Grammar.index
 
 def verificationReply : Option Bool → Except String Json
   | none => .ok (Json.mkObj [("status",.str "pending")])
@@ -156,8 +162,16 @@ def verificationReply : Option Bool → Except String Json
 An unfinished check asks for another allowance; it never admits a packet. -/
 def verifySource (source packet forest identity allowance : String) : Except String Json := do
   let evidence ← readSourceEvidence packet forest identity allowance
-  verificationReply (SourceCatalogueVerification.verify? verificationSpec SouffleDatalog.SourcePolicy.filters
+  verificationReply (PreparedCatalogueVerification.verify? verificationSpec indexedGrammar SouffleDatalog.SourcePolicy.filters
     source evidence.forest evidence.identity evidence.packets evidence.rounds)
+
+theorem verifySource_uses_original_check (source packet forest identity allowance : String) :
+    verifySource source packet forest identity allowance = (do
+      let evidence ← readSourceEvidence packet forest identity allowance
+      verificationReply (SourceCatalogueVerification.verify? verificationSpec SouffleDatalog.SourcePolicy.filters
+        source evidence.forest evidence.identity evidence.packets evidence.rounds)) := by
+  simp only [verifySource, indexedGrammar, verificationPlan, verificationSpec, DatalogGrammarImage.image_exact,
+    PreparedCatalogueVerification.exact_result]
 
 private def valueJson : Mettapedia.Languages.Datalog.Value → Json
   | .symbol text => Json.mkObj [("kind",.str "string"),("value",.str text)]
@@ -204,8 +218,8 @@ def compilerRecord (uri : String) : Value := .record [
   ("observe",.string "observe"),("namespaceSeparator",.string ":")]
 
 def components : Except String Components := do
-  let some description := SouffleDatalog.syntaxDescription? | .error "source grammar/profile admission failed"
-  let some plan := SourceSyntaxExport.plan? description | .error "source parser compilation failed"
+  let description := DatalogGrammarImage.spec
+  let some plan := verificationPlan | .error "source parser compilation failed"
   let lines := fun terms => String.intercalate "\n" (SourceSyntaxNativePlan.canonicalRows terms) ++ "\n"
   let parserPlan : Value := .record [
     ("productions",.string (lines (SourceSyntaxNativePlan.productions plan))),

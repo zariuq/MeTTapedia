@@ -27,11 +27,14 @@ X and Y are **d-separated** by Z if every undirected path from X to Y is blocked
 - Pearl, "Probabilistic Reasoning in Intelligent Systems" (1988), Chapter 3
 - Koller & Friedman, "Probabilistic Graphical Models" (2009), Chapter 3
 -/
+module
 
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.List.Basic
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.List.Basic
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks.DSeparation
 

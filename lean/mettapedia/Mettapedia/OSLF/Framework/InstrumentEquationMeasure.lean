@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.PartialStructuralObservers
+module
+
+public import Mettapedia.OSLF.Framework.PartialStructuralObservers
 
 /-!
 # Least constructor count for closed first-order equation classes
@@ -12,6 +14,8 @@ these are not supplied admissibility fields.
 The signature has one sort and finite constructor arities. No binding,
 quotation or arbitrary contextual operational correspondence is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

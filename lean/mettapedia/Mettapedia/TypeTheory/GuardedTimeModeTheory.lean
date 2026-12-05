@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ModeTheoryProducts
-import Mathlib.Tactic
+module
+
+public import Mettapedia.TypeTheory.ModeTheoryProducts
+public import Mathlib.Tactic
 
 /-!
 # Guarded time as a mode theory
@@ -13,6 +15,8 @@ The same revision category admits distinct lawful cost gradings.  An arbitrary
 second mode theory combines with guarded time by the categorical product, so
 staging/contextual-code modes and productivity modes need not be identified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Replay keys for proof-relevant cost elaborations
@@ -13,6 +15,8 @@ The same distinction is retained for exact replay and key refinement: the
 predicate records existence, while the corresponding structure retains the
 decoder or forgetting map used by an implementation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.Cost.Elaboration
 

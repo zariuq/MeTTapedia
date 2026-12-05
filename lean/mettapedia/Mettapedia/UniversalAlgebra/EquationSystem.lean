@@ -1,4 +1,6 @@
-import Mettapedia.UniversalAlgebra.Model
+module
+
+public import Mettapedia.UniversalAlgebra.Model
 
 /-!
 # Equation systems and model-theoretic consequence
@@ -7,6 +9,8 @@ An `EquationSystem` is occurrence-bearing input data: a finite list of
 equations over a fixed signature.  It is not identified with its deductive
 closure, a chosen rewrite orientation, or a categorical algebraic theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

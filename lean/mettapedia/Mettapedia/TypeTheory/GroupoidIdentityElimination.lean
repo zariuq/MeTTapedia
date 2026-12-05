@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Comma.Arrow
-import Mathlib.CategoryTheory.Groupoid
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mathlib.CategoryTheory.Comma.Arrow
+public import Mathlib.CategoryTheory.Groupoid
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Dependent identity elimination for coherent groupoid motives
@@ -16,6 +18,8 @@ The construction neither identifies parallel arrows nor turns an arrow into
 equality of its endpoint objects. This is an identity comparison model; it
 does not assert a syntax interpretation or a complete groupoid CwF here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

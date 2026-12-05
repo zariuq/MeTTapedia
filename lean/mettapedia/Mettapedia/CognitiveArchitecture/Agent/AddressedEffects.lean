@@ -1,5 +1,8 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Tactic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Tactic
 
 /-!
 # Addressed external effects
@@ -15,6 +18,8 @@ it is not a complete deletion interface unless it contains every platform
 message still in scope.  Likewise, a success claim is admitted only by a
 success receipt; proposing an effect is not such a receipt.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -156,7 +161,8 @@ theorem sustained_overload_prevents_complete_cleanup
 inductive Outcome where
   | succeeded
   | failed
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.AddressedEffects.Outcome
 
 /-- Provider evidence returned after attempting an external effect. -/
 structure Receipt (MessageId : Type uMessageId) where

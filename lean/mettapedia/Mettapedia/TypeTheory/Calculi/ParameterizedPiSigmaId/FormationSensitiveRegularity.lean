@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
 
 /-!
 # Regularity of formation-sensitive cumulative typing
@@ -13,6 +15,8 @@ This is a presupposition theorem for the refined judgment on the existing
 cumulative syntax. It is not a subject-reduction, consistency, normalization,
 or profile-adoption theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

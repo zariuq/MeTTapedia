@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SatisfyingSet
 
 /-!
 # Quantifier Semantics via Weakness
@@ -25,6 +27,8 @@ P(∀x : P(x)) = probability that a random pair (u,v) both satisfies P
 - Goertzel, "Weakness and Its Quantale"
 - Plan file (hashed-baking-bumblebee.md)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

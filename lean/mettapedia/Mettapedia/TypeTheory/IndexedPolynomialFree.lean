@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Free indexed polynomial terms with typed holes
@@ -9,6 +11,8 @@ position and its child index. Filling holes is substitution in this same tree.
 Reconstruction is its unique fold into a polynomial algebra with an
 interpretation of the holes. No search order or object-language rule is added.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

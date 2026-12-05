@@ -1,5 +1,6 @@
 import Mettapedia.Logic.HOL.BetaEtaNormalization
 import Mettapedia.Logic.HOL.EtaConfluence
+import Mettapedia.Logic.PolymorphicBetaEtaConfluence
 
 /-!
 # Confluence of typed beta/eta reduction
@@ -229,11 +230,238 @@ theorem distinct_variables_not_convertible (first second : Var gamma type)
   exact distinct (Term.var.inj
     (normal_eq_of_convertible (variable_normal first) (variable_normal second) converted))
 
+/-! ## Bridge to Shared `Mettapedia.Logic.PolymorphicBetaEtaConfluence`
+
+Type erasure maps intrinsically typed Church HOL terms into the shared parametric
+`PolymorphicBetaEtaConfluence.PolyTm` (with `TypeOps.unit`), preserving `BetaStep`,
+`EtaStep`, and `BetaEtaConv`. Both simply-typed HOL (`β + η`) and polymorphic calculi
+such as Megalodon (`β + tβ + η + tη`) therefore share one confluence core under `Logic`. -/
+
+section SharedPolymorphicBridge
+
+open Mettapedia.Logic.PolymorphicBetaEtaConfluence
+
+inductive HOLAtom (Base : Type u) (Const : Ty Base → Type v) : Type (max u v) where
+  | const {τ : Ty Base} (c : Const τ) : HOLAtom Base Const
+  | top : HOLAtom Base Const
+  | bot : HOLAtom Base Const
+
+inductive HOLBinOp : Type where
+  | and | or | imp | eq
+  deriving DecidableEq, Repr
+
+inductive HOLBindOp : Type where
+  | all | ex
+  deriving DecidableEq, Repr
+
+abbrev HOLErasedTm (Base : Type u) (Const : Ty Base → Type v) :=
+  PolyTm (HOLAtom Base Const) Unit Unit HOLBinOp HOLBindOp PEmpty.{1}
+
+/-- Underlying de Bruijn index of a typed variable. -/
+def varIdx : {Γ : Ctx Base} → {τ : Ty Base} → Var Γ τ → Nat
+  | _, _, .vz => 0
+  | _, _, .vs v => varIdx v + 1
+
+/-- Erase intrinsically typed HOL terms to `PolyTm`. -/
+def eraseHOL : {Γ : Ctx Base} → {τ : Ty Base} → Term Const Γ τ → HOLErasedTm Base Const
+  | _, _, .var v => .db (varIdx v)
+  | _, _, .const c => .atom (.const c)
+  | _, _, .app f x => .app (eraseHOL f) (eraseHOL x)
+  | _, _, .lam b => .lam (eraseHOL b)
+  | _, _, .top => .atom .top
+  | _, _, .bot => .atom .bot
+  | _, _, .and p q => .bin .and (eraseHOL p) (eraseHOL q)
+  | _, _, .or p q => .bin .or (eraseHOL p) (eraseHOL q)
+  | _, _, .imp p q => .bin .imp (eraseHOL p) (eraseHOL q)
+  | _, _, .not p => .unary () (eraseHOL p)
+  | _, _, .eq l r => .bin .eq (eraseHOL l) (eraseHOL r)
+  | _, _, .all b => .bind .all () (eraseHOL b)
+  | _, _, .ex b => .bind .ex () (eraseHOL b)
+
+private theorem eraseHOL_rename_shift {Γ Δ : Ctx Base} {τ : Ty Base} (c k : Nat)
+    (ρ : Rename Base Γ Δ)
+    (hρ : ∀ {σ} (v : Var Γ σ), varIdx (ρ v) = if varIdx v < c then varIdx v else k + varIdx v)
+    (t : Term Const Γ τ) :
+    eraseHOL (rename ρ t) = pshift c k (eraseHOL t) := by
+  induction t generalizing Δ c with
+  | var v => simp only [rename, eraseHOL, pshift, hρ v]
+  | const _ | top | bot => rfl
+  | app _ _ ihf ihx => simp only [rename, eraseHOL, pshift, ihf c ρ hρ, ihx c ρ hρ]
+  | lam _ ih =>
+    simp only [rename, eraseHOL, pshift]
+    congr 1
+    apply ih (c + 1) (Rename.lift ρ)
+    intro σ v
+    cases v with
+    | vz => simp [Rename.lift, varIdx]
+    | vs w =>
+      simp only [Rename.lift, varIdx, hρ w]
+      by_cases hlt : varIdx w < c
+      · have hlt' : varIdx w + 1 < c + 1 := by omega
+        simp [hlt, hlt']
+      · have hlt' : ¬ varIdx w + 1 < c + 1 := by omega
+        simp only [hlt, hlt', ite_false]; omega
+  | and _ _ ih1 ih2 => simp only [rename, eraseHOL, pshift, ih1 c ρ hρ, ih2 c ρ hρ]
+  | or _ _ ih1 ih2 => simp only [rename, eraseHOL, pshift, ih1 c ρ hρ, ih2 c ρ hρ]
+  | imp _ _ ih1 ih2 => simp only [rename, eraseHOL, pshift, ih1 c ρ hρ, ih2 c ρ hρ]
+  | not _ ih => simp only [rename, eraseHOL, pshift, ih c ρ hρ]
+  | eq _ _ ih1 ih2 => simp only [rename, eraseHOL, pshift, ih1 c ρ hρ, ih2 c ρ hρ]
+  | all _ ih | ex _ ih =>
+    simp only [rename, eraseHOL, pshift]
+    congr 1
+    apply ih (c + 1) (Rename.lift ρ)
+    intro σ v
+    cases v with
+    | vz => simp [Rename.lift, varIdx]
+    | vs w =>
+      simp only [Rename.lift, varIdx, hρ w]
+      by_cases hlt : varIdx w < c
+      · have hlt' : varIdx w + 1 < c + 1 := by omega
+        simp [hlt, hlt']
+      · have hlt' : ¬ varIdx w + 1 < c + 1 := by omega
+        simp only [hlt, hlt', ite_false]; omega
+
+theorem eraseHOL_weaken {Γ : Ctx Base} {σ τ : Ty Base} (t : Term Const Γ τ) :
+    eraseHOL (weaken (σ := σ) t) = pshift 0 1 (eraseHOL t) := by
+  apply eraseHOL_rename_shift 0 1 Rename.weaken
+  intro _ v
+  simp only [Rename.weaken, varIdx, Nat.not_lt_zero, ite_false]; omega
+
+private theorem eraseHOL_subst_lift {Γ Δ : Ctx Base} {σ : Ty Base} (d : Nat)
+    (arg : HOLErasedTm Base Const) (σs : Subst Const Γ Δ)
+    (hσ : ∀ {α} (v : Var Γ α),
+      eraseHOL (σs v) =
+        if varIdx v < d then .db (varIdx v)
+        else if varIdx v = d then pshift 0 d arg
+        else .db (varIdx v - 1)) :
+    ∀ {α} (v : Var (σ :: Γ) α),
+      eraseHOL (Subst.lift (σ := σ) σs v) =
+        if varIdx v < d + 1 then .db (varIdx v)
+        else if varIdx v = d + 1 then pshift 0 (d + 1) arg
+        else .db (varIdx v - 1) := by
+  intro α v
+  cases v with
+  | vz => simp [Subst.lift, eraseHOL, varIdx]
+  | vs w =>
+    change eraseHOL (weaken (σs w)) = _
+    rw [eraseHOL_weaken, hσ w]
+    by_cases h1 : varIdx w < d
+    · have h1' : varIdx w + 1 < d + 1 := by omega
+      simp only [varIdx, h1, h1', ite_true, pshift, Nat.not_lt_zero, ite_false]
+      exact congrArg PolyTm.db (by omega)
+    · by_cases h2 : varIdx w = d
+      · simp only [varIdx, h2, Nat.lt_irrefl, ite_false, ite_true]
+        have hsh := pshift_le_add (c1 := 0) (c2 := 0) (k1 := d) (k2 := 1)
+          (Nat.le_refl 0) (Nat.zero_le _) arg
+        simpa [Nat.add_comm] using hsh
+      · have h1' : ¬ varIdx w + 1 < d + 1 := by omega
+        have h2' : ¬ varIdx w + 1 = d + 1 := by omega
+        simp only [varIdx, h1, h2, h1', h2', ite_false, pshift, Nat.not_lt_zero]
+        congr 1; omega
+
+private theorem eraseHOL_subst_inst {Γ Δ : Ctx Base} {τ : Ty Base} (d : Nat)
+    (arg : HOLErasedTm Base Const) (σs : Subst Const Γ Δ)
+    (hσ : ∀ {α} (v : Var Γ α),
+      eraseHOL (σs v) =
+        if varIdx v < d then .db (varIdx v)
+        else if varIdx v = d then pshift 0 d arg
+        else .db (varIdx v - 1))
+    (t : Term Const Γ τ) :
+    eraseHOL (subst σs t) = pinst TypeOps.unit d arg (eraseHOL t) := by
+  induction t generalizing Δ d with
+  | var v => simp only [subst, eraseHOL, pinst, hσ v]
+  | const _ | top | bot => rfl
+  | app _ _ ihf ihx => simp only [subst, eraseHOL, pinst, ihf d σs hσ, ihx d σs hσ]
+  | lam _ ih =>
+    simp only [subst, eraseHOL, pinst]
+    exact congrArg PolyTm.lam (ih (d + 1) (Subst.lift σs) (eraseHOL_subst_lift d arg σs hσ))
+  | and _ _ ih1 ih2 => simp only [subst, eraseHOL, pinst, ih1 d σs hσ, ih2 d σs hσ]
+  | or _ _ ih1 ih2 => simp only [subst, eraseHOL, pinst, ih1 d σs hσ, ih2 d σs hσ]
+  | imp _ _ ih1 ih2 => simp only [subst, eraseHOL, pinst, ih1 d σs hσ, ih2 d σs hσ]
+  | not _ ih => simp only [subst, eraseHOL, pinst, ih d σs hσ]
+  | eq _ _ ih1 ih2 => simp only [subst, eraseHOL, pinst, ih1 d σs hσ, ih2 d σs hσ]
+  | all _ ih =>
+    simp only [subst, eraseHOL, pinst]
+    exact congrArg (PolyTm.bind .all ()) (ih (d + 1) (Subst.lift σs) (eraseHOL_subst_lift d arg σs hσ))
+  | ex _ ih =>
+    simp only [subst, eraseHOL, pinst]
+    exact congrArg (PolyTm.bind .ex ()) (ih (d + 1) (Subst.lift σs) (eraseHOL_subst_lift d arg σs hσ))
+
+theorem eraseHOL_instantiate {Γ : Ctx Base} {σ τ : Ty Base}
+    (argument : Term Const Γ σ) (body : Term Const (σ :: Γ) τ) :
+    eraseHOL (instantiate argument body) =
+      pinst TypeOps.unit 0 (eraseHOL argument) (eraseHOL body) := by
+  apply eraseHOL_subst_inst 0 (eraseHOL argument) (Subst.single argument)
+  intro _ v
+  cases v with
+  | vz => simp [Subst.single, varIdx, pshift_zero]
+  | vs w => simp [Subst.single, eraseHOL, varIdx]
+
+theorem eraseHOL_betaStep {Γ : Ctx Base} {τ : Ty Base} {s t : Term Const Γ τ}
+    (h : BetaStep s t) : ParBeta TypeOps.unit (eraseHOL s) (eraseHOL t) := by
+  induction h with
+  | beta body argument =>
+    rw [eraseHOL_instantiate]
+    exact .beta (parBeta_refl TypeOps.unit _) (parBeta_refl TypeOps.unit _)
+  | appFun _ _ ih => exact .app ih (parBeta_refl TypeOps.unit _)
+  | appArg _ _ ih => exact .app (parBeta_refl TypeOps.unit _) ih
+  | lam _ ih => exact .lam ih
+  | andLeft _ _ ih => exact .bin ih (parBeta_refl TypeOps.unit _)
+  | andRight _ _ ih => exact .bin (parBeta_refl TypeOps.unit _) ih
+  | orLeft _ _ ih => exact .bin ih (parBeta_refl TypeOps.unit _)
+  | orRight _ _ ih => exact .bin (parBeta_refl TypeOps.unit _) ih
+  | impLeft _ _ ih => exact .bin ih (parBeta_refl TypeOps.unit _)
+  | impRight _ _ ih => exact .bin (parBeta_refl TypeOps.unit _) ih
+  | not _ ih => exact .unary ih
+  | eqLeft _ _ ih => exact .bin ih (parBeta_refl TypeOps.unit _)
+  | eqRight _ _ ih => exact .bin (parBeta_refl TypeOps.unit _) ih
+  | all _ ih => exact .bind ih
+  | ex _ ih => exact .bind ih
+
+theorem eraseHOL_etaStep {Γ : Ctx Base} {τ : Ty Base} {s t : Term Const Γ τ}
+    (h : EtaStep s t) : Eta1 TypeOps.unit (eraseHOL s) (eraseHOL t) := by
+  induction h with
+  | eta function =>
+    simp only [eraseHOL, eraseHOL_weaken, varIdx]
+    exact .eta
+  | appFun _ _ ih => exact .appL ih
+  | appArg _ _ ih => exact .appR ih
+  | lam _ ih => exact .lam ih
+  | andLeft _ _ ih => exact .binL ih
+  | andRight _ _ ih => exact .binR ih
+  | orLeft _ _ ih => exact .binL ih
+  | orRight _ _ ih => exact .binR ih
+  | impLeft _ _ ih => exact .binL ih
+  | impRight _ _ ih => exact .binR ih
+  | not _ ih => exact .unary ih
+  | eqLeft _ _ ih => exact .binL ih
+  | eqRight _ _ ih => exact .binR ih
+  | all _ ih => exact .bind ih
+  | ex _ ih => exact .bind ih
+
+/-- Typed HOL `BetaEtaConv` projects directly into the shared polymorphic `Conv TypeOps.unit`. -/
+theorem eraseHOL_betaEtaConv {Γ : Ctx Base} {τ : Ty Base} {s t : Term Const Γ τ}
+    (h : BetaEtaConv s t) : Conv TypeOps.unit (eraseHOL s) (eraseHOL t) := by
+  induction h with
+  | rel _ _ step =>
+    rcases step with hb | he
+    · obtain ⟨hb⟩ := hb
+      exact .step (Or.inl (eraseHOL_betaStep hb))
+    · exact .step (Or.inr (eraseHOL_etaStep he))
+  | refl _ => exact .refl
+  | symm _ _ _ ih => exact .symm ih
+  | trans _ _ _ _ _ ih1 ih2 => exact .trans ih1 ih2
+
+end SharedPolymorphicBridge
+
 #print axioms eta_beta_fork
 #print axioms local_confluence
 #print axioms confluent
 #print axioms conversion_iff_join
 #print axioms normal_eq_of_convertible
 #print axioms distinct_variables_not_convertible
+#print axioms eraseHOL_betaStep
+#print axioms eraseHOL_etaStep
+#print axioms eraseHOL_betaEtaConv
 
 end Mettapedia.Logic.HOL.BetaEtaConfluence

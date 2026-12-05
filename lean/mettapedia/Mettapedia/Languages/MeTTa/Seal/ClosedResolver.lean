@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Data.Multiset.MapFold
+module
+
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Data.Multiset.MapFold
 
 /-!
 # A sealing kernel must resolve its helpers in a closed environment
@@ -30,6 +32,8 @@ Reflection is the ability to add equations to a running program; authority is
 which heads a module may extend.  The repair is that reflection be gated by
 namespace authority, or that the kernel not reflect on the live space.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

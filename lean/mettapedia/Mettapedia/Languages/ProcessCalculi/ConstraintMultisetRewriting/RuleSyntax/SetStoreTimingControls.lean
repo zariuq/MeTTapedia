@@ -264,7 +264,7 @@ theorem idle_before : idle.AdmitsBeforeTells X (SetStore.represent seed) :=
   StepWeb.beforeTells_of_ownBeforeTells idle_own_before
 
 theorem idle_every_before :
-    idle.AdmitsEveryBeforeTellsBy X (SetStore.represent seed) SymmetricMatches.identity Set.univ := by
+    idle.AdmitsEveryBeforeTellsBy X (SetStore.represent seed) SymmetricMatches.identity (· ∈ (Set.univ : Set _)) := by
   refine ⟨idle_own_before, fun key _ => Set.mem_univ key, List.nodup_singleton _, ?_⟩
   intro g _ before
   have lengths := before.1.2.2.2
@@ -292,7 +292,7 @@ theorem self_symmetric_key_differs :
 
 theorem every_restriction_refused (bag : SetStore.Candidate program)
     (before : bag.AdmitsBeforeTells X (SetStore.represent seed)) :
-    ¬ bag.AdmitsEveryBy X (SetStore.represent seed) SymmetricMatches.identity Set.univ := by
+    ¬ bag.AdmitsEveryBy X (SetStore.represent seed) SymmetricMatches.identity (· ∈ (Set.univ : Set _)) := by
   intro every
   have listed := every.2.2.2 selfMember.firing
     (Set.mem_univ (SymmetricMatches.identity.key selfMember.firing)) self_admitted

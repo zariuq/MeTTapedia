@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.GroundPathRelativePushout
+module
+
+public import Mettapedia.CategoryTheory.GroundPathRelativePushout
 
 /-!
 # Authored frame permissions and their actual context category
@@ -8,6 +10,8 @@ the original path and a proof that every selected frame is permitted.
 Values are unchanged. Factor closure is proved for arrows out of an actual
 interface; it is not asserted for a value whose filling can hide a frame.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

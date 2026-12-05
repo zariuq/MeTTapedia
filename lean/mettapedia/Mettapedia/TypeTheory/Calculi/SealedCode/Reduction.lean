@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.SealedCode.Syntax
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Syntax
+public import Mathlib.Logic.Relation
 
 /-!
 # Reduction with sealed names
@@ -17,6 +19,8 @@ The first law is substitution stability: a step stays a step after any
 substitution. Sealing fires only on closed code, which no substitution
 changes, and substitution never enters the name it produces.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

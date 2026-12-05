@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.DerivationWordMachineStepSquare
 import Mettapedia.GSLT.LanguageDef.DerivationWordMachineOneRecordSimulation
 
 /-!
@@ -166,6 +167,62 @@ def ExecutionRepresentationClosed
         step? host.services (.running state) = some next →
           ExecutionRepresentationClosed host fuel next
 
+/-- A running machine consumes one word record; the missing-finish step at
+the empty stream has the same empty tail. Both machines have exactly the
+successor supplied by the one-record or empty-stream square. -/
+theorem running_step_tail_square
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (words : DerivationCheckMachineBinary.WordProgram)
+    (state : State Formula Rule Evidence Provenance Obligation ServiceState)
+    (source : Pattern) (encoded : EncodesRunning host words state source)
+    (ready : match state.instructions with
+      | [] => True
+      | instruction :: _ => StepRepresentationClosed host state.serviceState instruction) :
+    ∃ next target, StepSquare host words words.tail (.running state) next source target := by
+  rcases state with ⟨instructions, nodes, nextId, root, service⟩
+  rcases encoded with ⟨programRead, sourceRead⟩
+  simp only [runningPattern?, Option.bind_eq_bind, Option.bind_eq_some_iff, Option.some.injEq] at sourceRead
+  obtain ⟨nodesValue, nodesRead, rootValue, rootRead, serviceValue, serviceRead, rfl⟩ := sourceRead
+  cases words with
+  | nil =>
+    have empty : [] = instructions := Option.some.inj programRead
+    subst instructions
+    exact ⟨_, _, missing_finish_semantic_square host root rootValue nodes nextId service serviceValue
+      nodesValue rootRead serviceRead nodesRead⟩
+  | cons record rest =>
+    simp only [DerivationCheckMachineBinary.decodeProgramUsing?, Option.bind_eq_bind,
+      Option.bind_eq_some_iff, Option.some.injEq] at programRead
+    obtain ⟨instruction, headRead, tail, tailRead, rfl⟩ := programRead
+    change StepRepresentationClosed host service instruction at ready
+    obtain ⟨start, next, target, step, word, finish⟩ :=
+      one_record_semantic_square_encoded_root host instruction root rootValue record rest tail nodes
+        nextId service serviceValue nodesValue headRead tailRead serviceRead nodesRead rootRead ready
+    exact ⟨next, target, start, step, word, finish⟩
+
+/-- After exactly `length` authored steps the encoded frontier is the original
+word stream with `length` records dropped. Early halting retains the rest. -/
+theorem runFuel_word_trace_drop
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState) (fuel : Nat)
+    (words : DerivationCheckMachineBinary.WordProgram)
+    (config : Config Formula Rule Evidence Provenance Obligation ServiceState)
+    (source : Pattern) (encoded : EncodesConfig host words config source)
+    (closed : ExecutionRepresentationClosed host fuel config) :
+    ∃ target length, ExactRewriteTrace host source target length ∧ length ≤ fuel ∧
+      EncodesConfig host (words.drop length) (runFuel host.services fuel config) target := by
+  induction fuel generalizing words config source with
+  | zero => exact ⟨source, 0, .refl source, Nat.le_refl _, by simpa [runFuel] using encoded⟩
+  | succ fuel ih =>
+    cases config with
+    | halted outcome =>
+      exact ⟨source, 0, .refl source, Nat.zero_le _, by simpa [runFuel, step?] using encoded⟩
+    | running state =>
+      obtain ⟨next, middle, _, step, word, nextEncoded⟩ :=
+        running_step_tail_square host words state source encoded closed.1
+      obtain ⟨target, length, trace, bound, finish⟩ :=
+        ih words.tail next middle nextEncoded (closed.2 next step)
+      exact ⟨target, length + 1, .step word trace, Nat.succ_le_succ bound,
+        by simpa only [runFuel, step, List.drop_tail] using finish⟩
+
 /-- Bounded semantic execution is represented by a continuous authored trace.
 
 The target frontier is an actual suffix of the source word stream, every
@@ -187,159 +244,9 @@ theorem runFuel_exact_word_language_trace
         finalWords <:+ words ∧
         EncodesConfig host finalWords
           (runFuel host.services fuel config) target := by
-  induction fuel generalizing words config source with
-  | zero =>
-      exact ⟨words, source, 0, .refl source, Nat.zero_le 0,
-        List.suffix_refl words, by simpa [runFuel] using encoded⟩
-  | succ fuel induction =>
-      cases config with
-      | halted outcome =>
-          exact ⟨words, source, 0, .refl source, Nat.zero_le _,
-            List.suffix_refl words, by simpa [runFuel, step?] using encoded⟩
-      | running state =>
-          rcases state with
-            ⟨stateInstructions, stateNodes, stateNextId, stateRoot,
-              stateService⟩
-          rcases encoded with ⟨instructionsDecoded, sourceEncoded⟩
-          cases stateInstructions with
-          | nil =>
-              cases words with
-              | nil =>
-                  unfold runningPattern? at sourceEncoded
-                  cases nodesResult : nodesPattern? host stateNodes with
-                  | none => simp [nodesResult] at sourceEncoded
-                  | some nodesPatternValue =>
-                      cases rootResult : rootPattern? host stateRoot with
-                      | none =>
-                          simp [nodesResult, rootResult] at sourceEncoded
-                      | some rootPatternValue =>
-                          cases serviceResult :
-                              encodeServiceState? host stateService with
-                          | none =>
-                              simp [nodesResult, rootResult, serviceResult]
-                                at sourceEncoded
-                          | some serviceStatePattern =>
-                              simp [nodesResult, rootResult, serviceResult]
-                                at sourceEncoded
-                              subst source
-                              rcases closed with ⟨_, nextClosed⟩
-                              rcases missing_finish_semantic_square host
-                                  stateRoot rootPatternValue stateNodes
-                                  stateNextId stateService
-                                  serviceStatePattern nodesPatternValue
-                                  rootResult serviceResult nodesResult with
-                                ⟨_, semanticStep, authoredStep,
-                                  targetEncoded⟩
-                              have closedAfter :
-                                  ExecutionRepresentationClosed host fuel
-                                    (.halted (.fault .missingFinish)) :=
-                                nextClosed (.halted (.fault .missingFinish))
-                                  semanticStep
-                              obtain ⟨finalWords, finalTarget, tailLength,
-                                  tailTrace, tailBound, finalSuffix,
-                                  finalEncoded⟩ :=
-                                induction [] (.halted (.fault .missingFinish))
-                                  _ targetEncoded closedAfter
-                              refine ⟨finalWords, finalTarget, tailLength + 1,
-                                .step authoredStep tailTrace, ?_, ?_, ?_⟩
-                              · omega
-                              · exact finalSuffix
-                              · simpa [runFuel, semanticStep] using finalEncoded
-              | cons record remainingRecords =>
-                  cases recordDecoded :
-                      DerivationCheckMachineBinary.decodeInstructionUsing?
-                        host.codecs.decoders record with
-                  | none =>
-                      simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-                        recordDecoded] at instructionsDecoded
-                  | some instruction =>
-                      cases remainingDecoded :
-                          DerivationCheckMachineBinary.decodeProgramUsing?
-                            host.codecs.decoders remainingRecords with
-                      | none =>
-                          simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-                            recordDecoded, remainingDecoded]
-                            at instructionsDecoded
-                      | some instructions =>
-                          simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-                            recordDecoded, remainingDecoded]
-                            at instructionsDecoded
-          | cons instruction remainingInstructions =>
-              cases words with
-              | nil =>
-                  simp [DerivationCheckMachineBinary.decodeProgramUsing?]
-                    at instructionsDecoded
-              | cons record remainingRecords =>
-                  cases recordDecoded :
-                      DerivationCheckMachineBinary.decodeInstructionUsing?
-                        host.codecs.decoders record with
-                  | none =>
-                      simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-                        recordDecoded] at instructionsDecoded
-                  | some decodedInstruction =>
-                      cases remainingDecoded :
-                          DerivationCheckMachineBinary.decodeProgramUsing?
-                            host.codecs.decoders remainingRecords with
-                      | none =>
-                          simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-                            recordDecoded, remainingDecoded]
-                            at instructionsDecoded
-                      | some decodedInstructions =>
-                          simp [DerivationCheckMachineBinary.decodeProgramUsing?,
-                            recordDecoded, remainingDecoded]
-                            at instructionsDecoded
-                          rcases instructionsDecoded with ⟨rfl, rfl⟩
-                          unfold runningPattern? at sourceEncoded
-                          cases nodesResult : nodesPattern? host stateNodes with
-                          | none => simp [nodesResult] at sourceEncoded
-                          | some nodesPatternValue =>
-                              cases rootResult : rootPattern? host stateRoot with
-                              | none =>
-                                  simp [nodesResult, rootResult] at sourceEncoded
-                              | some rootPatternValue =>
-                                  cases serviceResult : encodeServiceState? host
-                                      stateService with
-                                  | none =>
-                                      simp [nodesResult, rootResult,
-                                        serviceResult] at sourceEncoded
-                                  | some serviceStatePattern =>
-                                      simp [nodesResult, rootResult,
-                                        serviceResult] at sourceEncoded
-                                      subst source
-                                      rcases closed with
-                                        ⟨stepClosed, nextClosed⟩
-                                      rcases
-                                          one_record_semantic_square_encoded_root
-                                            host decodedInstruction stateRoot
-                                            rootPatternValue record
-                                            remainingRecords
-                                            decodedInstructions stateNodes
-                                            stateNextId stateService
-                                            serviceStatePattern nodesPatternValue
-                                            recordDecoded remainingDecoded
-                                            serviceResult nodesResult rootResult
-                                            stepClosed with
-                                        ⟨_, next, middle, semanticStep,
-                                          authoredStep, middleEncoded⟩
-                                      have closedAfter :
-                                          ExecutionRepresentationClosed host
-                                            fuel next :=
-                                        nextClosed next semanticStep
-                                      obtain ⟨finalWords, finalTarget,
-                                          tailLength, tailTrace, tailBound,
-                                          finalSuffix, finalEncoded⟩ :=
-                                        induction remainingRecords next middle
-                                          middleEncoded closedAfter
-                                      refine ⟨finalWords, finalTarget,
-                                        tailLength + 1,
-                                        .step authoredStep tailTrace, ?_, ?_,
-                                        ?_⟩
-                                      · omega
-                                      · exact finalSuffix.trans
-                                          (List.suffix_cons record
-                                            remainingRecords)
-                                      · simpa [runFuel, semanticStep] using
-                                          finalEncoded
+  obtain ⟨target, length, trace, bound, finish⟩ :=
+    runFuel_word_trace_drop host fuel words config source encoded closed
+  exact ⟨words.drop length, target, length, trace, bound, List.drop_suffix _ _, finish⟩
 
 #print axioms runFuel_exact_word_language_trace
 

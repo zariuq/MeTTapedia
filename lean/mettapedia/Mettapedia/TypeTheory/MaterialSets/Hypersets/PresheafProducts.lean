@@ -49,7 +49,7 @@ def sectionProductFunctor (domain : C ⥤ Type u) :
 /-- The explicit future-section carrier satisfies the dependent-product
 adjunction with actual restriction along the element projection. -/
 def sectionProductAdjunction (domain : C ⥤ Type u) :
-    (Functor.whiskeringLeft _ _ (Type u)).obj (CategoryOfElements.π domain) ⊣
+    (Functor.whiskeringLeft _ _ (Type u)).obj (Functor.Elements.π domain) ⊣
       sectionProductFunctor domain :=
   Adjunction.mkOfHomEquiv
     { homEquiv := fun parameter codomain => dependentHomEquiv domain codomain parameter
@@ -65,17 +65,17 @@ def sectionProductAdjunction (domain : C ⥤ Type u) :
 functor, so the explicit section product is naturally the existing Kan
 product. This compares independent constructions, not aliases. -/
 noncomputable def sectionProductRightKanIso (domain : C ⥤ Type u) :
-    sectionProductFunctor domain ≅ (CategoryOfElements.π domain).ran :=
+    sectionProductFunctor domain ≅ (Functor.Elements.π domain).ran :=
   Adjunction.rightAdjointUniq (sectionProductAdjunction domain)
-    ((CategoryOfElements.π domain).ranAdjunction (Type u))
+    ((Functor.Elements.π domain).ranAdjunction (Type u))
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The comparison preserves the evaluation transformation. -/
 theorem sectionProductRightKanIso_evaluation (domain : C ⥤ Type u)
     (codomain : domain.Elements ⥤ Type u) :
-    Functor.whiskerLeft (CategoryOfElements.π domain)
+    Functor.whiskerLeft (Functor.Elements.π domain)
         ((sectionProductRightKanIso domain).hom.app codomain) ≫
-      ((CategoryOfElements.π domain).ranAdjunction (Type u)).counit.app codomain =
+      ((Functor.Elements.π domain).ranAdjunction (Type u)).counit.app codomain =
         evaluate domain codomain := by
   have counitEq : (sectionProductAdjunction domain).counit.app codomain =
       evaluate domain codomain := by
@@ -83,7 +83,7 @@ theorem sectionProductRightKanIso_evaluation (domain : C ⥤ Type u)
     rfl
   exact (Adjunction.rightAdjointUniq_hom_app_counit
     (sectionProductAdjunction domain)
-    ((CategoryOfElements.π domain).ranAdjunction (Type u)) codomain).trans counitEq
+    ((Functor.Elements.π domain).ranAdjunction (Type u)) codomain).trans counitEq
 
 /-- At a contextual point, the existing indexed product consists of
 compatible dependent sections over all restrictions out of that point. -/
@@ -98,7 +98,7 @@ arguments. The omitted future data need not be recoverable. -/
 def currentFunction (domain : C ⥤ Type u)
     (codomain : domain.Elements ⥤ Type u) (point : C)
     (sectionValue : DependentSection domain codomain point) :
-    ∀ argument : domain.obj point, codomain.obj ⟨point, argument⟩ :=
+    ∀ argument : domain.obj point, codomain.obj { obj := point, val := argument } :=
   sectionValue.app point (𝟙 point)
 
 /-- Observe only current arguments of an element of the actual Kan
@@ -106,7 +106,7 @@ product. Its compatible future values are left out of this observation. -/
 noncomputable def currentRightKanFunction (domain : C ⥤ Type u)
     (codomain : domain.Elements ⥤ Type u) (point : C)
     (function : (generalPiFamily (context := Cat.of C) domain codomain).obj point) :
-    ∀ argument : domain.obj point, codomain.obj ⟨point, argument⟩ :=
+    ∀ argument : domain.obj point, codomain.obj { obj := point, val := argument } :=
   currentFunction domain codomain point ((sectionRightKanEquiv domain codomain point).symm function)
 
 private theorem familyMap_heq (domain : C ⥤ Type u)
@@ -114,10 +114,10 @@ private theorem familyMap_heq (domain : C ⥤ Type u)
     {source target otherTarget : domain.Elements}
     (sameTarget : target = otherTarget)
     (first : source ⟶ target) (second : source ⟶ otherTarget)
-    (sameArrow : HEq first.val second.val) (value : codomain.obj source) :
+    (sameArrow : HEq first.hom second.hom) (value : codomain.obj source) :
     HEq (codomain.map first value) (codomain.map second value) := by
   cases sameTarget
-  have same : first = second := Subtype.ext (eq_of_heq sameArrow)
+  have same : first = second := Functor.Elements.hom_ext (eq_of_heq sameArrow)
   cases same
   rfl
 
@@ -137,7 +137,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- In a discrete context there are no additional argument worlds to
 serve, so an ordinary dependent function extends to a contextual section. -/
 def discreteSection
-    (function : ∀ argument : domain.obj point, codomain.obj ⟨point, argument⟩) :
+    (function : ∀ argument : domain.obj point, codomain.obj { obj := point, val := argument }) :
     DependentSection domain codomain point where
   app target restriction argument := by
     have same : point = target := Discrete.ext (Discrete.eq_of_hom restriction)
@@ -166,7 +166,7 @@ def discreteSection
 all contextual arguments, rather than only preservation of inhabitation. -/
 def discreteSectionEquiv :
     DependentSection domain codomain point ≃
-      (∀ argument : domain.obj point, codomain.obj ⟨point, argument⟩) where
+      (∀ argument : domain.obj point, codomain.obj { obj := point, val := argument }) where
   toFun := currentFunction domain codomain point
   invFun := discreteSection domain codomain point
   left_inv sectionValue := by
@@ -185,7 +185,7 @@ def discreteSectionEquiv :
 the explicitly discrete case. -/
 noncomputable def discreteRightKanEquiv :
     (generalPiFamily (context := Cat.of (Discrete World)) domain codomain).obj point ≃
-      (∀ argument : domain.obj point, codomain.obj ⟨point, argument⟩) :=
+      (∀ argument : domain.obj point, codomain.obj { obj := point, val := argument }) :=
   (sectionRightKanEquiv domain codomain point).symm.trans
     (discreteSectionEquiv domain codomain point)
 
@@ -226,7 +226,7 @@ noncomputable def discreteMaterialProductEquiv
     (B : El (· ∈ ·) X → HSet.{w})
     (arguments : domain.obj point ≃ El (· ∈ ·) X)
     (results : ∀ argument : domain.obj point,
-      codomain.obj ⟨point, argument⟩ ≃ El (· ∈ ·) (B (arguments argument))) :
+      codomain.obj { obj := point, val := argument } ≃ El (· ∈ ·) (B (arguments argument))) :
     (generalPiFamily (context := Cat.of (Discrete World)) domain codomain).obj point ≃
       El (· ∈ ·) (HSet.dependentProduct presentation X B) :=
   (discreteRightKanEquiv domain codomain point).trans
@@ -287,7 +287,7 @@ def resultSets (point : arguments.Elements) : HSet.{0} :=
 
 theorem resultSets_arrow {source target : arguments.Elements} (arrow : source ⟶ target) :
     resultSets source = resultSets target := by
-  have sameMember : source.2.1 = target.2.1 := congrArg PSigma.fst arrow.property
+  have sameMember : source.2.1 = target.2.1 := congrArg PSigma.fst arrow.map_val
   unfold resultSets
   rw [sameMember]
 
@@ -312,17 +312,17 @@ def futureArgument : arguments.obj one :=
   ⟨{∅}, HSet.mem_insert_iff.mpr (Or.inr (HSet.mem_singleton_self {∅}))⟩
 
 /-- A nonvacuous ordinary function exists on all current material members. -/
-def pointwiseFunction : ∀ argument : arguments.obj zero, results.obj ⟨zero, argument⟩ :=
+def pointwiseFunction : ∀ argument : arguments.obj zero, results.obj { obj := zero, val := argument } :=
   fun argument => ⟨∅, HSet.mem_sep.mpr
     ⟨HSet.mem_singleton_self ∅, HSet.mem_singleton.mp argument.2⟩⟩
 
 theorem current_domain_inhabited : Nonempty (arguments.obj zero) := ⟨currentArgument⟩
 
 theorem current_pointwise_function_exists :
-    Nonempty (∀ argument : arguments.obj zero, results.obj ⟨zero, argument⟩) :=
+    Nonempty (∀ argument : arguments.obj zero, results.obj { obj := zero, val := argument }) :=
   ⟨pointwiseFunction⟩
 
-theorem future_result_empty : ¬ Nonempty (results.obj ⟨one, futureArgument⟩) := by
+theorem future_result_empty : ¬ Nonempty (results.obj { obj := one, val := futureArgument }) := by
   rintro ⟨result⟩
   have impossible : ({∅} : HSet.{0}) = ∅ := (HSet.mem_sep.mp result.2).2
   exact HSet.empty_ne_singleton_empty impossible.symm
@@ -351,11 +351,11 @@ function graph, while its contextual product has no element. -/
 theorem material_graph_without_contextual_product (presentation : HSet.Presentation.{0}) :
     Nonempty (El (· ∈ ·)
       (HSet.dependentProduct presentation (argumentSets zero)
-        (fun argument => resultSets ⟨zero, argument⟩))) ∧
+        (fun argument => resultSets { obj := zero, val := argument }))) ∧
       ¬ Nonempty (generalPiFamily (context := Cat.of World) arguments results |>.obj zero) := by
   constructor
   · exact ⟨(HSet.piSetEquiv presentation (argumentSets zero)
-      (fun argument => resultSets ⟨zero, argument⟩)).symm pointwiseFunction⟩
+      (fun argument => resultSets { obj := zero, val := argument })).symm pointwiseFunction⟩
   · exact no_contextual_rightKan_product
 
 end Controls

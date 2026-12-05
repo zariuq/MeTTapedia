@@ -1,5 +1,8 @@
-import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
-import Mathlib.Tactic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.Order.Monoid.Unbundled.Basic
+public import Mathlib.Tactic
 
 /-!
 # Work/span cost algebra
@@ -19,6 +22,8 @@ reduce span without erasing work.
 concrete `WorkSpan` instance is intentionally small enough to serve as a
 readout of richer resource vectors and of occurrence-indexed execution traces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra
 
@@ -54,7 +59,9 @@ structure ConcurrentCostAlgebra (A : Type*) [Preorder A] where
 @[ext] structure WorkSpan where
   work : Nat
   span : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Algebra.WorkSpan
 
 namespace WorkSpan
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Option.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Option.Basic
 
 /-!
 # Sequencing a finite family of optional values
@@ -7,6 +9,8 @@ import Mathlib.Data.Option.Basic
 All entries are retained at their original indices. The operation fails if
 any entry is absent; it does not require a default value or choice operator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

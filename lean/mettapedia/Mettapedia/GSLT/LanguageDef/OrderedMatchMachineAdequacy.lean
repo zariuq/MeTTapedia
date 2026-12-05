@@ -1,6 +1,7 @@
 import Mettapedia.GSLT.LanguageDef.OrderedMatchMachineExactness
 import Mettapedia.GSLT.LanguageDef.BindingDecisionAdequacy
 import Mettapedia.GSLT.Distinction.OrderedAdministration
+import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
 
 /-!
 # Adequacy of the ordered-match machine language for the fused evaluator

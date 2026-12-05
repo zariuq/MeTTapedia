@@ -1,5 +1,7 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
 
 /-!
 # Tiering an invocation of unknown length
@@ -17,6 +19,8 @@ native speed, semantic permission to replay, and translation of live state
 are separate questions. A threshold ties with completion in favor of
 switching, so its worst case is attained at the threshold itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

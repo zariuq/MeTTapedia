@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BackpropExactness
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BackpropExactness
 
 /-!
 # Shared-latent predictive-coding DAGs
@@ -14,6 +16,8 @@ is the finite scalar linearization of the arbitrary-graph predictive-coding
 balance described by Millidge et al. (2020).  It is an error recursion, not a
 claim that free-equilibrium parameter gradients equal forward backpropagation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

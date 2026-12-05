@@ -1,3 +1,5 @@
+module
+
 /-!
 # Structural Congruence Infrastructure for Process Calculi
 
@@ -11,6 +13,8 @@ All three calculi define SC as an equivalence relation with:
 
 This module provides the shared infrastructure.
 -/
+
+@[expose] public section
 
 universe u
 

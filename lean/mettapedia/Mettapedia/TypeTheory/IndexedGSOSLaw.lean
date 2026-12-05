@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialAdjunction
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialAdjunction
 
 /-!
 # GSOS laws for indexed polynomial families
@@ -9,6 +11,8 @@ complete behavior. A GSOS law maps this polynomial layer to behavior of
 the existing free terms. The behavior functor may mix bases and indices;
 no pointwise, deterministic or finiteness hypothesis is imposed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

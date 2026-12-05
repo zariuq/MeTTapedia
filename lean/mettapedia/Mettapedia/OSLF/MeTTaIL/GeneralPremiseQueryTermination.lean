@@ -1,3 +1,4 @@
+import Mettapedia.Logic.StableIteration
 import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQuery
 import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachineTermination
 
@@ -247,12 +248,13 @@ theorem tick_cost (cost : matcher.CursorCost) (environment : Environment) (reque
 theorem finiteDrain (cost : matcher.CursorCost) (environment : Environment) (request : Request)
     (state : State environment request matcher) :
     ∃ fuel : Nat, (run environment request fuel state).agenda = [] := by
-  by_cases finished : state.agenda = []
-  · exact ⟨0, finished⟩
-  · obtain ⟨fuel, drained⟩ := finiteDrain cost environment request (tick environment request state)
-    exact ⟨fuel + 1, drained⟩
-termination_by agendaCost cost environment request state.agenda
-decreasing_by have decreases := tick_cost cost environment request state finished; omega
+  obtain ⟨fuel, _, drained⟩ := Mettapedia.Logic.StableIteration.tail_run_reachesWithin
+    (run environment request) (tick environment request) (fun s => s.agenda.isEmpty)
+    (fun s => agendaCost cost environment request s.agenda) (fun _ => rfl) (fun _ _ => rfl)
+    (fun s pending => by
+      have debit := tick_cost cost environment request s (by intro h; simp [h] at pending)
+      omega) state
+  exact ⟨fuel, List.isEmpty_iff.mp drained⟩
 
 #print axioms Task.rank
 #print axioms phase_smaller

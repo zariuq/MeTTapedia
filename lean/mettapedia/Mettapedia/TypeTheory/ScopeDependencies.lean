@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Union
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Tactic
 
 /-!
 # Inferred finite dependency interfaces
@@ -15,6 +17,8 @@ effect or of the most general logical theorem justified by an arbitrary program.
 The exchange controls express a necessary declaration-order condition, not a
 complete dependent type checker.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

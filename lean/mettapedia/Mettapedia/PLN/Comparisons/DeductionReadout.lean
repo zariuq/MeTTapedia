@@ -1,6 +1,8 @@
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.IntervalError
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+module
+
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.IntervalError
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 
 /-!
 # Deduction readouts and information radii
@@ -9,6 +11,8 @@ The four formula inputs are `P(B|A)`, `P(C|B)`, `P(B)`, `P(C)`.
 They need not describe a coherent joint law. Antecedent mass and dependence
 information are separate data; their use as error certificates requires proofs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Comparisons.DeductionStability
 

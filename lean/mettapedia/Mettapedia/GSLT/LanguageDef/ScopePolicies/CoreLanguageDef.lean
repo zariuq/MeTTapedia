@@ -144,26 +144,10 @@ def lexicalFreshCore : LanguageDef :=
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 100000 in
-private theorem lexicalFreshCore_rewrites_validate :
-    ∀ rule ∈ lexicalFreshCore.rewrites, LanguageDef.validateRewrite lexicalFreshCore rule = [] := by
-  intro rule membership
-  simp only [lexicalFreshCore, List.mem_cons, List.mem_nil_iff, or_false] at membership
-  subst membership
-  simp +decide [LanguageDef.validateRewrite, lexicalFreshCore, LexicalFreshCore.terms,
-    LexicalFreshCore.letFresh, LexicalFreshCore.cfg, LexicalFreshCore.bind, LexicalFreshCore.letT,
-    LexicalFreshCore.symT, LanguageDef.validatePatternConstructors,
-    LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-    LanguageDef.patternBinderNames, LanguageDef.premiseFvarNames, LanguageDef.premisePatterns,
-    LanguageDef.premiseForAllParams, Pattern.constructorRefs,
-    Pattern.constructorRefsList, Pattern.freeFvarNames, LanguageDef.typeNames]
-
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 100000 in
 /-- **The definition validates.** -/
 theorem lexicalFreshCore_validate : lexicalFreshCore.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  exact lexicalFreshCore_rewrites_validate
+  all_goals decide +kernel
 
 /-- The validated definition. -/
 def lexicalFreshPresentation : ValidatedLanguageDef :=
@@ -251,7 +235,7 @@ theorem run_let_same (d : Disc) (prog : S → Option (Tm S Y)) (n : ℕ) (π : P
   show step d prog (run d prog (n + 1)) π σ (.letP (.var k) (.sym s) body) = _
   have value : run d prog (n + 1) (π ++ [0]) σ (.sym s) = some [(.sym s, σ)] := rfl
   simp only [step, letLam?, value, bindOpt_some_singleton, act_sym, Tm.toGVal?, GVal.toTm,
-    matchT, refineStep, bound, if_true]
+    matchT, refineStep, bound, ite_true]
 
 /-- A `let` of a symbol into a slot that the store binds to another symbol has
 no result. -/
@@ -263,7 +247,7 @@ theorem run_let_conflict (d : Disc) (prog : S → Option (Tm S Y)) (n : ℕ) (π
   have value : run d prog (n + 1) (π ++ [0]) σ (.sym s) = some [(.sym s, σ)] := rfl
   have apart : (GVal.sym other : GVal S Y) ≠ .sym s := fun same => differ (GVal.sym.inj same)
   simp only [step, letLam?, value, bindOpt_some_singleton, act_sym, Tm.toGVal?, GVal.toTm,
-    matchT, refineStep, bound, if_neg apart]
+    matchT, refineStep, bound, ite_eq_right apart]
 
 end Evaluator
 

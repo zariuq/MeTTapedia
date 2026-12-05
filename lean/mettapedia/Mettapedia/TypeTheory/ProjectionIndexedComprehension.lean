@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ProjectionIndexedComprehensionBaseChange
+module
+
+public import Mettapedia.TypeTheory.ProjectionIndexedComprehensionBaseChange
 
 /-!
 # Closed comprehension along display projections
@@ -8,6 +10,8 @@ projections. Parameter substitution is tested on the actual canonical
 adjunction mates of Cartesian squares. Strong sums retain the canonical
 domain arrow formed by their unit and the chosen Cartesian lift.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

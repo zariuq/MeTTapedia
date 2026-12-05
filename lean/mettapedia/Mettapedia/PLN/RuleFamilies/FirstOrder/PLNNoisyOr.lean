@@ -4,10 +4,12 @@ LLM Context:
 - Multi-cause: 1 - Π(1 - s_i) = iterated fuzzy-OR
 - Connects PLN disjunction to causal Bayesian networks
 -/
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # PLN Noisy-OR Semantics
@@ -50,6 +52,8 @@ This proves that PLN disjunction correctly implements Noisy-OR causal reasoning.
 - Goertzel et al., "Probabilistic Logic Networks" (2009), Ch. 10.6.2
 - Díez & Druzdzel, "Canonical Probabilistic Models for Knowledge Engineering" (2007)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNNoisyOr
 

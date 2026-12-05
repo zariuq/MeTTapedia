@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
-import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
+module
+
+public import Mathlib.CategoryTheory.Bicategory.NaturalTransformation.Pseudo
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
+public import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
 
 /-!
 # Pseudo morphisms of contextual models
@@ -35,6 +37,8 @@ category account: terms can subsequently be recovered from sections of
 display maps.  It is deliberately distinct from
 `ContextualFamilyMorphism`, whose `Fam` map preserves substitution strictly.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

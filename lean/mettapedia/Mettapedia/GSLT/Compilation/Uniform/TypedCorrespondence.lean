@@ -53,9 +53,9 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel matchPattern_sound)
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep (PremiseAt StepAt engineBasePremises)
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule_eq_syntactic)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (StepValid PremiseValid PremisesValid ForAllValid Witness Step
-  ReferenceProfile premiseAligned ruleAligned ruleAligned_parts stepEndpoints isBase bindParameter captureSitesOf
+  ReferenceProfile premiseAligned ruleAligned ruleAligned_parts ruleAligned_leftByCapture
+  matchRule_eq_matchPattern stepEndpoints isBase bindParameter captureSitesOf
   instantiate_source premiseAt_of_premiseValid contextualStep_iff_step ruleReduct?_of_readsByCapture)
 open Mettapedia.OSLF.Framework.PredFiniteSufficient (lookupOrFvar)
 open Mettapedia.GSLT.LanguageDef.WellSorted
@@ -573,9 +573,10 @@ theorem fromObject_closes (valid : language.validate = []) (choice : CollectionC
       cases stepped with
       | rule found matched passed _reduced =>
           rename_i index rule initial final witnesses
-          rw [matchPatternForRule_eq_syntactic] at matched
+          have ruleIn := List.mem_iff_getElem?.mpr ⟨index, found⟩
+          rw [matchRule_eq_matchPattern (ruleAligned_leftByCapture (profile rule ruleIn))] at matched
           obtain ⟨_, sorted, bindingsSorted, spliced, nested⟩ := instance_sorted valid choice profile evaluator
-            presentation (List.mem_iff_getElem?.mpr ⟨index, found⟩) (matchPattern_sound matched) passed inContext
+            presentation ruleIn (matchPattern_sound matched) passed inContext
             sort sourceObject
           refine (closes_rule_iff found passed).mpr ⟨bagSettled_of_sorted sorted.typed.right
             (fun _ _ _ lookup => (ruleUseContext_eq_some lookup).2) bindingsSorted spliced,
@@ -756,8 +757,8 @@ theorem derives_of_fromObject (valid : language.validate = []) (choice : Collect
         | rule found' matched' passed' _reduced =>
           rw [found, Option.some.injEq] at found'
           subst found'
-          rw [matchPatternForRule_eq_syntactic] at matched matched'
           have ruleIn := List.mem_iff_getElem?.mpr ⟨index, found⟩
+          rw [matchRule_eq_matchPattern (ruleAligned_leftByCapture (profile rule ruleIn))] at matched matched'
           rw [ruleReduct?_of_readsByCapture (ruleAligned_parts (profile rule ruleIn)).1, Option.some.injEq] at reduced
           subst reduced
           obtain ⟨_, sorted, bindingsSorted, spliced, nested⟩ := instance_sorted valid choice profile evaluator

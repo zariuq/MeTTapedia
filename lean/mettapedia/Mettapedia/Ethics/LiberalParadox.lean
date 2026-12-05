@@ -1,5 +1,7 @@
-import Mathlib.Logic.Relation
-import Mathlib.Data.Countable.Basic
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Countable.Basic
 
 /-!
 # Sen's liberal paradox
@@ -27,6 +29,8 @@ conditions are jointly satisfiable, so each is load-bearing:
 * the two personal decisions alone, on disjoint pairs, are liberal and acyclic
   (`rights_acyclic`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

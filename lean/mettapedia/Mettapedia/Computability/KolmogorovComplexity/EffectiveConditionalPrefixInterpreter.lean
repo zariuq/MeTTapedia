@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalInterpreter
-import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalInterpreter
+public import Mettapedia.Computability.KolmogorovComplexity.SelfDelimitingCode
 
 /-!
 # An effective indexed conditional prefix interpreter
@@ -15,6 +17,8 @@ The construction is intentionally below Solomonoff prediction and AIXI.  It is
 the effective enumeration/invariance substrate used by prefix complexity; it
 does not assert any policy-optimality theorem.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

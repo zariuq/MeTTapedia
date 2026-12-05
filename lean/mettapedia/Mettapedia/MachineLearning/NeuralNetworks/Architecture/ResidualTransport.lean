@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ReZeroIgnition
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ReZeroIgnition
 
 /-!
 # Residual transport and depth propagation
@@ -23,6 +25,8 @@ zero.  It does not by itself make a block nonexpansive: the identity branch
 doubles the state.  Likewise, a projection shortcut is an identity endpoint
 only when the projection itself is the identity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

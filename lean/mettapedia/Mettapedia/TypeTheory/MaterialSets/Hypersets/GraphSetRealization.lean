@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphBisimulationRealizers
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphBisimulationRealizers
 
 /-!
 # Graph equality and membership with matching data
@@ -12,6 +14,8 @@ an equality realizer.
 The forgetful interpretation is ordinary graph bisimilarity and material
 membership. It does not select data from propositional bisimilarity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

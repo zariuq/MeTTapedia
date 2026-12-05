@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialDescription
-import Mettapedia.TypeTheory.IndexedPolynomialGuardedRepresentation
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialDescription
+public import Mettapedia.TypeTheory.IndexedPolynomialGuardedRepresentation
 
 /-!
 # Natural-slot representations of first-order constructor inventories
@@ -9,6 +11,8 @@ codec for every constructor occurrence. The generic guarded representation
 retains the original family, every child index and canonical unused slots.
 Semantic decoding and native recursive-space interpretation remain distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.IndexedPolynomial.Description

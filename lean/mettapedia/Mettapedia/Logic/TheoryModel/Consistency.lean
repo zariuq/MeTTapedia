@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TheoryModel.Basic
+module
+
+public import Mettapedia.Logic.TheoryModel.Basic
 
 /-!
 # Consistency: a theory with a model
@@ -16,6 +18,8 @@ completion as satisfaction, it is the consistency of partial programs.
 Joint consistency implies pairwise consistency (`Consistent.pairwise`); the
 converse fails when sentences share unknowns.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

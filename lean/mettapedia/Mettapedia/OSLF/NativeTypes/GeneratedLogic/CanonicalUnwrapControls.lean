@@ -28,7 +28,6 @@ open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings matchPattern mergeBindings applyBindingsScoped captureDepth)
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchArgsRel matchPattern_sound matchRel_complete
   mergeBindings_subsumed_left)
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic_of_no_presentations)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars_zero)
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern isObjectPatternList)
@@ -57,6 +56,8 @@ def unwrapEquation : Equation :=
 /-- `Pair x y ⇒ x`. -/
 def firstRule : RewriteRule :=
   { name := "First", typeContext := [], premises := [], left := pair (.fvar "x") (.fvar "y"), right := .fvar "x" }
+
+theorem firstRule_leftByCapture : leftByCapture firstRule = true := leftByCapture_of_binderFree rfl rfl
 
 def wrapped : LanguageDef :=
   { name := "Wrapped", types := ["Term"], terms := [wrapRule, pairRule, constantRule "Ok", constantRule "Err"],
@@ -453,7 +454,7 @@ theorem unwrap_simulates {redex : Pattern} {witness : Witness} {contractum : Pat
       | succ _ => simp [wrapped] at found
     cases premises
     cases reduced
-    rw [matchPatternForRule, matchPatternForRule_eq_syntactic_of_no_presentations rfl] at matched
+    rw [matchRule_eq_matchPattern firstRule_leftByCapture] at matched
     obtain ⟨first, second, rfl, foundFirst⟩ := matchRel_pair (matchPattern_sound matched)
     have pairObject : IsObject (pair first second) := state.2
     have firstObject : IsObject first := by
@@ -465,7 +466,7 @@ theorem unwrap_simulates {redex : Pattern} {witness : Witness} {contractum : Pat
         (source := pair (unwrap first) (unwrap second)) (initial := [("y", unwrap second), ("x", unwrap first)])
         (witnesses := []) rfl
         (by
-          rw [matchPatternForRule, matchPatternForRule_eq_syntactic_of_no_presentations rfl]
+          rw [matchRule_eq_matchPattern firstRule_leftByCapture]
           exact matchRel_complete (.apply (.cons .fvar (.cons .fvar .nil rfl) (by simp [mergeBindings])) rfl))
         (PremisesValid.nil _) rfl
       rwa [show firstRule.right = .fvar "x" from rfl,
@@ -500,7 +501,7 @@ theorem stuck_as_written {witness : Witness} {target : Pattern} : ¬ StepValid r
         exact found.symm
       | succ _ => simp [wrapped] at found
     subst isFirst
-    rw [matchPatternForRule, matchPatternForRule_eq_syntactic_of_no_presentations rfl] at matched
+    rw [matchRule_eq_matchPattern firstRule_leftByCapture] at matched
     obtain ⟨_, _, same, -⟩ := matchRel_pair (matchPattern_sound matched)
     simp [start, wrap, pair] at same
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.OSLF.Framework.RewriteSystem
-import Mettapedia.OSLF.Syntax.ObservationClosure
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.OSLF.Framework.RewriteSystem
+public import Mettapedia.OSLF.Syntax.ObservationClosure
 
 /-!
 # OSLF synthesis from an abstract GSLT
@@ -24,6 +26,8 @@ allows one OSLF trace theory to cover syntactic rewriting, collection
 decomposition, reflective queries, and capability-backed steps without
 pretending that all of them use the same matcher.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 

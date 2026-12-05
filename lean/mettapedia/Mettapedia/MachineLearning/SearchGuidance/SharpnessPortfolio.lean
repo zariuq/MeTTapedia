@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.DistinctCoverage
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.DistinctCoverage
 
 /-!
 # Sharpness, union, exclusivity, and portfolio allocation
@@ -8,6 +10,8 @@ theory.  The sharpness fixture is a genuine inverse-temperature power family
 over fixed scores.  The portfolio quantities are expectations expanded over
 pairs of independently sampled finite words.
 -/
+
+@[expose] public section
 
 noncomputable section
 

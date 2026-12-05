@@ -17,6 +17,9 @@ assumed. The integer AND helper has a checked termination measure. No instructio
 fetch, opcode-dispatch or whole-emitter theorem is asserted.
 -/
 
+-- The generated semantics takes its architecture and memory instances from the caller.
+set_option linter.concreteInstances false
+
 set_option autoImplicit true
 
 namespace X86Registers
@@ -40,7 +43,7 @@ section
 variable [X86Registers.MemoryPrimitives]
 
 tisa_model_file% "Mettapedia/Machines/TIsa/Models/X86Registers/Functions.lean.inc"
-  sha256 "bd6908d0e3ffad6bd0a993563f522091c21033df318a1d33e7721c1953a79bb1"
+  sha256 "fc6e248a213ce0b8158ca27da9a79a10349f1d0d4c3ca7709ca6b95c7f997322"
   imports [Sail, X86Registers.Defs, X86Registers.SpecializationV1]
 
 end

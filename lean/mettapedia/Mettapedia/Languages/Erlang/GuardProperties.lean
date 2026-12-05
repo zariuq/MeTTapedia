@@ -11,24 +11,49 @@ namespace Mettapedia.Languages.Erlang
 
 theorem choose_failed_pattern (arguments : List Value) (clause : Clause) (rest : List Clause)
     (environment : Environment) (continuation : Continuation)
-    (failed : matchFields environment clause.patterns arguments = none) :
+    (failed : matchFields environment clause.patterns arguments = .ok none) :
     chooseClause arguments (clause :: rest) environment continuation =
-      .choose arguments rest environment continuation := by
-  simp [chooseClause, failed]
+      .ok (.choose arguments rest environment continuation) := by
+  simp [chooseClause, failed, pure, Except.pure]
 
 theorem choose_matched_pattern (arguments : List Value) (clause : Clause) (rest : List Clause)
     (environment : Environment) (continuation : Continuation) (bindings : List Value)
-    (matched : matchFields environment clause.patterns arguments = some bindings) :
+    (matched : matchFields environment clause.patterns arguments = .ok (some bindings)) :
     chooseClause arguments (clause :: rest) environment continuation =
-      .evaluate clause.guard (extend environment bindings)
-        (.guardResult arguments rest clause.body (extend environment bindings) environment :: continuation) := by
-  simp [chooseClause, matched]
+      .ok (.evaluate clause.guard (extend environment bindings)
+        (.guardResult arguments rest clause.body (extend environment bindings) environment :: continuation)) := by
+  simp [chooseClause, matched, pure, Except.pure]
+
+/-- Patterns that need the identity profile: the guard runs on the bindings of the patterns with their pinned
+variables erased. -/
+theorem choose_profile_required (arguments : List Value) (clause : Clause) (rest : List Clause)
+    (environment : Environment) (continuation : Continuation) (required : InternalError) (bindings : List Value)
+    (unanswered : matchFields environment clause.patterns arguments = .error required)
+    (shared : matchFields environment (MatchPattern.erasePinsFields clause.patterns) arguments = .ok (some bindings)) :
+    chooseClause arguments (clause :: rest) environment continuation =
+      .ok (.evaluate clause.guard (extend environment bindings)
+        (.guardRequired required arguments rest environment :: continuation)) := by
+  simp [chooseClause, unanswered, shared, pure, Except.pure]
+
+theorem guard_required_true (program : Program) (required : InternalError) (arguments : List Value)
+    (rest : List Clause) (outer : Environment) (continuation : Continuation) :
+    returnValues program [boolean true] (.guardRequired required arguments rest outer :: continuation) =
+      .error required := by
+  simp only [returnValues, boolean, acceptsGuard, ite_true]
+  rfl
+
+theorem guard_required_other (program : Program) (values arguments : List Value) (required : InternalError)
+    (rest : List Clause) (outer : Environment) (continuation : Continuation) (notTrue : acceptsGuard values = false) :
+    returnValues program values (.guardRequired required arguments rest outer :: continuation) =
+      .ok (.choose arguments rest outer continuation) := by
+  simp only [returnValues, notTrue, Bool.false_eq_true, ite_false]
+  rfl
 
 theorem guard_accepts_true (program : Program) (arguments : List Value) (rest : List Clause)
     (body : Code) (bound outer : Environment) (continuation : Continuation) :
     returnValues program [boolean true] (.guardResult arguments rest body bound outer :: continuation) =
       .ok (.evaluate body bound continuation) := by
-  simp only [returnValues, boolean, acceptsGuard, if_true]
+  simp only [returnValues, boolean, acceptsGuard, ite_true]
   rfl
 
 theorem guard_rejects_other (program : Program) (values arguments : List Value) (rest : List Clause)
@@ -36,7 +61,7 @@ theorem guard_rejects_other (program : Program) (values arguments : List Value) 
     (notTrue : acceptsGuard values = false) :
     returnValues program values (.guardResult arguments rest body bound outer :: continuation) =
       .ok (.choose arguments rest outer continuation) := by
-  simp only [returnValues, notTrue, Bool.false_eq_true, if_false]
+  simp only [returnValues, notTrue, Bool.false_eq_true, ite_false]
   rfl
 
 theorem guard_fault_restores_outer (fault : Fault) (above : Continuation)

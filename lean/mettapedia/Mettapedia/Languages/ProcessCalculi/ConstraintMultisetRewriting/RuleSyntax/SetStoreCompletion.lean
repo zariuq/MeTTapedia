@@ -103,7 +103,7 @@ theorem same_key_produce (rows : Finset (Term signature)) (ground : GroundRows r
 theorem complete_contains_consequence (rows : Finset (Term signature)) (ground : GroundRows rows)
     (pure : ∀ rule ∈ P, Propagates rule) (bag : SetStore.Candidate P)
     (own : bag.AdmitsOwn X (SetStore.represent rows))
-    (complete : bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ)
+    (complete : bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _)))
     (answer : Subst signature)
     (solved : X.Models (a := PUnit.unit) (b := PUnit.unit) answer (bag.information X (SetStore.represent rows)))
     (match_ : GroundMatch P) (enabled : (consequence match_).read ⊆ rows) :
@@ -133,7 +133,7 @@ theorem complete_contains_consequence (rows : Finset (Term signature)) (ground :
 theorem complete_progress_witness (timing : SetStore.AskTiming) (rows : Finset (Term signature)) (ground : GroundRows rows)
     (pure : ∀ rule ∈ P, Propagates rule) (bag : SetStore.Candidate P)
     (own : bag.AdmitsOwn X (SetStore.represent rows))
-    (complete : bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ)
+    (complete : bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _)))
     (notClosed : ¬ SetStoreClosure.Closed (consequence (P := P)) rows) :
     ∃ answer, unifyTotal (bag.information X (SetStore.represent rows)) = some answer ∧
       bag.members ≠ [] ∧ SetStore.admitted timing rows bag ∧
@@ -172,7 +172,7 @@ theorem complete_progress_witness (timing : SetStore.AskTiming) (rows : Finset (
 theorem complete_progress (timing : SetStore.AskTiming) (rows : Finset (Term signature)) (ground : GroundRows rows)
     (pure : ∀ rule ∈ P, Propagates rule) (bag : SetStore.Candidate P)
     (own : bag.AdmitsOwn X (SetStore.represent rows))
-    (complete : bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ)
+    (complete : bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _)))
     (notClosed : ¬ SetStoreClosure.Closed (consequence (P := P)) rows) :
     ∃ after, SetStore.Step timing P rows after ∧
       ∃ answer, unifyTotal (bag.information X (SetStore.represent rows)) = some answer ∧

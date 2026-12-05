@@ -1,6 +1,10 @@
-import Mathlib.Data.Set.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Logic.Relation
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

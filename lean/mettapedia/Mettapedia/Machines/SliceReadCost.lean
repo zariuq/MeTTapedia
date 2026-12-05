@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Reading a document in slices: the peak is a slice plus what is kept
@@ -19,6 +21,8 @@ relation keeps `h`; read whole, the peak holds all `m * k * r` records
   `r` (so that the slice itself is small against the garbage saved), the
   sliced peak is below the whole one, by at least `m * k * (r - h) - k * r`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Foundation.FirstOrder.Incompleteness.First
-import Foundation.FirstOrder.Incompleteness.Second
+module
+
+public import Foundation.FirstOrder.Incompleteness.First
+public import Foundation.FirstOrder.Incompleteness.Second
 
 /-!
 # `𝗣𝗔` and `𝗜𝚺₁` have `Δ₁` presentations
@@ -47,6 +49,8 @@ deprecated `Set.mem_setOf_eq`, `haveI` in two proofs of propositions, and the fl
 `simp … at h` in `IsSigma1.and_iff`, `IsSigma1.or_iff` and `IsSigma1.ex_iff`, which became
 `simp only`.
 -/
+
+@[expose] public section
 
 
 namespace LO.FirstOrder.Arithmetic.Bootstrapping

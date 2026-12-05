@@ -1,4 +1,6 @@
-import Mathlib.Logic.Equiv.Set
+module
+
+public import Mathlib.Logic.Equiv.Set
 
 /-!
 # Exact automorphisms of a labeled sum
@@ -11,6 +13,8 @@ ranges of `Sum.inl` and `Sum.inr`.
 This supplies the layer-label component of exact weight-coordinate symmetry
 classification.  It is independent of finiteness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

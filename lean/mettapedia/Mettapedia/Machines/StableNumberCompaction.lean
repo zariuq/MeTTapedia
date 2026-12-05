@@ -1,3 +1,4 @@
+import Mathlib.Data.Bool.Count
 import Mettapedia.Machines.RelationIdReuse
 
 /-!
@@ -57,6 +58,25 @@ theorem rank_strict (mask : List Bool) (first later : Nat)
               simp only [rank_cons]
               omega
 
+/-- A cursor that records the number of live entries in its original
+prefix excludes later appends in logical coordinates, even with holes. -/
+theorem rank_append_prefix_iff (initial added : List Bool) (index : Nat)
+    (live : (initial ++ added)[index]? = some true) :
+    rank (initial ++ added) index < initial.count true ↔ index < initial.length := by
+  induction initial generalizing index with
+  | nil => simp
+  | cons kept initial ih =>
+      cases index with
+      | zero =>
+          have keptEq : kept = true := by simpa using live
+          subst kept
+          simp
+      | succ index =>
+          have inTail : (initial ++ added)[index]? = some true := by simpa using live
+          have tail := ih index inTail
+          simp only [List.cons_append, rank_cons, List.count_cons, List.length_cons]
+          cases kept <;> simp <;> omega
+
 /-- The compact coordinates have no gaps. -/
 theorem rank_surjective (mask : List Bool) (index : Nat) (bounded : index < mask.count true) :
     ∃ old : Nat, mask[old]? = some true ∧ rank mask old = index := by
@@ -82,6 +102,31 @@ theorem pack_length (mask : List Bool) (ids : List Id) (size : mask.length = ids
       | cons id ids =>
           have tail := ih ids (by simpa using size)
           cases live <;> simp [pack, tail]
+
+theorem pack_append (initial added : List Bool) (old new : List Id)
+    (size : initial.length = old.length) :
+    pack (initial ++ added) (old ++ new) = pack initial old ++ pack added new := by
+  induction initial generalizing old with
+  | nil =>
+      have empty : old = [] := List.length_eq_zero_iff.mp size.symm
+      simp [empty, pack]
+  | cons live initial ih =>
+      cases old with
+      | nil => simp at size
+      | cons id old =>
+          have tail := ih old (by simpa using size)
+          cases live <;> simp [pack, tail]
+
+/-- After stable compaction an entered cursor subtracts exactly the marks
+in its old physical prefix, even if the store has appended more rows. -/
+theorem pack_take_entered_prefix (initial added : List Bool) (old new : List Id)
+    (size : initial.length = old.length) :
+    (pack (initial ++ added) (old ++ new)).take (initial.length - initial.count false) =
+      pack initial old := by
+  have fence : initial.length - initial.count false = (pack initial old).length := by
+    rw [pack_length initial old size, ← List.count_false_add_count_true initial]
+    omega
+  rw [pack_append initial added old new size, fence, List.take_left]
 
 theorem pack_sublist (mask : List Bool) (ids : List Id) : (pack mask ids).Sublist ids := by
   induction mask generalizing ids with
@@ -180,5 +225,17 @@ theorem dead_coordinate_requires_refusal :
     ([false, true] : List Bool)[0]? = some false ∧
     (pack [false, true] [8, 7])[rank [false, true] 0]? = some 7 := by decide
 
+theorem physical_ceiling_can_admit_an_appended_entry :
+    let initial := [false, true, true]
+    let added := [true]
+    rank (initial ++ added) 3 < initial.length ∧
+      ¬ (rank (initial ++ added) 3 < initial.count true) := by
+  decide
+
 end Controls
+
+#print axioms rank_append_prefix_iff
+#print axioms pack_take_entered_prefix
+#print axioms Controls.physical_ceiling_can_admit_an_appended_entry
+
 end Mettapedia.Machines.StableNumberCompaction

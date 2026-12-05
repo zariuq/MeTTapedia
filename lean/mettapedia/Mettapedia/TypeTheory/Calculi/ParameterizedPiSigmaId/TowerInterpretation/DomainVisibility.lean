@@ -1,6 +1,8 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.SetTheory.ZFC.Basic
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.SetTheory.ZFC.Basic
 
 /-!
 # Truth-valued propositions hide the domains of quantifiers
@@ -33,6 +35,8 @@ truth values; it has to read them as data.
 * Control, `Data.injective_pi_with_decoderRule`: with propositions read as the
   codes themselves, the decoder rule holds for an injective reading.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

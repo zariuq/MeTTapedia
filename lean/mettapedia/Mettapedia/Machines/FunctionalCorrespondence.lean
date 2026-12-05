@@ -1,4 +1,7 @@
-import Mathlib.Logic.Relation
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Logic.Relation
 
 /-!
 # The functional correspondence: interpreters and their abstract machines
@@ -28,6 +31,8 @@ functions, machines are total step functions, and all runs are witnessed step
 chains.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Machines
 
 /-- The shared term substrate: de Bruijn λ-terms with literals. -/
@@ -36,7 +41,8 @@ inductive Tm : Type
   | lam : Tm → Tm
   | app : Tm → Tm → Tm
   | lit : Nat → Tm
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.Tm
+deriving instance DecidableEq for _root_.Mettapedia.Machines.Tm
 
 /-! ## Call-by-value: evaluator and CEK machine -/
 

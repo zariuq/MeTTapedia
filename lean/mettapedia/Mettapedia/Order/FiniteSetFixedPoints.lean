@@ -1,7 +1,9 @@
-import Mettapedia.Order.PredicateFixedPointEncodings
-import Mathlib.Data.Set.Card
-import Mathlib.Order.Hom.Set
-import Mathlib.Order.Iterate
+module
+
+public import Mettapedia.Order.PredicateFixedPointEncodings
+public import Mathlib.Data.Set.Card
+public import Mathlib.Order.Hom.Set
+public import Mathlib.Order.Iterate
 
 /-!
 # Finite fixed points, approximation stages, and De Morgan duality
@@ -16,6 +18,8 @@ Ranks count rounds of a monotone set operator, not the work of implementing a
 round. The quantified predicates and executable finite-set strategies remain
 separate interpretations of these fixed points.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Order.FiniteSetFixedPoints
 

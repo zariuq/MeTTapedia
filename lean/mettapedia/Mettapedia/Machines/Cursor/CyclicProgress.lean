@@ -1,5 +1,7 @@
-import Mathlib.Data.List.MinMax
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Tactic
 
 /-!
 # Progress of an arbitrary finite rotating cursor family
@@ -9,6 +11,8 @@ the end. Exhaustion of any cursor ends intersection. The positional bound
 charges even an incomplete final round; it does not assume the shortest
 cursor is first. Seeking and output costs are separate from these advances.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

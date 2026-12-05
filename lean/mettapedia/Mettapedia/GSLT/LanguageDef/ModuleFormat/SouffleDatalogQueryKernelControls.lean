@@ -25,7 +25,7 @@ def compiled := plan freeTypes known
 #guard !(GeneralExecutionAdmission.compile
     (snapshot [] known) permissions).obligations.isEmpty
 
-theorem compiled_has_no_obligations : compiled.obligations = [] := by decide_cbv
+theorem compiled_has_no_obligations : compiled.obligations = [] := by decide +kernel
 
 def source (premises : List Pattern) : Pattern :=
   Kernel.groundApplication (.fvar "id") (.fvar "env") (.fvar "c") premises known

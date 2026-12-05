@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.NaturalAlgebra
+module
+
+public import Mettapedia.TypeTheory.NaturalAlgebra
 
 /-!
 # Dependent elimination across natural-number representations
@@ -13,6 +15,8 @@ The vector application uses the existing indexed-polynomial fixed point. Its
 negative control shows why a quotient observation such as parity does not in
 general transport length-indexed families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -97,7 +97,7 @@ section Deciding
 
 variable {relEnv : RelationEnv} {language : LanguageDef} (noEquations : language.equations = [])
   (noAlgebra : language.hasAlgebraDeclarations = false)
-  (guarded : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true)
+  (guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true)
 include noEquations noAlgebra guarded
 
 theorem decided_true {formula : Formula 0} {term : Pattern} (rounds : ℕ) (behavioural : formula.behaviouralForward = true)
@@ -122,7 +122,7 @@ section DecidingQueries
 
 variable {relEnv : RelationEnv} {language : LanguageDef} (noEquations : language.equations = [])
   (noAlgebra : language.hasAlgebraDeclarations = false)
-  (queried : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.query) = true)
+  (queried : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.query) = true)
   (respects : BagForms.RespectsCanon relEnv)
 include noEquations noAlgebra queried respects
 
@@ -174,7 +174,7 @@ theorem petri_no_equations : petriCore.equations = [] := rfl
 theorem petri_no_algebra : petriCore.hasAlgebraDeclarations = false := by decide
 
 theorem petri_guarded :
-    petriCore.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true := by
+    petriCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true := by
   decide
 
 /-- Every bag sorted, with its contract, as the front door takes it. -/
@@ -293,7 +293,7 @@ theorem guarded_no_equations : guardedCore.equations = [] := rfl
 theorem guarded_no_algebra : guardedCore.hasAlgebraDeclarations = false := by decide
 
 theorem guarded_guarded :
-    guardedCore.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true := by
+    guardedCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true := by
   decide
 
 /-- `permit()` holds. -/
@@ -367,7 +367,7 @@ theorem inspected_no_equations : inspectedCore.equations = [] := rfl
 theorem inspected_no_algebra : inspectedCore.hasAlgebraDeclarations = false := by decide
 
 theorem inspected_queried :
-    inspectedCore.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.query) = true := by
+    inspectedCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.query) = true := by
   decide
 
 /-- Whether a bag holds a `B`. -/
@@ -434,7 +434,7 @@ theorem relabelled_no_equations : relabelledCore.equations = [] := rfl
 
 theorem relabelled_no_algebra : relabelledCore.hasAlgebraDeclarations = false := by decide
 
-theorem relabelled_queried : relabelledCore.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.query) = true := by
+theorem relabelled_queried : relabelledCore.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.query) = true := by
   decide
 
 /-- The place a place is relabelled to. -/

@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Core.ObservedBisimulation
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Basic.Logic.Basic
+module
+
+public import Mettapedia.GSLT.Core.ObservedBisimulation
+public import Mettapedia.GSLT.Logic.WeightedAdequacy
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Basic.Logic.Basic
 
 /-!
 # Hennessy–Milner adequacy over the equation quotient
@@ -25,9 +28,18 @@ set, both of which respect the equations:
 * the equations themselves are bisimulations, so every notion descends to the
   quotient, where the theorem is restated.
 
+The full fragment is an instance of the adequacy theorem for weighted
+systems (`WeightedAdequacy`): a system is a weighted span over `ℕ` with one edge
+of weight `1` per step (`System.weighted`), its formulas are the formulas of the
+support test (`Formula.toWeighted`, `System.sat_toWeighted`), and its
+bisimulations are bisimulations there (`System.isBisimulation_weighted`).
+Soundness and the completeness step are read off that theorem.
+
 The unlabeled instance (one label, the GSLT step) recovers the observed
 bisimilarity of `ObservedGSLT`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,6 +118,29 @@ def PosFormula.conjList {Atom : Type uAtom} {Label : Type uLabel} :
   | [] => .top
   | formula :: formulas => .conj formula (PosFormula.conjList formulas)
 
+/-! ## The formulas of the support test -/
+
+open Mettapedia.GSLT.WeightedAdequacy (WeightedSpan supportTest)
+
+/-- A Hennessy–Milner formula as a formula of the support test: the diamond is
+the support modality. -/
+def Formula.toWeighted {Atom : Type uAtom} {Label : Type uLabel} :
+    Formula Atom Label → WeightedAdequacy.Formula Atom Label Unit
+  | .top => .top
+  | .atom a => .atom a
+  | .conj left right => .conj left.toWeighted right.toWeighted
+  | .neg inner => .neg inner.toWeighted
+  | .dia label inner => .test label () inner.toWeighted
+
+/-- A formula of the support test as a Hennessy–Milner formula. -/
+def Formula.ofWeighted {Atom : Type uAtom} {Label : Type uLabel} :
+    WeightedAdequacy.Formula Atom Label Unit → Formula Atom Label
+  | .top => .top
+  | .atom a => .atom a
+  | .neg inner => .neg (Formula.ofWeighted inner)
+  | .conj left right => .conj (Formula.ofWeighted left) (Formula.ofWeighted right)
+  | .test label _ inner => .dia label (Formula.ofWeighted inner)
+
 variable {S : GSLT} (M : System.{uAtom, uLabel} S)
 
 namespace System
@@ -140,25 +175,6 @@ theorem sat_conjList (formulas : List (Formula M.Atom M.Label)) (term : S.Term) 
   | cons formula formulas inductionHypothesis =>
       simp [Formula.conjList, sat, inductionHypothesis]
 
-/-- Satisfaction respects the equations: every formula is a predicate on
-classes. -/
-theorem sat_resp : ∀ (formula : Formula M.Atom M.Label) {left right : S.Term},
-    S.Equiv left right → (M.sat formula left ↔ M.sat formula right)
-  | .top, _, _, _ => Iff.rfl
-  | .atom atom, _, _, equivalent => M.observes_resp atom equivalent
-  | .conj left right, _, _, equivalent =>
-      and_congr (sat_resp left equivalent) (sat_resp right equivalent)
-  | .neg inner, _, _, equivalent => not_congr (sat_resp inner equivalent)
-  | .dia label inner, _, _, equivalent => by
-      constructor
-      · rintro ⟨target, step, holds⟩
-        obtain ⟨target', step', targetEquivalent⟩ := M.act_resp_left equivalent step
-        exact ⟨target', step', (sat_resp inner targetEquivalent).mp holds⟩
-      · rintro ⟨target, step, holds⟩
-        obtain ⟨target', step', targetEquivalent⟩ :=
-          M.act_resp_left (S.equations.iseqv.symm equivalent) step
-        exact ⟨target', step', (sat_resp inner targetEquivalent).mp holds⟩
-
 /-- Logical equivalence: the same formulas hold. -/
 def LogicallyEquivalent (left right : S.Term) : Prop :=
   ∀ formula : Formula M.Atom M.Label, M.sat formula left ↔ M.sat formula right
@@ -174,10 +190,6 @@ theorem logicallyEquivalent_trans {left middle right : S.Term}
     (first : M.LogicallyEquivalent left middle) (second : M.LogicallyEquivalent middle right) :
     M.LogicallyEquivalent left right :=
   fun formula => (first formula).trans (second formula)
-
-theorem logicallyEquivalent_of_equiv {left right : S.Term} (equivalent : S.Equiv left right) :
-    M.LogicallyEquivalent left right :=
-  fun formula => M.sat_resp formula equivalent
 
 /-! ## Bisimulation with observations -/
 
@@ -224,10 +236,9 @@ theorem bisimilar_trans {left middle right : S.Term}
   · rintro source target ⟨bridge, sourceBridge, bridgeTarget⟩ atom
     exact (firstAtoms sourceBridge atom).trans (secondAtoms bridgeTarget atom)
 
-/-- The equations form a bisimulation: equated terms are bisimilar. -/
-theorem bisimilar_of_equiv {left right : S.Term} (equivalent : S.Equiv left right) :
-    M.Bisimilar left right := by
-  refine ⟨S.Equiv, ⟨?_, ?_, ?_⟩, equivalent⟩
+/-- The transition and observation laws lift the specified equations to a bisimulation. -/
+theorem isBisimulation_equiv : M.IsBisimulation S.Equiv := by
+  refine ⟨?_, ?_, ?_⟩
   · intro left right related label left' step
     exact M.act_resp_left related step
   · intro left right related label right' step
@@ -237,11 +248,126 @@ theorem bisimilar_of_equiv {left right : S.Term} (equivalent : S.Equiv left righ
   · intro left right related atom
     exact M.observes_resp atom related
 
+theorem bisimilar_of_equiv {left right : S.Term} (equivalent : S.Equiv left right) :
+    M.Bisimilar left right :=
+  ⟨S.Equiv, M.isBisimulation_equiv, equivalent⟩
+
 theorem bisimilar_refl (term : S.Term) : M.Bisimilar term term :=
   M.bisimilar_of_equiv (S.equations.iseqv.refl term)
 
+/-! ## The weighted form -/
+
+/-- The steps of a system, as edges. -/
+abbrev StepEdge : Type _ :=
+  {step : M.Label × S.Term × S.Term // M.act step.1 step.2.1 step.2.2}
+
+/-- **A system as a weighted span**: one edge of weight `1` per step. -/
+abbrev weighted : WeightedSpan S.Term ℕ where
+  span := ⟨M.StepEdge, fun step => step.1.2.1, fun step => step.1.2.2⟩
+  Label := M.Label
+  label step := step.1.1
+  weight _ := 1
+  Atom := M.Atom
+  observes := M.observes
+
+/-- The support modality of the weighted form is the diamond. -/
+theorem weighted_reaches_iff {label : M.Label} {source : S.Term} {U : S.Term → Prop} :
+    M.weighted.Reaches supportTest label source U () ↔
+      ∃ target, M.act label source target ∧ U target := by
+  rw [M.weighted.reaches_supportTest_iff]
+  constructor
+  · rintro ⟨⟨⟨label', source', target⟩, step⟩, labelled, from_, inside, _⟩
+    obtain rfl : label' = label := labelled
+    obtain rfl : source' = source := from_
+    exact ⟨target, step, inside⟩
+  · rintro ⟨target, step, inside⟩
+    exact ⟨⟨(label, source, target), step⟩, rfl, rfl, inside, Nat.one_ne_zero⟩
+
+theorem sat_toWeighted : ∀ (formula : Formula M.Atom M.Label) (term : S.Term),
+    M.weighted.sat supportTest formula.toWeighted term ↔ M.sat formula term
+  | .top, _ => Iff.rfl
+  | .atom _, _ => Iff.rfl
+  | .conj left right, term => and_congr (sat_toWeighted left term) (sat_toWeighted right term)
+  | .neg inner, term => not_congr (sat_toWeighted inner term)
+  | .dia label inner, term => by
+      show M.weighted.Reaches supportTest label term
+          (M.weighted.sat supportTest inner.toWeighted) () ↔
+        ∃ target, M.act label term target ∧ M.sat inner target
+      rw [M.weighted_reaches_iff]
+      exact exists_congr fun target => and_congr_right fun _ => sat_toWeighted inner target
+
+theorem sat_ofWeighted :
+    ∀ (formula : WeightedAdequacy.Formula M.Atom M.Label Unit) (term : S.Term),
+      M.sat (Formula.ofWeighted formula) term ↔ M.weighted.sat supportTest formula term
+  | .top, _ => Iff.rfl
+  | .atom _, _ => Iff.rfl
+  | .neg inner, term => not_congr (sat_ofWeighted inner term)
+  | .conj left right, term => and_congr (sat_ofWeighted left term) (sat_ofWeighted right term)
+  | .test label () inner, term => by
+      show (∃ target, M.act label term target ∧ M.sat (Formula.ofWeighted inner) target) ↔
+        M.weighted.Reaches supportTest label term (M.weighted.sat supportTest inner) ()
+      rw [M.weighted_reaches_iff]
+      exact exists_congr fun target => and_congr_right fun _ => sat_ofWeighted inner target
+
+/-- Logical equivalence is logical equivalence of the weighted form. -/
+theorem logicallyEquivalent_iff_weighted {left right : S.Term} :
+    M.LogicallyEquivalent left right ↔ M.weighted.LogicallyEquivalent supportTest left right := by
+  constructor
+  · intro equivalent formula
+    rw [← M.sat_ofWeighted, ← M.sat_ofWeighted]
+    exact equivalent (Formula.ofWeighted formula)
+  · intro equivalent formula
+    rw [← M.sat_toWeighted, ← M.sat_toWeighted]
+    exact equivalent formula.toWeighted
+
+/-- **A bisimulation is a bisimulation of the weighted form.** -/
+theorem isBisimulation_weighted {relation : S.Term → S.Term → Prop}
+    (bisimulation : M.IsBisimulation relation) :
+    M.weighted.IsBisimulation supportTest relation := by
+  refine M.weighted.isBisimulation_supportTest_of_transfer bisimulation.2.2 ?_ ?_
+  · rintro left right related ⟨⟨label, source, left'⟩, step⟩ from_ _
+    obtain rfl : source = left := from_
+    obtain ⟨right', step', related'⟩ := bisimulation.1 related label step
+    exact ⟨⟨(label, right, right'), step'⟩, rfl, rfl, Nat.one_ne_zero, related'⟩
+  · rintro left right related ⟨⟨label, source, right'⟩, step⟩ from_ _
+    obtain rfl : source = right := from_
+    obtain ⟨left', step', related'⟩ := bisimulation.2.1 related label step
+    exact ⟨⟨(label, left, left'), step'⟩, rfl, rfl, Nat.one_ne_zero, related'⟩
+
+/-- **A bisimulation of the weighted form that is an equivalence is a
+bisimulation.** -/
+theorem isBisimulation_of_weighted {relation : S.Term → S.Term → Prop}
+    (bisimulation : M.weighted.IsBisimulation supportTest relation)
+    (equivalence : Equivalence relation) : M.IsBisimulation relation := by
+  refine ⟨?_, ?_, bisimulation.1⟩
+  · intro left right related label left' step
+    obtain ⟨⟨⟨label', source, right'⟩, step'⟩, labelled, from_, _, related'⟩ :=
+      M.weighted.transfer_of_isBisimulation_supportTest bisimulation equivalence related
+        (e := ⟨(label, left, left'), step⟩) rfl Nat.one_ne_zero
+    obtain rfl : label' = label := labelled
+    obtain rfl : source = right := from_
+    exact ⟨right', step', related'⟩
+  · intro left right related label right' step
+    obtain ⟨⟨⟨label', source, left'⟩, step'⟩, labelled, from_, _, related'⟩ :=
+      M.weighted.transfer_of_isBisimulation_supportTest bisimulation equivalence
+        (equivalence.symm related) (e := ⟨(label, right, right'), step⟩) rfl Nat.one_ne_zero
+    obtain rfl : label' = label := labelled
+    obtain rfl : source = left := from_
+    exact ⟨left', step', equivalence.symm related'⟩
+
 /-! ## Adequacy, soundness direction -/
 
+/-- A support-test bisimulation of the weighted span preserves every ordinary modal formula. -/
+theorem sat_iff_of_weighted_bisimulation {relation : S.Term → S.Term → Prop}
+    (bisimulation : M.weighted.IsBisimulation supportTest relation) :
+    ∀ (formula : Formula M.Atom M.Label) {left right : S.Term},
+      relation left right → (M.sat formula left ↔ M.sat formula right) := by
+  intro formula left right related
+  rw [← M.sat_toWeighted, ← M.sat_toWeighted]
+  exact M.weighted.sat_iff_of_isBisimulation supportTest bisimulation
+    formula.toWeighted related
+
+/-- Formula induction transports satisfaction along a step bisimulation. -/
 theorem sat_iff_of_isBisimulation {relation : S.Term → S.Term → Prop}
     (bisimulation : M.IsBisimulation relation) :
     ∀ (formula : Formula M.Atom M.Label) {left right : S.Term},
@@ -263,6 +389,16 @@ theorem sat_iff_of_isBisimulation {relation : S.Term → S.Term → Prop}
         obtain ⟨target', step', related'⟩ := bisimulation.2.1 related label step
         exact ⟨target', step',
           (sat_iff_of_isBisimulation bisimulation inner related').mpr holds⟩
+
+/-- Satisfaction respects the equations: every formula is a predicate on
+classes. -/
+theorem sat_resp : ∀ (formula : Formula M.Atom M.Label) {left right : S.Term},
+    S.Equiv left right → (M.sat formula left ↔ M.sat formula right) :=
+  M.sat_iff_of_isBisimulation M.isBisimulation_equiv
+
+theorem logicallyEquivalent_of_equiv {left right : S.Term} (equivalent : S.Equiv left right) :
+    M.LogicallyEquivalent left right :=
+  fun formula => M.sat_resp formula equivalent
 
 /-- Bisimilar terms satisfy the same formulas. -/
 theorem logicallyEquivalent_of_bisimilar {left right : S.Term}
@@ -315,8 +451,10 @@ theorem exists_separating_formula {left right : S.Term}
     intro rightFails
     exact disagreement ⟨fun holds => absurd holds leftHolds, fun holds => absurd holds rightFails⟩
 
-/-- One finite-cover distinguishing-formula argument. Only satisfaction
-invariance is used; no equation or step closure is imposed on the cover. -/
+/-- **The completeness step**, read off the weighted theorem: a finite cover by
+any relation that preserves satisfaction is a finite cover up to logical
+equivalence of the weighted form, where logical equivalence is a bisimulation.
+No equation or step closure is imposed on the cover. -/
 theorem exists_matching_step_of_finite_cover {cover : S.Term → S.Term → Prop}
     (respect : ∀ (formula : Formula M.Atom M.Label) {first second},
       cover first second → (M.sat formula first ↔ M.sat formula second))
@@ -324,53 +462,23 @@ theorem exists_matching_step_of_finite_cover {cover : S.Term → S.Term → Prop
     {left right : S.Term} (equivalent : M.LogicallyEquivalent left right)
     (label : M.Label) {left' : S.Term} (step : M.act label left left') :
     ∃ right', M.act label right right' ∧ M.LogicallyEquivalent left' right' := by
-  by_contra noMatch
-  have unmatched : ∀ right', M.act label right right' → ¬ M.LogicallyEquivalent left' right' := by
-    intro right' step' equivalent'
-    exact noMatch ⟨right', step', equivalent'⟩
-  have separators : ∀ candidate : S.Term,
-      ∃ formula : Formula M.Atom M.Label,
-        M.sat formula left' ∧
-          ((∃ target, M.act label right target ∧ cover target candidate) →
-            ¬ M.sat formula candidate) := by
-    intro candidate
-    by_cases reachable : ∃ target, M.act label right target ∧ cover target candidate
-    · obtain ⟨target, actualStep, related⟩ := reachable
-      have inequivalent : ¬ M.LogicallyEquivalent left' candidate := by
-        intro equivalentCandidate
-        exact unmatched target actualStep (fun formula =>
-          (equivalentCandidate formula).trans (respect formula related).symm)
-      obtain ⟨formula, holds, fails⟩ := M.exists_separating_formula inequivalent
-      exact ⟨formula, holds, fun _ => fails⟩
-    · exact ⟨.top, trivial, fun reached => absurd reached reachable⟩
-  choose separator separatorHolds separatorFails using separators
-  obtain ⟨representatives, representativesFinite, covered⟩ := finite label right
-  obtain ⟨finiteRepresentatives, coe⟩ := representativesFinite.exists_finset_coe
-  let bundle : Formula M.Atom M.Label :=
-    Formula.conjList (finiteRepresentatives.toList.map separator)
-  have leftSatisfies : M.sat (.dia label bundle) left := by
-    refine ⟨left', step, ?_⟩
-    rw [sat_conjList]
-    intro formula membership
-    obtain ⟨candidate, _, rfl⟩ := List.mem_map.mp membership
-    exact separatorHolds candidate
-  have rightSatisfies : M.sat (.dia label bundle) right :=
-    (equivalent (.dia label bundle)).mp leftSatisfies
-  obtain ⟨right', step', holds⟩ := rightSatisfies
-  obtain ⟨representative, membership, representativeEquivalent⟩ := covered step'
-  have representativeHolds : M.sat (separator representative) representative := by
-    have holdsAtTarget : M.sat (separator representative) right' := by
-      rw [sat_conjList] at holds
-      apply holds
-      apply List.mem_map.mpr
-      refine ⟨representative, ?_, rfl⟩
-      rw [Finset.mem_toList]
-      have : representative ∈ (finiteRepresentatives : Set S.Term) := by
-        rw [coe]
-        exact membership
-      exact Finset.mem_coe.mp this
-    exact (respect (separator representative) representativeEquivalent).mp holdsAtTarget
-  exact separatorFails representative ⟨right', step', representativeEquivalent⟩ representativeHolds
+  have finiteWeighted :
+      M.weighted.ImageFiniteUpTo (M.weighted.LogicallyEquivalent supportTest) := by
+    intro label' source
+    obtain ⟨representatives, representativesFinite, covered⟩ := finite label' source
+    refine ⟨representatives, representativesFinite, ?_⟩
+    rintro ⟨⟨label'', source', target⟩, actualStep⟩ labelled from_
+    obtain rfl : label'' = label' := labelled
+    obtain rfl : source' = source := from_
+    obtain ⟨representative, membership, close⟩ := covered actualStep
+    exact ⟨representative, membership,
+      M.logicallyEquivalent_iff_weighted.mp fun formula => respect formula close⟩
+  have bisimulation := M.isBisimulation_of_weighted
+    (M.weighted.isBisimulation_logicallyEquivalent supportTest finiteWeighted)
+    (M.weighted.equivalence_logicallyEquivalent supportTest)
+  obtain ⟨right', step', equivalent'⟩ :=
+    bisimulation.1 (M.logicallyEquivalent_iff_weighted.mp equivalent) label step
+  exact ⟨right', step', M.logicallyEquivalent_iff_weighted.mpr equivalent'⟩
 
 /-- The original equation-cover endpoint of the common completeness argument. -/
 theorem exists_matching_step (finite : M.ImageFiniteModulo)

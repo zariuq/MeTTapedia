@@ -1,6 +1,9 @@
-import Mathlib.Combinatorics.SimpleGraph.Basic
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.GSLT.Core.GSLT
+module
+meta import Mettapedia.Tools.ExposedRepr
+
+public import Mathlib.Combinatorics.SimpleGraph.Basic
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Operational foundations for finite graph representations
@@ -16,6 +19,8 @@ An adjacency matrix will use a different, constant-probe machine rather than
 being forced through this interface.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GraphTheory.Representation
 
 open Mettapedia.GSLT
@@ -27,7 +32,9 @@ wall-clock claim. -/
 structure Measured (Result : Type*) where
   value : Result
   work : Nat
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr Measured
 
 /-- The common semantic and observational boundary for a finite simple-graph
 representation.  Different carriers may expose other efficient observations;
@@ -216,7 +223,9 @@ theorem run_work_eq_length_of_no_match
 inductive State (Entry Query : Type*) where
   | scan (query : Query) (remaining : List Entry)
   | answer (value : Bool)
-deriving DecidableEq, Repr
+deriving DecidableEq
+
+derive_exposed_repr State
 
 /-- The three rules of linear observation: hit, skip, and exhausted. -/
 inductive Step (accepts : Entry → Query → Bool) :

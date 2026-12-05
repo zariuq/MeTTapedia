@@ -8,7 +8,7 @@ import Mettapedia.Machines.TIsa.X86Conditional
 The captured MOV/ADD/SUB library and the U64 OR/AND/XOR library share their
 source representation and readiness. Their actual local certificates combine
 through X86LibrarySum, so mixed programs reuse the common source/WP compiler.
-Each source effect agrees with the corresponding p1 U64 operation.
+Each source effect agrees with the corresponding t-ISA U64 operation.
 
 The same interface reuses the conditional compiler, with exact path counts,
 byte layout and every-prefix frames. Constructive controls copy, mask and add
@@ -36,16 +36,16 @@ def effect : Instruction → Cells.Action (Fin 12)
   | .inl instruction => X86WordLibrary.effect instruction
   | .inr instruction => X86LogicalLibrary.effect instruction
 
-def p1 : Instruction → P1Source.Instr
-  | .inl instruction => X86WordLibrary.p1 instruction
-  | .inr instruction => X86LogicalLibrary.p1 instruction
+def tisa : Instruction → SourceSyntax.Instr
+  | .inl instruction => X86WordLibrary.tisa instruction
+  | .inr instruction => X86LogicalLibrary.tisa instruction
 
-theorem source_evaluate_p1 (instruction : Instruction) (values : Fin 12 → Word) :
+theorem source_evaluate_tisa (instruction : Instruction) (values : Fin 12 → Word) :
     (effect instruction).scalar.evaluate ((effect instruction).inputs.map values) =
-      P1Scalar.evaluate (p1 instruction) ((p1 instruction).reads.map values) := by
+      ScalarInstructions.evaluate (tisa instruction) ((tisa instruction).reads.map values) := by
   cases instruction with
-  | inl instruction => exact X86WordLibrary.source_evaluate_p1 instruction values
-  | inr instruction => exact X86LogicalLibrary.source_evaluate_p1 instruction values
+  | inl instruction => exact X86WordLibrary.source_evaluate_tisa instruction values
+  | inr instruction => exact X86LogicalLibrary.source_evaluate_tisa instruction values
 
 theorem progress (instruction : Instruction) : (spec.action instruction).Progress :=
   X86LibrarySum.progress X86WordLibrary.spec X86LogicalLibrary.spec X86WordLibrary.progress X86LogicalLibrary.progress instruction
@@ -440,7 +440,7 @@ end Controls
 
 #print axioms correct
 #print axioms compile_wp
-#print axioms source_evaluate_p1
+#print axioms source_evaluate_tisa
 #print axioms conditional_wp
 #print axioms Controls.copy_mask_add
 #print axioms Controls.wrong_result_refused

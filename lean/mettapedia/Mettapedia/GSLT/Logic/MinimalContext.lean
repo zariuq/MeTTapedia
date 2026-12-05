@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Minimal Context Interface
@@ -16,6 +18,8 @@ Milner-Sewell-Leifer minimality generically.  Instead, we separate:
 This is stricter and more faithful than treating all endofunctions
 `Term → Term` as legitimate modal labels.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 

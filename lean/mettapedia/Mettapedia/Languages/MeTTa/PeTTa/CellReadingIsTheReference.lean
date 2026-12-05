@@ -545,7 +545,7 @@ theorem referenceValuation_agrees (N : Naming) (faithful : N.Faithful) (ρ : Val
     (name : String) : referenceValuation N ρ (N.unknown name) = reference N (ρ name) := by
   have named : ∃ other, N.unknown other = N.unknown name := ⟨name, rfl⟩
   unfold referenceValuation
-  rw [dif_pos named, faithful.2 (Classical.choose_spec named)]
+  rw [dite_eq_left named, faithful.2 (Classical.choose_spec named)]
 
 /-- On a value with no unknowns, the model's pattern unifier answers exactly when some
 valuation's reference substitution unifies the engine's pattern and value. -/

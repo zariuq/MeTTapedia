@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Equivariant finite kernel operators
@@ -16,6 +18,8 @@ so equivariance forces the sharing law.
 The final fixtures separate a two-orbit diagonal/off-diagonal kernel from a
 raw-coordinate kernel that privileges coordinate zero.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

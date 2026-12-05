@@ -345,6 +345,13 @@ theorem mem_historyEquations {equation : Equation}
   · exact .inr (.inl ⟨rule, inRules, rfl⟩)
   · exact .inr (.inr ⟨rule, inRules, rfl⟩)
 
+/-- The equations of the history machine keep their places. -/
+theorem historyEquations_keepPlace : historyMachine.equations.all keepsPlace = true := by decide +kernel
+
+theorem keepsPlace_of_history {equation : Equation} (membership : List.Mem equation historyMachine.equations) :
+    keepsPlace equation = true :=
+  List.all_eq_true.mp historyEquations_keepPlace equation membership
+
 /-- The halting law, read from left to right. -/
 theorem haltLaw_forward {redex contractum : Pattern} {bindings : Bindings}
     (matched : bindings ∈ matchPattern haltLaw.left redex)
@@ -492,6 +499,7 @@ theorem equationInstance_preservesClaim {base : BasePremiseEvaluator}
   | declared membership notRaw _ =>
       rcases mem_historyEquations membership with rfl | ⟨rule, inRules, rfl⟩ | ⟨rule, inRules, rfl⟩ <;>
         rw [readsRaw_of_none rfl] at notRaw <;> cases notRaw
+  | moving membership notPlain _ _ _ _ => exact absurd (keepsPlace_of_history membership) (by simp [notPlain])
 
 /-! ## Equation steps in context preserve the claim -/
 
@@ -641,6 +649,7 @@ theorem historyStep_now (base : BasePremiseEvaluator) {configuration next : Patt
     (by
       show applyBindings bindings (andThen rule.left (now rule.right)) = _
       rw [applyBindings_andThen, applyBindings_now, left, applied])
+    (keepsPlace_of_history (List.Mem.tail _ (List.mem_append_left _ (List.mem_map_of_mem inRules))))
 
 /-- A finished run is carried back one machine step:
 `Flag(c) = Then(c, Flag(c'))`. -/
@@ -661,6 +670,7 @@ theorem historyStep_flag (base : BasePremiseEvaluator) {configuration next : Pat
     (by
       show applyBindings bindings (andThen rule.left (flag rule.right)) = _
       rw [applyBindings_andThen, applyBindings_flag, left, applied])
+    (keepsPlace_of_history (List.Mem.tail _ (List.mem_append_right _ (List.mem_map_of_mem inRules))))
 
 /-- A halted configuration is finished: `Now(Halt(w)) = Flag(Halt(w))`. -/
 theorem historyStep_halted (base : BasePremiseEvaluator) (output : List ℕ) :

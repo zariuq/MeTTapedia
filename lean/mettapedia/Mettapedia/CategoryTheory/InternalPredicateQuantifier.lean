@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalPredicateFunctionObject
-import Mettapedia.CategoryTheory.CartesianTensorPullback
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateFunctionObject
+public import Mettapedia.CategoryTheory.CartesianTensorPullback
 
 /-!
 # Finite local diagrams earn all-context predicate quantification
@@ -10,6 +12,8 @@ context. Together with the two generic unit/counit diagrams, this derives
 the quantifier adjunction on complete function sections. Neither an
 all-context adjunction nor a whole-model interpretation is an input field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

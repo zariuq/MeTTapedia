@@ -68,7 +68,7 @@ theorem genuinely_local_identity_internal :
 
 noncomputable def restrictFrame {X : FunctionBase} {Y : Base} (substitution : X.1 ⟶ Y) :
     X ⟶ (⟨Y, functionParameters.map substitution X.2⟩ : FunctionBase) :=
-  CategoryOfElements.homMk _ _ substitution rfl
+  Functor.Elements.homMk substitution rfl
 
 theorem free_parameter_changes_with_substitution :
     functionParameters.map Controls.replaceWithRedex openFrame.2 ≠

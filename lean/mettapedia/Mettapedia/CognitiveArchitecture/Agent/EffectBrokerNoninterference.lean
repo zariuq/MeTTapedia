@@ -1,4 +1,8 @@
-import Mathlib
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+meta import MeTTailCore.Tools.EnumIndex
+public import Mathlib
 
 /-!
 # Effect-broker noninterference
@@ -16,13 +20,16 @@ The repair passes only a finite parse-outcome tag to attention.  The command
 remains data until, and unless, the broker admits it.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.Agent.EffectBrokerNoninterference
 
 abbrev Command := Nat
 
 structure Runtime where
   effects : List Command
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.EffectBrokerNoninterference.Runtime
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.EffectBrokerNoninterference.Runtime
 
 def perform (command : Command) (runtime : Runtime) : Runtime :=
   { runtime with effects := runtime.effects ++ [command] }
@@ -43,7 +50,8 @@ def deployedStep (admitted : Bool) (command : Command)
 inductive ParseOutcome where
   | noCommands
   | commandsParsed
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.EffectBrokerNoninterference.ParseOutcome
+derive_enum_index _root_.Mettapedia.CognitiveArchitecture.Agent.EffectBrokerNoninterference.ParseOutcome
 
 /-- Attention needs only this tag; observing it has no host effect. -/
 def inertAttention (_outcome : ParseOutcome) (runtime : Runtime) : Runtime :=

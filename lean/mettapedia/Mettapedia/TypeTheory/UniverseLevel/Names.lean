@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseLevel.Algebra
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Algebra
 
 /-!
 # Level expressions spelled in names
@@ -17,6 +19,8 @@ component, so no spelling is a name ending in a string (`appendLevel_ne_str`).
 The reading is by constructor matching and fuel bounded by the number of
 components; injectivity is by injectivity of the constructors of names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

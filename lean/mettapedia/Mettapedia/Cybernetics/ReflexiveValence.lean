@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Iso
-import Mathlib.Data.Nat.Init
+module
+
+public import Mathlib.CategoryTheory.Iso
+public import Mathlib.Data.Nat.Init
 
 /-!
 # Reflexive valence as propagated separation and formation
@@ -38,6 +40,8 @@ The positive and negative examples distinguish:
 Reference: "On the Ontology of Joy and Pain, Happiness and Suffering",
 Garden of Minds.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

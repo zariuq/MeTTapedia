@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Scalar Gaussian fusion for predictive coding
@@ -7,6 +9,8 @@ This file contains the scalar Gaussian fusion primitive and its energy
 minimization theorem for the predictive-coding development. The PLN-specific
 truth-value bridge lives separately under `Mettapedia.PLN.Bridges`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

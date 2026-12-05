@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Thin
-import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
+module
+
+public import Mettapedia.Languages.ProcessCalculi.GuardedMultisetRewriting.Thinnings.Thin
+public import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
 
 /-!
 # Thinnings act on binding trees
@@ -27,6 +29,8 @@ Example: `rename [false, true] (idx 0) = idx 1`: the variable is moved past a ne
 * **Opening an unused variable only erases it from the thinning** (`instantiateAt_rename_unused`):
   no part of the tree is visited.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -14,6 +14,7 @@ set_option autoImplicit false
 namespace Mettapedia.Machines.CellHeapEnvironmentPacking
 
 open OrderedCellHeap CellHeapTrail CellHeapEnvironment CellHeapPacking
+open FiniteBindingEnvironment
 open CellHeapReachability CellHeapControlState
 
 universe u
@@ -85,7 +86,7 @@ theorem pack_preserves_alias_order {heap : Heap Term} {retained : Finset Nat}
   let origin := originalAddress retained ⟨source, inside⟩
   have kept := original_kept retained ⟨source, inside⟩
   have mapped : rank retained origin = source := rank_original_address retained ⟨source, inside⟩
-  have stored : heap.read origin = some (heap.cells origin) := if_pos (allocated origin kept)
+  have stored : heap.read origin = some (heap.cells origin) := ite_eq_left (allocated origin kept)
   have read := pack_read renameTerm kept stored
   rw [mapped, ref] at read
   cases cell : heap.cells origin with

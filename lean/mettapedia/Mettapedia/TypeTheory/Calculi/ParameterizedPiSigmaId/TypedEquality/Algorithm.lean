@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Judgment
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Judgment
 
 /-!
 # The type-directed conversion algorithm, as a relation
@@ -20,6 +22,8 @@ Soundness (every related pair is equal in `Equal`) and completeness on the
 admissible class are stated against this relation; both need injectivity of
 type formers, which comes from the normalization model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

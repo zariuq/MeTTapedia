@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Predicate invariance and observation sufficiency
@@ -8,6 +10,8 @@ contract. Invariance under an equivalence is weaker than invariance under a
 coarser equivalence. The exact condition for transporting *every* invariant
 predicate is inclusion of the equivalence relations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -124,7 +124,7 @@ structure Request (σ : LPSignature.{u,u,p,u}) where
   patterns : List (Term σ)
   pattern : Fin patterns.length
   level : ℕ
-  destination : P1Source.Reg
+  destination : SourceSyntax.Reg
   answer : Subst σ
   resolved : (state.levels level).bindings.answer = some answer
 

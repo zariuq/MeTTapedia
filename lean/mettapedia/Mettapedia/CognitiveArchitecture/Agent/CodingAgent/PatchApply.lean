@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Applying a multi-file patch
@@ -38,6 +40,8 @@ A matcher is a normalisation of lines: exact matching is the identity, and
 looser passes compare lines after trimming or after mapping typographic
 punctuation to ASCII.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

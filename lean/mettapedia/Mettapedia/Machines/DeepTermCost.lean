@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Deep stored terms: decoding by recursion, interning by structural comparison
@@ -26,6 +28,8 @@ This file proves:
   compared with the one below, takes `n * (n + 1) / 2` structural steps
   against `n` hash comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

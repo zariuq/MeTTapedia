@@ -401,6 +401,12 @@ theorem instance_lawShape {base : BasePremiseEvaluator} {fuel : Nat} {source tar
       all_goals exact absurd notRaw (by
         rw [Mettapedia.GSLT.LanguageDef.EquationSemantics.readsRaw_of_none rfl]
         decide)
+  | moving member notPlain read _ _ _ =>
+      have raw := Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_readsOriented read
+      have inLaws : _ ∈ replicationBlockLaws block := laws.equations ▸ member
+      rcases mem_replicationBlockLaws.mp inLaws with inBlock | inReplication
+      · exact absurd (keepsPlace_of_blockLaw inBlock raw) (by simp [notPlain])
+      · exact absurd (replicationLaws_keepPlace block _ inReplication) (by simp [notPlain])
 
 include laws in
 /-- **Every law of the bag has a shape.** -/

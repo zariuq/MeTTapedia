@@ -486,12 +486,12 @@ theorem authored_eval_eq {relEnv : RelationEnv} (contextual : certificate.contex
     have checked := authoredChecked equation member
     simp only [equationCheck, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at checked
     obtain ⟨-, -, -, -, -, -, aligned⟩ := equationShape_parts checked.1
-    exact absurd (equationAligned_parts aligned).1 (by simp [notRaw])
+    exact absurd (readsRaw_of_equationAligned aligned) (by simp [notRaw])
   | @premised equation _ _ _ _ _ member notRaw _ _ =>
     have checked := authoredChecked equation member
     simp only [equationCheck, Bool.and_eq_true, List.all_eq_true, beq_iff_eq] at checked
     obtain ⟨-, -, -, -, -, -, aligned⟩ := equationShape_parts checked.1
-    exact absurd (equationAligned_parts aligned).1 (by simp [notRaw])
+    exact absurd (readsRaw_of_equationAligned aligned) (by simp [notRaw])
 
 end Certificate
 

@@ -272,44 +272,17 @@ theorem equations_steps_W {atoms : List Atom} {live : List Atom} {scope : List S
             (WorldConfiguration.ofReadOnly ⟨Space.ofList atoms,
               .work (.equations live scope original Atom.undefinedType activation works), stack,
                 emitted⟩)
-            (WorldConfiguration.ofReadOnly ⟨Space.ofList atoms, .returning results, stack, emitted⟩)
-  | [], Ls, _, related, stack, emitted => by
-      cases related
-      exact ⟨[], rfl, .single (lift_step minimal (.internal .equationsNil))⟩
-  | work :: works, Ls, unifiers, related, stack, emitted => by
-      cases related with
-      | cons here later =>
-          rename_i L Ls'
-          obtain ⟨output, sameBindings, unified⟩ := unifiers work List.mem_cons_self
-          obtain ⟨i, readsAs, evaluates, facts⟩ := here
-          obtain ⟨R, eraseR, pathR⟩ := evaluates live scope output
-            (.append (.boundaryBatch live scope none (.returned original Atom.undefinedType) []) ::
-              .append (.equations live scope original Atom.undefinedType activation works) :: stack)
-            emitted
-          obtain ⟨R', eraseR', pathR'⟩ := equations_steps_W works Ls'
-            (fun w member => unifiers w (List.mem_cons_of_mem _ member)) later
-            (.prepend (R ++ []) :: stack) emitted
-          refine ⟨(R ++ []) ++ R', ?_, ?_⟩
-          · rw [List.append_nil, List.map_append, eraseR, eraseR', List.flatten_cons]
-          · refine .head (lift_step minimal (.internal (.equationsCons sameBindings unified))) ?_
-            rw [readsAs output sameBindings]
-            refine .head (lift_step minimal (.internal (.boundaryProducerRaw
-              (facts.notFunction policy)))) ?_
-            refine .head (lift_step minimal (.internal .boundaryBatch)) ?_
-            refine .head (lift_step minimal (.internal .boundaryBatchCons)) ?_
-            refine .head (lift_step minimal (.internal .boundaryReturned)) ?_
-            refine .head (lift_step minimal (.internal (.returnEvaluate ?_ ?_))) ?_
-            · rw [Entry.Value.erase_ofAtom]
-              exact facts.notRefused
-            · rw [Entry.Value.erase_ofAtom]
-              exact facts.notStopped
-            refine .trans pathR ?_
-            refine .head (lift_step minimal (.internal .append)) ?_
-            refine .head (lift_step minimal (.internal .boundaryBatchNil)) ?_
-            refine .head (lift_step minimal (.internal .prepend)) ?_
-            refine .head (lift_step minimal (.internal .append)) ?_
-            refine .trans pathR' ?_
-            exact .single (lift_step minimal (.internal .prepend))
+            (WorldConfiguration.ofReadOnly ⟨Space.ofList atoms, .returning results, stack, emitted⟩) := by
+  intro works Ls unifiers related
+  refine HERuns.equations_steps_of_steps (E := Atom.undefinedType)
+    (dispatch := T.dispatch) (lookup := lookup) (path := fun before after => WorldSteps (fun (_ : Unit) => id) (services minimal T)
+      T.dispatch lookup policy (WorldConfiguration.ofReadOnly before)
+      (WorldConfiguration.ofReadOnly after))
+    (fun first second => first.trans second) (fun h => .single (lift_step minimal h)) works Ls unifiers (related.imp ?_)
+  intro work L row output same _
+  obtain ⟨instanceBody, readsAs, evaluates, facts⟩ := row
+  rw [readsAs output same]
+  exact ⟨by simpa only [Entry.Value.erase_ofAtom] using facts, evaluates live scope output⟩
 
 /-- **A call whose region has instances, on the world machine.** -/
 theorem he_call_W (answers : AnswersUndefined lookup) {atoms : List Atom}

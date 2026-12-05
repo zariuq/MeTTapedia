@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
 
 /-!
 # Type-valued first-order graph interpretation
@@ -16,6 +18,8 @@ interpretation is in `Type (u+1)`, since graph witnesses range over all
 original-bound presentations. This is not a conversion of erased
 existential propositions into witness data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

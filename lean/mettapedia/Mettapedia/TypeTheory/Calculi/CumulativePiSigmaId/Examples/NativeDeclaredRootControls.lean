@@ -54,6 +54,204 @@ theorem missing_schema_variables_rejected :
       Intrinsic.consIotaLeft (Intrinsic.nilApp (.var 5))).isSome = false := by
   decide +kernel
 
+/-!
+The recursive controls check the exact proposed source certificates first.
+The execution theorem supplies the checked target and root observation.
+The conversion control also reads the outer constructor of the result code.
+-/
+
+private def hasOuterConversion {n : Nat} : Code n → Bool
+  | .convert .. => true
+  | _ => false
+
+private theorem payload_retains_convert
+    {n : Nat} {schemaContext : NativeCheckedSubstitution.Context}
+    (schema : NativeCheckedSubstitution.JudgmentReceipt schemaContext)
+    (contextCode : ContextCode n) (subject displayed sourceType : Tower.Tm n)
+    (level : Tower.Head) (source formation : Code n) (conversion : NativeRelatorConversionChecking.Code n)
+    (position : Nat) (sigma : Sub Tower.Head schemaContext.arity n)
+    (positions : Fin schemaContext.arity → Nat) (output : Code n)
+    (computed : DeclarationSpineReplay.instantiateFromPayload schema contextCode subject displayed
+      (.convert sourceType level source formation conversion) position sigma positions = some output) :
+    hasOuterConversion output = true := by
+  cases earlier : DeclarationSpineReplay.recover contextCode subject sourceType source with
+  | none => simp [DeclarationSpineReplay.instantiateFromPayload, DeclarationSpineReplay.recover, earlier] at computed
+  | some previous =>
+      simp [DeclarationSpineReplay.instantiateFromPayload, DeclarationSpineReplay.recover, earlier] at computed
+      cases selected : previous.arguments[position]? <;> simp [selected] at computed
+      case some payload =>
+        cases nested : DeclarationSpineReplay.recover contextCode payload.subject payload.type payload.code <;>
+          simp [nested] at computed
+        case some inner =>
+          cases chosen : DeclarationSpineReplay.selectCodes (previous.arguments ++ inner.arguments) positions <;>
+            simp [chosen] at computed
+          case some codes =>
+            rw [← computed]
+            rfl
+
+private theorem run_unwrapped_from_source {n : Nat} (context : Tower.Ctx n)
+    (subject type target sourceType : Tower.Tm n) (contextCode : ContextCode n) (sourceCode : Code n)
+    (root : NativeRelatorRootConversionCode.Code n)
+    (contextComputed : CertificateProposal.context context = some contextCode)
+    (termComputed : CertificateProposal.term 64 context subject = some (sourceType, sourceCode))
+    (decoded : NativeRelatorRootConversionCode.decode root = some (subject, target))
+    (accepted : check context subject type contextCode sourceCode = true) :
+    BranchReturnControls.runExecution context subject type target root
+      (runner := DeclaredRootExecution.checkedExecute) = true := by
+  obtain ⟨result, equation, endpoint, _, _⟩ :=
+    DeclaredRootExecution.execute_complete root decoded accepted
+  have ran : DeclaredRootExecution.checkedExecute context contextCode subject type sourceCode root = some result := by
+    simp [DeclaredRootExecution.checkedExecute, decoded, accepted, equation]
+  have observed := DeclaredRootExecution.checkedExecute_sound ran
+  simp [BranchReturnControls.runExecution, contextComputed, termComputed, ran, endpoint]
+  simpa only [endpoint] using observed.2.2
+
+private def isRecursiveReturn {n : Nat} : NativeRelatorRootConversionCode.Code n → Bool
+  | .indexed (.cons ..) | .relCons .. => true
+  | _ => false
+
+private theorem execute_retains_convert
+    {n : Nat} (contextCode : ContextCode n) (displayed sourceType : Tower.Tm n)
+    (level : Tower.Head) (source formation : Code n) (conversion : NativeRelatorConversionChecking.Code n)
+    (root : NativeRelatorRootConversionCode.Code n) (result : PrincipalComputation.Result n)
+    (recursive : isRecursiveReturn root = true)
+    (computed : DeclaredRootExecution.execute contextCode displayed
+      (.convert sourceType level source formation conversion) root = some result) :
+    hasOuterConversion result.code = true := by
+  cases root with
+  | indexed indexed =>
+      cases indexed with
+      | nil => cases recursive
+      | identity => cases recursive
+      | cons =>
+          simp only [DeclaredRootExecution.execute, RecursiveRootComputation.listCons,
+            PayloadSchemaCompilation.Plan.execute, Option.map_eq_some_iff] at computed
+          obtain ⟨output, found, rfl⟩ := computed
+          exact payload_retains_convert _ _ _ _ _ _ _ _ _ _ _ _ _ found
+  | relNil => cases recursive
+  | relCons =>
+      simp only [DeclaredRootExecution.execute, RecursiveRootComputation.relCons,
+        PayloadSchemaCompilation.Plan.execute, Option.map_eq_some_iff] at computed
+      obtain ⟨output, found, rfl⟩ := computed
+      exact payload_retains_convert _ _ _ _ _ _ _ _ _ _ _ _ _ found
+
+private theorem run_wrapped_from_source {n : Nat} (context : Tower.Ctx n)
+    (subject type target sourceType : Tower.Tm n) (contextCode : ContextCode n) (sourceCode : Code n)
+    (root : NativeRelatorRootConversionCode.Code n) (level : Tower.Head) (formation : Code n)
+    (contextComputed : CertificateProposal.context context = some contextCode)
+    (termComputed : CertificateProposal.term 64 context subject = some (sourceType, sourceCode))
+    (formationComputed : CertificateProposal.term 64 context type = some (.head level, formation))
+    (decoded : NativeRelatorRootConversionCode.decode root = some (subject, target))
+    (recursive : isRecursiveReturn root = true)
+    (accepted : check context subject type contextCode
+      (.convert type level sourceCode formation (.refl type)) = true) :
+    BranchReturnControls.runExecution context subject type target root true
+      (runner := DeclaredRootExecution.checkedExecute) = true := by
+  obtain ⟨result, equation, endpoint, _, _⟩ :=
+    DeclaredRootExecution.execute_complete root decoded accepted
+  have ran : DeclaredRootExecution.checkedExecute context contextCode subject type
+      (.convert type level sourceCode formation (.refl type)) root = some result := by
+    simp [DeclaredRootExecution.checkedExecute, decoded, accepted, equation]
+  have observed := DeclaredRootExecution.checkedExecute_sound ran
+  have shaped := execute_retains_convert contextCode type type level sourceCode formation
+    (.refl type) root result recursive equation
+  have kept : (match result.code with | .convert .. => true | _ => false) = true := shaped
+  have checks : check context target type contextCode result.code = true ∧
+      NativeRelatorConversionChecking.checkStep result.step subject target = true := by
+    simpa only [endpoint] using observed.2.2
+  simp [BranchReturnControls.runExecution, contextComputed, termComputed, formationComputed,
+    ran, endpoint, checks.1, checks.2]
+  exact kept
+
+private theorem reflexive_wrapper_accepted {n : Nat} (context : Tower.Ctx n)
+    (subject type : Tower.Tm n) (contextCode : ContextCode n) (source formation : Code n) (level : Tower.Head)
+    (contextAccepted : StructuralTypingReplay.checkContext IntrinsicRelator.rules
+      NativeRelatorConversionChecking.check context contextCode = true)
+    (sourceAccepted : StructuralTypingReplay.check IntrinsicRelator.rules
+      NativeRelatorConversionChecking.check context subject type source = true)
+    (formationAccepted : StructuralTypingReplay.check IntrinsicRelator.rules
+      NativeRelatorConversionChecking.check context type (.head level) formation = true)
+    (isUniverse : IntrinsicRelator.rules.isUniverse level) :
+    check context subject type contextCode (.convert type level source formation (.refl type)) = true := by
+  have reflexive : NativeRelatorConversionChecking.check (.refl type) type type = true :=
+    StructuralConversionCode.Code.check_refl Tower.HeadEq NativeRelatorRootConversionCode.decode type
+  simp [check, StructuralTypingReplay.checkJudgment, StructuralTypingReplay.check,
+    contextAccepted, sourceAccepted, formationAccepted, isUniverse, reflexive]
+
+private theorem run_recursive_pair
+    (context : NativeCheckedSubstitution.Context) (subject type target : Tower.Tm context.arity)
+    (root : NativeRelatorRootConversionCode.Code context.arity) (level : Tower.Head)
+    (contextOrigin : CertificateProposal.context context.raw = some context.code)
+    (sourcePresent : (CertificateProposal.term 64 context.raw subject).isSome = true)
+    (formationPresent : (CertificateProposal.term 64 context.raw type).isSome = true)
+    (sourceChecked : StructuralTypingReplay.check IntrinsicRelator.rules
+      NativeRelatorConversionChecking.check context.raw subject type
+      ((CertificateProposal.term 64 context.raw subject).get sourcePresent).2 = true)
+    (formationHead : ((CertificateProposal.term 64 context.raw type).get formationPresent).1 = .head level)
+    (formationChecked : StructuralTypingReplay.check IntrinsicRelator.rules
+      NativeRelatorConversionChecking.check context.raw type (.head level)
+      ((CertificateProposal.term 64 context.raw type).get formationPresent).2 = true)
+    (isUniverse : IntrinsicRelator.rules.isUniverse level)
+    (decoded : NativeRelatorRootConversionCode.decode root = some (subject, target))
+    (recursive : isRecursiveReturn root = true) :
+    runExecution context.raw subject type target root (runner := DeclaredRootExecution.checkedExecute) = true ∧
+    runExecution context.raw subject type target root true (runner := DeclaredRootExecution.checkedExecute) = true := by
+  let source := (CertificateProposal.term 64 context.raw subject).get sourcePresent
+  let formation := (CertificateProposal.term 64 context.raw type).get formationPresent
+  have sourceOrigin : CertificateProposal.term 64 context.raw subject = some (source.1, source.2) :=
+    Option.eq_some_of_isSome sourcePresent
+  have formationOrigin : CertificateProposal.term 64 context.raw type = some (.head level, formation.2) :=
+    (Option.eq_some_of_isSome formationPresent).trans (congrArg some (Prod.ext formationHead rfl))
+  have accepted : check context.raw subject type context.code source.2 = true := by
+    simp only [check, StructuralTypingReplay.checkJudgment, Bool.and_eq_true]
+    exact ⟨context.accepted, sourceChecked⟩
+  have wrapped := reflexive_wrapper_accepted context.raw subject type context.code source.2
+    formation.2 level context.accepted sourceChecked formationChecked isUniverse
+  exact ⟨run_unwrapped_from_source _ _ _ _ _ _ _ _ contextOrigin sourceOrigin decoded accepted,
+    run_wrapped_from_source _ _ _ _ _ _ _ _ _ _ contextOrigin sourceOrigin formationOrigin decoded recursive wrapped⟩
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+private theorem listExecution :
+    runExecution RecursiveSchemaCertificates.listContext.raw Intrinsic.consIotaLeft Intrinsic.consIotaResultType
+      Intrinsic.consIotaRight NativeRelatorRootConversionCode.Examples.listConsCode (runner := DeclaredRootExecution.checkedExecute) = true ∧
+    runExecution RecursiveSchemaCertificates.listContext.raw Intrinsic.consIotaLeft Intrinsic.consIotaResultType
+      Intrinsic.consIotaRight NativeRelatorRootConversionCode.Examples.listConsCode true (runner := DeclaredRootExecution.checkedExecute) = true := by
+  let sourcePresent :
+      (CertificateProposal.term 64 RecursiveSchemaCertificates.listContext.raw Intrinsic.consIotaLeft).isSome = true := by
+    decide +kernel
+  let formationPresent :
+      (CertificateProposal.term 64 RecursiveSchemaCertificates.listContext.raw Intrinsic.consIotaResultType).isSome = true := by
+    decide +kernel
+  refine run_recursive_pair RecursiveSchemaCertificates.listContext _ _ _ _ (.sort Intrinsic.motiveLevel)
+    ?_ sourcePresent formationPresent ?_ ?_ ?_ ?_ rfl rfl
+  · exact Option.eq_some_of_isSome (by decide +kernel)
+  · decide +kernel +revert
+  · decide +kernel +revert
+  · decide +kernel +revert
+  · decide
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 4000000 in
+private theorem relationExecution :
+    runExecution RecursiveSchemaCertificates.relationContext.raw IntrinsicRelator.consIotaLeft IntrinsicRelator.consIotaResultType
+      IntrinsicRelator.consIotaRight NativeRelatorRootConversionCode.Examples.relConsCode (runner := DeclaredRootExecution.checkedExecute) = true ∧
+    runExecution RecursiveSchemaCertificates.relationContext.raw IntrinsicRelator.consIotaLeft IntrinsicRelator.consIotaResultType
+      IntrinsicRelator.consIotaRight NativeRelatorRootConversionCode.Examples.relConsCode true (runner := DeclaredRootExecution.checkedExecute) = true := by
+  let sourcePresent :
+      (CertificateProposal.term 64 RecursiveSchemaCertificates.relationContext.raw IntrinsicRelator.consIotaLeft).isSome = true := by
+    decide +kernel
+  let formationPresent :
+      (CertificateProposal.term 64 RecursiveSchemaCertificates.relationContext.raw IntrinsicRelator.consIotaResultType).isSome = true := by
+    decide +kernel
+  refine run_recursive_pair RecursiveSchemaCertificates.relationContext _ _ _ _ (.sort IntrinsicRelator.eliminationLevel)
+    ?_ sourcePresent formationPresent ?_ ?_ ?_ ?_ rfl rfl
+  · exact Option.eq_some_of_isSome (by decide +kernel)
+  · decide +kernel +revert
+  · decide +kernel +revert
+  · decide +kernel +revert
+  · decide
+
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
 theorem recursive_roots_execute :
@@ -63,8 +261,7 @@ theorem recursive_roots_execute :
     runExecution IntrinsicRelator.contextABRPZSSourceTargetHeadSourceTargetTailHeadTail
       IntrinsicRelator.consIotaLeft IntrinsicRelator.consIotaResultType IntrinsicRelator.consIotaRight
       NativeRelatorRootConversionCode.Examples.relConsCode
-      (runner := DeclaredRootExecution.checkedExecute) = true := by
-  decide +kernel
+      (runner := DeclaredRootExecution.checkedExecute) = true := ⟨listExecution.1, relationExecution.1⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
@@ -75,8 +272,7 @@ theorem recursive_displayed_conversion_retained :
     runExecution IntrinsicRelator.contextABRPZSSourceTargetHeadSourceTargetTailHeadTail
       IntrinsicRelator.consIotaLeft IntrinsicRelator.consIotaResultType IntrinsicRelator.consIotaRight
       NativeRelatorRootConversionCode.Examples.relConsCode true
-      (runner := DeclaredRootExecution.checkedExecute) = true := by
-  decide +kernel
+      (runner := DeclaredRootExecution.checkedExecute) = true := ⟨listExecution.2, relationExecution.2⟩
 
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in

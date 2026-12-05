@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.PartialStructuralObservers
+module
+
+public import Mettapedia.OSLF.Framework.PartialStructuralObservers
 
 /-!
 # Executable structural tests at a finite-arity instrument interface
@@ -10,6 +12,8 @@ respect the already earned partial view and equation admission conditions.
 The recorded work counts the complete traversal of this procedure; it is
 not inferred from structural depth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

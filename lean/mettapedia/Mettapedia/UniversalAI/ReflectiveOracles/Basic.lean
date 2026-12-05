@@ -1,8 +1,10 @@
-import Mathlib.Topology.UnitInterval
-import Mathlib.Topology.Semicontinuity.Basic
-import Mathlib.Topology.Compactness.Compact
-import Mathlib.Topology.Separation.Hausdorff
-import Mathlib.Order.WellFounded
+module
+
+public import Mathlib.Topology.UnitInterval
+public import Mathlib.Topology.Semicontinuity.Basic
+public import Mathlib.Topology.Compactness.Compact
+public import Mathlib.Topology.Separation.Hausdorff
+public import Mathlib.Order.WellFounded
 
 /-!
 # Reflective oracles
@@ -67,6 +69,8 @@ cubes.
 * Leike, Taylor & Fallenstein (2016). "A Formal Solution to the Grain of Truth Problem"
 * Leike (2016). PhD Thesis "Nonparametric General Reinforcement Learning", Chapter 7
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Reduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Reduction
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Parallel
 

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Registering holders: a scanned registry against an indexed one
@@ -28,6 +30,8 @@ This file proves:
 * `scanAddAll_cost` and `indexAddAll_cost`: registering `S` fresh holders costs
   `S * (S + 1) / 2` slot reads by scanning and `S` steps by index.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

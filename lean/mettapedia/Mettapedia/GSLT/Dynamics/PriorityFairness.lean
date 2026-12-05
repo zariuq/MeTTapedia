@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Order.Basic
-import Mathlib.Data.Prod.Lex
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Order.Basic
+public import Mathlib.Data.Prod.Lex
 
 /-!
 # Priority and fairness
@@ -28,6 +30,8 @@ Two repairs follow from the second theorem.
   epoch first.  When arrivals carry an epoch beyond every pending item, every
   item fires; priority is respected within an epoch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

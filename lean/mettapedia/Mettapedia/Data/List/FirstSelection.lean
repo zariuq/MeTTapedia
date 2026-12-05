@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Suffix and update operations at the first selected occurrence
@@ -7,6 +9,8 @@ The independent relations retain source order, an unchanged prefix and the
 exact selected occurrence. A missing selection refuses; it is not replaced
 by an empty suffix or an unchanged successful update.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -40,7 +40,10 @@ private theorem candidates_from_two : ∀ head ∈ heads, ∀ index ∈ candidat
 private theorem index_from_two {redex : Pattern} (inside : Calls redex)
     {index : Nat} {rule : RewriteRule} {initial : Bindings}
     (found : sourceLanguage.rewrites[index]? = some rule)
-    (matched : initial ∈ matchPattern rule.left redex) : 2 ≤ index := by
+    (matched : initial ∈ ReferenceStep.matchRule rule redex) : 2 ≤ index := by
+  rw [ReferenceStep.matchRule_eq_matchPattern_of_mem
+    (by decide +kernel : sourceLanguage.rewrites.all ReferenceStep.leftByCapture = true)
+    (List.mem_of_getElem? found)] at matched
   obtain ⟨head,arguments,rfl,member⟩ := inside
   exact candidates_from_two head member index (candidate_of_match found matched)
 

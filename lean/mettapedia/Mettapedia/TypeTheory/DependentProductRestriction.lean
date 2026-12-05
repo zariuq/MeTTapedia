@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
-import Mathlib.CategoryTheory.Elements
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafDependentFunctions
+public import Mathlib.CategoryTheory.Elements
 
 /-!
 # Dependent-product comparison under change of worlds
@@ -8,6 +10,8 @@ Restriction of a dependent function remembers the mapped substitution arrow,
 the argument and its evidence. Every functor gives a comparison in this
 direction. This does not assert that the comparison is invertible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,5 @@
 import Mettapedia.Machines.TIsa.X86MemoryBounds
-import Mettapedia.Machines.TIsa.X86P1PropRefinement
+import Mettapedia.Machines.TIsa.X86PropRefinement
 
 /-!
 # Finite observations at the public proposition-rule caller
@@ -23,18 +23,18 @@ def KnownOn (keys : Finset Key) (modes : Fin 9 → Word) (values : Key → Word)
   ∀ key ∈ keys, readback modes state key = some (values key)
 
 noncomputable def declaredModes (region : Fin 9) : Word :=
-  BitVec.ofNat 64 (((X86P1LoadCapture.propImage.source.regions[region.val]?).map
+  BitVec.ofNat 64 (((X86LoadCapture.propImage.source.regions[region.val]?).map
     fun declaration => declaration.mode.number).getD 0)
 
 theorem captured_declarations :
-    X86P1LoadCapture.propImage.source.regions = X86P1LoadCapture.propImage.regions := by
-  apply P1Capture.Program.regions_exact
+    X86LoadCapture.propImage.source.regions = X86LoadCapture.propImage.regions := by
+  apply ProgramCapture.Program.regions_exact
   kernel_reflexivity
 
 theorem declared_modes : declaredModes 0 = (1#64) ∧ declaredModes 1 = (2#64) := by
   constructor <;> kernel_reflexivity
 
-theorem captured_regions : X86P1LoadCapture.propImage.source.regions =
+theorem captured_regions : X86LoadCapture.propImage.source.regions =
     [⟨.readOnly,32#32,8#32⟩,⟨.readWrite,32#32,8#32⟩] := by
   kernel_reflexivity
 
@@ -148,7 +148,7 @@ def boundsFacts (keys : Finset Key) (modes : Fin 9 → Word) (values : Key → W
     exact X86CanonicalSpan.offset_aligned _ frameLayout.size _ (by decide) frameArea lengthInside frameAligned (by omega)
 
 noncomputable def codeReads (base : Int) : Finset Nat :=
-  (Finset.range X86P1SuccessCapture.image.size).image fun byte => ((address base byte).signExtend 52).toNat
+  (Finset.range X86SuccessCapture.image.size).image fun byte => ((address base byte).signExtend 52).toNat
 
 def spanReads (pointer : Word) (size : Nat) : Finset Nat :=
   (Finset.range size).image fun byte => X86CanonicalSpan.physicalKey (pointer + BitVec.ofNat 64 byte)
@@ -174,7 +174,7 @@ structure EntryReadback (state : State) where
   base : Int
   lower : -(2 ^ 47 : Int) ≤ base
   upper : base + 647 < (2 ^ 47 : Int)
-  loaded : X86P1LoadCapture.Loaded X86P1SuccessCapture.image state base
+  loaded : X86LoadCapture.Loaded X86SuccessCapture.image state base
   entryAt : caller.prologue.code.toInt = base
   exitAt : caller.exit = address base 619
   frameArea : X86CanonicalSpan.Area (values (.register 0)) frameLayout.size
@@ -186,16 +186,16 @@ structure EntryReadback (state : State) where
   premiseFits : (values (.register 1) - values (.capabilityBase 0)).toNat + 24 ≤ (values (.capabilityLength 0)).toNat
   outputFits : (values (.register 2) - values (.capabilityBase 1)).toNat + 32 ≤ (values (.capabilityLength 1)).toNat
   prologueApart : Disjoint (protectedReads base values) (X86AllowanceCall.spillBytes caller.prologue.bottom caller.bottom)
-  outputApart : Disjoint (protectedReads base values) (X86P1OutputCapture.outputWrites (X86CanonicalSpan.narrow (values (.register 2))))
-  receiptApart : Disjoint (codeReads base ∪ X86P1OutputCapture.outputWrites (X86CanonicalSpan.narrow (values (.register 2))))
-    (X86P1OutputCapture.receiptWrites receipt)
+  outputApart : Disjoint (protectedReads base values) (X86OutputCapture.outputWrites (X86CanonicalSpan.narrow (values (.register 2))))
+  receiptApart : Disjoint (codeReads base ∪ X86OutputCapture.outputWrites (X86CanonicalSpan.narrow (values (.register 2))))
+    (X86OutputCapture.receiptWrites receipt)
   stackApart : Disjoint (stackReads caller)
-    (X86P1OutputCapture.outputWrites (X86CanonicalSpan.narrow (values (.register 2))) ∪ X86P1OutputCapture.receiptWrites receipt ∪
+    (X86OutputCapture.outputWrites (X86CanonicalSpan.narrow (values (.register 2))) ∪ X86OutputCapture.receiptWrites receipt ∪
       X86AllowanceCall.receiptBytes caller.fuel.receiptAddress)
-  receiptWordApart : Disjoint (codeReads base ∪ X86P1OutputCapture.outputWrites (X86CanonicalSpan.narrow (values (.register 2))) ∪
-      X86P1OutputCapture.receiptWrites receipt) (X86AllowanceCall.receiptBytes caller.fuel.receiptAddress)
+  receiptWordApart : Disjoint (codeReads base ∪ X86OutputCapture.outputWrites (X86CanonicalSpan.narrow (values (.register 2))) ∪
+      X86OutputCapture.receiptWrites receipt) (X86AllowanceCall.receiptBytes caller.fuel.receiptAddress)
   budgetApart : Disjoint (budgetReads caller)
-    (X86P1OutputCapture.outputWrites (X86CanonicalSpan.narrow (values (.register 2))) ∪ X86P1OutputCapture.receiptWrites receipt)
+    (X86OutputCapture.outputWrites (X86CanonicalSpan.narrow (values (.register 2))) ∪ X86OutputCapture.receiptWrites receipt)
 
 def EntryReadback.bytes {state : State} (input : EntryReadback state) : Fin 24 → BitVec 8 :=
   observedBytes input.values (input.values (.register 1))
@@ -235,17 +235,17 @@ theorem descriptor_member (pointer : Word) (area : X86CanonicalSpan.Area pointer
   exact Finset.mem_image.mpr ⟨first + byte,Finset.mem_range.mpr inside,rfl⟩
 
 noncomputable def EntryReadback.outputFacts {state : State} (input : EntryReadback state) :
-    X86Bounds.Facts (X86P1StoreCapture.boundsLayout 0) state :=
+    X86Bounds.Facts (X86StoreCapture.boundsLayout 0) state :=
   boundsFacts _ declaredModes input.values state _ 2 input.known (by simp [entryKeys])
-    (by simp [entryKeys]) (by simp [entryKeys,X86P1StoreCapture.boundsLayout,X86P1StoreCapture.site])
-    (by simp [entryKeys,X86P1StoreCapture.boundsLayout,X86P1StoreCapture.site]) rfl
+    (by simp [entryKeys]) (by simp [entryKeys,X86StoreCapture.boundsLayout,X86StoreCapture.site])
+    (by simp [entryKeys,X86StoreCapture.boundsLayout,X86StoreCapture.site]) rfl
     input.frameArea input.frameAligned input.receipt
 
 noncomputable def EntryReadback.premiseFacts {state : State} (input : EntryReadback state) :
-    X86Bounds.Facts X86P1FieldLoadCapture.layout state :=
+    X86Bounds.Facts X86FieldLoadCapture.layout state :=
   boundsFacts _ declaredModes input.values state _ 1 input.known (by simp [entryKeys])
-    (by simp [entryKeys]) (by simp [entryKeys,X86P1FieldLoadCapture.layout])
-    (by simp [entryKeys,X86P1FieldLoadCapture.layout]) rfl
+    (by simp [entryKeys]) (by simp [entryKeys,X86FieldLoadCapture.layout])
+    (by simp [entryKeys,X86FieldLoadCapture.layout]) rfl
     input.frameArea input.frameAligned input.receipt
 
 theorem EntryReadback.field_bytes {state : State} (input : EntryReadback state) (byte : Fin 8) :
@@ -256,7 +256,7 @@ theorem EntryReadback.field_bytes {state : State} (input : EntryReadback state) 
   exact input.byte_known ⟨8 + byte.val,by have := byte.isLt; omega⟩
 
 /-- Bounds, decoded field and output protections earned from the finite observations. -/
-noncomputable def EntryReadback.data {state : State} (input : EntryReadback state) : X86P1OutputCapture.DataFacts state := by
+noncomputable def EntryReadback.data {state : State} (input : EntryReadback state) : X86OutputCapture.DataFacts state := by
   let avoidsOutput := Finset.disjoint_left.mp input.outputApart
   refine {
     base := input.base, lower := input.lower, upper := input.upper, loaded := input.loaded
@@ -306,7 +306,7 @@ noncomputable def EntryReadback.data {state : State} (input : EntryReadback stat
     exact Finset.mem_union_right _ (span_member _ 24 8 byte (by decide) input.premiseArea (by omega))
 
 noncomputable def EntryReadback.tagReadable {state : State} (input : EntryReadback state) :
-    X86P1LoadBounds.Readable state input.premiseFacts.pointer (decodeTag input.bytes) := by
+    X86LoadBounds.Readable state input.premiseFacts.pointer (decodeTag input.bytes) := by
   refine {
     dataAddress := X86CanonicalSpan.narrow (input.values (.register 1))
     effective := (X86CanonicalSpan.narrow_representation _ (X86CanonicalSpan.area_base _ 24 (by decide) input.premiseArea)).symm
@@ -323,7 +323,7 @@ noncomputable def EntryReadback.tagReadable {state : State} (input : EntryReadba
     exact input.byte_known ⟨byte,by omega⟩
 
 noncomputable def EntryReadback.levelReadable {state : State} (input : EntryReadback state) :
-    X86P1QwordBounds.Readable state input.premiseFacts.pointer (decodeLevel input.bytes) := by
+    X86QwordBounds.Readable state input.premiseFacts.pointer (decodeLevel input.bytes) := by
   refine {
     dataAddress := address (X86CanonicalSpan.narrow (input.values (.register 1))).toInt 16
     effective := (X86CanonicalSpan.offset_representation _ 24 16 (by decide) input.premiseArea (by decide)).symm
@@ -365,7 +365,7 @@ theorem EntryReadback.field_output_apart {state : State} (input : EntryReadback 
   exact apart (List.mem_toFinset.mpr (List.mem_map.mpr ⟨0,List.mem_range.mpr (by decide),rfl⟩))
 
 theorem EntryReadback.readProtection {state : State} (input : EntryReadback state) :
-    X86P1SuccessCapture.ReadProtection input.data
+    X86SuccessCapture.ReadProtection input.data
       (X86AllowanceCall.spillBytes input.caller.prologue.bottom input.caller.bottom) := by
   let avoids := Finset.disjoint_left.mp input.prologueApart
   refine ⟨?_,?_,?_,?_,?_,?_⟩
@@ -406,22 +406,22 @@ theorem EntryReadback.level_apart {state : State} (input : EntryReadback state) 
   exact Finset.mem_union_right _ (span_member _ 24 16 byte (by decide) input.premiseArea (by omega))
 
 theorem EntryReadback.code_receipt_apart {state : State} (input : EntryReadback state) :
-    ∀ byte < X86P1SuccessCapture.image.size, ((address input.data.base byte).signExtend 52).toNat ∉
-      X86P1OutputCapture.receiptWrites input.receipt := by
+    ∀ byte < X86SuccessCapture.image.size, ((address input.data.base byte).signExtend 52).toNat ∉
+      X86OutputCapture.receiptWrites input.receipt := by
   intro byte within
   apply Finset.disjoint_left.mp input.receiptApart
   exact Finset.mem_union_left _ (Finset.mem_image.mpr ⟨byte,Finset.mem_range.mpr within,rfl⟩)
 
 theorem EntryReadback.output_receipt_apart {state : State} (input : EntryReadback state) :
     ∀ byte < 32, X86WriteWords.physicalAddress input.data.output byte ∉
-      X86P1OutputCapture.receiptWrites input.receipt := by
+      X86OutputCapture.receiptWrites input.receipt := by
   intro byte within
   apply Finset.disjoint_left.mp input.receiptApart
   exact Finset.mem_union_right _ (List.mem_toFinset.mpr
     (List.mem_map.mpr ⟨byte,List.mem_range.mpr within,rfl⟩))
 
 theorem EntryReadback.fuel {state : State} (input : EntryReadback state) :
-    X86P1SuccessCapture.FuelProtection input.caller input.data (X86P1SuccessCapture.writes input.data input.receipt) where
+    X86SuccessCapture.FuelProtection input.caller input.data (X86SuccessCapture.writes input.data input.receipt) where
   budget byte within := by
     apply Finset.disjoint_left.mp input.budgetApart
     exact Finset.mem_image.mpr ⟨byte,Finset.mem_range.mpr within,rfl⟩
@@ -464,9 +464,9 @@ theorem EntryReadback.old_known {state : State} (input : EntryReadback state) :
   input.known (.register 7) (by simp [entryKeys])
 
 theorem prefix_readback (state : State) (pointer field : Word) (area : X86CanonicalSpan.Area pointer 32)
-    (written : X86P1OutputCapture.Prefix state (X86CanonicalSpan.narrow pointer) field 32) (byte : Fin 32) :
+    (written : X86OutputCapture.Prefix state (X86CanonicalSpan.narrow pointer) field 32) (byte : Fin 32) :
     readback declaredModes state (.byte (pointer.toNat + byte.val)) =
-      some ((X86P1OutputCapture.encoded field byte.val).zeroExtend 64) := by
+      some ((X86OutputCapture.encoded field byte.val).zeroExtend 64) := by
   apply readback_byte_known
   · have := area.1
     have := byte.isLt
@@ -480,37 +480,37 @@ theorem prefix_readback (state : State) (pointer field : Word) (area : X86Canoni
 /-- The whole caller execution, source conclusion and auxiliary effects at one entry. -/
 theorem public_rule_from_entry (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     (vector : VectorOpcodeHandlers) (state : State) (input : EntryReadback state) :
-    letI : OtherOpcodeHandlers := X86P1SuccessCapture.callHandlers other extra
+    letI : OtherOpcodeHandlers := X86SuccessCapture.callHandlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ body after,
-      (X86FuelPrefix.fetches (X86P1PropRefinement.callSteps (decodeTag input.bytes) (decodeLevel input.bytes))).run state = .ok () after ∧
+      (X86FuelPrefix.fetches (X86PropRefinement.callSteps (decodeTag input.bytes) (decodeLevel input.bytes))).run state = .ok () after ∧
       X86AllowanceCall.Result input.caller
-        (X86P1PropRefinement.effects input.data input.receipt (decodeTag input.bytes) (decodeLevel input.bytes))
+        (X86PropRefinement.effects input.data input.receipt (decodeTag input.bytes) (decodeLevel input.bytes))
         (input.caller.fuel.budget - input.caller.fuel.receipt) body after ∧
       (∀ conclusion : RuleTable.Tuple,
-        RuleTable.Derives X86P1PropRefinement.entry.source
+        RuleTable.Derives X86PropRefinement.entry.source
           [⟨(decodeTag input.bytes).toNat,[decodeField input.bytes,decodeLevel input.bytes]⟩] conclusion ↔
           lookup after 0 = some (1#64) ∧ conclusion = ⟨7173,[decodeField input.bytes]⟩) ∧
-      lookup after 0 = some (X86P1PropRefinement.answer (decodeTag input.bytes) (decodeLevel input.bytes)) ∧
+      lookup after 0 = some (X86PropRefinement.answer (decodeTag input.bytes) (decodeLevel input.bytes)) ∧
       (lookup after 0 = some (1#64) → ∀ byte : Fin 32,
         readback declaredModes after (.byte ((input.values (.register 2)).toNat + byte.val)) =
-          some ((X86P1OutputCapture.encoded (decodeField input.bytes) byte.val).zeroExtend 64)) ∧
+          some ((X86OutputCapture.encoded (decodeField input.bytes) byte.val).zeroExtend 64)) ∧
       (∀ byte < 8, after.mem.get? (X86WriteWords.physicalAddress input.receipt.statusAddress byte) =
-        some ((X86P1PropRefinement.answer (decodeTag input.bytes) (decodeLevel input.bytes)).extractLsb' (8 * byte) 8)) ∧
+        some ((X86PropRefinement.answer (decodeTag input.bytes) (decodeLevel input.bytes)).extractLsb' (8 * byte) 8)) ∧
       (∀ byte < 8, after.mem.get? (X86WriteWords.physicalAddress input.receipt.resultAddress byte) =
-        some ((X86P1PropRefinement.answer (decodeTag input.bytes) (decodeLevel input.bytes)).extractLsb' (8 * byte) 8)) ∧
+        some ((X86PropRefinement.answer (decodeTag input.bytes) (decodeLevel input.bytes)).extractLsb' (8 * byte) 8)) ∧
       (∀ byte < 8, after.mem.get? (X86WriteWords.physicalAddress input.caller.fuel.receiptAddress byte) =
         some (input.caller.fuel.receipt.extractLsb' (8 * byte) 8)) ∧
-      X86P1LoadCapture.Loaded X86P1SuccessCapture.image after input.base := by
-  let : OtherOpcodeHandlers := X86P1SuccessCapture.callHandlers other extra
+      X86LoadCapture.Loaded X86SuccessCapture.image after input.base := by
+  let : OtherOpcodeHandlers := X86SuccessCapture.callHandlers other extra
   let : VectorOpcodeHandlers := vector
   have fits : (input.data.premiseFacts.pointer - input.data.premiseFacts.base).toNat + 24 ≤ input.data.premiseFacts.length.toNat := input.premiseFits
-  obtain ⟨body,after,run,correct,rule,output,image⟩ := X86P1PropRefinement.public_refines_rule other extra vector state input.caller input.data
+  obtain ⟨body,after,run,correct,rule,output,image⟩ := X86PropRefinement.public_refines_rule other extra vector state input.caller input.data
     input.entryAt input.exitAt input.receipt (decodeTag input.bytes) input.tagReadable
     (decodeLevel input.bytes) (fun _ => input.levelReadable) (fun _ => fits)
     input.readProtection input.tag_apart (fun _ => input.level_apart) input.code_receipt_apart input.output_receipt_apart
     input.status_receipt_apart input.result_receipt_apart input.fuel
-  obtain ⟨_,after',run',_,value,_,status,result,published,_⟩ := X86P1PropRefinement.public_classifies other extra vector state input.caller input.data
+  obtain ⟨_,after',run',_,value,_,status,result,published,_⟩ := X86PropRefinement.public_classifies other extra vector state input.caller input.data
     input.entryAt input.exitAt input.receipt (decodeTag input.bytes) input.tagReadable
     (decodeLevel input.bytes) (fun _ => input.levelReadable) (fun _ => fits)
     input.readProtection input.tag_apart (fun _ => input.level_apart) input.code_receipt_apart input.output_receipt_apart

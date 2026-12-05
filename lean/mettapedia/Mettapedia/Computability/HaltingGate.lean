@@ -1,4 +1,6 @@
-import Mathlib.Computability.Halting
+module
+
+public import Mathlib.Computability.Halting
 
 /-!
 # Rice's theorem from a halting gate
@@ -17,6 +19,8 @@ code `source` halts on `0`, and exactly as the silent program otherwise.
 * `natPartrecGate`: Mathlib's codes observed through `Code.eval` have a gate.
   Other kinds of program supply their own gates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

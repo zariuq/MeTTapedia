@@ -1,5 +1,7 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Logic.Relation
 
 /-!
 # Observation relations at higher types, and why quotation is inadmissible
@@ -28,6 +30,8 @@ equation `@(*n) = n`, quotation identifies `*(@0)` with `0`, so that pair can
 never witness inadmissibility, while the pair `a!(*(@0))` and `a!(0)`, which
 send the same name, has distinct quotations.  `QuoteWitness` checks both facts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Algebra.BigOperators.Ring.List
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mathlib.Algebra.MvPolynomial.Eval
+public import Mathlib.Algebra.BigOperators.Ring.List
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # Occurrence provenance for arbitrary finite conjunctive regions
@@ -21,6 +23,8 @@ The polynomial interpretation retains occurrence tokens. Counts and other
 commutative-semiring views commute with evaluation. Ordered witness streams,
 absence tests and probabilities are not interchangeable with those views.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

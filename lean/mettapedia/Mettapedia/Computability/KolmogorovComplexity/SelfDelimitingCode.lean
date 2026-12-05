@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.Prefix
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Prefix
 
 /-!
 # Self-delimiting codes with logarithmic overhead
@@ -31,6 +33,8 @@ length and is unaffected.
 
 All proofs are kernel-checked and introduce no additional axioms.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

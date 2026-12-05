@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ConstraintTypes.RegularTree
+module
+
+public import Mettapedia.Logic.ConstraintTypes.RegularTree
 
 /-!
 # Shared polymorphic membership contracts
@@ -9,6 +11,8 @@ vector. Overloads are a disjunction of such schemes, never a generator of
 additional evaluations. Finite instance lists give an executable check; its
 completeness is explicitly relative to that list.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

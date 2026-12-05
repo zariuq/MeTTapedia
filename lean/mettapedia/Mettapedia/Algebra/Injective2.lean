@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Joint injectivity and two-sided units
@@ -7,6 +9,8 @@ import Mathlib.Logic.Function.Basic
 Elementary consequences of Mathlib's `Function.Injective2` for binary
 operations with a two-sided unit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra
 

@@ -1,10 +1,12 @@
-import Mettapedia.CategoryTheory.PredicateDoctrine
-import Mathlib.CategoryTheory.Subfunctor.Image
-import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
-import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrine
+public import Mathlib.CategoryTheory.Subfunctor.Image
+public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # The subobject doctrine of a copresheaf topos: Kripke–Joyal semantics, higher order
@@ -49,6 +51,8 @@ covering appears in the existential clause.
 comprehension map (`comprehension_spec`). This is what quantifying over predicates means: a
 predicate variable ranges over the power object `X ⟹ Ω`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

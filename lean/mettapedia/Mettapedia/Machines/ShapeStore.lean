@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Shape stores: a fact as a skeleton plus the values in its holes
@@ -36,6 +38,8 @@ Negative examples: forgetting the values is not injective
 removes reaches can break the re-cut law for removal
 (`transfer_remove_needs_reachable`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

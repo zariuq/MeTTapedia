@@ -546,43 +546,15 @@ theorem equations_steps_open {atoms : List Atom} {live : List Atom} {scope : Lis
           HERuns.HESteps dispatch lookup policy
             ⟨Space.ofList atoms, .work (.equations live scope original Atom.undefinedType activation
               works), stack, emitted⟩
-            ⟨Space.ofList atoms, .returning results, stack, emitted⟩
-  | [], Ls, _, related, stack, emitted => by
-      cases related
-      exact ⟨[], rfl, .single (.internal .equationsNil)⟩
-  | work :: works, Ls, unifiers, related, stack, emitted => by
-      cases related with
-      | cons here later =>
-          rename_i L Ls'
-          obtain ⟨output, sameBindings, unified⟩ := unifiers work List.mem_cons_self
-          obtain ⟨i, readsAs, evaluates, facts⟩ := here
-          obtain ⟨R, eraseR, pathR⟩ := evaluates live scope output
-            (.append (.boundaryBatch live scope none (.returned original Atom.undefinedType) []) ::
-              .append (.equations live scope original Atom.undefinedType activation works) :: stack)
-            emitted
-          obtain ⟨R', eraseR', pathR'⟩ := equations_steps_open works Ls'
-            (fun w member => unifiers w (List.mem_cons_of_mem _ member)) later
-            (.prepend (R ++ []) :: stack) emitted
-          refine ⟨(R ++ []) ++ R', ?_, ?_⟩
-          · rw [List.append_nil, List.map_append, eraseR, eraseR', List.flatten_cons]
-          · refine .head (.internal (.equationsCons sameBindings unified)) ?_
-            rw [readsAs output sameBindings]
-            refine .head (.internal (.boundaryProducerRaw (facts.notFunction policy))) ?_
-            refine .head (.internal .boundaryBatch) ?_
-            refine .head (.internal .boundaryBatchCons) ?_
-            refine .head (.internal .boundaryReturned) ?_
-            refine .head (.internal (.returnEvaluate ?_ ?_)) ?_
-            · rw [Entry.Value.erase_ofAtom]
-              exact facts.notRefused
-            · rw [Entry.Value.erase_ofAtom]
-              exact facts.notStopped
-            refine .trans pathR ?_
-            refine .head (.internal .append) ?_
-            refine .head (.internal .boundaryBatchNil) ?_
-            refine .head (.internal .prepend) ?_
-            refine .head (.internal .append) ?_
-            refine .trans pathR' ?_
-            exact .single (.internal .prepend)
+            ⟨Space.ofList atoms, .returning results, stack, emitted⟩ := by
+  intro works Ls unifiers related
+  refine HERuns.equations_steps_of_steps (E := Atom.undefinedType)
+    (path := HERuns.HESteps dispatch lookup policy)
+    Relation.ReflTransGen.trans Relation.ReflTransGen.single works Ls unifiers (related.imp ?_)
+  intro work L row output same _
+  obtain ⟨instanceBody, readsAs, evaluates, facts⟩ := row
+  rw [readsAs output same]
+  exact ⟨by simpa only [Entry.Value.erase_ofAtom] using facts, evaluates live scope output⟩
 
 theorem forall₂_filterMap {α β : Type} (g : α → Option β) (P : α → β → Prop) :
     ∀ (xs : List α), (∀ x ∈ xs, ∃ y, g x = some y ∧ P x y) →
@@ -1279,35 +1251,16 @@ theorem bodies_source_open {lookup : CastLookup} {atoms : List Atom} {live : Lis
       ∀ {results : List Result},
         Completed.EquationBodiesRel (Space.ofList atoms) dispatch lookup live scope
           original Atom.undefinedType frame works results (policy := policy) →
-        results.map (fun r => r.1.erase) = Ls.flatten
-  | [], _, related, _, derived => by
-      cases related
-      cases derived
-      rfl
-  | w :: ws, _, related, _, derived => by
-      obtain ⟨L, Ls', ⟨i, readsAs, determined, facts⟩, rest, rfl⟩ :=
-        List.forall₂_cons_left_iff.mp related
-      cases derived with
-      | cons sameBindings _ boundary batch later =>
-          rw [readsAs _ sameBindings] at boundary
-          cases boundary with
-          | producerFunction pending _ => exact absurd pending (facts.notFunction policy)
-          | producerRaw _ =>
-              cases batch with
-              | cons returned tail =>
-                  cases tail
-                  cases returned with
-                  | returned answered =>
-                      cases answered with
-                      | notReducible same =>
-                          exact absurd (by simpa only [Entry.Value.erase_ofAtom] using same)
-                            facts.notRefused
-                      | stopped stopped =>
-                          exact absurd (by simpa only [Entry.Value.erase_ofAtom] using stopped)
-                            facts.notStopped
-                      | evaluate _ _ evaluated =>
-                          rw [List.append_nil, List.map_append, determined _ _ _ _ evaluated,
-                            bodies_source_open ws Ls' rest later, List.flatten_cons]
+        results.map (fun r => r.1.erase) = Ls.flatten := by
+  intro works Ls related
+  refine EveryRun.bodies_source_from_returns works Ls (related.imp ?_)
+  intro work L row output same _
+  obtain ⟨instanceBody, readsAs, determines, facts⟩ := row
+  rw [readsAs output same]
+  have ordinary : BodyFacts (Entry.Value.ofAtom instanceBody).erase := by
+    simpa only [Entry.Value.erase_ofAtom] using facts
+  exact ⟨HERuns.body_not_pending ordinary,
+    EveryRun.evaluated_body_return ordinary (fun evaluated => determines _ _ _ _ evaluated)⟩
 
 /-- **On the extended fragment, HE's source semantics determines the published atoms**, for every
 lookup meeting the contract. -/

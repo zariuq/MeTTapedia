@@ -84,7 +84,7 @@ particular the next level is changed only on a success. -/
 theorem packed_attempt (codes : PackedOccurrences.Codes (GroundTerm σ))
     (st : StoreInstructions.State (GroundTerm σ) (Bindings σ))
     {memory : PackedOccurrences.Layout} (packed : PackedOccurrences.pack codes st.store = some memory)
-    (role : Role) (expected found : GroundTerm σ) (identity level : ℕ) (index dst : P1Source.Reg)
+    (role : Role) (expected found : GroundTerm σ) (identity level : ℕ) (index dst : SourceSyntax.Reg)
     (consistent : BindingsConsistent (st.levels level).bindings)
     (stored : PackedOccurrences.at? codes memory (st.machine.registers index).toNat = some (identity, found))
     (left right : Word) (expectedCode : codes.encode expected = some left) (foundCode : codes.encode found = some right) :
@@ -93,7 +93,7 @@ theorem packed_attempt (codes : PackedOccurrences.Codes (GroundTerm σ))
         .ok ((st.setLevel (level + 1) ((st.levels level).select role identity (st.levels level).bindings)).write dst 1)
       else .ok (st.write dst 0) := by
   rw [PackedOccurrences.at_exact codes packed] at stored
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, StoreProfile.ground, stored, attempt_closed _ _ _ consistent]
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, StoreProfile.ground, stored, attempt_closed _ _ _ consistent]
   have compare : (left == right) = decide (expected = found) := by
     apply Bool.eq_iff_iff.mpr
     simpa only [beq_iff_eq, decide_eq_true_eq] using WordTests.code_equality codes expectedCode foundCode

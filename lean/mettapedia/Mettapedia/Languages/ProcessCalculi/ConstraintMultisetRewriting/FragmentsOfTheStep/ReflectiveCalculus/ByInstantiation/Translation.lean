@@ -76,10 +76,10 @@ theorem toTwin_read : ∀ {Γ : Ctx sig} {s : Srt} (t : G Γ s) (m : Nat) (shape
       cases s with
       | nm =>
           show toTwin m .nm (.bvar (half (position v))) = _
-          rw [toTwin, dif_pos small, nameAt_half]
+          rw [toTwin, dite_eq_left small, nameAt_half]
       | pr =>
           show toTwin m .pr (.apply "PDrop" [.bvar (half (position v))]) = _
-          rw [toTwin, dif_pos small, twinOf_half]
+          rw [toTwin, dite_eq_left small, twinOf_half]
       | ps => exact absurd rfl notList
   | _, _, .op (.inl .zero) .nil, m, shape => by
       subst shape

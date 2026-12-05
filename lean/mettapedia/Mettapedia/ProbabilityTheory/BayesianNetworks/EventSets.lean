@@ -1,4 +1,8 @@
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+module
+
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

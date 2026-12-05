@@ -1,3 +1,6 @@
+module
+
+meta import Mettapedia.Tools.ExposedRepr
 /-!
 # DTT Tutorial Status Map
 
@@ -5,6 +8,8 @@ Compiled status table for the current he-prime DTT tutorial ladder. This is a
 small audit artifact: it records which substrate currently carries each case,
 without turning runtime golden tests into proof evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.DTTTutorialStatus
 
@@ -14,7 +19,8 @@ inductive AxisStatus where
   | represented
   | partialSupport
   | openIssue
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.DTTTutorialStatus.AxisStatus
 
 structure LadderCaseStatus where
   caseName : String
@@ -23,20 +29,21 @@ structure LadderCaseStatus where
   mm2 : AxisStatus
   hePrime : AxisStatus
   nextObligation : String
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.DTTTutorialStatus.LadderCaseStatus
 
 inductive SpecRelation where
   | conservative
   | capacityGap
   | openQuestion
   | intentionalDivergence
-deriving BEq, DecidableEq, Repr
+deriving BEq, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.DTTTutorialStatus.SpecRelation
 
 structure CapacitySpecLedgerCase where
   caseName : String
   relation : SpecRelation
   note : String
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.DTTTutorialStatus.CapacitySpecLedgerCase
 
 def boolNatStatus : LadderCaseStatus :=
   { caseName := "Bool/Nat foundations"

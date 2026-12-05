@@ -175,6 +175,14 @@ import Mettapedia.Algebra.QuantaleWeakness
 import Mettapedia.Algebra.TemporalQuantale
 import Mettapedia.Algebra.Collections.Folds
 import Mettapedia.Algebra.Collections.Rest
+import Mettapedia.Algebra.AsymptoticSpectrum.Tables
+import Mettapedia.Algebra.AsymptoticSpectrum.Freshness
+import Mettapedia.Algebra.AsymptoticSpectrum.LatentContexts
+import Mettapedia.Algebra.AsymptoticSpectrum.Flattening
+import Mettapedia.Algebra.AsymptoticSpectrum.Prices
+import Mettapedia.Algebra.AsymptoticSpectrum.Spectrum
+import Mettapedia.Algebra.AsymptoticSpectrum.Inference
+import Mettapedia.Algebra.AsymptoticSpectrum.Euclidean
 import Mettapedia.Algebra.Collections.Unification
 import Mettapedia.Algebra.Collections.CanonicalForm
 import Mettapedia.Algebra.Collections.SupportObservation
@@ -744,6 +752,9 @@ import Mettapedia.GSLT.Compilation.RegularStoppingQueries
 import Mettapedia.GSLT.Compilation.DemandMembershipVerdict
 import Mettapedia.GSLT.Compilation.StoppingLogic
 import Mettapedia.GSLT.Compilation.AuthoredProcessCorrespondence
+import Mettapedia.GSLT.Compilation.ModuleCompilerAudit
+import Mettapedia.GSLT.Compilation.DerivedEvaluatorAudit
+import Mettapedia.GSLT.Compilation.ResolverAudit
 import Mettapedia.GSLT.Compilation.CommittedTemporalQueries
 import Mettapedia.GSLT.Compilation.MaximalCommitExecutions
 import Mettapedia.GSLT.Compilation.ModelPrefixTopology
@@ -757,6 +768,7 @@ import Mettapedia.GSLT.Compilation.CollectionQuotientSearchRestrictions
 import Mettapedia.GSLT.Compilation.RestrictionQuotientSearchRegions
 import Mettapedia.GSLT.Compilation.RestrictionQuotientSearchSortedCapture
 import Mettapedia.GSLT.Compilation.AmbientQuotientSearchControls
+import Mettapedia.GSLT.Compilation.Hosting.All
 import Mettapedia.GSLT.Core.StopAtObservation
 import Mettapedia.GSLT.Core.StoppingMonitorControls
 import Mettapedia.GSLT.Core.StoppingMonitorErasure

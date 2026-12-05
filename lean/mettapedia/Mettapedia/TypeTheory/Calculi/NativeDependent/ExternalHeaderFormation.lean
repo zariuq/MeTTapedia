@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgments
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalDeclarationOrder
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgments
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalDeclarationOrder
 
 /-!
 # Formed ordered declaration headers
@@ -10,6 +12,8 @@ occurrence and every premise tree must respect the declaration's earlier-rank
 bound. The data is entirely syntactic; no model interpretation or global
 soundness theorem is supplied as a field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

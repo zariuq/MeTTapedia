@@ -50,8 +50,8 @@ theorem execute_emit (base : Equations σ) (state : Frame σ) (level : ℕ)
       let stopped := state.write passReg 0
       have firstStep : SymbolicExecution.execute base state (.instruction (.transform (.test first level passReg))) =
           .continuing stopped := by
-        simp only [executeWith, executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, profile, tested]; rfl
-      have flag : stopped.machine.registers passReg = 0 := by simp [stopped, StoreInstructions.State.write, P1WordExecution.State.write]
+        simp only [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, profile, tested]; rfl
+      have flag : stopped.machine.registers passReg = 0 := by simp [stopped, StoreInstructions.State.write, WordExecution.State.write]
       have clear : (0 : Word) ≠ 1 := by decide
       simp only [apply, tested, Option.bind_none]
       refine ⟨stopped, rfl, ⟨rfl, rfl⟩, ?_⟩
@@ -63,9 +63,9 @@ theorem execute_emit (base : Equations σ) (state : Frame σ) (level : ℕ)
       let prepared := (state.setLevel level passing).write passReg 1
       have firstStep : SymbolicExecution.execute base state (.instruction (.transform (.test first level passReg))) =
           .continuing prepared := by
-        simp only [executeWith, executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, profile, tested]; rfl
+        simp only [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, profile, tested]; rfl
       have flag : prepared.machine.registers passReg = 1 := by
-        simp [prepared, StoreInstructions.State.write, P1WordExecution.State.write]
+        simp [prepared, StoreInstructions.State.write, WordExecution.State.write]
       have saved : prepared.levels level = passing := by
         simp [prepared, StoreInstructions.State.setLevel, StoreInstructions.State.write]
       have small := ih prepared

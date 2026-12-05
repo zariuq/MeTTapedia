@@ -53,7 +53,7 @@ theorem pairFamilies_retained {caller : Subst rowSig}
   induction pairs with
   | nil => rfl
   | cons pair rest ih =>
-    change _ ∪ _ = _ ∪ _
+    change (_ : Set Tm) ∪ _ = _ ∪ _
     rw [pairFamily_retained execution pair.1 pair.2
       (within pair List.mem_cons_self).1 (within pair List.mem_cons_self).2,
       ih (fun later member => within later (List.mem_cons_of_mem _ member))]

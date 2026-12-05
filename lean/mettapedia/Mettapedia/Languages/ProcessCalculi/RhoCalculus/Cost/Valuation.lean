@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Receipt
-import Mathlib.Algebra.Order.Quantale
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Receipt
+public import Mathlib.Algebra.Order.Quantale
 
 /-!
 # Derived valuations of causal cost receipts
@@ -10,6 +12,8 @@ interpretation is constructed by folding weights assigned to ground signing
 authorities.  Composition and location laws below are consequences of these
 folds; they are not assumptions stored in a valuation interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

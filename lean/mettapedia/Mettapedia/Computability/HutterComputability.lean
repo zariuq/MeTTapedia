@@ -1,7 +1,9 @@
-import Mathlib.Computability.Partrec
-import Mathlib.Data.Real.Basic
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Order.Filter.AtTopBot.Basic
+module
+
+public import Mathlib.Computability.Partrec
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # Hutter-style computability notions (Chapter 2, Definition 2.12)
@@ -17,6 +19,8 @@ approximations** (`ℕ`-valued sequences interpreted as `a / 2^n`).
 This is enough for Chapter‑2 statements like "`K` is not finitely computable" (Theorem 2.13)
 and for later semimeasure enumerability work.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.Hutter
 

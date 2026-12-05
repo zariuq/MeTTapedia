@@ -1,5 +1,7 @@
-import Mettapedia.UniversalAI.SolomonoffPrior.Basic
-import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
+module
+
+public import Mettapedia.UniversalAI.SolomonoffPrior.Basic
+public import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
 
 /-!
 # Solomonoff Prior and Algorithmic Probability
@@ -21,6 +23,8 @@ all programs that produce x:
 - Li & Vitányi, "An Introduction to Kolmogorov Complexity and Its Applications"
 - Scholarpedia: http://www.scholarpedia.org/article/Algorithmic_probability
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SolomonoffPrior
 

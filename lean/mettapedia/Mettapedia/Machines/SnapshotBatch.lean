@@ -1,7 +1,9 @@
-import Mathlib.Data.List.Nodup
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic
 
 /-!
 # Snapshot reads and privately owned batch updates
@@ -18,6 +20,8 @@ assign resource budgets, or claim a physical speedup. The shared snapshot may
 contain arbitrary read-only graph, program, or environment data. A private
 value may itself be a structured continuation or a private write buffer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.SnapshotBatch
 

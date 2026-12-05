@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.LambdaTheoryStructuredTwoCategories
-import Mettapedia.CategoryTheory.PredicateDoctrineClosed
-import Mathlib.CategoryTheory.Limits.Lattice
-import Mathlib.Data.Bool.Basic
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheoryStructuredTwoCategories
+public import Mettapedia.CategoryTheory.PredicateDoctrineClosed
+public import Mathlib.CategoryTheory.Limits.Lattice
+public import Mathlib.Data.Bool.Basic
 
 /-!
 # Strict structured-theory controls
@@ -11,6 +13,8 @@ identity and constant-top maps preserve both structures. Their natural
 transformation is noninvertible, and fixes a top-provided structure.
 Changing just one endpoint map fails strict square commutation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

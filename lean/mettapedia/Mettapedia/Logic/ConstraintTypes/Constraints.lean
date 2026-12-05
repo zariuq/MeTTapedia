@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ConstraintTypes.RegularTree
+module
+
+public import Mettapedia.Logic.ConstraintTypes.RegularTree
 
 /-!
 # Substitution, delayed checks, and visible residual constraints
@@ -9,6 +11,8 @@ This is not a decision procedure for satisfiability. Collection retains the
 component reachable from the answer, rather than inventing an answer constructor
 for a suspended check on an unreachable variable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

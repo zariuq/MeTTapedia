@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.FinitePowerset
-import Mathlib.Data.PFunctor.Univariate.M
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mettapedia.CategoryTheory.FinitePowerset
+public import Mathlib.Data.PFunctor.Univariate.M
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Coloured trees with finite branching at every action
@@ -14,6 +16,8 @@ Raw successor sets forget slot multiplicity, while `child` retains the
 actual occurrence at each supplied slot. Finite enumeration of an actual
 coalgebra constructs an independent raw coiteration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mettapedia.UniversalAlgebra.Model
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mettapedia.UniversalAlgebra.Model
 
 /-!
 # Universal-algebra terms with a finite variable bound
@@ -12,6 +14,8 @@ The bounded evaluator is defined directly from its proof of boundedness.  It
 therefore evaluates a nullary template without requiring an arbitrary default
 element of the carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

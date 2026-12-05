@@ -191,10 +191,10 @@ theorem wrong_direction_refused (other : OtherOpcodeHandlers) (vector : VectorOp
   decide
 
 theorem source_refuses_count32 (operation : Shift) (value : Word) (destination : Fin 12) :
-    P1Scalar.evaluate (.shift operation .u32z destination destination 32) [value] = none := by rfl
+    ScalarInstructions.evaluate (.shift operation .u32z destination destination 32) [value] = none := by rfl
 
 theorem signed_source_needs_normalization :
-    P1Scalar.evaluate (.shift .rightSigned .i32s 0 0 31) [0x80000000] = some 0xffffffffffffffff ∧
+    ScalarInstructions.evaluate (.shift .rightSigned .i32s 0 0 31) [0x80000000] = some 0xffffffffffffffff ∧
       evaluate .rightSigned (0x80000000#64) (31#8) ≠ (0xffffffffffffffff#64) := by decide
 
 #print axioms executes_bare

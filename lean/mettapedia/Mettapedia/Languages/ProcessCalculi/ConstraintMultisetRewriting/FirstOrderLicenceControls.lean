@@ -44,17 +44,46 @@ theorem unresolved_absence_is_not_certain :
 theorem unrelated_constant_is_certainly_absent :
     check baseline (fun _ : Nat => c 7) {0} (.predicate .none (c 4)) = true := by cbv
 
+theorem four_unifies_with_y : (unifyTotal [(baseline.applyTerm (c 4), baseline.applyTerm y)]).isSome = true := by
+  cbv
+
+theorem four_unifies_with_four :
+    (unifyTotal [(baseline.applyTerm (c 4), baseline.applyTerm (c 4))]).isSome = true := by
+  cbv
+
+theorem four_is_not_y : baseline.applyTerm (c 4) ≠ baseline.applyTerm y := by
+  rw [baseline, Subst.applyTerm_id, Subst.applyTerm_id]
+  simp [c, y]
+
+theorem potential_unresolved : potential baseline unresolvedRows {0} (c 4) = {0} := by
+  simp only [potential, Finset.filter_singleton]
+  simp [unresolvedRows, four_unifies_with_y]
+
+theorem certain_unresolved : certain baseline unresolvedRows {0} (c 4) = ∅ := by
+  simp only [certain, Finset.filter_singleton]
+  simp [unresolvedRows, four_is_not_y]
+
+theorem potential_duplicates : potential baseline duplicates {0, 1} (c 4) = {0, 1} := by
+  simp [potential, duplicates, four_unifies_with_four]
+
+theorem certain_duplicates : certain baseline duplicates {0, 1} (c 4) = {0, 1} := by
+  simp [certain, duplicates]
+
 theorem possible_extra_row_blocks_a_count :
-    check baseline unresolvedRows {0} (.count (c 4) 0) = false := by cbv
+    check baseline unresolvedRows {0} (.count (c 4) 0) = false := by
+  simp [check, potential_unresolved, certain_unresolved]
 
 theorem duplicate_occurrences_count_twice :
     check baseline duplicates {0, 1} (.count (c 4) 2) = true ∧
-      check baseline duplicates {0, 1} (.count (c 4) 1) = false := by cbv
+      check baseline duplicates {0, 1} (.count (c 4) 1) = false := by
+  simp [check, potential_duplicates, certain_duplicates]
 
-theorem undetermined_collect_is_rejected : collect baseline unresolvedRows {0} (c 4) ∅ = false := by cbv
+theorem undetermined_collect_is_rejected : collect baseline unresolvedRows {0} (c 4) ∅ = false := by
+  simp [collect, potential_unresolved, certain_unresolved]
 
 theorem determined_collect_retains_occurrences :
-    collect baseline duplicates {0, 1} (c 4) {0, 1} = true := by cbv
+    collect baseline duplicates {0, 1} (c 4) {0, 1} = true := by
+  simp [collect, potential_duplicates, certain_duplicates]
 
 theorem occurs_check_refuses_cycle : unifyTotal [(x, successor x)] = none := by cbv
 

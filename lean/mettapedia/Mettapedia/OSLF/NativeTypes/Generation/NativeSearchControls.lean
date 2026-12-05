@@ -17,20 +17,17 @@ namespace Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline.Controls
 open Mettapedia.TypeTheory.Calculi.NativeDependent.Refinement
 open Mettapedia.OSLF.NativeTypes.Certificates
 
+private def headersAt {installed : Installed} (prepared : installed.PreparedNativeSearch)
+    (budget : Nat) : Bool :=
+  (List.finRange installed.declarations.headers.length).all fun constructor =>
+    (prepared.search
+      (.type (installed.signature.termParameters (.inl constructor))
+        (installed.signature.termResult (.inl constructor))) budget).found.isSome
+
 def searchedHeaders (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) : Bool :=
   match installLanguage language with
   | .error _ => false
-  | .ok installed =>
-      let prepared := installed.prepareNativeSearch
-      (List.finRange installed.declarations.headers.length).all fun constructor =>
-        (prepared.search
-          (.type (installed.signature.termParameters (.inl constructor))
-            (installed.signature.termResult (.inl constructor)))
-          installed.rawSeeds.length).found.isSome
-
-#guard searchedHeaders originalLambda
-#guard searchedHeaders originalMachine
-#guard searchedHeaders originalLetCase
+  | .ok installed => headersAt installed.prepareNativeSearch installed.rawSeeds.length
 
 def nativeAnswers (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
     Option (Installed.NativeAnswer × Installed.NativeAnswer × Installed.NativeAnswer) :=
@@ -40,10 +37,6 @@ def nativeAnswers (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
       (installed.queryNative (.context .nil) 0,
        installed.queryNative (.context .nil) 1,
        installed.queryNative (.entails .nil .truth) installed.rawSeeds.length)
-
-#guard nativeAnswers originalLambda == some (.unknown, .proved, .proved)
-#guard nativeAnswers originalMachine == some (.unknown, .proved, .proved)
-#guard nativeAnswers originalLetCase == some (.unknown, .proved, .proved)
 
 def withoutFalsehood (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
     Except GenerationIssue Installed :=
@@ -58,21 +51,16 @@ def logicControl (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
   return (full.queryNative (.predicate .nil .falsehood) full.rawSeeds.length,
     selected.queryNative (.predicate .nil .falsehood) selected.rawSeeds.length)
 
-#guard logicControl originalLambda == some (.proved, .vocabularyRefused)
-#guard logicControl originalMachine == some (.proved, .vocabularyRefused)
-#guard logicControl originalLetCase == some (.proved, .vocabularyRefused)
+private def rejectsFalsehoodAt (installed : Installed) : NativeLogic.CheckResult :=
+  let empty := NativeModalSignature.emptyFormed (plan installed.generated) installed.declarations installed.modal
+  let truthCertificate := Certificates.Refinement.erase
+    (deriveList (.truthIntroduction .nil) (.cons empty .nil))
+  installed.check truthCertificate (.entails .nil .falsehood)
 
 def wrongCertificate (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) :
     Option NativeLogic.CheckResult := do
   let installed ← (installLanguage language).toOption
-  let empty := NativeModalSignature.emptyFormed (plan installed.generated) installed.declarations installed.modal
-  let truthCertificate := Certificates.Refinement.erase
-    (deriveList (.truthIntroduction .nil) (.cons empty .nil))
-  return installed.check truthCertificate (.entails .nil .falsehood)
-
-#guard wrongCertificate originalLambda == some .certificateRejected
-#guard wrongCertificate originalMachine == some .certificateRejected
-#guard wrongCertificate originalLetCase == some .certificateRejected
+  return rejectsFalsehoodAt installed
 
 def resumedNative (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) : Bool :=
   match installLanguage language with
@@ -84,17 +72,80 @@ def resumedNative (language : Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef) : Bool
         (installed.searchNative judgment 1)
       direct.cursor == split.cursor && direct.found.isSome == split.found.isSome
 
-#guard resumedNative originalLambda
-#guard resumedNative originalMachine
-#guard resumedNative originalLetCase
+private abbrev Language := Mettapedia.OSLF.MeTTaIL.Syntax.LanguageDef
+private abbrev Answer := Installed.NativeAnswer
+
+private def render (language : Language) (headers : Bool) (answers : Option (Answer × Answer × Answer))
+    (logic : Option (Answer × Answer)) (invalid : Option NativeLogic.CheckResult) : String :=
+  language.name ++ ": every generated result header discovered=" ++ toString headers ++
+    "; native results=" ++ reprStr answers ++ "; logic selection=" ++ reprStr logic ++
+    "; rejected false certificate=" ++ reprStr invalid
 
 def nativeMain : IO Unit := do
   for language in [originalLambda, originalMachine, originalLetCase] do
-    IO.println (language.name ++ ": every generated result header discovered=" ++
-      toString (searchedHeaders language) ++ "; native results=" ++ reprStr (nativeAnswers language) ++
-      "; logic selection=" ++ reprStr (logicControl language) ++
-      "; rejected false certificate=" ++ reprStr (wrongCertificate language))
+    IO.println (render language (searchedHeaders language) (nativeAnswers language)
+      (logicControl language) (wrongCertificate language))
 
-#eval nativeMain
+private structure ControlResult where
+  headers : Bool
+  answers : Option (Answer × Answer × Answer)
+  logic : Option (Answer × Answer)
+  invalid : Option NativeLogic.CheckResult
+  resumes : Bool
+  deriving DecidableEq
+
+private def answerAt {installed : Installed} (judgment : Judgment installed.symbols)
+    (state : installed.NativeSearchState) : Answer :=
+  if installed.logic.accepts judgment then
+    if state.found.isSome then .proved else .unknown
+  else .vocabularyRefused
+
+/-- All controls observe one installed presentation and one prepared seed list.
+The successful uninterrupted truth search is also the comparison for resumption. -/
+private def checkPrepared (language : Language) : ControlResult :=
+  match installLanguage language with
+  | .error _ => ⟨false, none, none, none, false⟩
+  | .ok installed =>
+      let prepared := installed.prepareNativeSearch
+      let budget := installed.derivationSeedFactories.length
+      let truth : Judgment installed.symbols := .entails .nil .truth
+      let truthResult := prepared.search truth budget
+      let split := prepared.resume truth (budget - 1) (prepared.search truth 1)
+      let ask := fun judgment steps => answerAt judgment (prepared.search judgment steps)
+      ⟨headersAt prepared budget,
+       some (ask (.context .nil) 0, ask (.context .nil) 1, answerAt truth truthResult),
+       (withoutFalsehood language).toOption.map fun selected =>
+         (ask (.predicate .nil .falsehood) budget,
+           selected.queryNative (.predicate .nil .falsehood) selected.rawSeeds.length),
+       some (rejectsFalsehoodAt installed),
+       truthResult.cursor == split.cursor && truthResult.found.isSome == split.found.isSome⟩
+
+private theorem checkPrepared_eq (language : Language) :
+    checkPrepared language = ⟨searchedHeaders language, nativeAnswers language, logicControl language,
+      wrongCertificate language, resumedNative language⟩ := by
+  cases installed : installLanguage language with
+  | error =>
+    simp [checkPrepared, searchedHeaders, nativeAnswers, logicControl, wrongCertificate,
+      resumedNative, installed, Except.toOption]
+  | ok full =>
+    simp only [checkPrepared, searchedHeaders, nativeAnswers, logicControl, wrongCertificate,
+      resumedNative, installed, Installed.derivationSeedFactories_length,
+      Installed.rawSeeds, List.length_map, Installed.PreparedNativeSearch.search_exact,
+      Installed.PreparedNativeSearch.resume_exact, answerAt, Installed.queryNative,
+      Except.toOption]
+    cases withoutFalsehood language <;> rfl
+
+#print axioms checkPrepared_eq
+
+private def expected : ControlResult :=
+  ⟨true, some (.unknown, .proved, .proved), some (.proved, .vocabularyRefused),
+    some .certificateRejected, true⟩
+
+#eval do
+  for language in [originalLambda, originalMachine, originalLetCase] do
+    let report := checkPrepared language
+    unless report = expected do
+      throw (IO.userError ("native search controls failed for " ++ language.name))
+    IO.println (render language report.headers report.answers report.logic report.invalid)
 
 end Mettapedia.OSLF.NativeTypes.Generation.BindingPipeline.Controls

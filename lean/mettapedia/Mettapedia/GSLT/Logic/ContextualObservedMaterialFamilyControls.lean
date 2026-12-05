@@ -61,7 +61,7 @@ def results : material.Elements ⥤ Type where
     exact Subtype.ext rfl
 
 def point (stage reading : Nat) : material.Elements :=
-  ⟨world stage, observation.app (world stage) (state stage reading 0 false false)⟩
+  { obj := world stage, val := observation.app (world stage) (state stage reading 0 false false) }
 
 theorem resultBounds_point (stage reading number : Nat) :
     resultBounds (point stage reading) number ↔ number ≤ reading + stage := by
@@ -83,7 +83,7 @@ def fibreEquiv (stage reading : Nat) : results.obj (point stage reading) ≃ Fin
   right_inv _ := Fin.ext rfl
 
 def advancePoint (stage reading : Nat) : point stage reading ⟶ point (stage + 1) reading :=
-  CategoryOfElements.homMk _ _ (IndexedCoalgebraQuotientControls.advance stage)
+  Functor.Elements.homMk (IndexedCoalgebraQuotientControls.advance stage)
     (observation.naturality (IndexedCoalgebraQuotientControls.advance stage) _)
 
 def newlyAdmitted (stage reading : Nat) : results.obj (point (stage + 1) reading) :=
@@ -146,7 +146,7 @@ theorem trueProduct_beta (point : material.Elements) (argument : results.obj poi
       (trueProduct.app point PUnit.unit) argument = true :=
   congrArg (fun operation : NatTrans
     (Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers.overArguments results parameters) booleanBody =>
-      operation.app ⟨point, argument⟩ PUnit.unit)
+      operation.app { obj := point, val := argument } PUnit.unit)
         (Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers.pi_uncurry_curry results booleanBody alwaysTrue)
 
 theorem zeroProduct_beta (point : material.Elements) (argument : results.obj point) :
@@ -154,7 +154,7 @@ theorem zeroProduct_beta (point : material.Elements) (argument : results.obj poi
       (zeroProduct.app point PUnit.unit) argument = decide (argument.val = 0) :=
   congrArg (fun operation : NatTrans
     (Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers.overArguments results parameters) booleanBody =>
-      operation.app ⟨point, argument⟩ PUnit.unit)
+      operation.app { obj := point, val := argument } PUnit.unit)
         (Mettapedia.TypeTheory.ContextualSmallFamilyTypeFormers.pi_uncurry_curry results booleanBody onlyZero)
 
 theorem same_all_present_applications (argument : results.obj (point 0 0)) :

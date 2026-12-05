@@ -112,6 +112,33 @@ theorem compileCall_exact (services : Services State World Fault Pause Result) (
   cases checking : (demand signature.codomain == .checked) <;>
     simp [execute, sequence_done, done_sequence]
 
+private theorem uncheckedArguments (formals : List Atom) (position : Nat)
+    (admitted : ∀ formal ∈ formals, demand formal = .translate) :
+    compileArguments position formals =
+      (List.range' position formals.length).map Action.translate := by
+  induction formals generalizing position with
+  | nil => rfl
+  | cons formal rest ih =>
+      have first := admitted formal (by simp)
+      have remaining : ∀ next ∈ rest, demand next = .translate := by
+        intro next member
+        exact admitted next (List.mem_cons_of_mem _ member)
+      simp [compileArguments, compileArgument, first, ih (position + 1) remaining,
+        List.range'_succ]
+
+/-- Once a full call's one declaration has been selected, an unchecked
+arrow needs only the ordinary operand, body, and publication schedule.
+Equality of kernels also preserves the interruption and fault continuations. -/
+theorem uncheckedCall_exact (services : Services State World Fault Pause Result)
+    (signature : Signature)
+    (inputs : ∀ formal ∈ signature.domains, demand formal = .translate)
+    (result : demand signature.codomain = .translate) :
+    execute services (.activate signature ::
+      ((List.range' 1 signature.domains.length).map Action.translate ++ [.body false, .publish])) =
+        sourceCall services false signature := by
+  rw [← compileCall_exact services false signature]
+  simp [compileCall, uncheckedArguments _ 1 inputs, result]
+
 def compileFamily (family : List Signature) : List (List Action) :=
   family.map (compileCall (holdBody family))
 

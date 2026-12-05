@@ -1,6 +1,8 @@
-import Mettapedia.Machines.ShapeStore
-import Mathlib.Data.PFunctor.Univariate.Basic
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Machines.ShapeStore
+public import Mathlib.Data.PFunctor.Univariate.Basic
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Composing changes of shape-store cuts
@@ -12,6 +14,8 @@ gives actual equivalences, and their composition agrees with the existing model'
 reassembly followed by decomposition. No cost or runtime correspondence follows
 from these representation laws alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

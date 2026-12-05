@@ -1,3 +1,5 @@
+import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SupportExtension
+import Mettapedia.Languages.MeTTa.PeTTa.AppendAgreement
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorRuntime
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedWire
 
@@ -44,18 +46,23 @@ private theorem rowFields_injective : Function.Injective rowFields := by
   cases second
   simpa only [rowFields,Prod.mk.injEq,SpaceSemantics.Equation.mk.injEq] using same
 
+private def suffix : List SpaceSemantics.Program :=
+  [PremiseOperationsExecution.RestSchema.source.program, ConstructorTyping.source.program, source.program]
+
 theorem proof_agreement : ProgramAgreementOn proofHeads proofLibrary.runtime runtime := by
-  apply programAgreementOn_of_retained_rows
-  · apply List.map_injective_iff.mpr rowFields_injective
-    decide +kernel
-  · decide +kernel
+  apply CompleteExecution.PhysicalSourceAgreement.agreement_after_support proofHeads proofLibrary.runtime suffix
+  · apply programAgreementOn_of_retained_rows
+    · apply List.map_injective_iff.mpr rowFields_injective
+      decide +kernel
+    · decide +kernel
+  · intro i
+    apply retainedRows_empty_of_all <;> fin_cases i <;> kernel_reflexivity
 
 theorem constructor_agreement :
-    ProgramAgreementOn ConstructorTyping.proofHeads ConstructorTyping.runtime runtime := by
-  apply programAgreementOn_of_retained_rows
-  · apply List.map_injective_iff.mpr rowFields_injective
-    decide +kernel
-  · decide +kernel
+    ProgramAgreementOn ConstructorTyping.proofHeads ConstructorTyping.runtime runtime :=
+  agreement_trans ConstructorTyping.interpreted_runtime_agreement
+    (appended_program_agreement_of_all ConstructorTyping.proofHeads ConstructorTyping.interpretedRuntime
+      source.program (by kernel_reflexivity) (by kernel_reflexivity))
 
 def previousHeads (head : String) : Bool := !head.startsWith "gslt:collection-presentation:view-scan-"
 

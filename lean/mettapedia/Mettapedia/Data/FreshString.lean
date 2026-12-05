@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.String.Lemmas
+module
+
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.String.Lemmas
 
 /-!
 # Fresh strings for finite supports
@@ -7,6 +9,8 @@ import Mathlib.Data.String.Lemmas
 The chosen string is longer than every forbidden string. This supplies an
 effective fresh name without ordering or searching the forbidden names.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.FreshString
 

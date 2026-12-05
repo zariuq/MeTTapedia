@@ -2,10 +2,12 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Combinatorics.SimpleGraph.Subgraph
-import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Subgraph
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 
 /-!
 # Bipartite subgraphs with half the edges
@@ -21,6 +23,8 @@ least half of its degree across the cut.
 * `SimpleGraph.exists_isBipartite_subgraph_card_edgeFinset_le_two_mul`: `|E(G)| ≤ 2 |E(H)|`.
 * `SimpleGraph.exists_isBipartite_subgraph_half_le_ncard_edgeSet`: `⌈|E(G)| / 2⌉ ≤ |E(H)|`.
 -/
+
+@[expose] public section
 
 open Finset
 

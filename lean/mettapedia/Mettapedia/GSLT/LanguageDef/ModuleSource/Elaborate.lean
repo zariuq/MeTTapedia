@@ -1,3 +1,7 @@
+import Mettapedia.GSLT.LanguageDef.PositiveInterface
+import Mettapedia.GSLT.LanguageDef.ModuleSource.StaticSignature
+import Mettapedia.GSLT.LanguageDef.ModuleSource.BinderArity
+import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedBindingRead
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
 import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.Presentation
 import Mettapedia.OSLF.MeTTaIL.Substitution
@@ -72,10 +76,16 @@ literal is read at the kind of the position it fills: `{(A), (B)}` at a paramete
 set `#{A, B}` (`CollectionLiteralKinds.rekindLanguage`). Sort inference reads the rows so.
 
 Each rule and equation then carries the binding declaration its binder names give, as the core reads it at the inferred
-sorts, in canonical form (`CoreReduction.withReadDeclarations`, `elaborateValue`): none when it is the capture
+sorts, in checked canonical form (`CheckedBindingRead.install`, `elaborateValue`): none when it is the capture
 convention, which a row without a declaration is read by, the declaration itself otherwise. π's restriction exchange
 `(PiNu ^x0.(PiNu ^x1.P)) == (PiNu ^x1.(PiNu ^x0.P))` carries the swap of its two binders, and every row of a language
-with a core carries its core row's declaration (`ElaboratedRows.elaborate_declarations`).
+stores a positively checked reading at the actual relation signatures (`ElaboratedRows.elaborate_spec`).
+When the source declarations are stored in canonical form, they agree with the standalone core
+(`ElaboratedRows.elaborate_declarations`).
+
+`Operations` blocks declare operations over a theory's inductive families, outside its language: a theory value
+carries them in order, a join keeps each operation of either side once, and a module's operations are those of its
+entry theory (`elaborateOperations`).
 
 Facts:
 - `joinValues_isSome_iff`: a join succeeds exactly when the two fragments are compatible;
@@ -141,6 +151,14 @@ inductive Decl where
 
 abbrev Item := Entry Origin Label Decl
 
+/-- The instance and ordinal distinguish a repeated directive from one
+shared by both arms of a module join. -/
+structure LexicalEntry where
+  inst : Nat
+  ordinal : Nat
+  row : PresentationRows.Directive
+  deriving DecidableEq, Repr
+
 /-- A theory value: its declarations in order, its exported sorts, and the theories it is an
 instance of. -/
 structure Value where
@@ -153,6 +171,9 @@ structure Value where
   binaryCollections : List Origin := []
   /-- The constructors declared bare (`![bare]`). -/
   declaredBare : List String := []
+  /-- The operations its `Operations` blocks declare, which are not part of its language. -/
+  operations : List ContextualOperationDeclarations.Operation := []
+  lexical : List LexicalEntry := []
 
 /-- Why a module does not elaborate. -/
 inductive Error where
@@ -174,6 +195,8 @@ inductive Error where
   | ruleSort (rule : String) (reason : EquationSortInference.SortInferenceError)
   | relationSort (reason : EquationSortInference.SortInferenceError)
   | relationsNotAdmitted
+  | binding (reason : Mettapedia.OSLF.MeTTaIL.CoreReduction.Failure)
+  | binderArity (fault : BinderArity.Fault)
 
 /-- What a refusal of the sorts of variables or relation arguments says. -/
 def sortRefusalText : EquationSortInference.SortInferenceError → String
@@ -209,6 +232,8 @@ instance : Repr Error where
     | .replaceAddsLaws old new law, _ => s!"replacing {old} by {new} would add {law}, which {old} does not have"
     | .replaceCollectionBasis old new, _ =>
         s!"replacing {old} by {new} requires a binary associative operation and a declared unit"
+    | .binderArity fault, _ => s!"{fault.row}: declared binder arity {fault.expected}, supplied name count {fault.supplied}"
+    | .binding reason, _ => "invalid binding declaration: " ++ repr reason
     | .requiresIndexedAdmission, _ => "inductive declarations require the indexed admission route"
     | .equationSort equation (.illSorted name first second), _ =>
         s!"equation {equation}: {name} stands at positions of two sorts, {repr first} and {repr second}"
@@ -258,7 +283,9 @@ def joinValues (left right : Value) : Except Error Value := do
   pure { entries, exports := (left.exports ++ right.exports).eraseDups,
          instanceOf := (left.instanceOf ++ right.instanceOf).eraseDups,
          binaryCollections := (left.binaryCollections ++ right.binaryCollections).eraseDups,
-         declaredBare := (left.declaredBare ++ right.declaredBare).eraseDups }
+         declaredBare := (left.declaredBare ++ right.declaredBare).eraseDups,
+         operations := (left.operations ++ right.operations).eraseDups,
+         lexical := (left.lexical ++ right.lexical).eraseDups }
 
 theorem joinEntries_isSome_iff (first second : List Item) :
     (∃ joined, joinEntries first second = .ok joined) ↔
@@ -662,6 +689,15 @@ def applyBlock (inst : Nat) (value : Value) : Block → Except Error Value
   | .terms rules bare => do
       let value ← add (rules.map fun rule => newItem inst .term rule.label (.term rule))
       pure { value with declaredBare := value.declaredBare ++ bare }
+  | .presentation rows => do
+      let fresh := rows.filterMap PresentationRows.Row.rule?
+      let value ← add (fresh.map fun rule => newItem inst .term rule.label (.term rule))
+      let start := value.lexical.countP (fun e => e.inst == inst)
+      let declarations := (rows.filterMap PresentationRows.Row.directive?).zipIdx.map fun (d, i) =>
+        LexicalEntry.mk inst (start+i) d
+      pure { value with
+        declaredBare := value.declaredBare ++ rows.filterMap PresentationRows.Row.bare?
+        lexical := value.lexical ++ declarations }
   | .equations rows => add (rows.map fun row =>
       let label := s!"{row.name}@{inst}"
       ⟨⟨inst, .equation, row.name⟩, (.equation, label), .equation (Equation.resolveNullary (nullaries value) { row with name := label })⟩)
@@ -670,6 +706,7 @@ def applyBlock (inst : Nat) (value : Value) : Block → Except Error Value
   | .exports rows => rows.foldlM (exportRow inst) value
   | .replacements rows => rows.foldlM replaceRow value
   | .inductives _ => .error .requiresIndexedAdmission
+  | .operations rows => pure { value with operations := value.operations ++ rows }
 where
   add (fresh : List Item) : Except Error Value := do
     let entries ← joinEntries value.entries fresh
@@ -743,34 +780,6 @@ theorem evalExpr_join (scope : Scope) (inst : Nat) (left right : Expr) (next : N
     | ok second =>
       simp only [Except.bind]
       cases (joinValues pair.1 second.1) <;> rfl
-
-/-- The closure of a theory: applying it makes a fresh instance. -/
-def closure (theories : List (Path × Closure)) (canonical : String) (theory : Theory) : Except Error Closure := do
-  let params ← theory.params.mapM fun param => do
-    let target ← lookupTheory { theories } param.theory
-    pure (param.name, target.name)
-  pure { name := canonical, params, run := fun args => do
-    if args.length ≠ params.length then throw (.arity canonical params.length args.length)
-    for (param, arg) in params.zip args do
-      unless arg.instanceOf.contains param.2 do throw (.notInstance canonical param.1 param.2)
-    let inst ← fresh
-    let value ← evalExpr { theories, values := (params.map (·.1)).zip args } inst theory.body
-    pure { value with instanceOf := (canonical :: value.instanceOf).eraseDups } }
-
-/-- The theories a module defines, with those of its imports under their qualifiers. A module is
-found in `library` by its file name; `fuel` bounds the import depth. -/
-def theoriesOf (library : List (String × Module)) : Nat → Module → Except Error (List (Path × Closure))
-  | 0, _ => .error (.importMissing "(import depth)")
-  | fuel + 1, module => do
-      let mut scope : List (Path × Closure) := []
-      for imported in module.imports do
-        let some dependency := library.find? (·.1 == imported.file) | throw (.importMissing imported.file)
-        let theirs ← theoriesOf library fuel dependency.2
-        scope := scope ++ (theirs.filter (·.1.length == 1)).map fun entry => (imported.qualifier :: entry.1, entry.2)
-      for theory in module.theories do
-        let made ← closure scope (module.name ++ "." ++ theory.name) theory
-        scope := scope ++ [([theory.name], made)]
-      pure scope
 
 /-! ## Collection algebras
 
@@ -980,14 +989,26 @@ def keepDeclaredBare (declared : List String) (language : LanguageDef) : Languag
   { language with terms := language.terms.map fun rule =>
       if declared.contains rule.label then { rule with collectionRepresentation := .bare } else rule }
 
+/-- The grammatical signature used to extract collection laws. Concrete
+token declarations contribute their carriers and precedence levels project
+to their declared base categories before comparing carrier representations. -/
+def presentationGrammar (name : String) (value : Value) : LanguageDef :=
+  let raw := flattenRaw name value
+  if value.lexical.isEmpty then raw else
+    let ds := value.lexical.map LexicalEntry.row
+    let additional := (PresentationRows.tokens ds).filter (fun n => !raw.types.any (·.name == n))
+    { raw with terms := raw.terms.map (PresentationRows.projectRule ds),
+               types := raw.types ++ additional.map fun n => ⟨n,.tokenRaw⟩ }
+
 /-- A value as a `LanguageDef`, its declarations in order, with collection
 algebras declared only after carrier representations have been protected, its rules and equations in the
 representation of its terms (`CoreReduction.unwrapLanguage`), and the sorts its constructors use and
 nothing declares declared after the declared ones. -/
 def flatten (name : String) (value : Value) : LanguageDef :=
   let binaryLabels := binaryCollectionLabels value
+  let projected := presentationGrammar name value
   let language := Mettapedia.OSLF.MeTTaIL.CoreReduction.unwrapLanguage (declareAlgebras
-    (keepDeclaredBare value.declaredBare (retainSharedCollectionLabels (flattenRaw name value) binaryLabels))
+    (keepDeclaredBare value.declaredBare (retainSharedCollectionLabels projected binaryLabels))
     binaryLabels)
   { language with «types» := language.types ++ implicitSorts language }
 
@@ -1165,47 +1186,172 @@ theorem inferSorts_spec {language : LanguageDef} {total : LogicExtension.layer.T
                 simp [LogicExtension.LogicProgram.relationDeclarations, List.filterMap_map]
               · cases computed
 
+/-- Resolve the sorts of an entry and check its binder declarations before the
+compiler can erase display names. Keep the relation interface attached to the
+same rows. A failed binding read retains the diagnostic of the source checker. -/
+def elaborateValue (name : String) (value : Value) : Except Error LogicExtension.layer.Total :=
+  match BinderArity.first? (flattenRaw name value) with
+  | some fault => .error (.binderArity fault)
+  | none => do
+    let input ← inferSorts (represent name value)
+    let program := input.2.1
+    match checked : CheckedBindingRead.install program.relationDeclarations input.1 with
+    | .error reason => .error (.binding reason)
+    | .ok output =>
+      let proof := CheckedBindingRead.install_sound checked
+      return ⟨output,program,(proof.admissible program).trans input.2.2⟩
+
+/-- Every elaborated entry retains the sorted relation program and the
+checked binding evidence for each source equation and rewrite in order. -/
+theorem elaborateValue_ok {name : String} {value : Value} {output : LogicExtension.layer.Total}
+    (ok : elaborateValue name value = .ok output) :
+    ∃ input : LogicExtension.layer.Total, inferSorts (represent name value) = .ok input ∧
+      CheckedBindingRead.Installed input.2.1.relationDeclarations input.1 output.1 ∧ output.2.1 = input.2.1 := by
+  unfold elaborateValue at ok
+  cases arity : BinderArity.first? (flattenRaw name value) with
+  | some fault => simp [arity] at ok
+  | none =>
+    simp only [arity] at ok
+    cases hs : inferSorts (represent name value) with
+    | error failure => simp [hs,bind,Except.bind] at ok
+    | ok input =>
+      simp only [hs,bind,Except.bind] at ok
+      split at ok
+      · exact nomatch ok
+      · rename_i target checked
+        obtain rfl := Except.ok.inj ok
+        exact ⟨input,rfl,CheckedBindingRead.install_sound checked,rfl⟩
+
+/-- Successful elaboration preserves the arity check on the authored
+patterns, before normalization of slots or substitutions. -/
+theorem elaborateValue_arity {name : String} {value : Value} {output : LogicExtension.layer.Total}
+    (ok : elaborateValue name value = .ok output) : BinderArity.first? (flattenRaw name value) = none := by
+  cases h : BinderArity.first? (flattenRaw name value) with
+  | none => rfl
+  | some fault => simp [elaborateValue,h] at ok
+
+/-- Theory arguments can use provenance, a static signature inclusion,
+or an inclusion which also preserves the required positive rules. -/
+inductive ApplicationPolicy where
+  | nominal
+  | staticInclusion
+  | positiveInclusion
+  deriving DecidableEq, Repr
+
+/-- The nonnominal policies compare source signatures. Exported sorts
+must remain available and lexical directives, dependent operations and
+evaluator obligations need their own interpretation. Required sort names
+must close the written grammar before implicit sorts are introduced. -/
+def interfaceMetadata (formal : String) (required supplied : Value) : Bool :=
+  let written := flattenRaw formal required
+  written.equations.isEmpty && required.operations.isEmpty && required.lexical.isEmpty &&
+    required.exports.all (supplied.exports.contains ·) &&
+    written.terms.all (fun r => r.evalPolicy?.isNone) &&
+    ({written with «rewrites» := [], «equations» := []} : LanguageDef).validate.isEmpty
+
+def staticRealizes (formal : String) (required supplied : Value) : Bool :=
+  (flattenRaw formal required).rewrites.isEmpty && interfaceMetadata formal required supplied &&
+    StaticInterface.check (represent formal required) (represent formal supplied)
+
+/-- Both values undergo ordinary sort inference and the checked source
+binding pass. Each required relation signature and each elaborated rule
+must survive in the supplied language. -/
+def positiveRealizes (formal : String) (required supplied : Value) : Except Error Bool := do
+  if !interfaceMetadata formal required supplied then return false
+  let requiredProgram ← elaborateValue formal required
+  let suppliedProgram ← elaborateValue (supplied.instanceOf.head?.getD "") supplied
+  return requiredProgram.2.1.relationDeclarations.all (suppliedProgram.2.1.relationDeclarations.contains ·) &&
+    PositiveInterface.check requiredProgram.1 suppliedProgram.1
+
+def ApplicationPolicy.realizes (policy : ApplicationPolicy) (formal : String) (required supplied : Value) :
+    Except Error Bool :=
+  match policy with
+  | .nominal => .ok false
+  | .staticInclusion => .ok (staticRealizes formal required supplied)
+  | .positiveInclusion => positiveRealizes formal required supplied
+
+/-- A nonnominal application inspects the closed formal through the
+selected policy. Evaluating it cannot spend an identifier belonging to
+the enclosing module. -/
+def admitArgument (policy : ApplicationPolicy) (owner param : String) (expected : Closure)
+    (arg : Value) : Except Error Unit := do
+  if arg.instanceOf.contains expected.name then return ()
+  if policy != .nominal && expected.params.isEmpty then
+    let required ← (expected.run []).run' 0
+    if ← policy.realizes expected.name required arg then return ()
+  throw (.notInstance owner param expected.name)
+
+/-- The closure of a theory: applying it makes a fresh instance. -/
+def closure (theories : List (Path × Closure)) (canonical : String) (theory : Theory)
+    (policy : ApplicationPolicy := .nominal) : Except Error Closure := do
+  let formals ← theory.params.mapM fun param => do
+    let target ← lookupTheory { theories } param.theory
+    pure (param.name, target)
+  pure { name := canonical, params := formals.map (fun p => (p.1,p.2.name)), run := fun args => do
+    if args.length ≠ formals.length then throw (.arity canonical formals.length args.length)
+    for ((param, expected), arg) in formals.zip args do
+      liftExcept (admitArgument policy canonical param expected arg)
+    let inst ← fresh
+    let value ← evalExpr { theories, values := (formals.map (·.1)).zip args } inst theory.body
+    pure { value with instanceOf := (canonical :: value.instanceOf).eraseDups } }
+
+/-- The theories a module defines, with those of its imports under their qualifiers. A module is
+found in `library` by its file name; `fuel` bounds the import depth. -/
+def theoriesOf (library : List (String × Module)) : Nat → Module → (policy : ApplicationPolicy := .nominal) → Except Error (List (Path × Closure))
+  | 0, _, _ => .error (.importMissing "(import depth)")
+  | fuel + 1, module, policy => do
+      let mut scope : List (Path × Closure) := []
+      for imported in module.imports do
+        let some dependency := library.find? (·.1 == imported.file) | throw (.importMissing imported.file)
+        let theirs ← theoriesOf library fuel dependency.2 policy
+        scope := scope ++ (theirs.filter (·.1.length == 1)).map fun entry => (imported.qualifier :: entry.1, entry.2)
+      for theory in module.theories do
+        let made ← closure scope (module.name ++ "." ++ theory.name) theory policy
+        scope := scope ++ [([theory.name], made)]
+      pure scope
+
 /-- The value of applying a theory to arguments, within a module. -/
-def applyTheory (library : List (String × Module)) (module : Module) (path : Path) (args : List Expr) :
+def applyTheory (library : List (String × Module)) (module : Module) (path : Path) (args : List Expr)
+    (policy : ApplicationPolicy := .nominal) :
     Except Error (String × Value) := do
-  let theories ← theoriesOf library (library.length + 1) module
+  let theories ← theoriesOf library (library.length + 1) module policy
   let made ← lookupTheory { theories } path
   let value ← (evalExpr { theories } 0 (.apply path args)).run' 0
   pure (made.name, value)
 
-/-- **The language of a module value, with its logic layer**: the language its rows denote (`represent`), the sorts of
-its variables and the signatures of the relations its premises query inferred (`inferSorts`), and each rule and
-equation carrying the declaration its binder names give, in canonical form (`CoreReduction.withReadDeclarations`):
-none when that is the capture convention, which a row without a declaration is read by, the declaration the core reads
-otherwise. -/
-def elaborateValue (name : String) (value : Value) : Except Error LogicExtension.layer.Total :=
-  (inferSorts (represent name value)).map fun (total : LogicExtension.layer.Total) =>
-    let restored := Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations total.1
-    let program : LogicExtension.LogicProgram := total.2.1
-    have preserved : program.AdmissibleFor restored = program.AdmissibleFor total.1 :=
-      LogicExtension.LogicProgram.admissibleFor_congr program (first := restored) (second := total.1) rfl
-        (by simp only [restored, Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations,
-          List.map_map, Function.comp_def])
-        (by simp only [restored, Mettapedia.OSLF.MeTTaIL.CoreReduction.withReadDeclarations,
-          List.map_map, Function.comp_def])
-    ⟨restored, program, preserved.trans total.2.2⟩
+/-- Apply the selected entry once and read the parts of its value required by a client. -/
+def withEntry {α : Type} (library : List (String × Module)) (module : Module)
+    (read : String → Value → Except Error α) (policy : ApplicationPolicy := .nominal) : Except Error α := do
+  let some (path, args) := module.entry | throw .noEntry
+  let (name, value) ← applyTheory library module path args policy
+  read name value
 
 /-- **A module's `LanguageDef` with its logic layer**: its entry theory, elaborated (`elaborateValue`), and the
 signatures inferred for the relations its premises query, declared by the layer. -/
-def elaborateWithLogic (library : List (String × Module)) (module : Module) :
-    Except Error LogicExtension.layer.Total := do
-  let some (path, args) := module.entry | throw .noEntry
-  let (name, value) ← applyTheory library module path args
-  elaborateValue name value
+def elaborateWithLogic (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) :
+    Except Error LogicExtension.layer.Total :=
+  withEntry library module elaborateValue policy
 
 /-- **A module's `LanguageDef`**: its entry theory, elaborated, without its logic layer. -/
-def elaborate (library : List (String × Module)) (module : Module) : Except Error LanguageDef :=
-  (elaborateWithLogic library module).map Sigma.fst
+def elaborate (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) : Except Error LanguageDef :=
+  (elaborateWithLogic library module policy).map Sigma.fst
+
+/-- **A module's operations**: those its entry theory declares in `Operations` blocks, which its language does not
+contain. -/
+def elaborateOperations (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) :
+    Except Error (List ContextualOperationDeclarations.Operation) :=
+  withEntry library module (fun _ value => pure value.operations) policy
+
+/-- Authored lexical and layout directives of the selected theory. The
+ordinary language projection uses token carriers and coercion levels;
+the complete concrete directives remain available through this entry. -/
+def elaborateLexical (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) : Except Error (List PresentationRows.Directive) :=
+  withEntry library module (fun _ v => .ok (v.lexical.map LexicalEntry.row)) policy
 
 /-- **The language of one theory of a module**, applied to no arguments: how a module that declares theories and no
 entry is read, as CeTTa's core modules are. -/
-def elaborateTheory (library : List (String × Module)) (module : Module) (path : Path) : Except Error LanguageDef := do
-  let (name, value) ← applyTheory library module path []
+def elaborateTheory (library : List (String × Module)) (module : Module) (path : Path) (policy : ApplicationPolicy := .nominal) : Except Error LanguageDef := do
+  let (name, value) ← applyTheory library module path [] policy
   (elaborateValue name value).map Sigma.fst
 
 /-! ## Authored names
@@ -1223,16 +1369,16 @@ def authoredNames (value : Value) : Value :=
       | _ => item }
 
 /-- **A module's `LanguageDef` under its authored names**: `elaborate`, named as the module writes it. -/
-def elaborateAuthored (library : List (String × Module)) (module : Module) : Except Error LanguageDef := do
+def elaborateAuthored (library : List (String × Module)) (module : Module) (policy : ApplicationPolicy := .nominal) : Except Error LanguageDef := do
   let some (path, args) := module.entry | throw .noEntry
-  let (_, value) ← applyTheory library module path args
+  let (_, value) ← applyTheory library module path args policy
   (elaborateValue (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
     (authoredNames value)).map Sigma.fst
 
 /-- **The language of one theory of a module under its authored names**: `elaborateTheory`, named as written. -/
-def elaborateTheoryAuthored (library : List (String × Module)) (module : Module) (path : Path) :
+def elaborateTheoryAuthored (library : List (String × Module)) (module : Module) (path : Path) (policy : ApplicationPolicy := .nominal) :
     Except Error LanguageDef := do
-  let (_, value) ← applyTheory library module path []
+  let (_, value) ← applyTheory library module path [] policy
   (elaborateValue (path.foldl (fun name part => if name.isEmpty then part else name ++ "." ++ part) "")
     (authoredNames value)).map Sigma.fst
 

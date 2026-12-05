@@ -8,6 +8,9 @@ and bounded completion predicate; `RefinementLaws` records exactly the local
 proof obligations needed by the generic soundness, completeness, prefix, and
 no-dead-end theorems below.
 -/
+module
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.RefinementInterface
 

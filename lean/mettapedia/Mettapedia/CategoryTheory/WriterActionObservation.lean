@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.WriterActionAdjunction
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.CategoryTheory.WriterActionAdjunction
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Observations preserved by account actions
@@ -14,6 +16,8 @@ These are fixed-carrier account models.  The generator observation is not the
 canonical key of an entire accounted syntax tree; no invariance under binding,
 substitution, resource authorization, or authored Cost transformation is claimed.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 open Mettapedia.CategoryTheory.WriterActionAdjunction

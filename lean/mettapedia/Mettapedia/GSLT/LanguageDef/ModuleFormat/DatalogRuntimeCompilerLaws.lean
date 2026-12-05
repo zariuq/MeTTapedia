@@ -104,7 +104,7 @@ theorem verifySource_verified (source packet forest identity allowance : String)
       SourceSyntaxForest.complete? verificationSpec source evidence.forest evidence.identity evidence.rounds = some true ∧
       SourceCatalogue.validate? verificationSpec SouffleDatalog.SourcePolicy.filters source
         evidence.forest evidence.identity evidence.packets evidence.rounds = some true := by
-  unfold verifySource at accepted
+  rw [verifySource_uses_original_check] at accepted
   cases read : readSourceEvidence packet forest identity allowance with
   | error reason => rw [read] at accepted; cases accepted
   | ok evidence =>

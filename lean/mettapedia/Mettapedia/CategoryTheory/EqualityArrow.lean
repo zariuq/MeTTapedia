@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Whiskering
-import Mathlib.CategoryTheory.EqToHom
+module
+
+public import Mathlib.CategoryTheory.Whiskering
+public import Mathlib.CategoryTheory.EqToHom
 
 /-!
 # Arrows read from equality of objects
@@ -9,6 +11,8 @@ An equality arrow retains its actual object equality and has the canonical
 are unique at fixed endpoints. This does not identify arbitrary isomorphisms
 or arbitrary objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

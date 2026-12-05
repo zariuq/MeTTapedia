@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Pigeonhole
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.Data.Fintype.Pigeonhole
+public import Mathlib.Data.Real.Basic
 
 /-!
 # No-Go: Regime Underdetermination
@@ -34,6 +36,8 @@ The proof rests on the standard pigeonhole principle, available in Mathlib as
 
 4. `collision_count_lower_bound`: some feature value is shared by ≥ 2 regimes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeUnderdetermination
 

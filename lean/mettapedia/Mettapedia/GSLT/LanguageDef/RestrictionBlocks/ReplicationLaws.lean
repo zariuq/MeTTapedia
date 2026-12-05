@@ -78,7 +78,8 @@ theorem unfold_equivalent {free : FreeTypeContext} {bound : List TypeExpr} {proc
     (ReplicationSignature.unfold_mem (block := block)) (readsRaw_of_none rfl)
     (by simp [replicationUnfoldOf, Mettapedia.OSLF.MeTTaIL.Match.matchPattern,
       Mettapedia.OSLF.MeTTaIL.Match.matchArgs, Mettapedia.OSLF.MeTTaIL.Match.mergeBindings]) (.nil _)
-    (by simp [replicationUnfoldOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])⟩
+    (by simp [replicationUnfoldOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])
+    (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩
     (replicate_typed typed) (pair_typed typed (replicate_typed typed))
 
 
@@ -90,7 +91,8 @@ theorem replicate_nil_equivalent {free : FreeTypeContext} {bound : List TypeExpr
     (ReplicationSignature.nil_mem (block := block)) (readsRaw_of_none rfl)
     (by simp [replicationNilOf, Mettapedia.OSLF.MeTTaIL.Match.matchPattern,
       Mettapedia.OSLF.MeTTaIL.Match.matchArgs, Mettapedia.OSLF.MeTTaIL.Match.mergeBindings]) (.nil _)
-    (by simp [replicationNilOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])⟩
+    (by simp [replicationNilOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])
+    (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩
     (replicate_typed laws.unit_typed) laws.unit_typed
 
 /-- **`!!P ≡ !P`.** -/
@@ -102,7 +104,8 @@ theorem replicate_twice_equivalent {free : FreeTypeContext} {bound : List TypeEx
     (ReplicationSignature.twice_mem (block := block)) (readsRaw_of_none rfl)
     (by simp [replicationTwiceOf, Mettapedia.OSLF.MeTTaIL.Match.matchPattern,
       Mettapedia.OSLF.MeTTaIL.Match.matchArgs, Mettapedia.OSLF.MeTTaIL.Match.mergeBindings]) (.nil _)
-    (by simp [replicationTwiceOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])⟩
+    (by simp [replicationTwiceOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])
+    (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩
     (replicate_typed (replicate_typed typed)) (replicate_typed typed)
 
 /-- **Replication carries chains through processes.** -/
@@ -124,7 +127,8 @@ theorem replicate_par_equivalent {free : FreeTypeContext} {bound : List TypeExpr
     (by simp [replicationParOf, Mettapedia.OSLF.MeTTaIL.Match.matchPattern,
       Mettapedia.OSLF.MeTTaIL.Match.matchArgs, Mettapedia.OSLF.MeTTaIL.Match.mergeBindings,
       Mettapedia.OSLF.MeTTaIL.Match.matchBag]) (.nil _)
-    (by simp [replicationParOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])⟩
+    (by simp [replicationParOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])
+    (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩
     (replicate_typed (pair_typed firstTyped secondTyped))
     (pair_typed (replicate_typed firstTyped) (replicate_typed secondTyped))
 
@@ -139,7 +143,8 @@ theorem replicate_idempotent_equivalent {free : FreeTypeContext} {bound : List T
     (by simp [replicationIdempotentOf, Mettapedia.OSLF.MeTTaIL.Match.matchPattern,
       Mettapedia.OSLF.MeTTaIL.Match.matchArgs, Mettapedia.OSLF.MeTTaIL.Match.mergeBindings,
       Mettapedia.OSLF.MeTTaIL.Match.matchBag]) (.nil _)
-    (by simp [replicationIdempotentOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])⟩
+    (by simp [replicationIdempotentOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])
+    (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩
     (pair_typed (replicate_typed typed) (replicate_typed typed)) (replicate_typed typed)
 
 end Mettapedia.GSLT.LanguageDef.RestrictionBlocks

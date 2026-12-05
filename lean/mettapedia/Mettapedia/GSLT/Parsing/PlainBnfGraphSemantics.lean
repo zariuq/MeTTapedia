@@ -81,7 +81,7 @@ instance (document : Document) (authority : GrammarAuthority)
 
 def reachableStep (document : Document) (authority : GrammarAuthority)
     (current : Set String) : Set String :=
-  fun name =>
+  Set.ofPred fun name =>
     name = authority.startName \/ name ∈ current \/
       ∃ source, source ∈ current /\
         GrammarEdge document authority source name
@@ -229,13 +229,13 @@ theorem expressionNullable_mono {left right : Set String}
 
 def productiveStep (document : Document) (authority : GrammarAuthority)
     (current : Set String) : Set String :=
-  fun name => name ∈ current \/
+  Set.ofPred fun name => name ∈ current \/
     ∃ occurrence ∈ ruleOccurrences document,
       occurrence.name = name /\
         ExpressionProductive current authority occurrence.expression
 
 def nullableStep (document : Document) (current : Set String) : Set String :=
-  fun name => name ∈ current \/
+  Set.ofPred fun name => name ∈ current \/
     ∃ occurrence ∈ ruleOccurrences document,
       occurrence.name = name /\ ExpressionNullable current occurrence.expression
 

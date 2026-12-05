@@ -4,7 +4,9 @@ LLM Context:
 - Lipschitz regularity → within-bin variation bounded by diameter
 - Error decomposition = bin-average error + PLN estimation error
 -/
-import Mettapedia.PLN.RuleFamilies.Stratified.LocalExchangeability
+module
+
+public import Mettapedia.PLN.RuleFamilies.Stratified.LocalExchangeability
 
 /-!
 # Histogram Estimator for Stratified PLN
@@ -27,6 +29,8 @@ that assigns the PLN strength of each bin to all points in that bin.
 * Györfi et al., "A Distribution-Free Theory of Nonparametric Regression"
 * Stone (1977), "Consistent Nonparametric Regression"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.Stratified
 

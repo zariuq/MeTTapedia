@@ -1,4 +1,6 @@
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # Concrete cost-accounted rho syntax
@@ -11,6 +13,8 @@ Temporal tokens remain ordered stacks.
 The syntax deliberately excludes evaluator payloads.  It models the concrete
 rho cost profile before any future combination with Rhometa evaluation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

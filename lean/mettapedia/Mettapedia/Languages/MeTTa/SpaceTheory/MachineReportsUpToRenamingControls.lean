@@ -524,8 +524,8 @@ theorem follows_eq_fails (list : Condition ℕ RTm → RowBindings → List Expr
   obtain ⟨s', d', fired, shown, rfl⟩ := follows _ .refl (HEFocused.restore Enumerations.HEFrontier.asking)
     rfl _ (Enumerations.HEFrontier.lookup_steps fresh)
   refine missed ⟨s', fired, ?_⟩
-  have bag : bagOf s' = {HEControlOnTransform.encodeFocus HENativeTransformExamples.code
-      (HEFocused.focus (HEFocused.restore (Enumerations.HEFrontier.selected fresh)))} := shown
+  have bag : bagOf s' = {(HEControlOnTransform.encodeFocus HENativeTransformExamples.code
+      (HEFocused.focus (HEFocused.restore (Enumerations.HEFrontier.selected fresh))))} := shown
   rwa [HEFocused.focus_restore] at bag
 
 end Mettapedia.Languages.MeTTa.SpaceTheory.MachineReports.UpToRenaming.Controls

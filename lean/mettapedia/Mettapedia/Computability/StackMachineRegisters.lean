@@ -1,4 +1,6 @@
-import Mathlib.Computability.TuringMachine.Computable
+module
+
+public import Mathlib.Computability.TuringMachine.Computable
 
 /-!
 # Extra finite registers for stack-machine subroutines
@@ -7,6 +9,8 @@ An original statement acts on its own state component while retaining a
 caller's separate registers. Label renaming embeds the original subroutine
 in a larger control graph; every statement keeps its original stack effects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

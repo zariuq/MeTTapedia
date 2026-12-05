@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Admission of adaptive queries from completed observations
@@ -9,6 +11,8 @@ Successful admission has exactly the independently executed source trace;
 decline retains its completed prefix and the first missing question. No
 source callback, fallback, or effect is hidden in the transformation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

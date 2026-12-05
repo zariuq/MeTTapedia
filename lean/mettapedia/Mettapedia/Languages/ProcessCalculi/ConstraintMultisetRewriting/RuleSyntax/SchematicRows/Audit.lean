@@ -8,7 +8,9 @@ import Lean.Compiler.Old
 The origin whitelist includes private helpers and generated kernel declarations
 of every included theory/control module. Authored unsafe or partial definitions,
 added axioms, proof holes and nonstandard transitive logical axioms are rejected.
-Compiler-generated recursion companions require safe total parents. Qualification
+Compiler-generated recursion companions require safe total parents; the
+compiler's implementation of an inductive type's constructor index is classified
+with them. Qualification
 of this package does not assert missing operational correspondence theorems.
 -/
 
@@ -71,7 +73,23 @@ run_cmd do
     if name.toString.contains "_wanted" then
       throwError "Wishlist declaration: {name}"
     if info.isUnsafe then
-      throwError "Unsafe declaration: {name}"
+      let generatedIndex : Bool :=
+        match name with
+        | .str parent "_impl" =>
+          match parent with
+          | .str inductiveName "ctorIdx" =>
+            (match environment.find? inductiveName with
+              | some (.inductInfo _) => true
+              | _ => false) &&
+            (match environment.find? parent with
+              | some parentInfo => !parentInfo.isUnsafe && !parentInfo.isPartial
+              | none => false)
+          | _ => false
+        | _ => false
+      unless generatedIndex do
+        throwError "Unsafe declaration: {name}"
+      companions := companions + 1
+      continue
     if info.isPartial then
       let some parent := Compiler.isUnsafeRecName? name
         | throwError "Authored partial declaration: {name}"

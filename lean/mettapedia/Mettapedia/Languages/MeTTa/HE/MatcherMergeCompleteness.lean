@@ -6605,7 +6605,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_local_progress_bou
                   HEAssignmentsSizeBound out bound := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound hequality hsatisfied hsize
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -6688,7 +6688,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_local_progress_sol
                   HEBindingSolutionSizeBound valuation out bound := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound hequality hsatisfied hsize
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,

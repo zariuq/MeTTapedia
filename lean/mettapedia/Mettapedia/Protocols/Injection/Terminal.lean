@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Basic
 
 /-!
 # Text on a terminal: what a sanitizer must remove
@@ -38,6 +41,8 @@ look-alike characters), are outside it too.
   on UTF-8 reads as the filtered text, which the terminal shows exactly.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Injection.Terminal
@@ -64,7 +69,8 @@ inductive State where
   | escape
   | csi
   | osc
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Injection.Terminal.State
 
 /-- What the terminal does with an input character. -/
 inductive Effect where
@@ -74,7 +80,8 @@ inductive Effect where
   | execute (c : Char)
   /-- Run a control function: an escape sequence, a CSI sequence, an OSC string. -/
   | dispatch (s : State)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Injection.Terminal.Effect
 
 /-- One step of the parser. -/
 def step : State → Char → State × List Effect

@@ -1,7 +1,12 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
-import Mettapedia.TypeTheory.UniverseLevel.Syntax
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+public import Mettapedia.TypeTheory.UniverseLevel.Syntax
 
 /-! # Syntax of the cumulative tower -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
@@ -14,7 +19,8 @@ universe levels. -/
 inductive Head (L : Type) where
   | legacyGround
   | sort : LevelExpr L → Head L
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.LevelTower.Head
 
 abbrev Tm (L : Type) (n : Nat) := Presentation.Tm (Head L) n
 abbrev Ctx (L : Type) (n : Nat) := Presentation.Ctx (Head L) n

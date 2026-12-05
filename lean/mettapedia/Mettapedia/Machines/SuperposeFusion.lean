@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Enumerating a list without building it
@@ -21,6 +23,8 @@ So the fusion needs a mapper with exactly one answer for each element.
 element of the list (`first_mem`), and the enumeration reaches it after
 producing only as much of the list as precedes it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -2,9 +2,11 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Data.Fin.Tuple.Take
-import Mathlib.Order.KonigLemma
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Data.Fin.Tuple.Take
+public import Mathlib.Order.KonigLemma
 
 /-!
 # Rays and König's infinity lemma
@@ -20,6 +22,8 @@ finite chains through the first layers.
 * `SimpleGraph.IsRay`: an injective sequence of adjacent vertices.
 * `SimpleGraph.exists_isRay_of_layers`: König's infinity lemma.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

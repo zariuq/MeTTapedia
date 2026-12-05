@@ -180,8 +180,8 @@ theorem congruenceRule_complete {sorts : SortSignature} {signature : TermSignatu
     (state : Multiset Tm) (present : ∀ value ∈ conversionValues target left right declaration.arguments, value ∈ state) :
     Step ContextualPatterns.layer (congruenceRule signature target name symbol declaration)
       ({requestValue name ((left ++ right).map (encode target))} + state)
-      (state + {conversionValue target declaration.resultSort
-        (Preterm.applyArgs (.term symbol) left) (Preterm.applyArgs (.term symbol) right)}) := by
+      (state + {(conversionValue target declaration.resultSort
+        (Preterm.applyArgs (.term symbol) left) (Preterm.applyArgs (.term symbol) right))}) := by
   obtain ⟨leftTyped, rightTyped⟩ := conversionArguments_typed converted
   have leftCount := leftTyped.length_eq
   have rightCount := rightTyped.length_eq

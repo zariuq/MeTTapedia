@@ -1,4 +1,6 @@
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # The free-monoid boundary of the path algebra
@@ -41,6 +43,8 @@ the standard (and only) route to totality.
 * Mathlib, `Mathlib/Algebra/FreeMonoid/Basic.lean`: `FreeMonoid`, its `CancelMonoid`
   instance, `FreeMonoid.uniqueUnits`, and the `length` homomorphism.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.PathAlgebra
 

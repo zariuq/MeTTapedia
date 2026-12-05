@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.TarskiUniverseCapabilities
-import Mathlib.Logic.Small.Basic
+module
+
+public import Mettapedia.TypeTheory.TarskiUniverseCapabilities
+public import Mathlib.Logic.Small.Basic
 
 /-!
 # Family-enclosing Tarski universes
@@ -16,6 +18,8 @@ of the capability rather than an inductive-recursive syntax for generated
 universes.  The paired negative theorem proves that this code carrier cannot
 itself be represented at the same level.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

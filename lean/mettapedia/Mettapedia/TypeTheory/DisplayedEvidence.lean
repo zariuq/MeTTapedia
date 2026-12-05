@@ -1,4 +1,6 @@
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Displayed exact evidence and gradual precision
@@ -17,6 +19,8 @@ Exact evidence transports covariantly along constructional maps.  Refutations
 do not: they transport only when the map also reflects exact evidence.
 Without reflection, safe transport returns a refutation to suspension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

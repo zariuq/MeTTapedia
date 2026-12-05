@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Agent-owned memory refinement
@@ -9,6 +11,8 @@ states. Native conditional batches implement the operation-identity comparison;
 runtime tests check storage recovery separately. These laws concern state and
 provenance, not the truth or quality of an agent's interpretation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Memory.MemoryRefinement
 

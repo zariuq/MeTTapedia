@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.MixedResidueFactorization
-import Mettapedia.CategoryTheory.MixedResidueGroundCategory
-import Mettapedia.CategoryTheory.GroundMultisetRelativePushout
+module
+
+public import Mettapedia.CategoryTheory.MixedResidueFactorization
+public import Mettapedia.CategoryTheory.MixedResidueGroundCategory
+public import Mettapedia.CategoryTheory.GroundMultisetRelativePushout
 
 /-!
 # Complete relative pushouts for grounded mixed contexts
@@ -12,6 +14,8 @@ Literal-label IPO bisimulation consequently respects every actual mixed
 context; payload labels identified by a further behavioral relation are a
 separate condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

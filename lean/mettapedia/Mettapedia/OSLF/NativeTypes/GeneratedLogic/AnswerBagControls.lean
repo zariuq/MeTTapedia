@@ -30,7 +30,7 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBag.Controls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture leftByCapture)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.NativeTypes.Decision.Spatial
 open Mettapedia.OSLF.NativeTypes.Instances.SpatialBag (driver installed)
@@ -72,7 +72,7 @@ theorem no_equations : (answers payloadCalc).equations = [] := rfl
 theorem no_algebra : (answers payloadCalc).hasAlgebraDeclarations = false := answers_algebra payload
 
 theorem guarded :
-    (answers payloadCalc).rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true :=
+    (answers payloadCalc).rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true :=
   rfl
 
 /-- The bags' canonical forms. -/

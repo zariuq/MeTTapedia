@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.MetaMo.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Basic
 
 /-!
 # Fixed-weight decision
@@ -6,6 +8,8 @@ import Mettapedia.CognitiveArchitecture.MetaMo.Basic
 Decision uses the same action as appraisal, with a different application role.
 The abstract laws alone assign no filtering interpretation to small scalars.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.MetaMo
 

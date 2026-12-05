@@ -33,9 +33,9 @@ theorem comparison_no_annotation (left right : Int) :
 theorem comparison_source (left right : Int) :
     RuntimeTypePackagesRel space (HEIfSourceSelection.Range.condition left right)
       [publishedPackage (.symbol "Bool")] := by
-  simpa [HEIfSourceSelection.Range.condition, HEFreshEquationFrames.Range.number, ClosedNumeric.call] using
-    ClosedNumeric.binary space ">=" "Bool" left right (by decide)
-      comparison_declaration (comparison_no_annotation left right)
+  change RuntimeTypePackagesRel space (ClosedNumeric.call ">=" left right) _
+  exact ClosedNumeric.binary space ">=" "Bool" left right (by decide)
+    comparison_declaration (comparison_no_annotation left right)
 
 theorem completed_comparison_read_has_source
     (world : RetainedTypePayloads.ExternalView) (active : String → Bool)

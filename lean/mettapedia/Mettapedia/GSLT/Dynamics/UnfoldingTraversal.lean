@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Permutation
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Permutation
+public import Mathlib.Data.List.Basic
 
 /-!
 # Unfolding traversals: one tree, many machines
@@ -45,6 +47,8 @@ Scope: trees here are finite, which is the setting in which "every complete
 traversal" is meaningful.  Infinite unfoldings are the subject of the
 productivity results, where finite approximants carry the observations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.UnfoldingTraversal
 

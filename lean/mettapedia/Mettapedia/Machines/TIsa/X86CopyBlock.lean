@@ -2,13 +2,13 @@ import Mettapedia.Machines.TIsa.NativeRefinement
 import Mettapedia.Machines.TIsa.X86MovCapture
 import Mettapedia.Machines.TIsa.X86FuelPrefix
 import Mettapedia.Machines.TIsa.X86StateFrame
-import Mettapedia.Machines.TIsa.P1Scalar
+import Mettapedia.Machines.TIsa.ScalarInstructions
 
 /-!
 # Existing resource/WP programs compiled to captured x86 copy blocks
 
 Source copies are genuine cell-resource firings and agree with the existing
-p1 U64 move recipe. Programs use the established GSLT program and WP semantics.
+t-ISA U64 move recipe. Programs use the established GSLT program and WP semantics.
 The compiler concatenates the actual captured MOV-helper outputs; total row
 coverage supplies each lookup's proof, with no missing-template fallback.
 
@@ -144,11 +144,11 @@ theorem source_step_iff (copy : Copy) (values : Fin 12 → Word) (world : World)
     exact ⟨invocation, enabled, resource.trans endpoint.symm⟩
 
 omit [OtherOpcodeHandlers] [VectorOpcodeHandlers] in
-theorem p1_move_iff (copy : Copy) (values : Fin 12 → Word) (world : World) :
+theorem tisa_move_iff (copy : Copy) (values : Fin 12 → Word) (world : World) :
     (action copy).Step (Cells.encode Finset.univ values) () world ↔
-      (CellEffects.profile [P1Scalar.recipe (.move .u64 copy.destination copy.source) copy.destination]).theory.rewrites
+      (CellEffects.profile [ScalarInstructions.recipe (.move .u64 copy.destination copy.source) copy.destination]).theory.rewrites
         (Cells.encode Finset.univ values) world := by
-  rw [source_step_iff, P1Scalar.rewrite_iff]
+  rw [source_step_iff, ScalarInstructions.rewrite_iff]
   constructor
   · intro endpoint
     exact ⟨values copy.source, Finset.subset_univ _, rfl, endpoint⟩

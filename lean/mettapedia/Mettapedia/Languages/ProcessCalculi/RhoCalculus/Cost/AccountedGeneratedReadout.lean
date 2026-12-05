@@ -179,9 +179,9 @@ theorem readoutAuthority_literal {fuel : Nat} {origin : Pattern}
     (readoutAuthority found).val =
       ({AtomicSignatureInterpretation.commitLiteral (canonicalize (eraseGenerated origin))} :
         CostSig LiteralAuthority) := by
-  change ({AtomicSignatureInterpretation.commitLiteral
+  change ({(AtomicSignatureInterpretation.commitLiteral
     (rhoCIGSLT.canonicalKey (closedSource result.intrinsic
-      (readout_quoteSafe found))).val.val} : CostSig LiteralAuthority) = _
+      (readout_quoteSafe found))).val.val)} : CostSig LiteralAuthority) = _
   rw [readout_source_key found]
 
 /-- The constructed commitment denotes one nontrivial account atom of the retained key. -/

@@ -1,5 +1,7 @@
-import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
-import Mathlib.Tactic
+module
+
+public import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+public import Mathlib.Tactic
 
 /-!
 # Calibration by a finite power moment
@@ -9,6 +11,8 @@ identifies its positive exponent among all moments of the same observable.
 This follows from comparison of probability-space `Lᵖ` norms; no special-function
 representation or strict convexity assumption on the observable is needed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Moments
 

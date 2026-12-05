@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafOperations
-import Mathlib.CategoryTheory.Functor.FunctorHom
-import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafOperations
+public import Mathlib.CategoryTheory.Functor.FunctorHom
+public import Mathlib.CategoryTheory.Limits.Shapes.FunctorToTypes
 
 /-!
 # Constructive function objects of standard presheaves
@@ -10,6 +12,8 @@ function at every future restriction and respects further restriction.
 Explicit functor and naturality laws avoid selecting categorical helper
 proofs that use classical contradiction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

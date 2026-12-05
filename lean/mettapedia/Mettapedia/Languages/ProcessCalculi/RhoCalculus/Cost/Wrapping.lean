@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
 
 /-!
 # Wrapping and reflection preservation
@@ -9,6 +11,8 @@ COMM substitution preserve the concrete runtime-supported grammar.  Only the
 drop whose bound variable is opened by COMM exposes the communicated wrapped
 term; literal quoted drops stay inert.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

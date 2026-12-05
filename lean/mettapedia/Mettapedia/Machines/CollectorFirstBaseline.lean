@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A two-generation collector's first baseline
@@ -29,6 +31,8 @@ This file proves:
 * `floor_rule_no_immediate_major`: with old bytes below the floor counted as
   empty, no major collection is due after the first minor collection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

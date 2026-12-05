@@ -318,7 +318,7 @@ theorem packedCursor_succ (step : Nat) :
     packedCursor (step + 1) = packedCursor step + cursorIncrement step := by
   by_cases initial : step = 0
   · subst step; decide
-  simp only [cursorIncrement, initial, if_false]
+  simp only [cursorIncrement, initial, ite_false]
   let current := cursor step
   have runBound : current.run ≤ step := cursor_run_le_current (by omega)
   have offsetBound := current.offsetBound

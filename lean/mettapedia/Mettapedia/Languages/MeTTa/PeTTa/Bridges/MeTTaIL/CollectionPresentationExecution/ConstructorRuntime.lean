@@ -1,3 +1,7 @@
+import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.SupportExtension
+import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CompleteExecution.Source
+import Mettapedia.Tools.KernelReflexivity
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorDecision
 
 /-! Constructor readiness in the actual scoped and interpreted runtimes.
@@ -50,11 +54,17 @@ theorem scoped_runtime_agreement : ProgramAgreementOn proofHeads runtime scopedR
     decide +kernel
   · decide +kernel
 
-theorem interpreted_runtime_agreement : ProgramAgreementOn proofHeads runtime interpretedRuntime := by
-  apply programAgreementOn_of_retained_rows
-  · apply List.map_injective_iff.mpr rowFields_injective
-    decide +kernel
-  · decide +kernel
+/-- Each support file lies outside this constructor fragment. The check inspects
+one physical source at a time and retains both equations and arrow declarations. -/
+private theorem support_empty (i : Fin 22) :
+    retainedRows proofHeads
+      (RuleExecutionProgram.interpretedPremiseSupportSources[i.val]'(show i.val < 22 from i.isLt)).program =
+      ([], []) := by
+  apply retainedRows_empty_of_all <;> fin_cases i <;> kernel_reflexivity
+
+theorem interpreted_runtime_agreement : ProgramAgreementOn proofHeads runtime interpretedRuntime :=
+  CompleteExecution.PhysicalSourceAgreement.agreement_after_support proofHeads runtime
+    [PremiseOperationsExecution.RestSchema.source.program, source.program] scoped_runtime_agreement support_empty
 
 def previousHeads (head : String) : Bool := !head.startsWith "gslt:collection-presentation:view-constructor-"
 

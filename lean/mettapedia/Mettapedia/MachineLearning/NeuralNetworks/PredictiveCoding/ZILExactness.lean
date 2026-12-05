@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.SharedLatentDAG
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.SharedLatentDAG
 
 /-!
 # Scheduled Z-IL exactness on scalar chains
@@ -16,6 +18,8 @@ Consequently the scheduled local gain gradient equals the ordinary backprop
 gain gradient.  No equality is claimed at free equilibrium or for an
 unlevelled residual graph.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

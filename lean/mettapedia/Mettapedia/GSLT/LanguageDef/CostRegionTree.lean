@@ -10548,13 +10548,29 @@ theorem CostStaticRegionPlan.collection_choice_of_isStaticRoot
       boundaryCollection =>
       simp [CostStaticRegionPlan.isStaticRoot] at rootStatic
 
+
+/-- A measure that strictly increases across each child edge of a static region. -/
+private structure CostRegionMeasure (measure : Pattern → Nat) : Prop where
+  lambda_lt : ∀ display body, measure body < measure (.lambda display body)
+  multiLambda_lt : ∀ arity displays body, measure body < measure (.multiLambda arity displays body)
+  argument_lt : ∀ wireName arguments argument, argument ∈ arguments →
+    measure argument < measure (.apply wireName arguments)
+  element_lt : ∀ kind elements rest element, element ∈ elements →
+    measure element < measure (.collection kind elements rest)
+
+section
+
+variable {source : CIGSLT} {color : CostStaticColor}
+variable {targetFree : WellSorted.FreeTypeContext}
+variable {measure : Pattern → Nat} (observe : CostRegionMeasure measure)
+
+include observe
+
 mutual
   /-- Every finite boundary payload is no larger than the region fragment
   that emitted it.  Equality occurs only when the entire fragment is itself
   a foreign-color boundary. -/
-  theorem CostStaticRegionPlan.boundary_content_size_le
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
+  private theorem CostStaticRegionPlan.boundary_content_measure_le
       {sourceBound targetBound : List TypeExpr}
       {thinning : CostStaticBinderThinning source color sourceBound targetBound}
       {sourceAvailable : List TypeExpr}
@@ -10563,7 +10579,7 @@ mutual
         targetBound thinning sourceAvailable outer pattern sourceType)
       (boundary : TypedCostRegionBoundary source color targetFree)
       (membership : boundary ∈ plan.boundaryTable.entries) :
-      sizeOf boundary.boundary.content ≤ sizeOf pattern := by
+      measure boundary.boundary.content ≤ measure pattern := by
     cases plan with
     | bvar sourceIndex lookup correspondence availableScope | fvar lookup =>
         change boundary ∈ ([] : List
@@ -10578,18 +10594,18 @@ mutual
         rw [certified.content_eq]
     | application constructor rendered current preimage notBare children =>
         exact Nat.le_of_lt
-          (children.boundary_content_size_lt_application boundary membership)
+          (children.boundary_content_measure_lt_application boundary membership)
     | lambda bodyPlan =>
         exact Nat.le_trans
-          (bodyPlan.boundary_content_size_le boundary membership)
-          (Nat.le_of_lt (by simp_wf))
+          (bodyPlan.boundary_content_measure_le boundary membership)
+          (Nat.le_of_lt (observe.lambda_lt _ _))
     | multiLambda bodyPlan =>
         exact Nat.le_trans
-          (bodyPlan.boundary_content_size_le boundary membership)
-          (Nat.le_of_lt (by simp_wf))
+          (bodyPlan.boundary_content_measure_le boundary membership)
+          (Nat.le_of_lt (observe.multiLambda_lt _ _ _))
     | collection choice selected children =>
         exact Nat.le_of_lt
-          (children.boundary_content_size_lt_collection boundary membership)
+          (children.boundary_content_measure_lt_collection boundary membership)
     | boundaryCollection currentRejected oppositeChoice oppositeSelected
         certified certifies =>
         have equality : boundary = certified.typed := by
@@ -10600,9 +10616,7 @@ mutual
 
   /-- An argument boundary is a strict subterm of the full constructor
   application represented by the accumulated prefix and remaining spine. -/
-  theorem CostStaticArgumentPlan.boundary_content_size_lt_application
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
+  private theorem CostStaticArgumentPlan.boundary_content_measure_lt_application
       {sourceBound targetBound : List TypeExpr}
       {thinning : CostStaticBinderThinning source color sourceBound targetBound}
       {sourceAvailable : List TypeExpr}
@@ -10613,8 +10627,8 @@ mutual
         parameters)
       (boundary : TypedCostRegionBoundary source color targetFree)
       (membership : boundary ∈ plan.boundaryTable.entries) :
-      sizeOf boundary.boundary.content <
-        sizeOf (Pattern.apply wireName (before ++ arguments)) := by
+      measure boundary.boundary.content <
+        measure (Pattern.apply wireName (before ++ arguments)) := by
     cases plan with
     | nil =>
         change boundary ∈ ([] : List
@@ -10628,17 +10642,12 @@ mutual
         rw [TypedCostRegionBoundaryTable.entries_append] at membership
         rcases List.mem_append.mp membership with headMembership | tailMembership
         · have headBound :=
-            head.boundary_content_size_le boundary headMembership
+            head.boundary_content_measure_le boundary headMembership
           have argumentMembership :
               argument ∈ before ++ argument :: arguments := by simp
-          have argumentBound := List.sizeOf_lt_of_mem argumentMembership
-          have spineBound : sizeOf (before ++ argument :: arguments) <
-              sizeOf (Pattern.apply wireName
-                (before ++ argument :: arguments)) := by
-            simp_wf
-          omega
+          exact Nat.lt_of_le_of_lt headBound (observe.argument_lt _ _ _ argumentMembership)
         · have tailBound :=
-            tail.boundary_content_size_lt_application boundary tailMembership
+            tail.boundary_content_measure_lt_application boundary tailMembership
           have spineEquality :
               (before ++ [argument]) ++ arguments =
                 before ++ argument :: arguments := by
@@ -10648,9 +10657,7 @@ mutual
 
   /-- A homogeneous-element boundary is a strict subterm of the full
   collection represented by the accumulated prefix and remaining spine. -/
-  theorem CostStaticElementPlan.boundary_content_size_lt_collection
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
+  private theorem CostStaticElementPlan.boundary_content_measure_lt_collection
       {sourceBound targetBound : List TypeExpr}
       {thinning : CostStaticBinderThinning source color sourceBound targetBound}
       {sourceAvailable : List TypeExpr}
@@ -10662,8 +10669,8 @@ mutual
         elements rest sourceElementType)
       (boundary : TypedCostRegionBoundary source color targetFree)
       (membership : boundary ∈ plan.boundaryTable.entries) :
-      sizeOf boundary.boundary.content <
-        sizeOf (Pattern.collection collectionType (before ++ elements) rest) := by
+      measure boundary.boundary.content <
+        measure (Pattern.collection collectionType (before ++ elements) rest) := by
     cases plan with
     | nil =>
         change boundary ∈ ([] : List
@@ -10677,18 +10684,12 @@ mutual
         rw [TypedCostRegionBoundaryTable.entries_append] at membership
         rcases List.mem_append.mp membership with headMembership | tailMembership
         · have headBound :=
-            head.boundary_content_size_le boundary headMembership
+            head.boundary_content_measure_le boundary headMembership
           have elementMembership :
               element ∈ before ++ element :: elements := by simp
-          have elementBound := List.sizeOf_lt_of_mem elementMembership
-          have spineBound : sizeOf (before ++ element :: elements) <
-              sizeOf (Pattern.collection collectionType
-                (before ++ element :: elements) rest) := by
-            simp_wf
-            omega
-          omega
+          exact Nat.lt_of_le_of_lt headBound (observe.element_lt _ _ _ _ elementMembership)
         · have tailBound :=
-            tail.boundary_content_size_lt_collection boundary tailMembership
+            tail.boundary_content_measure_lt_collection boundary tailMembership
           have spineEquality :
               (before ++ [element]) ++ elements =
                 before ++ element :: elements := by
@@ -10696,6 +10697,96 @@ mutual
           rw [spineEquality] at tailBound
           exact tailBound
 end
+
+private theorem CostStaticRegionPlan.boundary_content_measure_lt_of_isStaticRoot
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {pattern : Pattern} {sourceType : TypeExpr}
+    (plan : CostStaticRegionPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer pattern sourceType)
+    (rootStatic : plan.isStaticRoot = true)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    measure boundary.boundary.content < measure pattern := by
+  cases plan with
+  | application constructor rendered current preimage notBare children =>
+      simpa using
+        children.boundary_content_measure_lt_application observe boundary membership
+  | collection choice selected children =>
+      simpa using
+        children.boundary_content_measure_lt_collection observe boundary membership
+  | bvar | fvar | boundaryApplication | lambda | multiLambda |
+      boundaryCollection =>
+      simp [CostStaticRegionPlan.isStaticRoot] at rootStatic
+
+end
+
+private theorem sizeOf_costRegionMeasure : CostRegionMeasure sizeOf where
+  lambda_lt := by intros; simp_wf
+  multiLambda_lt := by intros; simp_wf
+  argument_lt := by
+    intro wireName arguments argument member
+    exact (List.sizeOf_lt_of_mem member).trans (by simp_wf)
+  element_lt := by
+    intro kind elements rest element member
+    exact (List.sizeOf_lt_of_mem member).trans (by simp_wf; omega)
+
+/-- Every finite boundary payload is no larger than the region fragment
+that emitted it.  Equality occurs only when the entire fragment is itself
+a foreign-color boundary. -/
+theorem CostStaticRegionPlan.boundary_content_size_le
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {pattern : Pattern} {sourceType : TypeExpr}
+    (plan : CostStaticRegionPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer pattern sourceType)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    sizeOf boundary.boundary.content ≤ sizeOf pattern :=
+  plan.boundary_content_measure_le sizeOf_costRegionMeasure boundary membership
+
+/-- An argument boundary is a strict subterm of the full constructor
+application represented by the accumulated prefix and remaining spine. -/
+theorem CostStaticArgumentPlan.boundary_content_size_lt_application
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {wireName : String}
+    {before arguments : List Pattern} {parameters : List TermParam}
+    (plan : CostStaticArgumentPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer wireName before arguments
+      parameters)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    sizeOf boundary.boundary.content <
+      sizeOf (Pattern.apply wireName (before ++ arguments)) :=
+  plan.boundary_content_measure_lt_application sizeOf_costRegionMeasure boundary membership
+
+/-- A homogeneous-element boundary is a strict subterm of the full
+collection represented by the accumulated prefix and remaining spine. -/
+theorem CostStaticElementPlan.boundary_content_size_lt_collection
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {collectionType : CollType}
+    {before elements : List Pattern} {rest : Option String}
+    {sourceElementType : TypeExpr}
+    (plan : CostStaticElementPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer collectionType before
+      elements rest sourceElementType)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    sizeOf boundary.boundary.content <
+      sizeOf (Pattern.collection collectionType (before ++ elements) rest) :=
+  plan.boundary_content_measure_lt_collection sizeOf_costRegionMeasure boundary membership
 
 /-- Every boundary of a genuine maximal static root is strictly smaller than
 that root.  This is the well-foundedness theorem for recursive region-tree
@@ -10713,17 +10804,8 @@ theorem CostStaticRegionPlan.boundary_content_size_lt_of_isStaticRoot
     (rootStatic : plan.isStaticRoot = true)
     (boundary : TypedCostRegionBoundary source color targetFree)
     (membership : boundary ∈ plan.boundaryTable.entries) :
-    sizeOf boundary.boundary.content < sizeOf pattern := by
-  cases plan with
-  | application constructor rendered current preimage notBare children =>
-      simpa using
-        children.boundary_content_size_lt_application boundary membership
-  | collection choice selected children =>
-      simpa using
-        children.boundary_content_size_lt_collection boundary membership
-  | bvar | fvar | boundaryApplication | lambda | multiLambda |
-      boundaryCollection =>
-      simp [CostStaticRegionPlan.isStaticRoot] at rootStatic
+    sizeOf boundary.boundary.content < sizeOf pattern :=
+  plan.boundary_content_measure_lt_of_isStaticRoot sizeOf_costRegionMeasure rootStatic boundary membership
 
 /-- One proof-carrying node of the alternating Cost region decomposition.
 
@@ -14743,150 +14825,73 @@ theorem CostRegionBoundaryTrees.exists_tree_of_mem
             exact ⟨head⟩
           · exact inductionHypothesis children boundary tailMembership
 
-mutual
-  /-- Every boundary payload contributes no more executable fuel than the
-  region fragment that emitted it. -/
-  theorem CostStaticRegionPlan.boundary_content_weight_le
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
-      {sourceBound targetBound : List TypeExpr}
-      {thinning : CostStaticBinderThinning source color sourceBound targetBound}
-      {sourceAvailable : List TypeExpr}
-      {outer : OneHoleContext} {pattern : Pattern} {sourceType : TypeExpr}
-      (plan : CostStaticRegionPlan source color targetFree sourceBound
-        targetBound thinning sourceAvailable outer pattern sourceType)
-      (boundary : TypedCostRegionBoundary source color targetFree)
-      (membership : boundary ∈ plan.boundaryTable.entries) :
-      costRegionPatternWeight boundary.boundary.content ≤
-        costRegionPatternWeight pattern := by
-    cases plan with
-    | bvar sourceIndex lookup correspondence availableScope | fvar lookup =>
-        change boundary ∈ ([] : List
-          (TypedCostRegionBoundary source color targetFree)) at membership
-        simp at membership
-    | boundaryApplication constructor rendered outsideCurrent certified
-        certifies =>
-        have equality : boundary = certified.typed := by
-          change boundary ∈ [certified.typed] at membership
-          simpa using membership
-        subst boundary
-        rw [certified.content_eq]
-    | application constructor rendered current preimage notBare children =>
-        exact Nat.le_of_lt
-          (children.boundary_content_weight_lt_application boundary membership)
-    | lambda bodyPlan =>
-        have := bodyPlan.boundary_content_weight_le boundary membership
-        simp only [costRegionPatternWeight]
-        omega
-    | multiLambda bodyPlan =>
-        have := bodyPlan.boundary_content_weight_le boundary membership
-        simp only [costRegionPatternWeight]
-        omega
-    | collection choice selected children =>
-        exact Nat.le_of_lt
-          (children.boundary_content_weight_lt_collection boundary membership)
-    | boundaryCollection currentRejected oppositeChoice oppositeSelected
-        certified certifies =>
-        have equality : boundary = certified.typed := by
-          change boundary ∈ [certified.typed] at membership
-          simpa using membership
-        subst boundary
-        rw [certified.content_eq]
 
-  /-- Every boundary in an argument plan is a strict executable-fuel subterm
-  of its enclosing application. -/
-  theorem CostStaticArgumentPlan.boundary_content_weight_lt_application
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
-      {sourceBound targetBound : List TypeExpr}
-      {thinning : CostStaticBinderThinning source color sourceBound targetBound}
-      {sourceAvailable : List TypeExpr}
-      {outer : OneHoleContext} {wireName : String}
-      {before arguments : List Pattern} {parameters : List TermParam}
-      (plan : CostStaticArgumentPlan source color targetFree sourceBound
-        targetBound thinning sourceAvailable outer wireName before arguments
-        parameters)
-      (boundary : TypedCostRegionBoundary source color targetFree)
-      (membership : boundary ∈ plan.boundaryTable.entries) :
-      costRegionPatternWeight boundary.boundary.content <
-        costRegionPatternWeight (.apply wireName (before ++ arguments)) := by
-    cases plan with
-    | nil =>
-        change boundary ∈ ([] : List
-          (TypedCostRegionBoundary source color targetFree)) at membership
-        simp at membership
-    | cons representation parameterType head tail =>
-        rename_i argument arguments parameter parameters sourceExpected
-        change boundary ∈
-          (TypedCostRegionBoundaryTable.append head.boundaryTable
-            tail.boundaryTable).entries at membership
-        rw [TypedCostRegionBoundaryTable.entries_append] at membership
-        rcases List.mem_append.mp membership with headMembership | tailMembership
-        · have headBound :=
-            head.boundary_content_weight_le boundary headMembership
-          have argumentMembership :
-              argument ∈ before ++ argument :: arguments := by simp
-          have argumentBound :=
-            costRegionPatternWeight_le_listWeight_of_mem argumentMembership
-          simp only [costRegionPatternWeight]
-          omega
-        · have tailBound :=
-            tail.boundary_content_weight_lt_application boundary tailMembership
-          have spineEquality :
-              (before ++ [argument]) ++ arguments =
-                before ++ argument :: arguments := by
-            simp only [List.append_assoc, List.singleton_append]
-          rw [spineEquality] at tailBound
-          exact tailBound
+private theorem weight_costRegionMeasure : CostRegionMeasure costRegionPatternWeight where
+  lambda_lt := by intros; simp [costRegionPatternWeight]
+  multiLambda_lt := by intros; simp [costRegionPatternWeight]
+  argument_lt := by
+    intro wireName arguments argument member
+    exact Nat.lt_succ_of_le (costRegionPatternWeight_le_listWeight_of_mem member)
+  element_lt := by
+    intro kind elements rest element member
+    exact Nat.lt_succ_of_le (costRegionPatternWeight_le_listWeight_of_mem member)
 
-  /-- Every boundary in an element plan is a strict executable-fuel subterm
-  of its enclosing collection. -/
-  theorem CostStaticElementPlan.boundary_content_weight_lt_collection
-      {source : CIGSLT} {color : CostStaticColor}
-      {targetFree : WellSorted.FreeTypeContext}
-      {sourceBound targetBound : List TypeExpr}
-      {thinning : CostStaticBinderThinning source color sourceBound targetBound}
-      {sourceAvailable : List TypeExpr}
-      {outer : OneHoleContext} {collectionType : CollType}
-      {before elements : List Pattern} {rest : Option String}
-      {sourceElementType : TypeExpr}
-      (plan : CostStaticElementPlan source color targetFree sourceBound
-        targetBound thinning sourceAvailable outer collectionType before
-        elements rest sourceElementType)
-      (boundary : TypedCostRegionBoundary source color targetFree)
-      (membership : boundary ∈ plan.boundaryTable.entries) :
-      costRegionPatternWeight boundary.boundary.content <
-        costRegionPatternWeight
-          (.collection collectionType (before ++ elements) rest) := by
-    cases plan with
-    | nil =>
-        change boundary ∈ ([] : List
-          (TypedCostRegionBoundary source color targetFree)) at membership
-        simp at membership
-    | cons head tail =>
-        rename_i element elements
-        change boundary ∈
-          (TypedCostRegionBoundaryTable.append head.boundaryTable
-            tail.boundaryTable).entries at membership
-        rw [TypedCostRegionBoundaryTable.entries_append] at membership
-        rcases List.mem_append.mp membership with headMembership | tailMembership
-        · have headBound :=
-            head.boundary_content_weight_le boundary headMembership
-          have elementMembership :
-              element ∈ before ++ element :: elements := by simp
-          have elementBound :=
-            costRegionPatternWeight_le_listWeight_of_mem elementMembership
-          simp only [costRegionPatternWeight]
-          omega
-        · have tailBound :=
-            tail.boundary_content_weight_lt_collection boundary tailMembership
-          have spineEquality :
-              (before ++ [element]) ++ elements =
-                before ++ element :: elements := by
-            simp only [List.append_assoc, List.singleton_append]
-          rw [spineEquality] at tailBound
-          exact tailBound
-end
+/-- Every boundary payload contributes no more executable fuel than the
+region fragment that emitted it. -/
+theorem CostStaticRegionPlan.boundary_content_weight_le
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {pattern : Pattern} {sourceType : TypeExpr}
+    (plan : CostStaticRegionPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer pattern sourceType)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    costRegionPatternWeight boundary.boundary.content ≤
+      costRegionPatternWeight pattern :=
+  plan.boundary_content_measure_le weight_costRegionMeasure boundary membership
+
+/-- Every boundary in an argument plan is a strict executable-fuel subterm
+of its enclosing application. -/
+theorem CostStaticArgumentPlan.boundary_content_weight_lt_application
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {wireName : String}
+    {before arguments : List Pattern} {parameters : List TermParam}
+    (plan : CostStaticArgumentPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer wireName before arguments
+      parameters)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    costRegionPatternWeight boundary.boundary.content <
+      costRegionPatternWeight (.apply wireName (before ++ arguments)) :=
+  plan.boundary_content_measure_lt_application weight_costRegionMeasure boundary membership
+
+/-- Every boundary in an element plan is a strict executable-fuel subterm
+of its enclosing collection. -/
+theorem CostStaticElementPlan.boundary_content_weight_lt_collection
+    {source : CIGSLT} {color : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {sourceBound targetBound : List TypeExpr}
+    {thinning : CostStaticBinderThinning source color sourceBound targetBound}
+    {sourceAvailable : List TypeExpr}
+    {outer : OneHoleContext} {collectionType : CollType}
+    {before elements : List Pattern} {rest : Option String}
+    {sourceElementType : TypeExpr}
+    (plan : CostStaticElementPlan source color targetFree sourceBound
+      targetBound thinning sourceAvailable outer collectionType before
+      elements rest sourceElementType)
+    (boundary : TypedCostRegionBoundary source color targetFree)
+    (membership : boundary ∈ plan.boundaryTable.entries) :
+    costRegionPatternWeight boundary.boundary.content <
+      costRegionPatternWeight
+        (.collection collectionType (before ++ elements) rest) :=
+  plan.boundary_content_measure_lt_collection weight_costRegionMeasure boundary membership
 
 /-- Every boundary of a certified maximal static root consumes strictly less
 runtime fuel than that root. -/
@@ -14903,17 +14908,72 @@ theorem CostStaticRegionPlan.boundary_content_weight_lt_of_isStaticRoot
     (boundary : TypedCostRegionBoundary source color targetFree)
     (membership : boundary ∈ plan.boundaryTable.entries) :
     costRegionPatternWeight boundary.boundary.content <
-      costRegionPatternWeight pattern := by
-  cases plan with
-  | application constructor rendered current preimage notBare children =>
-      simpa only [List.nil_append] using
-        children.boundary_content_weight_lt_application boundary membership
-  | collection choice selected children =>
-      simpa only [List.nil_append] using
-        children.boundary_content_weight_lt_collection boundary membership
-  | bvar | fvar | boundaryApplication | lambda | multiLambda |
-      boundaryCollection =>
-      simp [CostStaticRegionPlan.isStaticRoot] at rootStatic
+      costRegionPatternWeight pattern :=
+  plan.boundary_content_measure_lt_of_isStaticRoot weight_costRegionMeasure rootStatic boundary membership
+
+/-- At successor fuel, an intrinsically decoded neutral application enters
+its neutral builder with the same recursive compiler and exact arguments. -/
+private theorem CostRegionTree.buildFuel?_neutral_dispatch
+    {source : CIGSLT} {targetFree : WellSorted.FreeTypeContext}
+    (fuel : Nat) (available outer : List TypeExpr) (wireName : String)
+    (arguments : List Pattern) (category : String)
+    (constructor : source.DeclaredCostConstructor)
+    (neutral : source.declaredCostConstructorRole constructor = .interactionPrincipal ∨
+      ∃ kind, source.declaredCostConstructorRole constructor = .apparatus kind)
+    (decoded : source.decodeDeclaredCostConstructor wireName = some constructor) :
+    CostRegionTree.buildFuel? (source := source) (targetFree := targetFree)
+        (fuel + 1) available outer (.apply wireName arguments) (.base category) =
+      CostRegionTree.buildNeutralApplication?
+        (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel)
+        available outer wireName arguments category constructor neutral := by
+  simp only [CostRegionTree.buildFuel?]
+  rcases neutral with role | ⟨kind, role⟩
+  · rw [source.decodeCostRegionApplication?_interactionPrincipal wireName constructor decoded role]
+  · rw [source.decodeCostRegionApplication?_apparatus wireName kind constructor decoded role]
+
+/-- A neutral application succeeds when the argument compiler succeeds in
+its selected context. A quote clears the available context and moves the
+previously available binders into the sealed outer context. -/
+private theorem CostRegionTree.buildFuel?_isSome_neutral_arguments
+    {source : CIGSLT} {targetFree : WellSorted.FreeTypeContext}
+    (fuel : Nat) (available outer : List TypeExpr) (arguments : List Pattern)
+    (constructor : source.DeclaredCostConstructor)
+    (neutral : source.declaredCostConstructorRole constructor = .interactionPrincipal ∨
+      ∃ kind, source.declaredCostConstructorRole constructor = .apparatus kind)
+    (notBare : ¬ WellSorted.UsesBareCollection (source.materializeDeclaredCostConstructor constructor))
+    (children :
+      let rule := source.materializeDeclaredCostConstructor constructor
+      let recurse := CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel
+      if ReflectiveContextSupport.isQuoteConstructor source.costWholeReflectionProfile rule.label then
+        (CostRegionArgumentTrees.build? recurse [] (available ++ outer) arguments rule.params).isSome = true
+      else
+        (CostRegionArgumentTrees.build? recurse available outer arguments rule.params).isSome = true) :
+    (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree)
+      (fuel + 1) available outer (.apply (source.materializeDeclaredCostConstructor constructor).label arguments)
+      (.base (source.materializeDeclaredCostConstructor constructor).category)).isSome = true := by
+  have decoded := source.decodeDeclaredCostConstructor_render constructor
+  have label := source.materializeDeclaredCostConstructor_label constructor
+  rw [CostRegionTree.buildFuel?_neutral_dispatch _ _ _ _ _ _ constructor neutral (label.symm ▸ decoded)]
+  have notBareChecked : WellSorted.usesBareCollection?
+      (source.materializeDeclaredCostConstructor constructor) = false :=
+    Bool.eq_false_of_not_eq_true fun checked =>
+      notBare ((WellSorted.usesBareCollection?_eq_true_iff _).mp checked)
+  have rendered := label.symm
+  dsimp only at children
+  by_cases quoted : ReflectiveContextSupport.isQuoteConstructor
+      source.costWholeReflectionProfile (source.materializeDeclaredCostConstructor constructor).label = true
+  · simp only [ite_eq_left quoted] at children
+    obtain ⟨_, built⟩ := Option.isSome_iff_exists.mp children
+    unfold CostRegionTree.buildNeutralApplication?
+    dsimp only
+    simp only [rendered, notBareChecked, quoted, built]
+    rfl
+  · simp only [ite_eq_right quoted] at children
+    obtain ⟨_, built⟩ := Option.isSome_iff_exists.mp children
+    unfold CostRegionTree.buildNeutralApplication?
+    dsimp only
+    simp only [rendered, notBareChecked, quoted, built]
+    rfl
 
 /-- Direct totality of one generated application layer.  Intrinsic
 constructor identity separates static roots from equation-neutral apparatus;
@@ -14955,10 +15015,6 @@ theorem CostRegionTree.buildFuel?_isSome_of_wellSorted_application
     rw [← materializes,
       source.materializeDeclaredCostConstructor_label constructor]
     exact source.decodeDeclaredCostConstructor_render constructor
-  have rendered : source.renderDeclaredCostConstructor constructor =
-      rule.label :=
-    source.renderDeclaredCostConstructor_eq_of_decode rule.label constructor
-      decoded
   subst rule
   have canonicalArguments :
       Pattern.hasCanonicalBinderMetadataList arguments = true := by
@@ -14969,6 +15025,43 @@ theorem CostRegionTree.buildFuel?_isSome_of_wellSorted_application
   have argumentBound : costRegionPatternListWeight arguments < fuel := by
     simp only [costRegionPatternWeight] at enough
     omega
+  have neutralSucceeds
+      (neutral : source.declaredCostConstructorRole constructor = .interactionPrincipal ∨
+        ∃ kind, source.declaredCostConstructorRole constructor = .apparatus kind) :
+      (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree)
+        (fuel + 1) available outer
+        (.apply (source.materializeDeclaredCostConstructor constructor).label arguments)
+        (.base (source.materializeDeclaredCostConstructor constructor).category)).isSome = true := by
+    refine CostRegionTree.buildFuel?_isSome_neutral_arguments fuel available outer arguments constructor neutral notBare ?_
+    dsimp only
+    by_cases quoted : ReflectiveContextSupport.isQuoteConstructor
+        source.costWholeReflectionProfile (source.materializeDeclaredCostConstructor constructor).label = true
+    · have zeroScope := WellSorted.isWellScopedListAt_zero_of_typed_quote
+        source.costWholeLanguage_validate source.costWholeReflectionProfile_validate
+        membership argumentsTyped quoted wellSorted.2
+      have argumentsTypedAtZero : WellSorted.ArgumentsHaveTypes
+          source.costWholeLanguage targetFree [] arguments
+            (source.materializeDeclaredCostConstructor constructor).params := by
+        simpa using argumentsTyped.restrictOuterOfScoped (inner := []) (outer := available) zeroScope
+      have reflectiveAtZero := WellSorted.reflectiveScopeSafeListAt_zero_of_typed_quote
+        source.costWholeLanguage_validate source.costWholeReflectionProfile_validate
+        membership argumentsTyped quoted wellSorted.2
+      obtain ⟨_, built⟩ := CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
+        (fuelBound := fuel) (outer := available ++ outer)
+        (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel)
+        (fun childWellSorted childEnough => succeeds childWellSorted childEnough)
+        argumentsTypedAtZero canonicalArguments objectArguments reflectiveAtZero argumentBound
+      simp only [ite_eq_left quoted, built]
+      rfl
+    · have ordinary := Bool.eq_false_of_not_eq_true quoted
+      have reflectiveArguments := WellSorted.reflectiveScopeSafeListAt_of_nonquote ordinary wellSorted.2
+      obtain ⟨_, built⟩ := CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
+        (fuelBound := fuel) (outer := outer)
+        (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel)
+        (fun childWellSorted childEnough => succeeds childWellSorted childEnough)
+        argumentsTyped canonicalArguments objectArguments reflectiveArguments argumentBound
+      simp only [ite_eq_right quoted, built]
+      rfl
   cases role : source.declaredCostConstructorRole constructor with
   | static color =>
       let preimage :=
@@ -15035,172 +15128,8 @@ theorem CostRegionTree.buildFuel?_isSome_of_wellSorted_application
                 boundary.contentReflectiveScopeSafe⟩ childBound)
       rw [targetCategoryEquality]
       simpa [term, sourceSort] using staticSuccess
-  | interactionPrincipal =>
-      by_cases quoted : ReflectiveContextSupport.isQuoteConstructor
-          source.costWholeReflectionProfile
-            (source.materializeDeclaredCostConstructor constructor).label = true
-      · have zeroScope :=
-          WellSorted.isWellScopedListAt_zero_of_typed_quote
-            source.costWholeLanguage_validate
-              source.costWholeReflectionProfile_validate membership
-              argumentsTyped quoted wellSorted.2
-        have argumentsTypedAtZero : WellSorted.ArgumentsHaveTypes
-            source.costWholeLanguage targetFree [] arguments
-              (source.materializeDeclaredCostConstructor constructor).params := by
-          simpa using argumentsTyped.restrictOuterOfScoped
-            (inner := []) (outer := available) zeroScope
-        have reflectiveAtZero :=
-          WellSorted.reflectiveScopeSafeListAt_zero_of_typed_quote
-            source.costWholeLanguage_validate
-              source.costWholeReflectionProfile_validate membership
-              argumentsTyped quoted wellSorted.2
-        obtain ⟨children, childrenBuilt⟩ :=
-          CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
-            (fuelBound := fuel)
-            (outer := available ++ outer)
-            (fun childAvailable childOuter childPattern childType =>
-              CostRegionTree.buildFuel? (source := source)
-                (targetFree := targetFree) fuel childAvailable childOuter
-                  childPattern childType)
-            (fun childWellSorted childEnough =>
-              succeeds childWellSorted childEnough)
-            argumentsTypedAtZero canonicalArguments objectArguments
-              reflectiveAtZero argumentBound
-        have notBareChecked : WellSorted.usesBareCollection?
-            (source.materializeDeclaredCostConstructor constructor) = false :=
-          Bool.eq_false_of_not_eq_true (fun checked =>
-            notBare
-              ((WellSorted.usesBareCollection?_eq_true_iff
-                (source.materializeDeclaredCostConstructor constructor)).mp
-                  checked))
-        have dispatched :=
-          source.decodeCostRegionApplication?_interactionPrincipal
-            (source.materializeDeclaredCostConstructor constructor).label
-              constructor decoded role
-        simp only [CostRegionTree.buildFuel?]
-        rw [dispatched]
-        unfold CostRegionTree.buildNeutralApplication?
-        dsimp only
-        simp only [rendered, notBareChecked, quoted, childrenBuilt]
-        simp
-      · have ordinary : ReflectiveContextSupport.isQuoteConstructor
-            source.costWholeReflectionProfile
-              (source.materializeDeclaredCostConstructor constructor).label =
-              false := Bool.eq_false_of_not_eq_true quoted
-        have reflectiveArguments :=
-          WellSorted.reflectiveScopeSafeListAt_of_nonquote ordinary
-            wellSorted.2
-        obtain ⟨children, childrenBuilt⟩ :=
-          CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
-            (fuelBound := fuel)
-            (outer := outer)
-            (fun childAvailable childOuter childPattern childType =>
-              CostRegionTree.buildFuel? (source := source)
-                (targetFree := targetFree) fuel childAvailable childOuter
-                  childPattern childType)
-            (fun childWellSorted childEnough =>
-              succeeds childWellSorted childEnough)
-            argumentsTyped canonicalArguments objectArguments
-              reflectiveArguments argumentBound
-        have notBareChecked : WellSorted.usesBareCollection?
-            (source.materializeDeclaredCostConstructor constructor) = false :=
-          Bool.eq_false_of_not_eq_true (fun checked =>
-            notBare
-              ((WellSorted.usesBareCollection?_eq_true_iff
-                (source.materializeDeclaredCostConstructor constructor)).mp
-                  checked))
-        have dispatched :=
-          source.decodeCostRegionApplication?_interactionPrincipal
-            (source.materializeDeclaredCostConstructor constructor).label
-              constructor decoded role
-        simp only [CostRegionTree.buildFuel?]
-        rw [dispatched]
-        unfold CostRegionTree.buildNeutralApplication?
-        dsimp only
-        simp only [rendered, notBareChecked, ordinary, childrenBuilt]
-        simp
-  | apparatus kind =>
-      by_cases quoted : ReflectiveContextSupport.isQuoteConstructor
-          source.costWholeReflectionProfile
-            (source.materializeDeclaredCostConstructor constructor).label = true
-      · have zeroScope :=
-          WellSorted.isWellScopedListAt_zero_of_typed_quote
-            source.costWholeLanguage_validate
-              source.costWholeReflectionProfile_validate membership
-              argumentsTyped quoted wellSorted.2
-        have argumentsTypedAtZero : WellSorted.ArgumentsHaveTypes
-            source.costWholeLanguage targetFree [] arguments
-              (source.materializeDeclaredCostConstructor constructor).params := by
-          simpa using argumentsTyped.restrictOuterOfScoped
-            (inner := []) (outer := available) zeroScope
-        have reflectiveAtZero :=
-          WellSorted.reflectiveScopeSafeListAt_zero_of_typed_quote
-            source.costWholeLanguage_validate
-              source.costWholeReflectionProfile_validate membership
-              argumentsTyped quoted wellSorted.2
-        obtain ⟨children, childrenBuilt⟩ :=
-          CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
-            (fuelBound := fuel)
-            (outer := available ++ outer)
-            (fun childAvailable childOuter childPattern childType =>
-              CostRegionTree.buildFuel? (source := source)
-                (targetFree := targetFree) fuel childAvailable childOuter
-                  childPattern childType)
-            (fun childWellSorted childEnough =>
-              succeeds childWellSorted childEnough)
-            argumentsTypedAtZero canonicalArguments objectArguments
-              reflectiveAtZero argumentBound
-        have notBareChecked : WellSorted.usesBareCollection?
-            (source.materializeDeclaredCostConstructor constructor) = false :=
-          Bool.eq_false_of_not_eq_true (fun checked =>
-            notBare
-              ((WellSorted.usesBareCollection?_eq_true_iff
-                (source.materializeDeclaredCostConstructor constructor)).mp
-                  checked))
-        have dispatched := source.decodeCostRegionApplication?_apparatus
-          (source.materializeDeclaredCostConstructor constructor).label kind
-            constructor decoded role
-        simp only [CostRegionTree.buildFuel?]
-        rw [dispatched]
-        unfold CostRegionTree.buildNeutralApplication?
-        dsimp only
-        simp only [rendered, notBareChecked, quoted, childrenBuilt]
-        simp
-      · have ordinary : ReflectiveContextSupport.isQuoteConstructor
-            source.costWholeReflectionProfile
-              (source.materializeDeclaredCostConstructor constructor).label =
-              false := Bool.eq_false_of_not_eq_true quoted
-        have reflectiveArguments :=
-          WellSorted.reflectiveScopeSafeListAt_of_nonquote ordinary
-            wellSorted.2
-        obtain ⟨children, childrenBuilt⟩ :=
-          CostRegionArgumentTrees.exists_build?_eq_some_of_wellSorted
-            (fuelBound := fuel)
-            (outer := outer)
-            (fun childAvailable childOuter childPattern childType =>
-              CostRegionTree.buildFuel? (source := source)
-                (targetFree := targetFree) fuel childAvailable childOuter
-                  childPattern childType)
-            (fun childWellSorted childEnough =>
-              succeeds childWellSorted childEnough)
-            argumentsTyped canonicalArguments objectArguments
-              reflectiveArguments argumentBound
-        have notBareChecked : WellSorted.usesBareCollection?
-            (source.materializeDeclaredCostConstructor constructor) = false :=
-          Bool.eq_false_of_not_eq_true (fun checked =>
-            notBare
-              ((WellSorted.usesBareCollection?_eq_true_iff
-                (source.materializeDeclaredCostConstructor constructor)).mp
-                  checked))
-        have dispatched := source.decodeCostRegionApplication?_apparatus
-          (source.materializeDeclaredCostConstructor constructor).label kind
-            constructor decoded role
-        simp only [CostRegionTree.buildFuel?]
-        rw [dispatched]
-        unfold CostRegionTree.buildNeutralApplication?
-        dsimp only
-        simp only [rendered, notBareChecked, ordinary, childrenBuilt]
-        simp
+  | interactionPrincipal => exact neutralSucceeds (.inl role)
+  | apparatus kind => exact neutralSucceeds (.inr ⟨kind, role⟩)
 
 /-- Direct totality of one authored bare-collection layer.  The executable
 candidate identifies its intrinsic static colour and exact authored element
@@ -15549,120 +15478,40 @@ theorem CostRegionTree.buildFuel?_isSome_of_tree
           neutral ordinary children =>
           rename_i rule arguments
           subst rule
-          have argumentObjects :
-              WellSorted.isObjectPatternList arguments = true := by
+          refine CostRegionTree.buildFuel?_isSome_neutral_arguments fuel available outer arguments constructor neutral notBare ?_
+          have argumentObjects : WellSorted.isObjectPatternList arguments = true := by
             simpa [WellSorted.isObjectPattern] using object
-          have argumentBound :
-              costRegionPatternListWeight arguments < fuel := by
+          have argumentBound : costRegionPatternListWeight arguments < fuel := by
             simp only [costRegionPatternWeight] at enough
             omega
-          obtain ⟨builtChildren, childrenBuild⟩ :=
-            CostRegionArgumentTrees.exists_build?_eq_some_of_trees
-              (fuelBound := fuel)
-              (fun available outer pattern type =>
-                CostRegionTree.buildFuel? (source := source)
-                  (targetFree := targetFree) fuel available outer pattern type)
-              (fun child childObject childBound =>
-                Option.isSome_iff_exists.mp
-                  (inductionHypothesis child childObject childBound))
-              children argumentObjects argumentBound
-          have decoded : source.decodeDeclaredCostConstructor
-              (source.materializeDeclaredCostConstructor constructor).label =
-                some constructor := by
-            rw [source.materializeDeclaredCostConstructor_label constructor]
-            exact source.decodeDeclaredCostConstructor_render constructor
-          have rendered :
-              source.renderDeclaredCostConstructor constructor =
-                (source.materializeDeclaredCostConstructor constructor).label :=
-            (source.materializeDeclaredCostConstructor_label constructor).symm
-          have notBareChecked :
-              WellSorted.usesBareCollection?
-                  (source.materializeDeclaredCostConstructor constructor) = false :=
-            Bool.eq_false_of_not_eq_true (fun checked =>
-              notBare
-                ((WellSorted.usesBareCollection?_eq_true_iff
-                  (source.materializeDeclaredCostConstructor constructor)).mp
-                    checked))
-          rcases neutral with role | ⟨kind, role⟩
-          · have dispatched :=
-              source.decodeCostRegionApplication?_interactionPrincipal
-                (source.materializeDeclaredCostConstructor constructor).label
-                  constructor decoded role
-            simp only [CostRegionTree.buildFuel?]
-            rw [dispatched]
-            unfold CostRegionTree.buildNeutralApplication?
-            dsimp only
-            simp only [rendered, notBareChecked, ordinary, childrenBuild]
-            simp
-          · have dispatched :=
-              source.decodeCostRegionApplication?_apparatus
-                (source.materializeDeclaredCostConstructor constructor).label
-                  kind constructor decoded role
-            simp only [CostRegionTree.buildFuel?]
-            rw [dispatched]
-            unfold CostRegionTree.buildNeutralApplication?
-            dsimp only
-            simp only [rendered, notBareChecked, ordinary, childrenBuild]
-            simp
+          obtain ⟨_, built⟩ := CostRegionArgumentTrees.exists_build?_eq_some_of_trees
+            (fuelBound := fuel)
+            (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel)
+            (fun child childObject childBound => Option.isSome_iff_exists.mp
+              (inductionHypothesis child childObject childBound))
+            children argumentObjects argumentBound
+          dsimp only
+          simp only [ordinary, Bool.false_eq_true, ite_false, built]
+          rfl
       | neutralApplicationQuote membership notBare constructor materializes
           neutral quoted children =>
           rename_i rule arguments
           subst rule
-          have argumentObjects :
-              WellSorted.isObjectPatternList arguments = true := by
+          refine CostRegionTree.buildFuel?_isSome_neutral_arguments fuel available outer arguments constructor neutral notBare ?_
+          have argumentObjects : WellSorted.isObjectPatternList arguments = true := by
             simpa [WellSorted.isObjectPattern] using object
-          have argumentBound :
-              costRegionPatternListWeight arguments < fuel := by
+          have argumentBound : costRegionPatternListWeight arguments < fuel := by
             simp only [costRegionPatternWeight] at enough
             omega
-          obtain ⟨builtChildren, childrenBuild⟩ :=
-            CostRegionArgumentTrees.exists_build?_eq_some_of_trees
-              (fuelBound := fuel)
-              (fun available outer pattern type =>
-                CostRegionTree.buildFuel? (source := source)
-                  (targetFree := targetFree) fuel available outer pattern type)
-              (fun child childObject childBound =>
-                Option.isSome_iff_exists.mp
-                  (inductionHypothesis child childObject childBound))
-              children argumentObjects argumentBound
-          have decoded : source.decodeDeclaredCostConstructor
-              (source.materializeDeclaredCostConstructor constructor).label =
-                some constructor := by
-            rw [source.materializeDeclaredCostConstructor_label constructor]
-            exact source.decodeDeclaredCostConstructor_render constructor
-          have rendered :
-              source.renderDeclaredCostConstructor constructor =
-                (source.materializeDeclaredCostConstructor constructor).label :=
-            (source.materializeDeclaredCostConstructor_label constructor).symm
-          have notBareChecked :
-              WellSorted.usesBareCollection?
-                  (source.materializeDeclaredCostConstructor constructor) = false :=
-            Bool.eq_false_of_not_eq_true (fun checked =>
-              notBare
-                ((WellSorted.usesBareCollection?_eq_true_iff
-                  (source.materializeDeclaredCostConstructor constructor)).mp
-                    checked))
-          rcases neutral with role | ⟨kind, role⟩
-          · have dispatched :=
-              source.decodeCostRegionApplication?_interactionPrincipal
-                (source.materializeDeclaredCostConstructor constructor).label
-                  constructor decoded role
-            simp only [CostRegionTree.buildFuel?]
-            rw [dispatched]
-            unfold CostRegionTree.buildNeutralApplication?
-            dsimp only
-            simp only [rendered, notBareChecked, quoted, childrenBuild]
-            simp
-          · have dispatched :=
-              source.decodeCostRegionApplication?_apparatus
-                (source.materializeDeclaredCostConstructor constructor).label
-                  kind constructor decoded role
-            simp only [CostRegionTree.buildFuel?]
-            rw [dispatched]
-            unfold CostRegionTree.buildNeutralApplication?
-            dsimp only
-            simp only [rendered, notBareChecked, quoted, childrenBuild]
-            simp
+          obtain ⟨_, built⟩ := CostRegionArgumentTrees.exists_build?_eq_some_of_trees
+            (fuelBound := fuel)
+            (CostRegionTree.buildFuel? (source := source) (targetFree := targetFree) fuel)
+            (fun child childObject childBound => Option.isSome_iff_exists.mp
+              (inductionHypothesis child childObject childBound))
+            children argumentObjects argumentBound
+          dsimp only
+          simp only [quoted, ite_true, built]
+          rfl
       | lambda bodyTree =>
           rename_i binder body domain codomain
           have bodyObject : WellSorted.isObjectPattern body = true := by
@@ -17496,15 +17345,9 @@ theorem CostRegionTree.buildFuel?_eq_some_buildNeutralApplication
             (targetFree := targetFree) fuel childAvailable childOuter
               childPattern childType)
         available outer wireName arguments category constructor neutral =
-      some built := by
-  simp only [CostRegionTree.buildFuel?] at builtEq
-  rcases neutral with role | ⟨kind, role⟩
-  · rw [source.decodeCostRegionApplication?_interactionPrincipal wireName
-      constructor decoded role] at builtEq
-    exact builtEq
-  · rw [source.decodeCostRegionApplication?_apparatus wireName kind
-      constructor decoded role] at builtEq
-    exact builtEq
+      some built :=
+  (CostRegionTree.buildFuel?_neutral_dispatch fuel available outer wireName arguments category
+    constructor neutral decoded).symm.trans builtEq
 
 /-- Successful fuelled construction transports along a raw-pattern equality
 to the correspondingly reindexed result. -/

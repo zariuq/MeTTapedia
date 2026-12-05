@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContexts
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContexts
 
 /-!
 # Disjoint native alphabets and their syntax inclusions
@@ -7,6 +9,8 @@ The two symbol origins remain distinct even when their declarations have equal
 headers. Each inclusion traverses the full dependent type, term and proposition
 syntax, preserving every binder, annotation and ordered primitive argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Logic.Relation
 
 /-!
 # Bisimulations of graphs
@@ -21,6 +23,8 @@ Bisimilarity is the equality of non-well-founded sets: P. Aczel, *Non-well-found
 CSLI Lecture Notes 14, 1988; J. Barwise and L. Moss, *Vicious Circles*, CSLI Lecture Notes 60,
 1996.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

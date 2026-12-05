@@ -1,8 +1,8 @@
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.BindingTemplates
-import Mettapedia.Machines.TIsa.P1WordScalar
+import Mettapedia.Machines.TIsa.WordScalar
 
 /-!
-# Lowering a fresh scope to p1 words
+# Lowering a fresh scope to t-ISA words
 
 The logical opening adds a relative position to the entry scope. Its
 word code consists of an addition and an unsigned comparison. The
@@ -14,8 +14,8 @@ set_option autoImplicit false
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.SourceLanguage.Preparation.ScopeLowering
 
-open Mettapedia.Machines.TIsa P1Source
-open P1WordExecution (Registers)
+open Mettapedia.Machines.TIsa SourceSyntax
+open WordExecution (Registers)
 open BindingTemplates (Refusal)
 
 theorem carry_test {width : Nat} (base offset : BitVec width) :
@@ -39,15 +39,15 @@ def code (base offset result flag : Reg) : Stmt :=
 
 theorem code_exact (registers : Registers) (base offset result flag : Reg)
     (baseRetained : base ≠ result) :
-    P1WordScalar.executeScalar registers (code base offset result flag) =
+    WordScalar.executeScalar registers (code base offset result flag) =
       some (.following (Function.update (Function.update registers result (registers base + registers offset))
         flag (booleanWord (decide ((registers base).toNat + (registers offset).toNat < 2 ^ 64))))) := by
   have checked :
       Comparison.lessEqualUnsigned.evaluate (registers base) (registers base + registers offset) =
         decide ((registers base).toNat + (registers offset).toNat < 2 ^ 64) :=
     Bool.eq_iff_iff.mpr (by simpa only [decide_eq_true_eq] using carry_test (registers base) (registers offset))
-  simp [code, P1WordScalar.executeScalar, Instr.destination?, Instr.reads, P1Scalar.evaluate,
-    P1Scalar.boolInputs, P1Scalar.compareWords, P1Scalar.narrow, P1Scalar.normalize,
+  simp [code, WordScalar.executeScalar, Instr.destination?, Instr.reads, ScalarInstructions.evaluate,
+    ScalarInstructions.boolInputs, ScalarInstructions.compareWords, ScalarInstructions.narrow, ScalarInstructions.normalize,
     Binary.evaluate, Function.update_of_ne baseRetained, checked]
 
 def read (registers : Registers) (result flag : Reg) : Except Refusal Nat :=
@@ -55,7 +55,7 @@ def read (registers : Registers) (result flag : Reg) : Except Refusal Nat :=
 
 theorem read_after_code (registers : Registers) (base offset result flag : Reg)
     (baseRetained : base ≠ result) (resultRetained : result ≠ flag) :
-    (P1WordScalar.executeScalar registers (code base offset result flag)).map
+    (WordScalar.executeScalar registers (code base offset result flag)).map
       (fun ending => match ending with
         | .following after => read after result flag
         | .returned .. => .error .unrepresentable) =
@@ -73,20 +73,20 @@ theorem read_after_code (registers : Registers) (base offset result flag : Reg)
 theorem code_preserves_unwritten (registers : Registers) (base offset result flag other : Reg)
     (baseRetained : base ≠ result) (otherResult : other ≠ result) (otherFlag : other ≠ flag)
     {after : Registers}
-    (ran : P1WordScalar.executeScalar registers (code base offset result flag) = some (.following after)) :
+    (ran : WordScalar.executeScalar registers (code base offset result flag) = some (.following after)) :
     after other = registers other := by
   rw [code_exact _ _ _ _ _ baseRetained] at ran
   cases ran
   simp [Function.update_of_ne otherFlag, Function.update_of_ne otherResult]
 
-theorem p1_block (state : P1WordExecution.State) (base offset result flag : Reg)
+theorem tisa_block (state : WordExecution.State) (base offset result flag : Reg)
     (baseRetained : base ≠ result) :
-    P1WordExecution.execute state (code base offset result flag) =
+    WordExecution.execute state (code base offset result flag) =
       .continuing { state with
         registers := Function.update
           (Function.update state.registers result (state.registers base + state.registers offset))
           flag (booleanWord (decide ((state.registers base).toNat + (state.registers offset).toNat < 2 ^ 64))) } :=
-  P1WordScalar.execute_agrees _ state _ (code_exact state.registers base offset result flag baseRetained)
+  WordScalar.execute_agrees _ state _ (code_exact state.registers base offset result flag baseRetained)
 
 /-- A guard for the entire allocation interval licences every addition
 inside it, including reuse after the first opening. -/

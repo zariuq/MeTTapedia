@@ -1,6 +1,9 @@
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Finset.Image
-import Mathlib.Tactic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Tactic
 
 /-!
 # Realized property atoms and consumer alphabets
@@ -12,6 +15,8 @@ is preserved and reflected by equality of the lowered sets. Literal predicates
 can refine an existing partition. These laws do not certify a native event
 sweep, hash table or pointer representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -32,7 +37,8 @@ inductive Expr (n : Nat) where
   | intersection (left right : Expr n)
   | difference (left right : Expr n)
   | complement (expression : Expr n)
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.RegularLanguages.PropertyAtoms.Expr
+deriving instance DecidableEq for _root_.Mettapedia.Computability.RegularLanguages.PropertyAtoms.Expr
 
 def evaluate : Expr n → (Fin n → Bool) → Bool
   | .empty, _ => false

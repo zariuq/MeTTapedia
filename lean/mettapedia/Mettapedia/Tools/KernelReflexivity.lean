@@ -1,4 +1,7 @@
-import Lean
+module
+
+public import Lean
+public meta import Lean
 
 /-!
 # Kernel-checked reflexivity for closed computations
@@ -8,6 +11,8 @@ function-valued fields. No decidable equality or native evaluator is used.
 Unlike equation-driven simplification, this does not materialize imported
 definitions' lazy equation helpers in independent consumer modules.
 -/
+
+public section
 
 namespace Mettapedia.Tools.KernelReflexivity
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ExtensionalReadout
+module
+
+public import Mettapedia.TypeTheory.ExtensionalReadout
 
 /-!
 # Reflective code: static laws, operational execution, and quotient exactness
@@ -25,6 +27,8 @@ reflects equality.
 The definitions do not select a staging calculus, process calculus, syntax
 representation, evaluation policy, or product language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

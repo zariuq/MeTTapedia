@@ -1,5 +1,7 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic
 
 /-!
 # Persistent sets: both versions stay valid, at the cost of one path
@@ -27,6 +29,8 @@ What is left out here, and what Perceus does: reuse each node on the path that n
 root references, and copy from the first shared node down. `Reuse` proves the condition for one
 cell; the trie is where it applies node by node.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

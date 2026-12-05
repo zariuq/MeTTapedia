@@ -3,7 +3,7 @@ import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicPrepared
 /-!
 # Publication of open terms
 
-The same TAKE and MAKE sequence serves both p1 profiles. For a
+The same TAKE and MAKE sequence serves both t-ISA profiles. For a
 symbolic firing it leaves surviving labels open and puts the
 opened output terms under their reserved identities. The solver's
 answer is not substituted into the published store.

@@ -32,7 +32,9 @@ theorem micromath_loaded : MicromathKernel.language.toOption = some micromath :=
 
 /-- The relation signatures elaboration infers for the queries of `micromath`. -/
 def micromathSignatures : List LogicRelationDecl :=
-  [{ name := "collection-member", argTypes := [.collection .hashSet (.base "MmClaim"), .base "MmClaim"] }]
+  [{ name := "collection-member", argTypes := [.collection .hashSet (.base "MmClaim"), .base "MmClaim"] },
+   { name := "FreshSymbol", argTypes := [.base "MmWorld", .base "MmSymbol"] },
+   { name := "InScope", argTypes := [.base "MmWorld", .base "MmSymbol"] }]
 
 theorem micromath_signatures : MicromathKernel.relations.toOption = some micromathSignatures := by decide +kernel
 

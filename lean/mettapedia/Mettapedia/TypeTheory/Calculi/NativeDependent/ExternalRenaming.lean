@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSyntax
 
 /-!
 # Renaming external dependent types and all their binders
@@ -7,6 +9,8 @@ Type annotations and primitive argument tuples are renamed together with
 terms. Dependent codomains and the pair motive use one lifted mapping;
 the full pair-elimination branch uses two.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

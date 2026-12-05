@@ -195,9 +195,7 @@ theorem numeralsDiffer_sound (differ : DifferProgram R program) :
       simp only [differClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [zeroSucc, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input
         obtain ⟨mIs, nIs⟩ := input
@@ -263,9 +261,7 @@ theorem pathsDiffer_sound (differ : DifferProgram R program) :
       simp only [differClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [nilCons, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input
         obtain ⟨πIs, ρIs⟩ := input
@@ -354,9 +350,7 @@ theorem differ_sound (differ : DifferProgram R program) :
       simp only [differClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [differNames, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input
         obtain ⟨uIs, vIs⟩ := input
@@ -901,9 +895,7 @@ theorem lookup_sound (typing : TypingProgram language R program) :
       · simp only [typingClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [lookupHere, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨ctxIs, indexIs⟩ := input
@@ -966,9 +958,7 @@ theorem replicate_sound (typing : TypingProgram language R program) :
       · simp only [typingClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [replicateZero, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨countIs, -⟩, ctxIs⟩ := input
@@ -1141,9 +1131,7 @@ mutual
         · simp only [typingClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
           rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
             rfl | rfl <;>
-            first
-            | exact absurd isR (by decide)
-            | skip
+            try exact absurd isR (by decide)
           · simp only [generateBvar, quint, generateRow, RootRewritesOnTheStep.inst_appTerm,
               RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
             obtain ⟨pIs, τIs, ctxIs, πIs, accIs⟩ := input
@@ -1295,9 +1283,7 @@ mutual
         · simp only [typingClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
           rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
             rfl | rfl <;>
-            first
-            | exact absurd isR (by decide)
-            | skip
+            try exact absurd isR (by decide)
           · simp only [elementsNil, sext, quint, elementsRow, RootRewritesOnTheStep.inst_appTerm,
               RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
             obtain ⟨elementsIs, -, -, -, -, accIs⟩ := input
@@ -1332,9 +1318,7 @@ mutual
         · simp only [typingClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
           rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
             rfl | rfl <;>
-            first
-            | exact absurd isR (by decide)
-            | skip
+            try exact absurd isR (by decide)
           · simp only [argumentsNil, sext, quint, argumentsRow, RootRewritesOnTheStep.inst_appTerm,
               RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
             obtain ⟨argumentsIs, parametersIs, -, -, -, accIs⟩ := input

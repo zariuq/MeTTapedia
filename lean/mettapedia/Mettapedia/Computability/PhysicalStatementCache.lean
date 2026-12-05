@@ -1,4 +1,6 @@
-import Mathlib.Computability.TuringMachine.Computable
+module
+
+public import Mathlib.Computability.TuringMachine.Computable
 
 /-!
 # Reusing an earned physical statement
@@ -7,6 +9,8 @@ The cache retains one statement computed from a machine label. Its stored
 proof earns the exact instruction. Reusing that statement when the label
 agrees preserves the complete instruction table and each original TM2 step.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.Computability.PhysicalStatementCache
 open Turing

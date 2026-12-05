@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Diagonal.Lawvere
+module
+
+public import Mettapedia.Logic.Diagonal.Lawvere
 
 /-!
 # Provability stages and the diagonal: Löb's theorem and the second incompleteness theorem
@@ -60,6 +62,8 @@ local reflection statement (`ReflectiveModel.holds_localReflection`).
 * `truthStage_reflectiveModel`, `truthStage_proves_localReflection`: without a
   diagonal, reflection is internal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

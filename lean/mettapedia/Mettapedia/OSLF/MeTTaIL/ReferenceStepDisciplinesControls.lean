@@ -6,28 +6,32 @@ import Mettapedia.GSLT.LanguageDef.SortedStep
 /-!
 # Controls: declared equations the reference relation reads as the sorted theory does
 
-The sorted theory reads an equation with binders declaring its binding dependencies with the ordinary matcher and its
-declaration's reduct; the reference relation reads it with the scoped executor. Its instances are reference instances
-when every declared orientation has an admitted declaration and a linear matched side (`DeclaredEquationsRead`,
-`authoredEquation_of_sortedEquationInstance`). Each of the two conditions is needed: each control below is a language
-of one declared equation meeting the theorem's other hypotheses (`ReferenceProfile`, `OrientationsAligned`) and the
-other condition, with a sorted instance that is no reference instance.
+The sorted theory reads an equation with binders declaring its binding dependencies through its declaration: its match
+is the orientation's reference match (`ReferenceStep.matchRule`) and its reduct the declaration's. The reference
+relation reads it with the scoped executor. Its instances are reference instances when every declared orientation has
+an admitted declaration (`DeclaredEquationsRead`, `authoredEquation_of_sortedEquationInstance`), repeated
+metavariables included.
 
-* **A linear matched side.** `F(^x.^y. X, ^x.^y. X) = G(^x.^y. X)` declares `X` to depend on two binders, read in
-  order at its first occurrence and exchanged at its second. Its declaration is admitted. The ordinary matcher binds
-  `X` once to `H(#0, #1)` from `F(^x.^y. H(#0, #1), ^x.^y. H(#0, #1))`, and the sorted theory relates the term to
-  `G(^x.^y. H(#0, #1))` (`twice_sorted`). The scoped matcher reads `H(#0, #1)` at the first occurrence and `H(#1, #0)`
-  at the second, so in no ambient context does the reference relation relate the two terms (`twice_not_reference`).
-* **An admitted declaration.** `G(^x.^y. X) = G(^x.^y. X)` declares the exchange of the two binders, with one more
-  occurrence row at an address the equation does not have. Its matched sides are linear. The sorted theory relates
-  `G(^x.^y. H(#0, #1))` to `G(^x.^y. H(#1, #0))` (`stray_sorted`); the scoped executor fires no declaration it does
-  not admit (`stray_not_reference`).
+* **A repeated metavariable is read through each of its occurrences.** `F(^x.^y. X, ^x.^y. X) = G(^x.^y. X)` declares
+  `X` to depend on two binders, read in order at its first occurrence and exchanged at its second. Its declaration is
+  admitted, so the language is read (`twice_read`).
+  - Raw comparison is wrong here: the plain matcher binds `X` once to `H(#0, #1)` on
+    `F(^x.^y. H(#0, #1), ^x.^y. H(#0, #1))` (`twice_plain_accepts`), which is no instance: its second occurrence reads
+    `H(#1, #0)`. The reference match refuses it (`twice_reference_refuses`), so neither the sorted theory
+    (`twice_not_sorted`) nor the reference relation (`twice_not_reference`) relates it to `G(^x.^y. H(#0, #1))`.
+  - The instance is `F(^x.^y. H(#0, #1), ^x.^y. H(#1, #0))`, whose two occurrences read one value, which the plain
+    matcher misses (`exchange_plain_misses`). The reference match binds `X` to `H(#0, #1)` there
+    (`exchange_read`), and the sorted theory and the reference relation both relate it to `G(^x.^y. H(#0, #1))`
+    (`exchange_sorted`, `exchange_reference`).
+* **An admitted declaration is needed.** `G(^x.^y. X) = G(^x.^y. X)` declares the exchange of the two binders, with one
+  more occurrence row at an address the equation does not have. The sorted theory relates `G(^x.^y. H(#0, #1))` to
+  `G(^x.^y. H(#1, #0))` (`stray_sorted`); the scoped executor fires no declaration it does not admit
+  (`stray_not_reference`).
 
 A condition that the produced side's metavariables and rests be bound by the matched side, a rest to a closed
 collection of its kind, is not needed: the typing against the declaration and the sorted bindings of a declared
-instance already give it (`scopedFiring_of_declaredTyping`).
+instance already give it (`coverRight_of_declaredTyping`).
 -/
-
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls
@@ -109,7 +113,7 @@ theorem twice_admitted_not_linear :
       ¬ (orientedRule twiceEquation .forward).left.freeFvarNames.Nodup := by
   decide +kernel
 
-theorem twice_not_read : ¬ DeclaredEquationsRead twiceLanguage := by decide +kernel
+theorem twice_read : DeclaredEquationsRead twiceLanguage := by decide +kernel
 
 theorem twice_profile : ReferenceProfile twiceLanguage := by
   intro rule member
@@ -117,15 +121,56 @@ theorem twice_profile : ReferenceProfile twiceLanguage := by
 
 theorem twice_aligned : OrientationsAligned twiceLanguage := by decide +kernel
 
-/-- **The sorted theory relates the two terms**: the ordinary matcher binds `X` once, the typing reads its binding
-occurrence in order, and the reduct reads by capture. -/
-theorem twice_sorted (relEnv : RelationEnv) :
-    SortedEquationInstance (engineBasePremises relEnv) twiceLanguage [] bodySort twiceSource twiceTarget :=
+/-- **Raw comparison accepts a non-instance**: the plain matcher binds `X` once on `twiceSource`. -/
+theorem twice_plain_accepts :
+    [("X", pair 0 1)] ∈ matchPattern (orientedRule twiceEquation .forward).left twiceSource := by
+  simp [orientedRule, twiceEquation, twiceSource, twoBinders, pair, matchPattern, matchArgs, mergeBindings]
+
+/-- **The reference match refuses it**: the second occurrence of `X` reads `H(#1, #0)`. -/
+theorem twice_reference_refuses : matchRule (orientedRule twiceEquation .forward) twiceSource = [] := by
+  decide +kernel
+
+/-- `F(^x.^y. H(#0, #1), ^x.^y. H(#1, #0))`: the second occurrence exchanges the binders of the first. -/
+def exchangedSource : Pattern := .apply "F" [twoBinders (pair 0 1), twoBinders (pair 1 0)]
+
+/-- The plain matcher misses the instance: the two raw subterms differ. -/
+theorem exchange_plain_misses : matchPattern (orientedRule twiceEquation .forward).left exchangedSource = [] := by
+  simp [orientedRule, twiceEquation, exchangedSource, twoBinders, pair, matchPattern, matchArgs, mergeBindings]
+
+/-- **The reference match reads the instance**, binding `X` to its value at its binding occurrence. -/
+theorem exchange_read :
+    matchRule (orientedRule twiceEquation .forward) exchangedSource = [[("X", pair 0 1)]] := by
+  decide +kernel
+
+/-- **The sorted theory relates the instance to its reduct.** -/
+theorem exchange_sorted (relEnv : RelationEnv) :
+    SortedEquationInstance (engineBasePremises relEnv) twiceLanguage [] bodySort exchangedSource twiceTarget :=
   ⟨0, .declared (equation := twiceEquation) (orientation := .forward) (scope := scope) (spec := twiceSpec)
     (bindings := [("X", pair 0 1)]) (List.Mem.head _) (by decide) rfl rfl
-    (checkOpenPatternWellSorted_sound (by decide +kernel)) (by decide +kernel)
+    (checkOpenPatternWellSorted_sound (by decide +kernel)) (by rw [exchange_read]; exact List.mem_singleton_self _)
     (declaredTyping_of_check (by decide +kernel)) (sortedBindings_of_check (by decide +kernel))
     (restsSpliced_of_check (by decide +kernel)) (by decide +kernel)⟩
+
+/-- **So does the reference relation**, by the containment of the sorted theory, repeated metavariables included. -/
+theorem exchange_reference (relEnv : RelationEnv) :
+    AuthoredEquation relEnv twiceLanguage exchangedSource twiceTarget :=
+  authoredEquation_of_sortedEquationInstance twice_profile twice_aligned twice_read (exchange_sorted relEnv)
+
+/-- **The sorted theory does not relate the non-instance**: no orientation matches it to `G(^x.^y. H(#0, #1))`. -/
+theorem twice_not_sorted (relEnv : RelationEnv) :
+    ¬ SortedEquationInstance (engineBasePremises relEnv) twiceLanguage [] bodySort twiceSource twiceTarget := by
+  rintro ⟨_, instance'⟩
+  cases instance' with
+  | oriented member raw =>
+      cases List.mem_singleton.mp (show _ ∈ [twiceEquation] from member)
+      exact absurd raw (by decide)
+  | declared member _ _ _ _ matched =>
+      cases List.mem_singleton.mp (show _ ∈ [twiceEquation] from member)
+      have refused : ∀ orientation, matchRule (orientedRule twiceEquation orientation) twiceSource = [] := by
+        intro orientation
+        cases orientation <;> decide +kernel
+      rw [refused] at matched
+      cases matched
 
 /-- **The scoped matcher refuses the forward orientation in every ambient context**: it reads `H(#0, #1)` at the first
 occurrence of `X` and `H(#1, #0)` at the second. -/
@@ -259,9 +304,25 @@ end Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls
 #print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.equationStep_of_sortedEquationContextStep
 #print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.equivalent_of_sortedEquationEquiv
 #print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.scopedFiring_of_declaredTyping
-#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.twice_sorted
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.twice_not_sorted
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.exchange_sorted
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.exchange_reference
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.twice_plain_accepts
 #print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.twice_not_reference
-#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.twice_not_read
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.twice_read
 #print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.stray_sorted
 #print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.stray_not_reference
 #print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStepDisciplinesControls.stray_not_read
+#print axioms Mettapedia.OSLF.MeTTaIL.Match.matchPatternReading_identity
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule_eq_matchPattern
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule_liftBVars
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureReading_agree
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureReading_closed
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.declaredReading_closed
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.AcrossBinderControls.plain_accepts_capture
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.AcrossBinderControls.plain_misses_instance
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.AcrossBinderControls.plain_not_weakening
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.AcrossBinderControls.reference_refuses_capture
+#print axioms Mettapedia.OSLF.MeTTaIL.ReferenceStep.AcrossBinderControls.reference_reads_instance
+#print axioms Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.matchRuleAt_of_matchRule
+#print axioms Mettapedia.GSLT.LanguageDef.CaptureDeclaredAgreement.leftByCapture_of_ruleTyping

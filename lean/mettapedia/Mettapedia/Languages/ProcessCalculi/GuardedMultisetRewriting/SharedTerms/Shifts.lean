@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
-import Mathlib.Tactic
+module
+
+public import Mettapedia.GSLT.LanguageDef.SignatureIndexedABT
+public import Mathlib.Tactic
 
 /-!
 # Shifts on binding trees
@@ -30,6 +32,8 @@ This module collects the facts about shifts that the shared representation (`Sto
 Example: in `λx. λy. x`, written `lam (lam (idx 1))`, the body `idx 1` of the inner binder is
 `lift 0 1 (idx 0)`: a variable that skips the innermost binder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

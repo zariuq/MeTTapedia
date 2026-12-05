@@ -1,7 +1,9 @@
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
-import Mathlib.Order.FixedPoints
-import Mathlib.Data.Set.Lattice
-import Mathlib.Data.Set.Card
+module
+
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.Set.Card
 
 /-!
 # WM Consequence Fixpoint Closure
@@ -13,6 +15,8 @@ Hyperseed-style consequence dynamics for WM/PLN:
 - prove canonical closure laws (extensive / stable / least),
 - prove threshold-soundness transport from seed obligations to closure obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Fixpoint.PLNWorldModelFixpointClosure
 

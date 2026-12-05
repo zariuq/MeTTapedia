@@ -1,4 +1,5 @@
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.ProgramAdequacy
+import Mettapedia.GSLT.Logic.WeightedAdequacy
 
 /-!
 # Counting firings: graded modalities over the step's span
@@ -21,6 +22,12 @@ states with the same observations and, for every predicate saturated by it, the 
 * `gsat_iff_of_counting`: counting bisimulations preserve every graded formula.
 * **`graded_adequacy`**: when every state has finitely many edges (`EdgeFinite`), graded logical
   equivalence is counting bisimilarity.
+
+Graded adequacy is an instance of the adequacy theorem for weighted systems
+(`WeightedAdequacy`): the span with weight `1` on every edge and one label is a weighted span over
+`ℕ` (`weighted`), a count is a total weight (`countingDiamond_iff_reaches`), the graded formulas
+are the formulas of the thresholds (`gsat_iff_sat`), and counting bisimulations are its
+bisimulations (`isCountingBisimulation_iff`).
 
 ## Counts along morphisms of spans
 
@@ -75,6 +82,7 @@ open FragmentsOfTheStep.TransitionMaps
 open Mettapedia.GSLT Mettapedia.GSLT.HennessyMilner
 open MeTTaCalculus.OccurrenceCommits (Enabled fire)
 open StepSpan ProgramAdequacy
+open Mettapedia.GSLT.WeightedAdequacy (WeightedSpan atLeastTest Saturated)
 
 universe uX uE uA uT uS uO uY uE'
 
@@ -133,6 +141,22 @@ inductive GFormula (Atom : Type uA) : Type uA where
   | neg (inner : GFormula Atom)
   | atLeast (n : ℕ) (inner : GFormula Atom)
 
+/-- A graded formula as a formula of the thresholds, with one label. -/
+def GFormula.toWeighted {Atom : Type uA} : GFormula Atom → WeightedAdequacy.Formula Atom Unit ℕ
+  | .top => .top
+  | .atom a => .atom a
+  | .conj l r => .conj l.toWeighted r.toWeighted
+  | .neg inner => .neg inner.toWeighted
+  | .atLeast n inner => .test () n inner.toWeighted
+
+/-- A formula of the thresholds as a graded formula. -/
+def GFormula.ofWeighted {Atom : Type uA} : WeightedAdequacy.Formula Atom Unit ℕ → GFormula Atom
+  | .top => .top
+  | .atom a => .atom a
+  | .neg inner => .neg (GFormula.ofWeighted inner)
+  | .conj l r => .conj (GFormula.ofWeighted l) (GFormula.ofWeighted r)
+  | .test _ n inner => .atLeast n (GFormula.ofWeighted inner)
+
 variable {Atom : Type uA} (observes : Atom → X → Prop)
 
 /-- Satisfaction. -/
@@ -142,9 +166,6 @@ def gsat : GFormula Atom → X → Prop
   | .conj l r, x => gsat l x ∧ gsat r x
   | .neg inner, x => ¬ gsat inner x
   | .atLeast n inner, x => countingDiamond S n (gsat inner) x
-
-/-- A predicate that cannot tell related states apart. -/
-def Saturated (R : X → X → Prop) (U : X → Prop) : Prop := ∀ y z, R y z → (U y ↔ U z)
 
 /-- **A counting bisimulation**: related states have the same observations and the same counts
 into every saturated predicate. -/
@@ -172,87 +193,93 @@ def GEquivalent (x y : X) : Prop := ∀ φ : GFormula Atom, gsat S observes φ x
 /-- Finitely many edges leave every state. -/
 def EdgeFinite : Prop := ∀ x, {e : S.Edge | S.source e = x}.Finite
 
-/-- Finite conjunction. -/
-def conjList : List (GFormula Atom) → GFormula Atom
-  | [] => .top
-  | φ :: rest => .conj φ (conjList rest)
+/-! ## The weighted form -/
 
-/-- Finite disjunction. -/
-def disjList (formulas : List (GFormula Atom)) : GFormula Atom := .neg (conjList (formulas.map .neg))
+/-- **The span as a weighted span**: one label, weight `1` on every edge. -/
+abbrev weighted : WeightedSpan X ℕ where
+  span := S
+  Label := Unit
+  label _ := ()
+  weight _ := 1
+  Atom := Atom
+  observes := observes
 
-theorem gsat_conjList (x : X) :
-    ∀ formulas : List (GFormula Atom), gsat S observes (conjList formulas) x ↔
-      ∀ φ ∈ formulas, gsat S observes φ x
-  | [] => by simp [conjList, gsat]
-  | φ :: rest => by simp [conjList, gsat, gsat_conjList x rest]
-
-theorem gsat_disjList (x : X) (formulas : List (GFormula Atom)) :
-    gsat S observes (disjList formulas) x ↔ ∃ φ ∈ formulas, gsat S observes φ x := by
-  simp only [disjList, gsat, gsat_conjList, List.mem_map]
+/-- **A count is a total weight.** -/
+theorem countingDiamond_iff_reaches (n : ℕ) (U : X → Prop) (x : X) :
+    countingDiamond S n U x ↔ (weighted S observes).Reaches atLeastTest () x U n := by
   constructor
-  · intro notAll
-    by_contra none
-    exact notAll fun ψ ⟨φ, member, same⟩ => same ▸ fun holds => none ⟨φ, member, holds⟩
-  · rintro ⟨φ, member, holds⟩ all
-    exact all (.neg φ) ⟨φ, member, rfl⟩ holds
+  · rintro ⟨edges, card, inside⟩
+    refine ⟨edges, fun e member => ⟨rfl, (inside e member).1, (inside e member).2⟩, 0, ?_⟩
+    simp [weighted, card]
+  · rintro ⟨F, into, c, total⟩
+    have counted : F.card = n + c := by simpa [weighted] using total
+    obtain ⟨smaller, sub, card⟩ := Finset.exists_subset_card_eq (s := F) (by omega : n ≤ F.card)
+    exact ⟨smaller, card, fun e member => ⟨(into e (sub member)).2.1, (into e (sub member)).2.2⟩⟩
 
-theorem exists_separating {x y : X} (inequivalent : ¬ GEquivalent S observes x y) :
-    ∃ φ : GFormula Atom, gsat S observes φ x ∧ ¬ gsat S observes φ y := by
-  obtain ⟨φ, disagree⟩ := not_forall.mp inequivalent
-  by_cases holds : gsat S observes φ x
-  · exact ⟨φ, holds, fun other => disagree ⟨fun _ => other, fun _ => holds⟩⟩
-  · exact ⟨.neg φ, holds, fun notThere =>
-      disagree ⟨fun here => absurd here holds, fun there => absurd there notThere⟩⟩
+theorem gsat_iff_sat : ∀ (φ : GFormula Atom) (x : X),
+    gsat S observes φ x ↔ (weighted S observes).sat atLeastTest φ.toWeighted x
+  | .top, _ => Iff.rfl
+  | .atom _, _ => Iff.rfl
+  | .conj l r, x => and_congr (gsat_iff_sat l x) (gsat_iff_sat r x)
+  | .neg inner, x => not_congr (gsat_iff_sat inner x)
+  | .atLeast n inner, x => by
+      show countingDiamond S n (gsat S observes inner) x ↔
+        (weighted S observes).Reaches atLeastTest () x
+          ((weighted S observes).sat atLeastTest inner.toWeighted) n
+      rw [countingDiamond_iff_reaches S observes]
+      exact (weighted S observes).reaches_congr atLeastTest (fun e _ _ => gsat_iff_sat inner _) n
 
-/-- **The counting step of adequacy**: between equivalent states, counts into a saturated
-predicate are carried, through one formula that defines the predicate on the finitely many
-targets. -/
+theorem sat_ofWeighted : ∀ (φ : WeightedAdequacy.Formula Atom Unit ℕ) (x : X),
+    gsat S observes (GFormula.ofWeighted φ) x ↔ (weighted S observes).sat atLeastTest φ x
+  | .top, _ => Iff.rfl
+  | .atom _, _ => Iff.rfl
+  | .neg inner, x => not_congr (sat_ofWeighted inner x)
+  | .conj l r, x => and_congr (sat_ofWeighted l x) (sat_ofWeighted r x)
+  | .test () n inner, x => by
+      show countingDiamond S n (gsat S observes (GFormula.ofWeighted inner)) x ↔
+        (weighted S observes).Reaches atLeastTest () x ((weighted S observes).sat atLeastTest inner) n
+      rw [countingDiamond_iff_reaches S observes]
+      exact (weighted S observes).reaches_congr atLeastTest (fun e _ _ => sat_ofWeighted inner _) n
+
+/-- Graded logical equivalence is logical equivalence of the weighted form. -/
+theorem gequivalent_iff (x y : X) :
+    GEquivalent S observes x y ↔ (weighted S observes).LogicallyEquivalent atLeastTest x y := by
+  constructor
+  · intro equivalent φ
+    rw [← sat_ofWeighted S observes, ← sat_ofWeighted S observes]
+    exact equivalent (GFormula.ofWeighted φ)
+  · intro equivalent φ
+    rw [gsat_iff_sat S observes, gsat_iff_sat S observes]
+    exact equivalent φ.toWeighted
+
+/-- **Counting bisimulations are the bisimulations of the weighted form.** -/
+theorem isCountingBisimulation_iff (R : X → X → Prop) :
+    IsCountingBisimulation S observes R ↔ (weighted S observes).IsBisimulation atLeastTest R := by
+  constructor
+  · rintro ⟨atoms, counts⟩
+    refine ⟨atoms, fun x y related _ U saturated n => ?_⟩
+    rw [← countingDiamond_iff_reaches S observes, ← countingDiamond_iff_reaches S observes]
+    exact counts x y related U saturated n
+  · rintro ⟨atoms, reaches⟩
+    refine ⟨atoms, fun x y related U saturated n => ?_⟩
+    rw [countingDiamond_iff_reaches S observes, countingDiamond_iff_reaches S observes]
+    exact reaches x y related () U saturated n
+
+theorem weighted_edgeFinite (finite : EdgeFinite S) : (weighted S observes).EdgeFinite :=
+  fun _ x => (finite x).subset fun _ inside => inside.2
+
+/-- **The counting step of adequacy**, read off the weighted theorem: between equivalent states,
+counts into a saturated predicate are carried. -/
 theorem counting_of_gequivalent (finite : EdgeFinite S) {x y : X}
     (equivalent : GEquivalent S observes x y) {U : X → Prop}
     (saturated : Saturated (GEquivalent S observes) U) (n : ℕ)
     (holds : countingDiamond S n U x) : countingDiamond S n U y := by
-  classical
-  let targets : Finset X := ((finite x).toFinset ∪ (finite y).toFinset).image S.target
-  have reach : ∀ e, S.source e = x ∨ S.source e = y → S.target e ∈ targets := by
-    intro e from_
-    refine Finset.mem_image.mpr ⟨e, ?_, rfl⟩
-    rcases from_ with atX | atY
-    · exact Finset.mem_union_left _ ((finite x).mem_toFinset.mpr atX)
-    · exact Finset.mem_union_right _ ((finite y).mem_toFinset.mpr atY)
-  have separate : ∀ t t' : X, ∃ δ : GFormula Atom,
-      U t → ¬ U t' → gsat S observes δ t ∧ ¬ gsat S observes δ t' := by
-    intro t t'
-    by_cases split : U t ∧ ¬ U t'
-    · have inequivalent : ¬ GEquivalent S observes t t' :=
-        fun same => split.2 ((saturated t t' same).mp split.1)
-      obtain ⟨δ, yes, no⟩ := exists_separating S observes inequivalent
-      exact ⟨δ, fun _ _ => ⟨yes, no⟩⟩
-    · exact ⟨.top, fun inside outside => absurd ⟨inside, outside⟩ split⟩
-  choose δ separates using separate
-  let inside := (targets.filter U).toList
-  let outside := (targets.filter fun t => ¬ U t).toList
-  let ψ : GFormula Atom := disjList (inside.map fun t => conjList (outside.map fun t' => δ t t'))
-  have agree : ∀ t ∈ targets, (U t ↔ gsat S observes ψ t) := by
-    intro t member
-    rw [gsat_disjList]
-    constructor
-    · intro tU
-      refine ⟨_, List.mem_map.mpr ⟨t, Finset.mem_toList.mpr (Finset.mem_filter.mpr ⟨member, tU⟩),
-        rfl⟩, ?_⟩
-      rw [gsat_conjList]
-      intro φ inList
-      obtain ⟨t', t'In, rfl⟩ := List.mem_map.mp inList
-      exact (separates t t' tU (Finset.mem_filter.mp (Finset.mem_toList.mp t'In)).2).1
-    · rintro ⟨φ, inList, there⟩
-      obtain ⟨t₀, t₀In, rfl⟩ := List.mem_map.mp inList
-      rw [gsat_conjList] at there
-      by_contra notU
-      have t₀U : U t₀ := (Finset.mem_filter.mp (Finset.mem_toList.mp t₀In)).2
-      have tOut : t ∈ outside := Finset.mem_toList.mpr (Finset.mem_filter.mpr ⟨member, notU⟩)
-      exact (separates t₀ t t₀U notU).2 (there _ (List.mem_map.mpr ⟨t, tOut, rfl⟩))
-  have atX := (countingDiamond_congr S (fun e source => agree _ (reach e (Or.inl source))) n).mp holds
-  have atY := (equivalent (.atLeast n ψ)).mp atX
-  exact (countingDiamond_congr S (fun e source => agree _ (reach e (Or.inr source))) n).mpr atY
+  have whole := (weighted S observes).isBisimulation_logicallyEquivalent atLeastTest
+    ((weighted S observes).imageFiniteUpTo_of_edgeFinite (weighted_edgeFinite S observes finite)
+      ((weighted S observes).logicallyEquivalent_refl atLeastTest))
+  rw [countingDiamond_iff_reaches S observes] at holds ⊢
+  exact (whole.2 x y ((gequivalent_iff S observes x y).mp equivalent) () U
+    (fun a b related => saturated a b ((gequivalent_iff S observes a b).mpr related)) n).mp holds
 
 theorem gequivalent_isCounting (finite : EdgeFinite S) :
     IsCountingBisimulation S observes (GEquivalent S observes) := by

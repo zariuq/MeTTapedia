@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.Logic.Derivation
 
 /-!
 # Conservative extension of finitary rule systems
@@ -7,6 +9,8 @@ This file characterizes exactly when adding a second finitary rule predicate
 preserves derivability.  The criterion is admissibility of every added rule
 instance in the original system.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

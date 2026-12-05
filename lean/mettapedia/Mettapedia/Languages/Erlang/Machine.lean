@@ -8,7 +8,9 @@ this choice is not asserted as every source Erlang evaluation order.
 
 Actor operations suspend as explicit requests, so a sequential transition
 cannot deliver a message or allocate a pid invisibly. Guard failure resumes
-the next clause with its original environment. Ordinary body faults escape
+the next clause with its original environment. Where a clause's patterns need
+the identity profile, its guard runs on the bindings every completion shares,
+and a guard that is not true passes to the next clause. Ordinary body faults escape
 the guard attempt. Source adequacy and the emitted realization are separate
 obligations. -/
 
@@ -31,6 +33,8 @@ inductive Frame where
   | caseArgument (clauses : List Clause) (environment : Environment)
   | guardResult (arguments : List Value) (remaining : List Clause) (body : Code)
       (bound outer : Environment)
+  | guardRequired (required : InternalError) (arguments : List Value) (remaining : List Clause)
+      (outer : Environment)
   | matchFail
   deriving Repr, BEq
 
@@ -57,6 +61,7 @@ def oneValue (values : List Value) : Except InternalError Value := match values 
 
 def guardActive (continuation : Continuation) : Bool := continuation.any fun frame => match frame with
   | .guardResult _ _ _ _ _ => true
+  | .guardRequired _ _ _ _ => true
   | _ => false
 
 def acceptsGuard : List Value → Bool
@@ -66,6 +71,7 @@ def acceptsGuard : List Value → Bool
 def raiseFault (fault : Fault) : Continuation → MachineState
   | [] => .halted (.error fault)
   | .guardResult arguments rest _ _ outer :: continuation => .choose arguments rest outer continuation
+  | .guardRequired _ arguments rest outer :: continuation => .choose arguments rest outer continuation
   | _ :: continuation => raiseFault fault continuation
 
 def applyClosure (program : Program) (function : Value) (arguments : List Value)
@@ -124,9 +130,9 @@ def startArguments (program : Program) (kind : Build) (arguments : List Code)
   | [] => finishBuild program kind [] continuation
   | first :: rest => .ok (.evaluate first environment (.gather kind rest environment [] :: continuation))
 
-def evaluateInstruction (program : Program) (reference : Code) (environment : Environment)
-    (continuation : Continuation) : Except InternalError MachineState := do
-  let some instruction := program.instruction? reference | throw (.missingCode reference)
+/-- Execute an instruction fetched from a reference. -/
+def execute (program : Program) (reference : Code) (instruction : Instruction) (environment : Environment)
+    (continuation : Continuation) : Except InternalError MachineState :=
   match instruction with
   | .literal value => pure (.returned [.literal value] continuation)
   | .variable index => match environment[index]? with
@@ -149,6 +155,13 @@ def evaluateInstruction (program : Program) (reference : Code) (environment : En
   | .actor operation arguments => startArguments program (.actor operation) arguments environment continuation
   | .matchFail reason => pure (.evaluate reason environment (.matchFail :: continuation))
 
+/-- Fetch the instruction at a reference and execute it. -/
+def evaluateInstruction (program : Program) (reference : Code) (environment : Environment)
+    (continuation : Continuation) : Except InternalError MachineState :=
+  match program.instruction? reference with
+  | some instruction => execute program reference instruction environment continuation
+  | none => throw (.missingCode reference)
+
 def returnValues (program : Program) (values : List Value) : Continuation → Except InternalError MachineState
   | [] => .ok (.halted (.ok values))
   | frame :: continuation => do
@@ -169,23 +182,38 @@ def returnValues (program : Program) (values : List Value) : Continuation → Ex
       | .guardResult arguments rest body bound outer =>
           if acceptsGuard values then pure (.evaluate body bound continuation)
           else pure (.choose arguments rest outer continuation)
+      | .guardRequired required arguments rest outer =>
+          if acceptsGuard values then throw required
+          else pure (.choose arguments rest outer continuation)
       | .matchFail => pure (raiseFault (.matchFail (← oneValue values)) continuation)
 
+/-- Choose a clause: the first whose patterns match and whose guard returns `true`. Where the patterns need the
+identity profile, the guard runs on the bindings every completion of the profile shares (the patterns with their
+pinned variables erased): a guard that does not return `true` passes to the next clause, as it would under every
+completion, and one that does reports that the profile is required. -/
 def chooseClause (arguments : List Value) (clauses : List Clause)
-    (environment : Environment) (continuation : Continuation) : MachineState := match clauses with
-  | [] => raiseFault (.caseClause arguments) continuation
-  | clause :: rest => match matchFields environment clause.patterns arguments with
-    | none => .choose arguments rest environment continuation
-    | some bindings =>
+    (environment : Environment) (continuation : Continuation) : Except InternalError MachineState :=
+  match clauses with
+  | [] => pure (raiseFault (.caseClause arguments) continuation)
+  | clause :: rest =>
+    match matchFields environment clause.patterns arguments with
+    | .ok none => pure (.choose arguments rest environment continuation)
+    | .ok (some bindings) =>
         let bound := extend environment bindings
-        .evaluate clause.guard bound (.guardResult arguments rest clause.body bound environment :: continuation)
+        pure (.evaluate clause.guard bound (.guardResult arguments rest clause.body bound environment :: continuation))
+    | .error required =>
+        match matchFields environment (MatchPattern.erasePinsFields clause.patterns) arguments with
+        | .ok (some bindings) =>
+            pure (.evaluate clause.guard (extend environment bindings)
+              (.guardRequired required arguments rest environment :: continuation))
+        | _ => throw required
 
 def MachineState.step? (program : Program) : MachineState → Except InternalError (Option MachineState)
   | .evaluate reference environment continuation => do
       pure (some (← evaluateInstruction program reference environment continuation))
   | .returned values continuation => do pure (some (← returnValues program values continuation))
-  | .choose arguments clauses environment continuation =>
-      .ok (some (chooseClause arguments clauses environment continuation))
+  | .choose arguments clauses environment continuation => do
+      pure (some (← chooseClause arguments clauses environment continuation))
   | .request _ _ | .halted _ => .ok none
 
 def begin (program : Program) : MachineState := .evaluate program.entry [] []

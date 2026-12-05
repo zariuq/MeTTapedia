@@ -1,9 +1,11 @@
-import Mettapedia.Logic.TheoryModel.IdentityProofs
-import Mathlib.Order.Closure
-import Mathlib.CategoryTheory.Groupoid
-import Mathlib.CategoryTheory.Groupoid.Discrete
-import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
-import Mathlib.CategoryTheory.Subfunctor.Basic
+module
+
+public import Mettapedia.Logic.TheoryModel.IdentityProofs
+public import Mathlib.Order.Closure
+public import Mathlib.CategoryTheory.Groupoid
+public import Mathlib.CategoryTheory.Groupoid.Discrete
+public import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
+public import Mathlib.CategoryTheory.Subfunctor.Basic
 
 /-!
 # Carving a universe, and the h-set carve of identity
@@ -60,6 +62,8 @@ elementwise; the closure-operator and Galois-insertion packaging inherits
 `Classical.choice` from Mathlib's order on `Set`, and the groupoid-valued
 presheaves inherit it from Mathlib's category of groupoids and constant functors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

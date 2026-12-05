@@ -7,8 +7,9 @@ import Lean.Compiler.Old
 
 The audit selects declarations by source-module origin, covering private
 helpers and generated kernel declarations as well as public theorem names.
-Only exact generated recursive companions with safe total parents are treated
-separately. No authored unsafe/partial definition or nonstandard logical axiom
+Only exact generated companions are treated separately: recursive companions
+with safe total parents, and the compiler's implementation of an inductive
+type's constructor index. No authored unsafe/partial definition or nonstandard logical axiom
 is accepted.
 -/
 
@@ -52,7 +53,24 @@ run_cmd do
     let origin := environment.header.moduleNames[index.toNat]!
     unless modules.contains origin do continue
     if name.toString.contains "_wanted" then throwError "Wishlist declaration: {name}"
-    if info.isUnsafe then throwError "Unsafe declaration: {name}"
+    if info.isUnsafe then
+      let generatedIndex : Bool :=
+        match name with
+        | .str parent "_impl" =>
+          match parent with
+          | .str inductiveName "ctorIdx" =>
+            (match environment.find? inductiveName with
+              | some (.inductInfo _) => true
+              | _ => false) &&
+            (match environment.find? parent with
+              | some parentInfo => !parentInfo.isUnsafe && !parentInfo.isPartial
+              | none => false)
+          | _ => false
+        | _ => false
+      unless generatedIndex do
+        throwError "Unsafe declaration: {name}"
+      companions := companions + 1
+      continue
     if info.isPartial then
       let some parent := Compiler.isUnsafeRecName? name
         | throwError "Authored partial declaration: {name}"

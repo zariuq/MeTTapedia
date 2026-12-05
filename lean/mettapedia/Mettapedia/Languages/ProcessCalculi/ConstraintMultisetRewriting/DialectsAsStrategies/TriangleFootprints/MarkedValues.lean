@@ -468,12 +468,8 @@ theorem he_held (atoms : List Atom) {children : List Entry.Value}
 
 /-- `BodyFacts` excludes a `function` body under every marking of its atom. -/
 theorem not_pending {policy : Policy} {i : Atom} (facts : BodyFacts i) {r : Entry.Value}
-    (erased : r.erase = i) : ¬ Completed.FunctionPending policy r := by
-  rintro ⟨⟨body, same⟩, _⟩
-  rw [erased] at same
-  subst same
-  exact facts.notFunction policy ⟨⟨body, by rw [Entry.Value.erase_ofAtom]⟩,
-    Or.inr (by simp [Entry.Value.ofAtom, Entry.Value.status])⟩
+    (erased : r.erase = i) : ¬ Completed.FunctionPending policy r :=
+  HERuns.body_not_pending (by simpa only [erased] using facts)
 
 /-- **The equation loop on marked reads**: each work's body is read under its unifier's frame as a
 marked value of its instance, evaluated, and the batches are concatenated in work order. -/
@@ -492,43 +488,15 @@ theorem equations_steps_K {atoms : List Atom} {live : List Atom} {scope : List S
           HERuns.HESteps dispatch lookup policy
             ⟨Space.ofList atoms, .work (.equations live scope original Atom.undefinedType activation
               works), stack, emitted⟩
-            ⟨Space.ofList atoms, .returning results, stack, emitted⟩
-  | [], Ls, _, related, stack, emitted => by
-      cases related
-      exact ⟨[], rfl, .single (.internal .equationsNil)⟩
-  | work :: works, Ls, unifiers, related, stack, emitted => by
-      cases related with
-      | cons here later =>
-          rename_i L Ls'
-          obtain ⟨output, sameBindings, unified⟩ := unifiers work List.mem_cons_self
-          obtain ⟨i, readsAs, evaluates, facts⟩ := here
-          obtain ⟨readErase, readMarked⟩ := readsAs output sameBindings
-          obtain ⟨R, eraseR, pathR⟩ := evaluates _ readErase readMarked live scope output
-            (.append (.boundaryBatch live scope none (.returned original Atom.undefinedType) []) ::
-              .append (.equations live scope original Atom.undefinedType activation works) :: stack)
-            emitted
-          obtain ⟨R', eraseR', pathR'⟩ := equations_steps_K works Ls'
-            (fun w member => unifiers w (List.mem_cons_of_mem _ member)) later
-            (.prepend (R ++ []) :: stack) emitted
-          refine ⟨(R ++ []) ++ R', ?_, ?_⟩
-          · rw [List.append_nil, List.map_append, eraseR, eraseR', List.flatten_cons]
-          · refine .head (.internal (.equationsCons sameBindings unified)) ?_
-            refine .head (.internal (.boundaryProducerRaw (not_pending facts readErase))) ?_
-            refine .head (.internal .boundaryBatch) ?_
-            refine .head (.internal .boundaryBatchCons) ?_
-            refine .head (.internal .boundaryReturned) ?_
-            refine .head (.internal (.returnEvaluate ?_ ?_)) ?_
-            · rw [readErase]
-              exact facts.notRefused
-            · rw [readErase]
-              exact facts.notStopped
-            refine .trans pathR ?_
-            refine .head (.internal .append) ?_
-            refine .head (.internal .boundaryBatchNil) ?_
-            refine .head (.internal .prepend) ?_
-            refine .head (.internal .append) ?_
-            refine .trans pathR' ?_
-            exact .single (.internal .prepend)
+            ⟨Space.ofList atoms, .returning results, stack, emitted⟩ := by
+  intro works Ls unifiers related
+  refine HERuns.equations_steps_of_steps (E := Atom.undefinedType)
+    (path := HERuns.HESteps dispatch lookup policy)
+    Relation.ReflTransGen.trans Relation.ReflTransGen.single works Ls unifiers (related.imp ?_)
+  intro work L row output same _
+  obtain ⟨instanceBody, readsAs, evaluates, facts⟩ := row
+  obtain ⟨erased, marked⟩ := readsAs output same
+  exact ⟨by simpa only [erased] using facts, evaluates _ erased marked live scope output⟩
 
 end HEMachine
 
@@ -930,36 +898,17 @@ theorem bodies_source_M {atoms : List Atom} {live : List Atom} {scope : List Str
       ∀ {results : List Result},
         Completed.EquationBodiesRel (Space.ofList atoms) dispatch Completed.rawLookup live scope
           original Atom.undefinedType frame works results (policy := policy) →
-        results.map (fun r => r.1.erase) = Ls.flatten
-  | [], _, related, _, derived => by
-      cases related
-      cases derived
-      rfl
-  | w :: ws, _, related, _, derived => by
-      obtain ⟨L, Ls', ⟨i, readsAs, determined, facts⟩, rest, rfl⟩ :=
-        List.forall₂_cons_left_iff.mp related
-      cases derived with
-      | cons sameBindings _ boundary batch later =>
-          obtain ⟨readErase, readMarked⟩ := readsAs _ sameBindings
-          cases boundary with
-          | producerFunction pending _ => exact absurd pending (not_pending facts readErase)
-          | producerRaw _ =>
-              cases batch with
-              | cons returned tail =>
-                  cases tail
-                  cases returned with
-                  | returned answered =>
-                      cases answered with
-                      | notReducible same =>
-                          rw [readErase] at same
-                          exact absurd same facts.notRefused
-                      | stopped stopped =>
-                          rw [readErase] at stopped
-                          exact absurd stopped facts.notStopped
-                      | evaluate _ _ evaluated =>
-                          rw [List.append_nil, List.map_append,
-                            determined _ readErase readMarked _ _ _ _ evaluated,
-                            bodies_source_M ws Ls' rest later, List.flatten_cons]
+        results.map (fun r => r.1.erase) = Ls.flatten := by
+  intro works Ls related
+  refine EveryRun.bodies_source_from_returns works Ls (related.imp ?_)
+  intro work L row output same _
+  obtain ⟨instanceBody, readsAs, determines, bodyFacts⟩ := row
+  obtain ⟨erased, marked⟩ := readsAs output same
+  have facts : BodyFacts (output.read policy (Entry.Value.ofAtom work.body)).erase := by
+    simpa only [erased] using bodyFacts
+  exact ⟨HERuns.body_not_pending facts,
+    EveryRun.evaluated_body_return facts (fun evaluated =>
+      determines _ erased marked _ _ _ _ evaluated)⟩
 
 /-- **HE's query of a call of values with open bodies is determined**: every derivation of the call
 relation, on every call value of `(f vals)`, returns the instances' answers in row order. -/

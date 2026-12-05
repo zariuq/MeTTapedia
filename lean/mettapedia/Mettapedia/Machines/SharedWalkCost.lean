@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Walking a shared term: once per subterm, not once per path
@@ -22,6 +24,8 @@ parent.  This file proves:
   `k`) the per-path walk reads `2 ^ (n + 1) - 1` nodes under node `n`, where
   the table reads the `n + 1` nodes once each (`doubling_gap`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

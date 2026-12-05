@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Coalescing chronological undo logs at marked boundaries
@@ -12,10 +14,11 @@ separately between marks, it preserves rollback to every marked boundary, with
 new offsets computed from the retained prefix lengths. It is not safe to merge
 across a mark, as the final counterexample shows.
 
-The list-based seen-slot scan is a constructive reference transformation, not a
-claim about optimal indexing or a proof of any C implementation. Slot identity
-alone needs decidable equality; payloads are arbitrary and never compared.
+The list-based scan needs decidable equality of keys only; the saved payloads
+are arbitrary and never compared.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

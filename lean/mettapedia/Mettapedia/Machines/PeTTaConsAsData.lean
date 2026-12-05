@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # `cons` in PeTTa: code builds cells, data stays data
@@ -31,6 +33,8 @@ Proved:
   back as data, so print and read do not round-trip on cells (as in
   SWI-PeTTa).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

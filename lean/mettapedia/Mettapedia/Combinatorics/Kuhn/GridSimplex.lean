@@ -1,11 +1,13 @@
-import Mettapedia.Combinatorics.Kuhn.LabelSequences
-import Mathlib.Logic.Equiv.Fin.Rotate
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.GroupTheory.Perm.Fin
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Tactic.DeriveFintype
+module
+
+public import Mettapedia.Combinatorics.Kuhn.LabelSequences
+public import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.GroupTheory.Perm.Fin
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Simplices of Kuhn's triangulation of a grid
@@ -28,6 +30,8 @@ vertex identities below are needed for the parity argument in
 `Combinatorics/Kuhn/Parity.lean`; that every facet has at most two simplices
 is not used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

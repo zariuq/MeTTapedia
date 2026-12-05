@@ -74,7 +74,7 @@ noncomputable abbrev handlers := X86IndexedAddress.handlers
 
 theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {refused exhausted malformed start : ℕ} {state : Native}
-    (trial : Attempt rules world) (machine : P1WordExecution.State) (symbols : UnifierHeaders.Symbols σ)
+    (trial : Attempt rules world) (machine : WordExecution.State) (symbols : UnifierHeaders.Symbols σ)
     (bank : Bank) (banks : Banks (bankCount trial) (storeOf world).occurrences.length)
     (stack : lookup state 4 = some bank.pointer)
     (encoded : Encoded term map bank.scratch.rootDescriptor agenda trail roots symbols world.state.knowledge

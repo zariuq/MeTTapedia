@@ -282,7 +282,7 @@ theorem foldr_group_getD {α : Type} (sort : α → String) (entries : List (α 
     · subst same
       simp [ih]
     · have different : (sort first.1 == key) = false := by simpa using same
-      simp only [different, Bool.false_eq_true, if_false, ih]
+      simp only [different, Bool.false_eq_true, ite_false, ih]
 
 theorem groupBySort_getD {α : Type} (sort : α → String) (rows : List α) (key : String) :
     (groupBySort sort rows).getD key [] = (rows.zipIdx 0).filter fun entry => sort entry.1 == key :=

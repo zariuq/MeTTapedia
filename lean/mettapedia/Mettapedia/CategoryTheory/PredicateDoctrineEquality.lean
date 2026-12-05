@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.PredicateDoctrine
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrine
 
 /-!
 # Parametrized equality and simple quantifier base change
@@ -9,6 +11,8 @@ pullbacks. Their universal properties are proved from the chosen products;
 the doctrine's Beck--Chevalley equations then give stable equality and both
 simple quantifiers in those exact squares.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -23,12 +23,15 @@ Distributional Truth Values represented as Beta distributions.
 - Goertzel et al., "Probabilistic Logic Networks" (Springer, 2008), Chapter 6
 - Mathlib `Mathlib.Probability.Distributions.Beta`
 -/
+module
 
-import Mathlib.Probability.Distributions.Beta
-import Mathlib.Probability.Moments.Variance
-import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mathlib.Probability.Distributions.Beta
+public import Mathlib.Probability.Moments.Variance
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+
+@[expose] public section
 
 
 noncomputable section
@@ -387,6 +390,13 @@ theorem varianceAffineProductIndep_correct (EX EY VarX VarY a b c d : ℝ) :
   simp only [varianceAffineProductIndep, varianceProductIndep]
   ring
 
+/-- The two centered inputs and their product contribute separately to the variance. -/
+theorem varianceAffineProductIndep_eq_sum_squares (μX μY vX vY a b c : ℝ) :
+    varianceAffineProductIndep μX μY vX vY a b c =
+      (a * μY + b)^2 * vX + (a * μX + c)^2 * vY + a^2 * vX * vY := by
+  unfold varianceAffineProductIndep varianceProductIndep
+  ring
+
 /--
 **Non-negativity Theorem** (The "God's Book" Proof)
 
@@ -400,16 +410,8 @@ Since σ²_X ≥ 0 and σ²_Y ≥ 0 (variances are non-negative), each term is �
 theorem varianceAffineProductIndep_nonneg (μX μY σ2X σ2Y a b c : ℝ)
     (hσX : 0 ≤ σ2X) (hσY : 0 ≤ σ2Y) :
     0 ≤ varianceAffineProductIndep μX μY σ2X σ2Y a b c := by
-  simp only [varianceAffineProductIndep, varianceProductIndep]
-  -- Key algebraic identity: rewrite as sum of squares
-  have h_sos : a^2 * (μX^2 * σ2Y + μY^2 * σ2X + σ2X * σ2Y) + b^2 * σ2X + c^2 * σ2Y +
-               2*a*b*μY*σ2X + 2*a*c*μX*σ2Y =
-               (a*μY + b)^2 * σ2X + (a*μX + c)^2 * σ2Y + a^2 * σ2X * σ2Y := by ring
-  rw [h_sos]
-  have h1 : 0 ≤ (a*μY + b)^2 * σ2X := mul_nonneg (sq_nonneg _) hσX
-  have h2 : 0 ≤ (a*μX + c)^2 * σ2Y := mul_nonneg (sq_nonneg _) hσY
-  have h3 : 0 ≤ a^2 * σ2X * σ2Y := mul_nonneg (mul_nonneg (sq_nonneg _) hσX) hσY
-  linarith
+  rw [varianceAffineProductIndep_eq_sum_squares]
+  positivity
 
 /-! # The PLN Deduction Formula
 

@@ -10,7 +10,7 @@ the scaled index. Both LEAs use a mod-00 SIB operand of the same generated Sail
 model as the other handlers; LEA neither reads data memory nor writes flags.
 Index and base are low registers. The scaled index plus extent must not wrap,
 which the emitter guarantees by the index's width. Success takes four fetches
-and rejection three. The p1 adapter's store guards instantiate this check.
+and rejection three. The t-ISA adapter's store guards instantiate this check.
 -/
 
 set_option autoImplicit false
@@ -416,7 +416,7 @@ private theorem compares_extent (other : OtherOpcodeHandlers) (extra : OtherTwoB
     simp [X86Flags.putFlags]
   exact ⟨after, X86FuelPrefix.fetches_one _ _ ran, kept,
     point.advance kept (by decide) (X86FuelPrefix.pointer_rip _ _) flags flagKnown,
-    X86P1LoadBounds.above_sense ending length flags calculated.carry calculated.zero⟩
+    X86LoadBounds.above_sense ending length flags calculated.carry calculated.zero⟩
 
 /-- Form the address after a separate range check on the unscaled index. -/
 theorem forms_address (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)

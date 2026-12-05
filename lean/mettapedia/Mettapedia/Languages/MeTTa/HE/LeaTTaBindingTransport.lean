@@ -4188,8 +4188,7 @@ private theorem addVarBinding_nonvariable_vars_subset
     | var other => exact (nonvariable other rfl).elim
     | sym symbol | gnd ground | expr children =>
         cases hvalues : bindings.classValues key <;>
-          simp [Metta.Bindings.addVarBinding, hvalues]
-        all_goals rfl
+          simp [Metta.Bindings.addVarBinding, hvalues] <;> rfl
   rw [expanded] at produced
   cases values : bindings.classValues key with
   | nil =>
@@ -5037,7 +5036,7 @@ theorem heBindingSatisfied_assign_fresh_iff
   · rintro ⟨⟨hvalues, hequalities⟩, hnew⟩
     refine ⟨?_, hequalities⟩
     intro x outValue hmem
-    simp only [Bindings.assign, hbound, Bool.false_eq_true, if_false,
+    simp only [Bindings.assign, hbound, Bool.false_eq_true, ite_false,
       List.mem_append, List.mem_singleton, Prod.mk.injEq] at hmem
     rcases hmem with hold | ⟨rfl, rfl⟩
     · exact hvalues x outValue hold
@@ -5941,7 +5940,7 @@ theorem LeaBindingRelEquiv.addValRaw_fresh
       List.mem_cons, List.mem_filter]
     rw [hequiv.values]
     simp only [Bindings.assign, Bindings.isBound, hfresh, Option.isSome_none,
-      Bool.false_eq_true, if_false, List.mem_append, List.mem_singleton,
+      Bool.false_eq_true, ite_false, List.mem_append, List.mem_singleton,
       Prod.mk.injEq]
     constructor
     · intro h
@@ -6227,7 +6226,7 @@ theorem LeaBindingCongruence.addValRaw_fresh
   refine ⟨h.semantic.addValRaw_fresh hheLookup hleaLookup, ?_⟩
   constructor
   · intro key stored hmem
-    simp only [Bindings.assign, hbound, Bool.false_eq_true, if_false,
+    simp only [Bindings.assign, hbound, Bool.false_eq_true, ite_false,
       List.mem_append, List.mem_singleton, Prod.mk.injEq] at hmem
     rcases hmem with hold | ⟨rfl, rfl⟩
     · obtain ⟨leaKey, leaValue, hleaValue, hkeyClass, hatom⟩ :=
@@ -7976,7 +7975,7 @@ theorem leaResolveAtomAux_some_at_budget
           some resolved := by
     intro budget
     induction budget using Nat.strong_induction_on with
-    | h budget ih =>
+    | ind budget ih =>
         intro visited atom hbudget hbelow
         cases budget with
         | zero =>
@@ -8588,7 +8587,7 @@ theorem LeaClassChoiceSatisfied.eq_of_model
   have hkeys : ∀ bound key, (model key).size = bound → selected key = model key := by
     intro bound
     induction bound using Nat.strong_induction_on with
-    | h bound ih =>
+    | ind bound ih =>
         intro key hsize
         cases hvalues : Metta.Bindings.classValues bindings key with
         | nil => exact hfree key hvalues
@@ -9417,7 +9416,7 @@ theorem leaClassValue_cons_fresh_iff
     have holdClass := (leaClass_cons_val_iff bindings key value start member).mp hclass
     by_cases hkey : member = key
     · subst member
-      simp only [Metta.Bindings.lookupVal, beq_self_eq_true, if_true,
+      simp only [Metta.Bindings.lookupVal, beq_self_eq_true, ite_true,
         Option.some.injEq] at hlookup
       exact Or.inr ⟨hlookup.symm, holdClass⟩
     · left
@@ -10319,10 +10318,10 @@ private theorem heAddValueTheory_succ
   | cons first rest =>
       simp only [hvalues] at hout
       by_cases hconsistent : Bindings.valuesConsistent (first :: rest) = true
-      · rw [if_pos hconsistent] at hout
+      · rw [ite_eq_left hconsistent] at hout
         by_cases hsame : first = value
         · have hbeq : (first == value) = true := by simp [hsame]
-          rw [if_pos hbeq] at hout
+          rw [ite_eq_left hbeq] at hout
           simp only [List.mem_singleton] at hout
           subst out
           intro valuation
@@ -10336,7 +10335,7 @@ private theorem heAddValueTheory_succ
               heBindingSatisfied_classValue hsatisfied hfirst
           · exact And.left
         · have hbeq : ¬(first == value) = true := by simpa using hsame
-          rw [if_neg hbeq] at hout
+          rw [ite_eq_right hbeq] at hout
           obtain ⟨matched, hmatched, hmerged⟩ := List.mem_flatMap.mp hout
           intro valuation
           rw [ih.mergeTheory hmerged, ih.matchTheory hmatched]
@@ -10352,7 +10351,7 @@ private theorem heAddValueTheory_succ
             exact ⟨hsatisfied,
               (heBindingSatisfied_classValue hsatisfied hfirst).symm.trans
                 hnew⟩
-      · rw [if_neg hconsistent] at hout
+      · rw [ite_eq_right hconsistent] at hout
         obtain ⟨matched, hmatched, hmerged⟩ := List.mem_flatMap.mp hout
         intro valuation
         rw [ih.mergeTheory hmerged]
@@ -10421,13 +10420,13 @@ private theorem heAddEqualityTheory_succ
             mergeBindings candidate matched fuel) at hout
   by_cases hconsistent :
       Bindings.valuesConsistent (candidate.classValues left) = true
-  · rw [if_pos hconsistent] at hout
+  · rw [ite_eq_left hconsistent] at hout
     simp only [List.mem_singleton] at hout
     subst out
     exact fun valuation => by
       simpa [candidate] using
         heBindingSatisfied_addEquality_iff valuation b left right
-  · rw [if_neg hconsistent] at hout
+  · rw [ite_eq_right hconsistent] at hout
     cases hvalues : candidate.classValues left with
     | nil =>
         simp [hvalues, Bindings.valuesConsistent] at hconsistent
@@ -11756,7 +11755,7 @@ private theorem nonlinearValue_leaClassSolution_p :
   have hresolve :
       Metta.Bindings.resolve nonlinearValueLeaBindings "p" =
         some (.expr [.sym "f", .var "b"]) := by
-    simp only [Metta.Bindings.resolve, hcond, Bool.false_eq_true, if_false]
+    simp only [Metta.Bindings.resolve, hcond, Bool.false_eq_true, ite_false]
     rw [hfuel]
     rfl
   simp [leaClassSolution, hresolve]
@@ -11875,7 +11874,7 @@ theorem nonlinearValue_instantiation_alpha :
     have hresolve :
         Metta.Bindings.resolve nonlinearValueLeaBindings "p" =
           some (.expr [.sym "f", .var "b"]) := by
-      simp only [Metta.Bindings.resolve, hcond, Bool.false_eq_true, if_false]
+      simp only [Metta.Bindings.resolve, hcond, Bool.false_eq_true, ite_false]
       rw [hfuel]
       rfl
     simp [Metta.instantiate, Metta.Bindings.resolveAtom, hresolve]
@@ -13373,8 +13372,7 @@ private theorem addVarBinding_nonvar_legal (frame : IsolatedSolveFrame)
     | var other => exact (nonvariable other rfl).elim
     | sym name | gnd name | expr name =>
       cases values : bindings.classValues key <;>
-        simp only [Metta.Bindings.addVarBinding,values,List.cons_append]
-      all_goals rfl
+        simp only [Metta.Bindings.addVarBinding,values,List.cons_append] <;> rfl
   rw [expanded] at produced
   cases values : bindings.classValues key with
   | nil =>

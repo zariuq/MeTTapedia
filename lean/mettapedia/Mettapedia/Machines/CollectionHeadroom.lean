@@ -1,6 +1,8 @@
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic
 
 /-!
 # Optimal collection headroom in the stationary scan-work model
@@ -15,6 +17,8 @@ This does not select a runtime default. Root inventory counts toward scan
 work; integer rounding, phase changes, promotion, pause limits, and safe
 points need separate evidence. A cap here bounds additional headroom only.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

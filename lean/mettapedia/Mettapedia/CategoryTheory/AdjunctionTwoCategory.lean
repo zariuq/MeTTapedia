@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.PseudoTwoArrowCoherence
-import Mettapedia.CategoryTheory.AdjunctionSquareNaturality
-import Mathlib.CategoryTheory.Bicategory.InducedBicategory
+module
+
+public import Mettapedia.CategoryTheory.PseudoTwoArrowCoherence
+public import Mettapedia.CategoryTheory.AdjunctionSquareNaturality
+public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
 
 /-!
 # Adjunctions as objects of a two-category
@@ -12,6 +14,8 @@ Invertibility of the right square does not assert invertibility of that
 mate. The latter is a separate strong-morphism property, closed under
 identity and composition by the mate-pasting theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

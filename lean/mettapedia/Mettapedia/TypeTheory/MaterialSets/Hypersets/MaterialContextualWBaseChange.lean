@@ -311,7 +311,7 @@ theorem source_value_retains_world {X Y : Q.Elements}
       · exact sourceWorlds.injective (HSet.kpair_inj.mp (HSet.kpair_inj.mp (HSet.kpair_inj.mp sameShape).1).2).1
       · exact (ContextualWLabels.shapeTag_ne_positionTag (sourceDomain change domain) (sourceBody change domain body)
           sourceWorlds sourceArrows (sourceShapes change domain shapes) (sourcePositions change domain body positions)
-            X ((sourceShapes change domain shapes X).value label) ⟨Y, other⟩ branch
+            X ((sourceShapes change domain shapes X).value label) { obj := Y, val := other } branch
               (HSet.kpair_inj.mp sameBranch).1).elim
 
 theorem source_values_distinct_worlds {X Y : Q.Elements} (different : X ≠ Y)
@@ -378,23 +378,26 @@ def tagCoding : ArgumentCoding Bool where
 
 def worlds : ArgumentCoding tagged.Elements where
   graph point := (ContextualGeneratedUniverse.Growing.context.labels.sigma
-    (fun _ => tagCoding)).graph ⟨⟨point.1, point.2.1⟩, point.2.2⟩
+    (fun _ => tagCoding)).graph ⟨{ obj := point.1, val := point.2.1 }, point.2.2⟩
   injective := by
-    rintro ⟨X, value, tag⟩ ⟨Y, other, otherTag⟩ same
+    rintro @⟨X, value, tag⟩ @⟨Y, other, otherTag⟩ same
     have paired := (ContextualGeneratedUniverse.Growing.context.labels.sigma
       (fun _ => tagCoding)).injective same
     have parent := congrArg Sigma.fst paired
-    have worlds : X = Y := congrArg Sigma.fst parent
+    have worlds : X = Y := congrArg Functor.Elements.obj parent
     subst Y
-    have values : value = other := eq_of_heq (Sigma.mk.inj_iff.mp parent).2
+    have values : value = other := eq_of_heq (Functor.Elements.mk.inj parent).2
     subst other
     have tags : tag = otherTag := eq_of_heq (Sigma.mk.inj_iff.mp paired).2
     subst otherTag
     rfl
 
-def arrows (first second : tagged.Elements) : ArgumentCoding (first ⟶ second) :=
-  (ContextualGeneratedUniverse.Growing.arrowCoding first.1 second.1).subtype
-    (fun step => tagged.map step first.2 = second.2)
+def arrows (first second : tagged.Elements) : ArgumentCoding (first ⟶ second) where
+  graph step := ((ContextualGeneratedUniverse.Growing.arrowCoding first.1 second.1).subtype
+    (fun step => tagged.map step first.2 = second.2)).graph ⟨step.hom, step.map_val⟩
+  injective earlier later same := Functor.Elements.hom_ext (congrArg Subtype.val
+    (((ContextualGeneratedUniverse.Growing.arrowCoding first.1 second.1).subtype
+      (fun step => tagged.map step first.2 = second.2)).injective same))
 
 def shapeModels (point : base.Elements) := ContextualGeneratedUniverse.Growing.input.model point
 
@@ -403,7 +406,7 @@ def positionModels (_point : domain.Elements) : PresentedType (positions.obj _po
 abbrev targetArrows := MaterialFamily.elementArrowCoding
   (context := ContextualGeneratedUniverse.Growing.context) ContextualGeneratedUniverse.Growing.arrowCoding
 
-def point (root : base.Elements) (tag : Bool) : tagged.Elements := ⟨root.1, root.2, tag⟩
+def point (root : base.Elements) (tag : Bool) : tagged.Elements := { obj := root.1, val := ⟨root.2, tag⟩ }
 
 theorem forgetTag_merges (root : base.Elements) :
     (elementMap forgetTag).obj (point root false) = (elementMap forgetTag).obj (point root true) := rfl
@@ -448,12 +451,12 @@ theorem transported_tags_agree (root : base.Elements) (label : domain.obj root) 
 
 def taggedFutureArrow (tag : Bool) :
     point ContextualGeneratedUniverse.Growing.old tag ⟶ point ContextualGeneratedUniverse.Growing.later tag :=
-  CategoryOfElements.homMk _ _ PowerClassContextualMaterialization.Growing.futureArrow.val
-    (Prod.ext PowerClassContextualMaterialization.Growing.futureArrow.property rfl)
+  Functor.Elements.homMk PowerClassContextualMaterialization.Growing.futureArrow.hom
+    (Prod.ext PowerClassContextualMaterialization.Growing.futureArrow.map_val rfl)
 
 theorem tagged_future_arrow_image (tag : Bool) :
     (elementMap forgetTag).map (taggedFutureArrow tag) = PowerClassContextualMaterialization.Growing.futureArrow := by
-  apply CategoryOfElements.ext base
+  apply Functor.Elements.hom_ext
   rfl
 
 /-- The newly reached stage and its exact arrow have an actual lift; the

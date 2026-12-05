@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+module
+
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
 
 /-!
 # Finitary modal observations at every actual reaction interface
@@ -11,6 +13,8 @@ satisfaction are independent of bisimilarity and of structural tests.
 Every interface-indexed IPO bisimulation preserves this full modal grammar.
 The converse requires a separate branching or separating-domain argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

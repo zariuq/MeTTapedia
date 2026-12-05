@@ -242,9 +242,7 @@ theorem objects_sound (objects : ObjectProgram program) : ∀ depth : ℕ,
         simp only [objectClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [objectBvar, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input
           obtain ⟨rowsIs, pIs⟩ := input
@@ -296,9 +294,7 @@ theorem objects_sound (objects : ObjectProgram program) : ∀ depth : ℕ,
         simp only [objectClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [objectNil, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input
           obtain rfl := encodeList_nil_inv input.2
@@ -319,9 +315,7 @@ theorem objects_sound (objects : ObjectProgram program) : ∀ depth : ℕ,
         simp only [objectClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [belowHere, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input
           obtain ⟨rowsIs, indexIs⟩ := input
@@ -342,9 +336,7 @@ theorem objects_sound (objects : ObjectProgram program) : ∀ depth : ℕ,
         simp only [objectClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [padZero, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨countIs, rowsIs⟩ := input
@@ -664,9 +656,7 @@ theorem compatible_iff (objects : ObjectProgram program) {p : Pattern}
       simp only [objectClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [compatibleLambda, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input
         obtain ⟨pIs, qIs⟩ := input

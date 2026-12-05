@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
 
 /-!
 # Conversion coherence for declaration-aware presentations
@@ -13,6 +15,8 @@ The result is reusable for every declaration-aware presentation.  Native
 indexed families instantiate only the root-neutrality side; proving their
 beta/iota Church--Rosser property remains a separate metatheorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 namespace ConversionCoherence

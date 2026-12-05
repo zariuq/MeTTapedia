@@ -6,7 +6,8 @@ import Lean.Compiler.Old
 /-!
 The kernel declarations are checked separately from Lean's generated partial
 runtime companions. A companion must have the compiler's exact recursive
-name shape and an existing safe, total parent. No authored unsafe/partial
+name shape and an existing safe, total parent. The compiler's implementation
+of an inductive type's constructor index is checked the same way. No authored unsafe/partial
 definition or new logical axiom is accepted.
 -/
 
@@ -22,7 +23,23 @@ run_cmd do
   for (name, info) in environment.constants.toList do
     if prefixes.any (fun scopePrefix => scopePrefix.isPrefixOf name) then
       if info.isUnsafe then
-        throwError "Unsafe declaration: {name}"
+        let generatedIndex : Bool :=
+          match name with
+          | .str parent "_impl" =>
+            match parent with
+            | .str inductiveName "ctorIdx" =>
+              (match environment.find? inductiveName with
+                | some (.inductInfo _) => true
+                | _ => false) &&
+              (match environment.find? parent with
+                | some parentInfo => !parentInfo.isUnsafe && !parentInfo.isPartial
+                | none => false)
+            | _ => false
+          | _ => false
+        unless generatedIndex do
+          throwError "Unsafe declaration: {name}"
+        companions := companions + 1
+        continue
       if info.isPartial then
         let some parent := Compiler.isUnsafeRecName? name
           | throwError "Noncompiler partial declaration: {name}"

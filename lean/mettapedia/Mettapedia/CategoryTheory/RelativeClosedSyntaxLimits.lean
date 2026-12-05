@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxCategory
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
-import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxCategory
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 
 /-!
 # Equalizers and finite limits of generated relative syntax
@@ -14,6 +16,8 @@ property. Finite limits then follow from the earned finite products.
 Choosing representatives selects an equalizer presentation; it does not
 identify distinct raw objects or assert preservation of the base limits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

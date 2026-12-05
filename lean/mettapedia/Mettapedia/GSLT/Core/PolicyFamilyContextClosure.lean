@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PolicyFamilyOperationClosure
-import Mathlib.Combinatorics.Quiver.Path
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilyOperationClosure
+public import Mathlib.Combinatorics.Quiver.Path
 
 /-!
 # Observations closed under declared operation contexts
@@ -24,6 +26,8 @@ does not require retaining the entire count. Adding decrement invalidates
 that same readout. Thus operation promises, not one global information grade,
 determine which distinctions may safely disappear.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

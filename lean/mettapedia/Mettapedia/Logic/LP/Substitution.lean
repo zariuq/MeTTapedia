@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Core
+module
+
+public import Mettapedia.Logic.LP.Core
 
 /-!
 # Logic Programming Kernel: Substitutions
@@ -20,6 +22,8 @@ to terms; applying it structurally replaces each variable occurrence.
 - Lloyd, *Foundations of Logic Programming*, Ch. 1–2
 - Robinson, "A Machine-Oriented Logic", 1965
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

@@ -15,8 +15,8 @@ namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.Interf
 open Mettapedia.Machines.TIsa
 open _root_.X86Registers X86RegisterRefinement X86Execution X86MemoryView
 
-noncomputable abbrev entry (field : Word) := X86P1SuccessCapture.Controls.entryFixture field
-noncomputable abbrev observations (field : Word) := X86P1SuccessCapture.Controls.entryObservations field
+noncomputable abbrev entry (field : Word) := X86SuccessCapture.Controls.entryFixture field
+noncomputable abbrev observations (field : Word) := X86SuccessCapture.Controls.entryObservations field
 
 /-- Values are used only on the explicitly observed finite keys. -/
 def values (field : Word) : Key → Word
@@ -25,7 +25,7 @@ def values (field : Word) : Key → Word
   | .capabilityLength region => if region < 2 then 32 else 0
   | .capabilityMode region => if region = 0 then 1 else if region = 1 then 2 else 0
   | .byte location => if inside : location - 12288 < 24 then
-      (X86P1OutputCapture.Controls.fixturePremiseByte field ⟨location - 12288,inside⟩).zeroExtend 64 else 0
+      (X86OutputCapture.Controls.fixturePremiseByte field ⟨location - 12288,inside⟩).zeroExtend 64 else 0
 
 theorem physical_low (base byte : Nat) (small : base + byte < 2 ^ 47) :
     X86CanonicalSpan.physicalKey (BitVec.ofNat 64 base + BitVec.ofNat 64 byte) = base + byte := by
@@ -37,7 +37,7 @@ theorem physical_low (base byte : Nat) (small : base + byte < 2 ^ 47) :
     rw [X86CanonicalSpan.low_toInt _ (by rw [natValue]; exact small),natValue]
   unfold X86CanonicalSpan.physicalKey X86CanonicalSpan.narrow
   rw [signed]
-  simpa only [address,Nat.cast_add] using X86P1OutputCapture.Controls.positive_address base byte small
+  simpa only [address,Nat.cast_add] using X86OutputCapture.Controls.positive_address base byte small
 
 theorem field_known (state : State) (frame value : Word) (offset : Nat)
     (frameKnown : lookup state 7 = some frame)
@@ -55,7 +55,7 @@ theorem descriptor_zero (field : Word) :
   have got := (entry field).data.premiseFacts.baseBytes byte within
   change (entry field).state.mem.get? (X86WriteWords.physicalAddress (8192#48) byte) = _ at got
   rw [show X86WriteWords.physicalAddress (8192#48) byte = 8192 + byte from
-    X86P1OutputCapture.Controls.positive_address 8192 byte (by omega)] at got
+    X86OutputCapture.Controls.positive_address 8192 byte (by omega)] at got
   exact got
 
 theorem descriptor_eight (field : Word) :
@@ -66,7 +66,7 @@ theorem descriptor_eight (field : Word) :
   have got := (entry field).data.premiseFacts.lengthBytes byte within
   change (entry field).state.mem.get? (X86WriteWords.physicalAddress (8200#48) byte) = _ at got
   rw [show X86WriteWords.physicalAddress (8200#48) byte = 8200 + byte from
-    X86P1OutputCapture.Controls.positive_address 8200 byte (by omega)] at got
+    X86OutputCapture.Controls.positive_address 8200 byte (by omega)] at got
   exact got
 
 theorem descriptor_sixteen (field : Word) :
@@ -77,7 +77,7 @@ theorem descriptor_sixteen (field : Word) :
   have got := (entry field).data.outputFacts.baseBytes byte within
   change (entry field).state.mem.get? (X86WriteWords.physicalAddress (8208#48) byte) = _ at got
   rw [show X86WriteWords.physicalAddress (8208#48) byte = 8208 + byte from
-    X86P1OutputCapture.Controls.positive_address 8208 byte (by omega)] at got
+    X86OutputCapture.Controls.positive_address 8208 byte (by omega)] at got
   exact got
 
 theorem descriptor_twentyfour (field : Word) :
@@ -88,7 +88,7 @@ theorem descriptor_twentyfour (field : Word) :
   have got := (entry field).data.outputFacts.lengthBytes byte within
   change (entry field).state.mem.get? (X86WriteWords.physicalAddress (8216#48) byte) = _ at got
   rw [show X86WriteWords.physicalAddress (8216#48) byte = 8216 + byte from
-    X86P1OutputCapture.Controls.positive_address 8216 byte (by omega)] at got
+    X86OutputCapture.Controls.positive_address 8216 byte (by omega)] at got
   exact got
 
 theorem known (field : Word) :
@@ -120,7 +120,7 @@ theorem known (field : Word) :
       omega
     have backing := (observations field).premiseBytes ⟨offset,within⟩
     have present : memory (entry field).state (X86CanonicalSpan.physicalKey (BitVec.ofNat 64 (12288 + offset))) =
-        some (X86P1OutputCapture.Controls.fixturePremiseByte field ⟨offset,within⟩) := by
+        some (X86OutputCapture.Controls.fixturePremiseByte field ⟨offset,within⟩) := by
       rw [BitVec.ofNat_add,physical_low 12288 offset (by omega)]
       exact backing
     have actual := readback_byte_known declaredModes (entry field).state (12288 + offset) _ bounded canonical present
@@ -140,7 +140,7 @@ theorem written_bounds (pointer : BitVec 48) (base size location : Nat) (same : 
   obtain ⟨byte,within,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp member)
   have within := List.mem_range.mp within
   unfold X86WriteWords.physicalAddress
-  rw [same,X86P1OutputCapture.Controls.positive_address base byte (by omega)]
+  rw [same,X86OutputCapture.Controls.positive_address base byte (by omega)]
   omega
 
 theorem protected_bounds (field : Word) (location : Nat) (member : location ∈ protectedReads 4096 (values field)) :
@@ -148,16 +148,16 @@ theorem protected_bounds (field : Word) (location : Nat) (member : location ∈ 
   rcases Finset.mem_union.mp member with first | premise
   · rcases Finset.mem_union.mp first with code | descriptor
     · obtain ⟨byte,within,rfl⟩ := Finset.mem_image.mp code
-      have within : byte < 647 := by simpa only [X86P1LoadCapture.byte_extent] using Finset.mem_range.mp within
+      have within : byte < 647 := by simpa only [X86LoadCapture.byte_extent] using Finset.mem_range.mp within
       rw [show ((address (4096 : Int) byte).signExtend 52).toNat = 4096 + byte from
-        X86P1OutputCapture.Controls.positive_address 4096 byte (by omega)]
+        X86OutputCapture.Controls.positive_address 4096 byte (by omega)]
       omega
     · have := span_bounds 8192 32 location (by decide) descriptor
       omega
   · have := span_bounds 12288 24 location (by decide) premise
     omega
 
-theorem receipt_bounds (field : Word) (location : Nat) (member : location ∈ X86P1OutputCapture.receiptWrites (entry field).receipt) :
+theorem receipt_bounds (field : Word) (location : Nat) (member : location ∈ X86OutputCapture.receiptWrites (entry field).receipt) :
     8336 ≤ location ∧ location < 8352 := by
   rcases Finset.mem_union.mp member with status | result
   · have := written_bounds (8336#48) 8336 8 location rfl (by decide) status
@@ -173,7 +173,7 @@ theorem stack_bounds (field : Word) (location : Nat) (member : location ∈ stac
     have within := Finset.mem_range.mp within
     rw [X86Prologue.stack_byte (entry field).caller.prologue slot.val byte (by have := slot.isLt; omega)]
     have point : X86WriteWords.physicalAddress (32728#48) (8 * slot.val + byte) = 32728 + (8 * slot.val + byte) :=
-      X86P1OutputCapture.Controls.positive_address 32728 _ (by have := slot.isLt; omega)
+      X86OutputCapture.Controls.positive_address 32728 _ (by have := slot.isLt; omega)
     change 32720 ≤ X86WriteWords.physicalAddress (32728#48) (8 * slot.val + byte)
     rw [point]
     omega
@@ -181,7 +181,7 @@ theorem stack_bounds (field : Word) (location : Nat) (member : location ∈ stac
     have within := Finset.mem_range.mp within
     change 32720 ≤ X86WriteWords.physicalAddress (32720#48) byte
     have point : X86WriteWords.physicalAddress (32720#48) byte = 32720 + byte :=
-      X86P1OutputCapture.Controls.positive_address 32720 byte (by omega)
+      X86OutputCapture.Controls.positive_address 32720 byte (by omega)
     rw [point]
     omega
 
@@ -196,7 +196,7 @@ theorem budget_bounds (field : Word) (location : Nat) (member : location ∈ bud
   have within := Finset.mem_range.mp within
   change 8352 ≤ X86WriteWords.physicalAddress (8352#48) byte ∧ X86WriteWords.physicalAddress (8352#48) byte < 8360
   have point : X86WriteWords.physicalAddress (8352#48) byte = 8352 + byte :=
-    X86P1OutputCapture.Controls.positive_address 8352 byte (by omega)
+    X86OutputCapture.Controls.positive_address 8352 byte (by omega)
   rw [point]
   omega
 
@@ -241,9 +241,9 @@ noncomputable def input (field : Word) : EntryReadback (entry field).state where
     have bounds := receipt_bounds field location collision
     rcases Finset.mem_union.mp member with code | output
     · obtain ⟨byte,within,rfl⟩ := Finset.mem_image.mp code
-      have within : byte < 647 := by simpa only [X86P1LoadCapture.byte_extent] using Finset.mem_range.mp within
+      have within : byte < 647 := by simpa only [X86LoadCapture.byte_extent] using Finset.mem_range.mp within
       rw [show ((address (4096 : Int) byte).signExtend 52).toNat = 4096 + byte from
-        X86P1OutputCapture.Controls.positive_address 4096 byte (by omega)] at bounds
+        X86OutputCapture.Controls.positive_address 4096 byte (by omega)] at bounds
       omega
     · have output := written_bounds (16384#48) 16384 32 location rfl (by decide) output
       omega
@@ -266,9 +266,9 @@ noncomputable def input (field : Word) : EntryReadback (entry field).state where
     rcases Finset.mem_union.mp member with codeOrOutput | receipt
     · rcases Finset.mem_union.mp codeOrOutput with code | output
       · obtain ⟨byte,within,rfl⟩ := Finset.mem_image.mp code
-        have within : byte < 647 := by simpa only [X86P1LoadCapture.byte_extent] using Finset.mem_range.mp within
+        have within : byte < 647 := by simpa only [X86LoadCapture.byte_extent] using Finset.mem_range.mp within
         rw [show ((address (4096 : Int) byte).signExtend 52).toNat = 4096 + byte from
-          X86P1OutputCapture.Controls.positive_address 4096 byte (by omega)] at bounds
+          X86OutputCapture.Controls.positive_address 4096 byte (by omega)] at bounds
         omega
       · have output := written_bounds (16384#48) 16384 32 location rfl (by decide) output
         omega
@@ -289,7 +289,7 @@ noncomputable def input (field : Word) : EntryReadback (entry field).state where
 @[simp] theorem input_receipt (field : Word) : (input field).receipt = (entry field).receipt := rfl
 
 theorem input_bytes (field : Word) (byte : Fin 24) :
-    (input field).bytes byte = X86P1OutputCapture.Controls.fixturePremiseByte field byte := by
+    (input field).bytes byte = X86OutputCapture.Controls.fixturePremiseByte field byte := by
   rw [EntryReadback.bytes,input_values]
   change ((values field (.byte (12288 + byte.val))).extractLsb' 0 8) = _
   simp only [values,Nat.add_sub_cancel_left,dif_pos byte.isLt,X86MemoryReadback.byte_extract]
@@ -333,90 +333,90 @@ theorem decoded_level (field : Word) : decodeLevel (input field).bytes = (0#64) 
 /-- The decoded same public fixture earns the complete successful caller result. -/
 theorem public_call (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     (vector : VectorOpcodeHandlers) (field : Word) :
-    letI : OtherOpcodeHandlers := X86P1SuccessCapture.callHandlers other extra
+    letI : OtherOpcodeHandlers := X86SuccessCapture.callHandlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ body after,
       (X86FuelPrefix.fetches 106).run (entry field).state = .ok () after ∧
       X86AllowanceCall.Result (entry field).caller
-        (X86P1SuccessCapture.writes (input field).data (entry field).receipt)
+        (X86SuccessCapture.writes (input field).data (entry field).receipt)
         ((entry field).caller.fuel.budget - (entry field).caller.fuel.receipt) body after ∧
       (∀ conclusion : RuleTable.Tuple,
-        RuleTable.Derives X86P1PropRefinement.entry.source [⟨6661,[field,0]⟩] conclusion ↔
+        RuleTable.Derives X86PropRefinement.entry.source [⟨6661,[field,0]⟩] conclusion ↔
           lookup after 0 = some (1#64) ∧ conclusion = ⟨7173,[field]⟩) ∧
       lookup after 0 = some (1#64) ∧
       (∀ byte : Fin 32, readback declaredModes after (.byte (16384 + byte.val)) =
-        some ((X86P1OutputCapture.encoded field byte.val).zeroExtend 64)) ∧
+        some ((X86OutputCapture.encoded field byte.val).zeroExtend 64)) ∧
       (∀ byte < 8, after.mem.get? (X86WriteWords.physicalAddress (entry field).receipt.statusAddress byte) =
         some ((1#64).extractLsb' (8 * byte) 8)) ∧
       (∀ byte < 8, after.mem.get? (X86WriteWords.physicalAddress (entry field).receipt.resultAddress byte) =
         some ((1#64).extractLsb' (8 * byte) 8)) ∧
       (∀ byte < 8, after.mem.get? (X86WriteWords.physicalAddress (entry field).caller.fuel.receiptAddress byte) =
         some ((entry field).caller.fuel.receipt.extractLsb' (8 * byte) 8)) ∧
-      X86P1LoadCapture.Loaded X86P1SuccessCapture.image after 4096 := by
-  let : OtherOpcodeHandlers := X86P1SuccessCapture.callHandlers other extra
+      X86LoadCapture.Loaded X86SuccessCapture.image after 4096 := by
+  let : OtherOpcodeHandlers := X86SuccessCapture.callHandlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨body,after,run,correct,rule,value,bytes,status,result,published,image⟩ :=
     public_rule_from_entry other extra vector (entry field).state (input field)
   rw [decoded_tag,decoded_level] at run correct value status result
   rw [decoded_tag,decoded_field,decoded_level] at rule
   rw [decoded_field] at bytes
-  have accepts : X86P1PropRefinement.accepts (6661#32) (0#64) := ⟨rfl,rfl⟩
-  have valueOne : lookup after 0 = some (1#64) := by simpa only [X86P1PropRefinement.answer,if_pos accepts] using value
+  have accepts : X86PropRefinement.accepts (6661#32) (0#64) := ⟨rfl,rfl⟩
+  have valueOne : lookup after 0 = some (1#64) := by simpa only [X86PropRefinement.answer,if_pos accepts] using value
   refine ⟨body,after,?_,?_,rule,valueOne,bytes valueOne,?_,?_,published,image⟩
-  · simpa only [X86P1PropRefinement.callSteps,if_pos accepts] using run
-  · simpa only [X86P1PropRefinement.effects,if_pos accepts,input_caller,input_receipt] using correct
-  · simpa only [X86P1PropRefinement.answer,if_pos accepts,input_receipt] using status
-  · simpa only [X86P1PropRefinement.answer,if_pos accepts,input_receipt] using result
+  · simpa only [X86PropRefinement.callSteps,if_pos accepts] using run
+  · simpa only [X86PropRefinement.effects,if_pos accepts,input_caller,input_receipt] using correct
+  · simpa only [X86PropRefinement.answer,if_pos accepts,input_receipt] using status
+  · simpa only [X86PropRefinement.answer,if_pos accepts,input_receipt] using result
 
 theorem high_bit_call (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     (vector : VectorOpcodeHandlers) :
-    letI : OtherOpcodeHandlers := X86P1SuccessCapture.callHandlers other extra
+    letI : OtherOpcodeHandlers := X86SuccessCapture.callHandlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ body after,
       (X86FuelPrefix.fetches 106).run (entry (0x80000001000000ff#64)).state = .ok () after ∧
       X86AllowanceCall.Result (entry (0x80000001000000ff#64)).caller
-        (X86P1SuccessCapture.writes (input (0x80000001000000ff#64)).data (entry (0x80000001000000ff#64)).receipt)
+        (X86SuccessCapture.writes (input (0x80000001000000ff#64)).data (entry (0x80000001000000ff#64)).receipt)
         ((entry (0x80000001000000ff#64)).caller.fuel.budget - (entry (0x80000001000000ff#64)).caller.fuel.receipt)
         body after ∧
       lookup after 0 = some (1#64) ∧
       (∀ byte : Fin 32, readback declaredModes after (.byte (16384 + byte.val)) =
-        some ((X86P1OutputCapture.encoded (0x80000001000000ff#64) byte.val).zeroExtend 64)) ∧
+        some ((X86OutputCapture.encoded (0x80000001000000ff#64) byte.val).zeroExtend 64)) ∧
       (∀ byte < 8, after.mem.get? (X86WriteWords.physicalAddress (entry (0x80000001000000ff#64)).receipt.statusAddress byte) =
         some ((1#64).extractLsb' (8 * byte) 8)) ∧
       (∀ byte < 8, after.mem.get? (X86WriteWords.physicalAddress (entry (0x80000001000000ff#64)).receipt.resultAddress byte) =
         some ((1#64).extractLsb' (8 * byte) 8)) := by
-  let : OtherOpcodeHandlers := X86P1SuccessCapture.callHandlers other extra
+  let : OtherOpcodeHandlers := X86SuccessCapture.callHandlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨body,after,run,correct,_,answer,bytes,status,result,_,_⟩ := public_call other extra vector (0x80000001000000ff#64)
   exact ⟨body,after,run,correct,answer,bytes,status,result⟩
 
 theorem high_bit_output_cannot_truncate (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     (vector : VectorOpcodeHandlers) :
-    letI : OtherOpcodeHandlers := X86P1SuccessCapture.callHandlers other extra
+    letI : OtherOpcodeHandlers := X86SuccessCapture.callHandlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ body after,
       (X86FuelPrefix.fetches 106).run (entry (0x80000001000000ff#64)).state = .ok () after ∧
       X86AllowanceCall.Result (entry (0x80000001000000ff#64)).caller
-        (X86P1SuccessCapture.writes (input (0x80000001000000ff#64)).data (entry (0x80000001000000ff#64)).receipt)
+        (X86SuccessCapture.writes (input (0x80000001000000ff#64)).data (entry (0x80000001000000ff#64)).receipt)
         ((entry (0x80000001000000ff#64)).caller.fuel.budget - (entry (0x80000001000000ff#64)).caller.fuel.receipt)
         body after ∧
       (∀ byte : Fin 32, readback declaredModes after (.byte (16384 + byte.val)) =
-        some ((X86P1OutputCapture.encoded (0x80000001000000ff#64) byte.val).zeroExtend 64)) ∧
+        some ((X86OutputCapture.encoded (0x80000001000000ff#64) byte.val).zeroExtend 64)) ∧
       readback declaredModes after (.byte 16396) ≠
-        some ((X86P1OutputCapture.encoded (((0x80000001000000ff#64).extractLsb' 0 32).zeroExtend 64) 12).zeroExtend 64) := by
-  let : OtherOpcodeHandlers := X86P1SuccessCapture.callHandlers other extra
+        some ((X86OutputCapture.encoded (((0x80000001000000ff#64).extractLsb' 0 32).zeroExtend 64) 12).zeroExtend 64) := by
+  let : OtherOpcodeHandlers := X86SuccessCapture.callHandlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨body,after,run,correct,_,_,bytes,_,_,_,_⟩ := public_call other extra vector (0x80000001000000ff#64)
   refine ⟨body,after,run,correct,bytes,?_⟩
   have observed := bytes ⟨12,by decide⟩
   change readback declaredModes after (.byte 16396) =
-    some ((X86P1OutputCapture.encoded (0x80000001000000ff#64) 12).zeroExtend 64) at observed
+    some ((X86OutputCapture.encoded (0x80000001000000ff#64) 12).zeroExtend 64) at observed
   rw [observed]
   decide
 
 theorem capacity_is_not_backing (field : Word) :
     ¬ ∀ byte : Fin 32, ∃ value : BitVec 8, (entry field).state.mem.get? (12288 + byte.val) = some value :=
-  X86P1SuccessCapture.Controls.premise_capacity_not_full_backing field
+  X86SuccessCapture.Controls.premise_capacity_not_full_backing field
 
 theorem old_output_is_absent (field : Word) (byte : Fin 32) :
     (entry field).state.mem.get? (16384 + byte.val) = none := (observations field).outputUnobserved byte
@@ -448,20 +448,20 @@ theorem levelWindow_decoded (level : Word) : decodeLevel (levelWindow level) = l
 /-- A codec/source-guard control, without an invented nonzero-level native fixture. -/
 theorem full_high_level_refused (field : Word) (conclusion : RuleTable.Tuple) :
     decodeLevel (levelWindow (0x100000000#64)) = (0x100000000#64) ∧
-      ¬ RuleTable.Derives X86P1PropRefinement.entry.source
+      ¬ RuleTable.Derives X86PropRefinement.entry.source
         [⟨6661,[field,decodeLevel (levelWindow (0x100000000#64))]⟩] conclusion := by
   rw [levelWindow_decoded]
-  exact ⟨rfl,X86P1PropRefinement.Controls.high_level_refused field conclusion⟩
+  exact ⟨rfl,X86PropRefinement.Controls.high_level_refused field conclusion⟩
 
 theorem wrong_conclusion_refused (field : Word) :
-    ¬ RuleTable.Derives X86P1PropRefinement.entry.source [⟨6661,[decodeField (input field).bytes,0]⟩]
+    ¬ RuleTable.Derives X86PropRefinement.entry.source [⟨6661,[decodeField (input field).bytes,0]⟩]
       ⟨7174,[field]⟩ := by
   rw [decoded_field]
-  exact X86P1PropRefinement.Controls.wrong_conclusion_refused field
+  exact X86PropRefinement.Controls.wrong_conclusion_refused field
 
 theorem wrong_tag_refused (field level : Word) (conclusion : RuleTable.Tuple) :
-    ¬ RuleTable.Derives X86P1PropRefinement.entry.source [⟨0,[field,level]⟩] conclusion :=
-  X86P1PropRefinement.Controls.wrong_tag_refused field level conclusion
+    ¬ RuleTable.Derives X86PropRefinement.entry.source [⟨0,[field,level]⟩] conclusion :=
+  X86PropRefinement.Controls.wrong_tag_refused field level conclusion
 
 theorem actual_flags (field : Word) : (input field).receipt.flags = (0x200#32) ∧
     ((input field).receipt.flags).getLsbD 18 = false := by

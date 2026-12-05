@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ScaledDotProductAttention
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ScaledDotProductAttention
 
 /-!
 # Logit adjustment under changing class priors
@@ -15,6 +17,8 @@ probabilities.  In contrast, a zero prior is outside the logarithmic theorem:
 Lean's totalized real logarithm maps zero to zero, so blindly applying the
 formula can assign positive softmax mass to an impossible class.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

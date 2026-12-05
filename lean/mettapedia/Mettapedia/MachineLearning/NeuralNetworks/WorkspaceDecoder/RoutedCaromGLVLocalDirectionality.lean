@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromTwoPopulationCompiler
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.RoutedCaromTwoPopulationCompiler
 
 /-!
 # Routed CAROM: local GLV directionality and passage time
@@ -27,6 +29,8 @@ The results are local.  They do not claim existence or asymptotic stability
 of a global heteroclinic network, stochastic dwell-time laws, robustness
 under perturbations, or realization by a trained routed carrier.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

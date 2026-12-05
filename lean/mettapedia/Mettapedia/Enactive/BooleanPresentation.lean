@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.Finite
-import Mathlib.Data.Finset.Image
+module
+
+public import Mettapedia.Enactive.Finite
+public import Mathlib.Data.Finset.Image
 
 /-!
 # Boolean programs as finite fact presentations
@@ -15,6 +17,8 @@ weakness are transported across an equivalence; they are not installed as a
 second foundation.  The task/model bridge follows after these representation
 laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

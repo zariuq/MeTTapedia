@@ -1,3 +1,5 @@
+module
+
 /-!
 # MeTTa-Calculus Premise Relation/Builtin Names
 
@@ -9,6 +11,8 @@ Single source of truth for relation and builtin identifiers shared across:
 
 This prevents string-drift between syntax, IR, and runtime wiring.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus
 

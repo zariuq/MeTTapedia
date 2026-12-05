@@ -146,7 +146,7 @@ private theorem compares_extent (other : OtherOpcodeHandlers) (extra : OtherTwoB
     simp [X86Flags.putFlags]
   exact ⟨after, X86FuelPrefix.fetches_one _ _ ran, kept,
     point.advance kept (by decide) (X86FuelPrefix.pointer_rip _ _) flags flagKnown,
-    X86P1LoadBounds.above_sense ending length flags calculated.carry calculated.zero⟩
+    X86LoadBounds.above_sense ending length flags calculated.carry calculated.zero⟩
 
 /-- A placed unsigned end-of-access check. Both guards branch to the same
 invalid continuation, with a possibly shorter path on addition overflow. -/
@@ -190,7 +190,7 @@ theorem checks_extent (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
     X86PlacedJcc.executes (nativeBase other) extra vector atCarry (by omega) target (.ordinary .below) _ firstDelta carryGate
   have carryChoice : X86NativeJcc.selects (.ordinary .below) atCarry.flags = decide (2^64 ≤ offset.toNat + amount.val) := by
     change X86BranchCondition.value .below atCarry.flags = _
-    rw [X86BranchCondition.value, carry, X86P1QwordBounds.carry_bit_sense]
+    rw [X86BranchCondition.value, carry, X86QwordBounds.carry_bit_sense]
   rw [carryChoice] at branch
   let beforeCmp := (copyFrame.trans addFrame).trans carryFrame
   have pre : RegisterFrame extentWrites state brought := beforeCmp.mono (by decide)

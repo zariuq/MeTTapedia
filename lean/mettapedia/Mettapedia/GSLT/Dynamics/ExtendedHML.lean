@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Logic.ContextHML
+import Mettapedia.GSLT.Logic.WeightedAdequacy
 import Mettapedia.GSLT.Dynamics.WeightCost
 import Mettapedia.GSLT.Causality.Trace
 
@@ -15,8 +16,15 @@ Part I, §8.
 * `ExtHMLFormula` — Extended HML with weighted diamond and resource guards
 * `ExtHMLFormula.satisfies` — Satisfaction relation for extended HML
 * `HMLFormula.toExtended` — Embedding plain HML into extended HML
-* `WeightBisimilar` — Weighted bisimilarity
-* `adequacy_extended` — Statement: weight-bisimilarity ↔ extended HML equivalence
+* `WeightBisimilar` — Weighted bisimilarity of plain steps
+* `ContextWeightBisimilar` — Bisimilarity of every observed step: in every
+  context, with its weight, and plain
+* `adequacy_extended` — Extended HML equivalence is context-weight
+  bisimilarity, under image-finiteness up to the equivalence; soundness
+  (`adequacy_extended_sound`) needs no hypothesis. An instance of the adequacy
+  theorem for weighted systems (`WeightedAdequacy`).
+* `weightBisimilar_not_sound` — Plain-step weight bisimilarity is not sound
+  for the context modalities, so Theorem 8.1 cannot be stated with it
 
 ## References
 
@@ -182,19 +190,326 @@ theorem weightBisimilar_symm {wm : WeightMap S W} {t u : S.Term}
     obtain ⟨a', h', hw, hR⟩ := hfwd hab hstep
     exact ⟨a', h', hw.symm, hR⟩
 
--- `k`/`A` are not auto-bound by Lean 4.31 (they appear only inside `(k := k)` /
--- `ExtHMLFormula.hmlEquiv`, not in an earlier explicit argument), so bind them.
-def adequacy_extended_sound {A : Type*} {k : Nat} [LE A] (wm : WeightMap S W) : Prop :=
-  ∀ {t u : S.Term}, WeightBisimilar S wm t u →
-    ExtHMLFormula.hmlEquiv (A := A) (k := k) wm t u
+/-! ## Context-weight bisimilarity
 
-def adequacy_extended_complete {A : Type*} {k : Nat} [LE A] (wm : WeightMap S W) : Prop :=
-  ∀ {t u : S.Term}, ExtHMLFormula.hmlEquiv (A := A) (k := k) wm t u →
-    WeightBisimilar S wm t u
+The extended logic observes a term through the steps of every context `K[t]`,
+with and without their weights, and through its own steps. Its bisimilarity
+must match all three kinds of step. -/
 
-def adequacy_extended {A : Type*} {k : Nat} [LE A] (wm : WeightMap S W) : Prop :=
-  adequacy_extended_sound (A := A) (k := k) S wm ∧
-    adequacy_extended_complete (A := A) (k := k) S wm
+open Mettapedia.GSLT.WeightedAdequacy (WeightedSpan supportTest)
+
+/-- The steps the extended logic observes. -/
+inductive ExtLabel (W : Type*) where
+  | context (K : GSLTContext S)
+  | weighted (K : GSLTContext S) (w : W)
+  | trace
+
+/-- What a label lets a term do. -/
+def ExtLabel.fires {W : Type*} (wm : WeightMap S W) : ExtLabel S W → S.Term → S.Term → Prop
+  | .context K, t, t' => S.Step (K.plug t) t'
+  | .weighted K w, t, t' => ∃ h : S.Step (K.plug t) t', wm.weight h = w
+  | .trace, t, t' => S.Step t t'
+
+/-- **A context-weight bisimulation**: related terms match every step of every
+context, with its weight, and every step of their own. -/
+def IsContextWeightBisimulation {W : Type*} (wm : WeightMap S W)
+    (R : S.Term → S.Term → Prop) : Prop :=
+  (∀ (ℓ : ExtLabel S W) a b, R a b → ∀ a', ℓ.fires S wm a a' →
+      ∃ b', ℓ.fires S wm b b' ∧ R a' b') ∧
+    ∀ (ℓ : ExtLabel S W) a b, R a b → ∀ b', ℓ.fires S wm b b' →
+      ∃ a', ℓ.fires S wm a a' ∧ R a' b'
+
+/-- Context-weight bisimilarity: the union of all context-weight
+bisimulations. -/
+def ContextWeightBisimilar {W : Type*} (wm : WeightMap S W) (t u : S.Term) : Prop :=
+  ∃ R, IsContextWeightBisimulation S wm R ∧ R t u
+
+/-- The observed steps, as edges. -/
+abbrev ExtEdge {W : Type*} (wm : WeightMap S W) : Type _ :=
+  {step : ExtLabel S W × S.Term × S.Term // step.1.fires S wm step.2.1 step.2.2}
+
+/-- **The observed steps as a weighted span**: one edge of weight `1` per
+step. -/
+abbrev extendedSpan {W : Type*} (wm : WeightMap S W) : WeightedSpan S.Term ℕ where
+  span := ⟨ExtEdge S wm, fun step => step.1.2.1, fun step => step.1.2.2⟩
+  Label := ExtLabel S W
+  label step := step.1.1
+  weight _ := 1
+  Atom := Empty
+  observes atom _ := atom.elim
+
+variable {S}
+
+theorem extendedSpan_reaches_iff {W : Type*} {wm : WeightMap S W} {ℓ : ExtLabel S W}
+    {t : S.Term} {U : S.Term → Prop} :
+    (extendedSpan S wm).Reaches supportTest ℓ t U () ↔ ∃ t', ℓ.fires S wm t t' ∧ U t' := by
+  rw [(extendedSpan S wm).reaches_supportTest_iff]
+  constructor
+  · rintro ⟨⟨⟨ℓ', source, t'⟩, step⟩, labelled, from_, inside, _⟩
+    obtain rfl : ℓ' = ℓ := labelled
+    obtain rfl : source = t := from_
+    exact ⟨t', step, inside⟩
+  · rintro ⟨t', step, inside⟩
+    exact ⟨⟨(ℓ, t, t'), step⟩, rfl, rfl, inside, Nat.one_ne_zero⟩
+
+namespace ExtHMLFormula
+
+variable {W : Type*} {A : Type*} {k : Nat}
+
+open Classical in
+/-- An extended formula as a formula of the support test. A resource guard does
+not depend on the term: it is its body when the account is affordable, and
+truth otherwise. -/
+noncomputable def toWeighted [LE A] :
+    ExtHMLFormula S W A k → WeightedAdequacy.Formula Empty (ExtLabel S W) Unit
+  | .top => .top
+  | .bot => .neg .top
+  | .conj ϕ ψ => .conj ϕ.toWeighted ψ.toWeighted
+  | .neg ϕ => .neg ϕ.toWeighted
+  | .diamond K ϕ => .test (.context K) () ϕ.toWeighted
+  | .wdiamond K w ϕ => .test (.weighted K w) () ϕ.toWeighted
+  | .resourceGuard c b ϕ => if VectorialAccount.affordable c b then ϕ.toWeighted else .top
+  | .traceDiamond ϕ => .test .trace () ϕ.toWeighted
+
+/-- A formula of the support test as an extended formula. -/
+def ofWeighted : WeightedAdequacy.Formula Empty (ExtLabel S W) Unit → ExtHMLFormula S W A k
+  | .top => .top
+  | .atom a => a.elim
+  | .neg ϕ => .neg (ExtHMLFormula.ofWeighted ϕ)
+  | .conj ϕ ψ => .conj (ExtHMLFormula.ofWeighted ϕ) (ExtHMLFormula.ofWeighted ψ)
+  | .test (.context K) _ ϕ => .diamond K (ExtHMLFormula.ofWeighted ϕ)
+  | .test (.weighted K w) _ ϕ => .wdiamond K w (ExtHMLFormula.ofWeighted ϕ)
+  | .test .trace _ ϕ => .traceDiamond (ExtHMLFormula.ofWeighted ϕ)
+
+theorem satisfies_iff_toWeighted [LE A] (wm : WeightMap S W) :
+    ∀ (ϕ : ExtHMLFormula S W A k) (t : S.Term),
+      satisfies wm t ϕ ↔ (extendedSpan S wm).sat supportTest ϕ.toWeighted t
+  | .top, _ => Iff.rfl
+  | .bot, _ => ⟨False.elim, fun notTrue => notTrue trivial⟩
+  | .conj ϕ ψ, t =>
+      and_congr (satisfies_iff_toWeighted wm ϕ t) (satisfies_iff_toWeighted wm ψ t)
+  | .neg ϕ, t => not_congr (satisfies_iff_toWeighted wm ϕ t)
+  | .diamond K ϕ, t => by
+      show (∃ t', S.Step (K.plug t) t' ∧ satisfies wm t' ϕ) ↔
+        (extendedSpan S wm).Reaches supportTest (.context K) t
+          ((extendedSpan S wm).sat supportTest ϕ.toWeighted) ()
+      rw [extendedSpan_reaches_iff]
+      exact exists_congr fun t' => and_congr_right fun _ => satisfies_iff_toWeighted wm ϕ t'
+  | .wdiamond K w ϕ, t => by
+      show (∃ t', ∃ (h : S.Step (K.plug t) t'), wm.weight h = w ∧ satisfies wm t' ϕ) ↔
+        (extendedSpan S wm).Reaches supportTest (.weighted K w) t
+          ((extendedSpan S wm).sat supportTest ϕ.toWeighted) ()
+      rw [extendedSpan_reaches_iff]
+      refine exists_congr fun t' => ?_
+      show (∃ (h : S.Step (K.plug t) t'), wm.weight h = w ∧ satisfies wm t' ϕ) ↔
+        (∃ (h : S.Step (K.plug t) t'), wm.weight h = w) ∧
+          (extendedSpan S wm).sat supportTest ϕ.toWeighted t'
+      rw [← satisfies_iff_toWeighted wm ϕ t']
+      exact ⟨fun ⟨h, weighs, holds⟩ => ⟨⟨h, weighs⟩, holds⟩,
+        fun ⟨⟨h, weighs⟩, holds⟩ => ⟨h, weighs, holds⟩⟩
+  | .resourceGuard c b ϕ, t => by
+      by_cases affordable : VectorialAccount.affordable c b
+      · have unfolded : (ExtHMLFormula.resourceGuard c b ϕ).toWeighted = ϕ.toWeighted := by
+          simp only [toWeighted, ite_eq_left affordable]
+        rw [unfolded, ← satisfies_iff_toWeighted wm ϕ t]
+        exact ⟨fun guarded => guarded affordable, fun holds _ => holds⟩
+      · have unfolded : (ExtHMLFormula.resourceGuard c b ϕ).toWeighted = .top := by
+          simp only [toWeighted, ite_eq_right affordable]
+        rw [unfolded]
+        exact ⟨fun _ => trivial, fun _ guarded => absurd guarded affordable⟩
+  | .traceDiamond ϕ, t => by
+      show (∃ t', S.Step t t' ∧ satisfies wm t' ϕ) ↔
+        (extendedSpan S wm).Reaches supportTest .trace t
+          ((extendedSpan S wm).sat supportTest ϕ.toWeighted) ()
+      rw [extendedSpan_reaches_iff]
+      exact exists_congr fun t' => and_congr_right fun _ => satisfies_iff_toWeighted wm ϕ t'
+
+theorem satisfies_ofWeighted [LE A] (wm : WeightMap S W) :
+    ∀ (ϕ : WeightedAdequacy.Formula Empty (ExtLabel S W) Unit) (t : S.Term),
+      satisfies (A := A) (k := k) wm t (ExtHMLFormula.ofWeighted ϕ) ↔ (extendedSpan S wm).sat supportTest ϕ t
+  | .top, _ => Iff.rfl
+  | .atom a, _ => a.elim
+  | .neg ϕ, t => not_congr (satisfies_ofWeighted wm ϕ t)
+  | .conj ϕ ψ, t => and_congr (satisfies_ofWeighted wm ϕ t) (satisfies_ofWeighted wm ψ t)
+  | .test (.context K) () ϕ, t => by
+      show (∃ t', S.Step (K.plug t) t' ∧ satisfies wm t' (ExtHMLFormula.ofWeighted ϕ)) ↔
+        (extendedSpan S wm).Reaches supportTest (.context K) t
+          ((extendedSpan S wm).sat supportTest ϕ) ()
+      rw [extendedSpan_reaches_iff]
+      exact exists_congr fun t' => and_congr_right fun _ => satisfies_ofWeighted wm ϕ t'
+  | .test (.weighted K w) () ϕ, t => by
+      show (∃ t', ∃ (h : S.Step (K.plug t) t'), wm.weight h = w ∧
+          satisfies wm t' (ExtHMLFormula.ofWeighted ϕ)) ↔
+        (extendedSpan S wm).Reaches supportTest (.weighted K w) t
+          ((extendedSpan S wm).sat supportTest ϕ) ()
+      rw [extendedSpan_reaches_iff]
+      refine exists_congr fun t' => ?_
+      show (∃ (h : S.Step (K.plug t) t'), wm.weight h = w ∧ satisfies wm t' (ExtHMLFormula.ofWeighted ϕ)) ↔
+        (∃ (h : S.Step (K.plug t) t'), wm.weight h = w) ∧ (extendedSpan S wm).sat supportTest ϕ t'
+      rw [← satisfies_ofWeighted wm ϕ t']
+      exact ⟨fun ⟨h, weighs, holds⟩ => ⟨⟨h, weighs⟩, holds⟩,
+        fun ⟨⟨h, weighs⟩, holds⟩ => ⟨h, weighs, holds⟩⟩
+  | .test .trace () ϕ, t => by
+      show (∃ t', S.Step t t' ∧ satisfies wm t' (ExtHMLFormula.ofWeighted ϕ)) ↔
+        (extendedSpan S wm).Reaches supportTest .trace t ((extendedSpan S wm).sat supportTest ϕ) ()
+      rw [extendedSpan_reaches_iff]
+      exact exists_congr fun t' => and_congr_right fun _ => satisfies_ofWeighted wm ϕ t'
+
+/-- Extended equivalence is logical equivalence of the support logic of the
+observed steps. -/
+theorem hmlEquiv_iff [LE A] (wm : WeightMap S W) {t u : S.Term} :
+    hmlEquiv (A := A) (k := k) wm t u ↔
+      (extendedSpan S wm).LogicallyEquivalent supportTest t u := by
+  constructor
+  · intro equivalent ϕ
+    rw [← satisfies_ofWeighted (A := A) (k := k), ← satisfies_ofWeighted (A := A) (k := k)]
+    exact equivalent (ExtHMLFormula.ofWeighted ϕ)
+  · intro equivalent ϕ
+    rw [satisfies_iff_toWeighted, satisfies_iff_toWeighted]
+    exact equivalent ϕ.toWeighted
+
+end ExtHMLFormula
+
+/-- **A context-weight bisimulation is a bisimulation of the observed steps.** -/
+theorem IsContextWeightBisimulation.isBisimulation {W : Type*} {wm : WeightMap S W}
+    {R : S.Term → S.Term → Prop} (bisimulation : IsContextWeightBisimulation S wm R) :
+    (extendedSpan S wm).IsBisimulation supportTest R := by
+  refine (extendedSpan S wm).isBisimulation_supportTest_of_transfer
+    (fun _ _ _ atom => atom.elim) ?_ ?_
+  · rintro a b related ⟨⟨ℓ, source, a'⟩, step⟩ from_ _
+    obtain rfl : a = source := from_.symm
+    obtain ⟨b', step', related'⟩ := bisimulation.1 ℓ a b related a' step
+    exact ⟨⟨(ℓ, b, b'), step'⟩, rfl, rfl, Nat.one_ne_zero, related'⟩
+  · rintro a b related ⟨⟨ℓ, source, b'⟩, step⟩ from_ _
+    obtain rfl : b = source := from_.symm
+    obtain ⟨a', step', related'⟩ := bisimulation.2 ℓ a b related b' step
+    exact ⟨⟨(ℓ, a, a'), step'⟩, rfl, rfl, Nat.one_ne_zero, related'⟩
+
+/-- **A bisimulation of the observed steps that is an equivalence is a
+context-weight bisimulation.** -/
+theorem isContextWeightBisimulation_of_isBisimulation {W : Type*} {wm : WeightMap S W}
+    {R : S.Term → S.Term → Prop}
+    (bisimulation : (extendedSpan S wm).IsBisimulation supportTest R)
+    (equivalence : Equivalence R) : IsContextWeightBisimulation S wm R := by
+  refine ⟨fun ℓ a b related a' step => ?_, fun ℓ a b related b' step => ?_⟩
+  · obtain ⟨⟨⟨ℓ', source, b'⟩, step'⟩, labelled, from_, _, related'⟩ :=
+      (extendedSpan S wm).transfer_of_isBisimulation_supportTest bisimulation equivalence related
+        (e := ⟨(ℓ, a, a'), step⟩) rfl Nat.one_ne_zero
+    obtain rfl : ℓ' = ℓ := labelled
+    obtain rfl : source = b := from_
+    exact ⟨b', step', related'⟩
+  · obtain ⟨⟨⟨ℓ', source, a'⟩, step'⟩, labelled, from_, _, related'⟩ :=
+      (extendedSpan S wm).transfer_of_isBisimulation_supportTest bisimulation equivalence
+        (equivalence.symm related) (e := ⟨(ℓ, b, b'), step⟩) rfl Nat.one_ne_zero
+    obtain rfl : ℓ' = ℓ := labelled
+    obtain rfl : source = a := from_
+    exact ⟨a', step', equivalence.symm related'⟩
+
+/-! ## Theorem 8.1 -/
+
+/-- **Soundness**: context-weight bisimilar terms satisfy the same extended
+formulas. No hypothesis. -/
+theorem adequacy_extended_sound {W : Type*} {A : Type*} {k : Nat} [LE A] {wm : WeightMap S W}
+    {t u : S.Term} (bisimilar : ContextWeightBisimilar S wm t u) :
+    ExtHMLFormula.hmlEquiv (A := A) (k := k) wm t u := by
+  obtain ⟨R, bisimulation, related⟩ := bisimilar
+  exact (ExtHMLFormula.hmlEquiv_iff wm).mpr
+    ((extendedSpan S wm).logicallyEquivalent_of_bisimilar supportTest
+      ⟨R, bisimulation.isBisimulation, related⟩)
+
+/-- The observed steps leaving each term are covered by finitely many terms up
+to extended equivalence. -/
+def ExtImageFinite {W : Type*} (A : Type*) (k : Nat) [LE A] (wm : WeightMap S W) : Prop :=
+  ∀ (ℓ : ExtLabel S W) (t : S.Term), ∃ T : Set S.Term, T.Finite ∧
+    ∀ t', ℓ.fires S wm t t' → ∃ u ∈ T, ExtHMLFormula.hmlEquiv (A := A) (k := k) wm t' u
+
+/-- **Completeness**, under image-finiteness up to extended equivalence. -/
+theorem adequacy_extended_complete {W : Type*} {A : Type*} {k : Nat} [LE A] {wm : WeightMap S W}
+    (finite : ExtImageFinite A k wm) {t u : S.Term}
+    (equivalent : ExtHMLFormula.hmlEquiv (A := A) (k := k) wm t u) :
+    ContextWeightBisimilar S wm t u := by
+  have finiteWeighted : (extendedSpan S wm).ImageFiniteUpTo
+      ((extendedSpan S wm).LogicallyEquivalent supportTest) := by
+    intro ℓ source
+    obtain ⟨T, finiteT, covered⟩ := finite ℓ source
+    refine ⟨T, finiteT, ?_⟩
+    rintro ⟨⟨ℓ', source', target⟩, step⟩ labelled from_
+    obtain rfl : ℓ' = ℓ := labelled
+    obtain rfl : source' = source := from_
+    obtain ⟨representative, member, close⟩ := covered target step
+    exact ⟨representative, member, (ExtHMLFormula.hmlEquiv_iff wm).mp close⟩
+  exact ⟨_, isContextWeightBisimulation_of_isBisimulation
+      ((extendedSpan S wm).isBisimulation_logicallyEquivalent supportTest finiteWeighted)
+      ((extendedSpan S wm).equivalence_logicallyEquivalent supportTest),
+    (ExtHMLFormula.hmlEquiv_iff wm).mp equivalent⟩
+
+/-- **Theorem 8.1**: extended equivalence is context-weight bisimilarity, under
+image-finiteness up to extended equivalence. -/
+theorem adequacy_extended {W : Type*} {A : Type*} {k : Nat} [LE A] {wm : WeightMap S W}
+    (finite : ExtImageFinite A k wm) (t u : S.Term) :
+    ExtHMLFormula.hmlEquiv (A := A) (k := k) wm t u ↔ ContextWeightBisimilar S wm t u :=
+  ⟨adequacy_extended_complete finite, adequacy_extended_sound⟩
+
+/-! ## Plain-step weight bisimilarity is not sound for contexts -/
+
+namespace ExtendedHMLControls
+
+/-- Two inert terms and a term that steps to itself. -/
+inductive Toy where
+  | inert
+  | other
+  | busy
+  deriving DecidableEq
+
+/-- Only `busy` steps, to itself; the equations are equality. -/
+abbrev toyGSLT : GSLT.{0} where
+  Term := Toy
+  equations := ⟨Eq, ⟨Eq.refl, Eq.symm, Eq.trans⟩⟩
+  rewrites source target := source = .busy ∧ target = .busy
+  rewrites_resp_left := by
+    intro t t' u equal step
+    subst equal
+    exact ⟨u, step, rfl⟩
+  rewrites_resp_right := by
+    intro t u u' step equal
+    subst equal
+    exact step
+
+/-- A context that sets `inert` running and leaves `other` alone. -/
+def toyContext : GSLTContext toyGSLT where
+  plug t := if t = Toy.inert then Toy.busy else t
+
+def toyWeights : WeightMap toyGSLT Unit where
+  weight _ := ()
+
+theorem toy_weightBisimilar : WeightBisimilar toyGSLT toyWeights Toy.inert Toy.other := by
+  refine ⟨fun a b => a = Toy.inert ∧ b = Toy.other, ?_, ?_, rfl, rfl⟩
+  · rintro a b ⟨rfl, rfl⟩ a' step
+    exact absurd step.1 (by decide)
+  · rintro a b ⟨rfl, rfl⟩ b' step
+    exact absurd step.1 (by decide)
+
+theorem toy_separated :
+    ExtHMLFormula.satisfies (A := Unit) (k := 0) toyWeights Toy.inert
+        (.diamond toyContext .top) ∧
+      ¬ ExtHMLFormula.satisfies (A := Unit) (k := 0) toyWeights Toy.other
+        (.diamond toyContext .top) := by
+  refine ⟨⟨Toy.busy, ⟨rfl, rfl⟩, trivial⟩, ?_⟩
+  rintro ⟨t', step, _⟩
+  exact absurd step.1 (by decide)
+
+end ExtendedHMLControls
+
+/-- **Plain-step weight bisimilarity is not sound for the context
+modalities**: two inert terms are weight bisimilar, and a context sets one of
+them running. So Theorem 8.1 holds for context-weight bisimilarity
+(`adequacy_extended`), not for `WeightBisimilar`. -/
+theorem weightBisimilar_not_sound :
+    ∃ (S : GSLT.{0}) (wm : WeightMap S Unit) (t u : S.Term),
+      WeightBisimilar S wm t u ∧ ¬ ExtHMLFormula.hmlEquiv (A := Unit) (k := 0) wm t u :=
+  ⟨_, _, _, _, ExtendedHMLControls.toy_weightBisimilar, fun equivalent =>
+    ExtendedHMLControls.toy_separated.2
+      ((equivalent _).mp ExtendedHMLControls.toy_separated.1)⟩
 
 /-! ## Summary
 
@@ -202,15 +517,14 @@ This file establishes:
 
 1. **ExtHMLFormula**: Extended HML with weights, resources, traces (Definition 8.1)
 2. **satisfies**: Satisfaction relation for extended HML
-3. **hmlEquiv**: Extended HML equivalence (proven equivalence relation)
+3. **hmlEquiv**: Extended HML equivalence (an equivalence relation)
 4. **toExtended**: Embedding plain HML → extended HML (satisfaction-preserving)
 5. **extHML_refines_plainHML**: Extended equiv refines plain equiv
-6. **WeightBisimilar**: Weight-preserving bisimilarity (proven refl + symm)
-7. **adequacy_extended**: Statement of Theorem 8.1
-
-**Paper Coverage**: Definition 8.1; Theorem 8.1 (statement)
-
-**No sorry statements** — everything is fully proven or cleanly stated.
+6. **WeightBisimilar**: Weight-preserving bisimilarity of plain steps (refl + symm);
+   not sound for the context modalities (`weightBisimilar_not_sound`)
+7. **ContextWeightBisimilar** and **adequacy_extended**: Theorem 8.1, with
+   soundness unconditional and completeness under image-finiteness, as an
+   instance of `WeightedAdequacy`
 
 **Next**: `Causality/SyncTree.lean` (Definitions 4.1–4.3) or
          `Dynamics/PathIntegral.lean` (Definition 9.1)

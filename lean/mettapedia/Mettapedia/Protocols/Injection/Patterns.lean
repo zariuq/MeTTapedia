@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Literals in patterns
@@ -17,6 +19,8 @@ The theorems:
 - `glob_literal_id`: for a literal id, the pattern matches exactly the names in
   which `.id.` occurs: the id is read as itself, and every such name is found.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

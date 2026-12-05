@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Derivation
-import Mathlib.Order.Closure
-import Mathlib.Order.FixedPoints
+module
+
+public import Mettapedia.Logic.Derivation
+public import Mathlib.Order.Closure
+public import Mathlib.Order.FixedPoints
 
 /-!
 # Finitary rule closure and respectful coinduction
@@ -14,6 +16,8 @@ Rule induction then proves respectfulness, greatest-fixed-point closure and
 sound coinduction up to the constructed closure. The local lemma is a genuine
 operational obligation, not an assumed congruence of the greatest fixed point.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

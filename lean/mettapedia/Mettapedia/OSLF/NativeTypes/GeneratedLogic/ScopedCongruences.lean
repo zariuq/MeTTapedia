@@ -128,6 +128,23 @@ theorem captureSites_flattenRule (rule : RewriteRule) : captureSites (flattenRul
 theorem ruleReduct?_flattenRule (rule : RewriteRule) : ruleReduct? (flattenRule rule) = ruleReduct? rule :=
   ruleReduct?_congr rfl rfl (captureSites_flattenRule rule) rfl
 
+/-- Flattening keeps a rule's reference match: the match reads the left side and the declaration, which flattening
+keeps. -/
+theorem matchRule_flattenRule (rule : RewriteRule) : matchRule (flattenRule rule) = matchRule rule := by
+  cases bound : rule.bindings with
+  | none => exact matchRule_congr_of_undeclared rfl bound bound
+  | some spec =>
+      funext source
+      have sameArguments := Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.arguments?_congr
+        (first := flattenRule rule) (second := rule) (site := .left) rfl spec
+      have sameBinding := Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.bindingArguments?_congr
+        (rule := flattenRule rule) (other := rule) rfl spec
+      simp only [matchRule, ruleReading_of_declared (rule := flattenRule rule) bound, ruleReading_of_declared bound]
+      congr 1
+      funext name path depth value
+      simp only [declaredReading, sameArguments, sameBinding]
+      rfl
+
 /-! ## Premises hold alike -/
 
 variable (relEnv : RelationEnv)
@@ -211,7 +228,7 @@ theorem stepValid_flatten : ∀ (witness : Witness) {source target : Pattern},
         rw [getElem?_flattenScoped, found, Option.map_some]
       have flat := (premisesValid_flattenRule_iff relEnv (rule := rule)).mpr
         (premisesValid_flatten witnesses premises)
-      exact StepValid.rule found' (by simpa [flattenRule] using matched) flat
+      exact StepValid.rule found' (by rw [matchRule_flattenRule]; exact matched) flat
         (by rw [ruleReduct?_flattenRule]; exact reduced)
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
@@ -268,7 +285,7 @@ theorem stepValid_unflatten : ∀ (witness : Witness) {source target : Pattern},
       rw [getElem?_flattenScoped] at found
       obtain ⟨rule, original, rfl⟩ := Option.map_eq_some_iff.mp found
       have unflat := premisesValid_unflatten witnesses ((premisesValid_flattenRule_iff relEnv).mp premises)
-      exact StepValid.rule original (by simpa [flattenRule] using matched) unflat
+      exact StepValid.rule original (by rw [← matchRule_flattenRule]; exact matched) unflat
         (by rw [← ruleReduct?_flattenRule]; exact reduced)
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid
@@ -429,20 +446,20 @@ theorem authoredEquation_flattenScoped_iff {source target : Pattern} :
   constructor
   · intro instance_
     cases instance_ with
-    | forward member undeclared matched premises =>
-      exact .forward member undeclared matched ((premisesValid_flattenScoped_iff relEnv language).mp premises)
-    | reverse member undeclared matched premises =>
-      exact .reverse member undeclared matched ((premisesValid_flattenScoped_iff relEnv language).mp premises)
+    | forward member read matched premises =>
+      exact .forward member read matched ((premisesValid_flattenScoped_iff relEnv language).mp premises)
+    | reverse member read matched premises =>
+      exact .reverse member read matched ((premisesValid_flattenScoped_iff relEnv language).mp premises)
     | declared member notRaw produced =>
       exact .declared member notRaw (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.applyEquationAt_language _ language _ _ _ _ ▸ produced)
     | premised member notRaw premised declaredPremised =>
       exact .premised member notRaw premised ((declaredPremised_flattenScoped_iff relEnv language).mp declaredPremised)
   · intro instance_
     cases instance_ with
-    | forward member undeclared matched premises =>
-      exact .forward member undeclared matched ((premisesValid_flattenScoped_iff relEnv language).mpr premises)
-    | reverse member undeclared matched premises =>
-      exact .reverse member undeclared matched ((premisesValid_flattenScoped_iff relEnv language).mpr premises)
+    | forward member read matched premises =>
+      exact .forward member read matched ((premisesValid_flattenScoped_iff relEnv language).mpr premises)
+    | reverse member read matched premises =>
+      exact .reverse member read matched ((premisesValid_flattenScoped_iff relEnv language).mpr premises)
     | declared member notRaw produced =>
       exact .declared member notRaw (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.applyEquationAt_language language _ _ _ _ _ ▸ produced)
     | premised member notRaw premised declaredPremised =>
@@ -468,24 +485,24 @@ theorem disciplinedEquation_flattenScoped_iff {discipline : EquationDiscipline} 
   constructor
   · intro instance_
     cases instance_ with
-    | forward member undeclared matched premises admitted scope =>
-      exact .forward member undeclared matched ((premisesValid_flattenScoped_iff relEnv language).mp premises)
-        ((bindingsAdmitted_flattenScoped_iff language).mp admitted) scope
-    | reverse member undeclared matched premises admitted scope =>
-      exact .reverse member undeclared matched ((premisesValid_flattenScoped_iff relEnv language).mp premises)
-        ((bindingsAdmitted_flattenScoped_iff language).mp admitted) scope
+    | forward member read matched premises admitted =>
+      exact .forward member read matched ((premisesValid_flattenScoped_iff relEnv language).mp premises)
+        ((bindingsAdmitted_flattenScoped_iff language).mp admitted)
+    | reverse member read matched premises admitted =>
+      exact .reverse member read matched ((premisesValid_flattenScoped_iff relEnv language).mp premises)
+        ((bindingsAdmitted_flattenScoped_iff language).mp admitted)
     | declared raw member notRaw produced =>
       exact .declared raw member notRaw (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.applyEquationAt_language _ language _ _ _ _ ▸ produced)
     | premised raw member notRaw premised declaredPremised =>
       exact .premised raw member notRaw premised ((declaredPremised_flattenScoped_iff relEnv language).mp declaredPremised)
   · intro instance_
     cases instance_ with
-    | forward member undeclared matched premises admitted scope =>
-      exact .forward member undeclared matched ((premisesValid_flattenScoped_iff relEnv language).mpr premises)
-        ((bindingsAdmitted_flattenScoped_iff language).mpr admitted) scope
-    | reverse member undeclared matched premises admitted scope =>
-      exact .reverse member undeclared matched ((premisesValid_flattenScoped_iff relEnv language).mpr premises)
-        ((bindingsAdmitted_flattenScoped_iff language).mpr admitted) scope
+    | forward member read matched premises admitted =>
+      exact .forward member read matched ((premisesValid_flattenScoped_iff relEnv language).mpr premises)
+        ((bindingsAdmitted_flattenScoped_iff language).mpr admitted)
+    | reverse member read matched premises admitted =>
+      exact .reverse member read matched ((premisesValid_flattenScoped_iff relEnv language).mpr premises)
+        ((bindingsAdmitted_flattenScoped_iff language).mpr admitted)
     | declared raw member notRaw produced =>
       exact .declared raw member notRaw (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.applyEquationAt_language language _ _ _ _ _ ▸ produced)
     | premised raw member notRaw premised declaredPremised =>
@@ -513,7 +530,6 @@ theorem readingStep_flattenScoped_iff (equations : EquationReading) {source targ
   match equations with
   | .instances .raw => exact equationStep_flattenScoped_iff relEnv language
   | .instances .sorted => exact disciplinedStep_flattenScoped_iff relEnv language
-  | .instances .fresh => exact disciplinedStep_flattenScoped_iff relEnv language
   | .instances .closed => exact disciplinedStep_flattenScoped_iff relEnv language
   | .typed discipline profile types names =>
     simp only [readingStep, TypedStep, formed_flattenScoped_iff, disciplinedStep_flattenScoped_iff]

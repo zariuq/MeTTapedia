@@ -27,7 +27,7 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.AnswerBag.Names
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture leftByCapture)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.OSLF.NativeTypes.Decision.Reference
 open Mettapedia.OSLF.NativeTypes.Decision.Spatial
@@ -262,7 +262,7 @@ theorem no_equations : (answers numerals).equations = [] := rfl
 theorem no_algebra : (answers numerals).hasAlgebraDeclarations = false := answers_algebra payload
 
 theorem guarded :
-    (answers numerals).rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true :=
+    (answers numerals).rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true :=
   rfl
 
 /-- The canonical forms of the bags of names. -/

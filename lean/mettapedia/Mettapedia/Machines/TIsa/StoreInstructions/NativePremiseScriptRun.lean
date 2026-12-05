@@ -70,7 +70,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (tape : Tape context (Cursor.opened prior first) last)
     (store : context.store = SymbolicExecution.storeOf world)
     (compiled : tape.instructions.map Instruction.source = FiringPremiseTape.compile trial)
-    (machine : P1WordExecution.State) (symbols : UnifierHeaders.Symbols σ) (terms : PackedTerms.Arena)
+    (machine : WordExecution.State) (symbols : UnifierHeaders.Symbols σ) (terms : PackedTerms.Arena)
     {interned : Array (Term σ)} (termRead : PackedTerms.decode symbols terms = some interned)
     (codes : context.codes = PackedTerms.codebook interned)
     (point : At image before base start) (controls : Controls before)

@@ -1,6 +1,8 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.Image
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.Image
 
 /-!
 # Boundaries of inductive admission: positivity, justified iota, universes, raw instances
@@ -39,6 +41,8 @@ justification in a root theory whose models include these.
   distinct `A`, `B`. The raw form that matches the witness `refl` preserves typing at every
   raw instance, by inversion of the witness's type.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

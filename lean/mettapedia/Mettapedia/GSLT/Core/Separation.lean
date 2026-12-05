@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Separating contexts, and when two notions may share a spelling
@@ -24,6 +26,8 @@ stated here so a design can say which one it is claiming.
 
 Nothing here mentions any particular language.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.Separation
 

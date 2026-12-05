@@ -90,7 +90,7 @@ theorem QuoteDropOnly.generator {lang : LanguageDef} (only : QuoteDropOnly lang)
   rcases generator with ⟨fuel, authored⟩ | derived
   · cases authored with
     | forward member _ matched premises applied =>
-        rename_i equation initial final _
+        rename_i equation initial final _ _
         rw [only.equations] at member
         obtain rfl : equation = quoteDropEquation := List.mem_singleton.mp member
         have same : final = initial := by
@@ -103,7 +103,7 @@ theorem QuoteDropOnly.generator {lang : LanguageDef} (only : QuoteDropOnly lang)
         rw [← rebuilt, ← applied]
         simp [quoteDropEquation, applyBindings, quoted, dropped]
     | reverse member _ matched premises applied =>
-        rename_i equation initial final _
+        rename_i equation initial final _ _
         rw [only.equations] at member
         obtain rfl : equation = quoteDropEquation := List.mem_singleton.mp member
         have same : final = initial := by
@@ -122,6 +122,10 @@ theorem QuoteDropOnly.generator {lang : LanguageDef} (only : QuoteDropOnly lang)
         obtain rfl : equation = quoteDropEquation := List.mem_singleton.mp member
         rw [readsRaw_of_none rfl] at notRaw
         cases notRaw
+    | moving member notPlain =>
+        rw [only.equations] at member
+        rw [List.mem_singleton.mp member] at notPlain
+        exact absurd notPlain (by decide +kernel)
   · exact (no_derivedInstance_of_no_derived_laws only.noBags only.noSets only.noAlgebra _ _
       derived).elim
 

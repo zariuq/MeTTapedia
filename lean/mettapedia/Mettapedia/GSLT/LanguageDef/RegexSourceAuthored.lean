@@ -83,10 +83,10 @@ theorem rows_injective : Function.Injective rows := by
   intro first second same
   exact (List.map_injective_iff.mpr instruction_injective) (list_injective same)
 
-theorem code_injective : Function.Injective code := by
+theorem code_injective : Function.Injective EquationExecution.code := by
   intro first second same
   have unpack : address first.entry = address second.entry ∧ rows first.rows = rows second.rows := by
-    simpa [code] using same
+    simpa [EquationExecution.code] using same
   cases first
   cases second
   have entrySame := address_injective unpack.1

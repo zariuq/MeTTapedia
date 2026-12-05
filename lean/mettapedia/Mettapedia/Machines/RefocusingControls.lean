@@ -1,4 +1,5 @@
-import Mettapedia.Machines.Refocusing
+import Mettapedia.Machines.RefocusingSchedules
+import Mettapedia.Machines.RefocusingAuthored
 import Mettapedia.GSLT.Contracts.AdministrationJoins
 import Mettapedia.Languages.ProcessCalculi.RhoCalculus.DerivedContextualStep
 

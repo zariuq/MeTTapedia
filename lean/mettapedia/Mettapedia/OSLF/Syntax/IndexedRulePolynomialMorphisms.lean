@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Maps of indexed rule presentations
@@ -9,6 +11,8 @@ exactly one recursive premise with the corresponding judgment.  The
 equivalence on premise positions retains individual firing histories.  It is
 stronger than a map of endpoint reduction predicates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

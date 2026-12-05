@@ -576,16 +576,25 @@ theorem arguments?_captureBindingSpec {rule : RewriteRule} {sorts : String → L
 
 /-! ## The canonical form of a declaration
 
-A rule without a declaration is read by the capture convention (`ReferenceStep.ruleReduct?_captureBindingSpec`). So a
+A rule without a declaration is read by the capture convention (`ReferenceStep.ruleReduct?_captureBindingSpec`): the
+value of a metavariable may use the binders above its left occurrences, and every use of it supplies them. So a
 declaration that is the capture convention says what no declaration says, and its canonical form is none. -/
 
 /-- **A declaration that is the capture convention of a rule**: each occurrence of a metavariable on either side
-receives the capture spine of its declared dependencies at its depth. -/
+receives the capture spine of its declared dependencies at its depth, an occurrence on the left side stands under as
+many binders as its metavariable depends on, and one on the right side under at least as many. A metavariable that may
+not use a binder above its left occurrence, as `F` may not use `x` in `λx. F x = F`, has a declaration that says more
+than the convention. -/
 def isCaptureConvention (rule : RewriteRule) (spec : RuleBindingSpec) : Bool :=
   let capture := fun name => ((dependencies? spec name).getD []).length
-  (spineOccurrences capture .left [] 0 rule.left ++ spineOccurrences capture .right [] 0 rule.right).all fun entry =>
-    arguments? rule spec entry.occurrence.name entry.occurrence.site entry.occurrence.path ==
-      some entry.occurrence.arguments
+  ((spineOccurrences capture .left [] 0 rule.left).all fun entry =>
+      arguments? rule spec entry.occurrence.name entry.occurrence.site entry.occurrence.path ==
+          some entry.occurrence.arguments &&
+        entry.depth == capture entry.occurrence.name) &&
+    (spineOccurrences capture .right [] 0 rule.right).all fun entry =>
+      arguments? rule spec entry.occurrence.name entry.occurrence.site entry.occurrence.path ==
+          some entry.occurrence.arguments &&
+        decide (capture entry.occurrence.name ≤ entry.depth)
 
 /-- **The canonical form of a rule's declaration**: none when it is the capture convention, the declaration
 otherwise. An equation's is that of its forward rule. -/
@@ -627,23 +636,18 @@ theorem arguments?_congr {first second : RewriteRule} {site : RulePatternSite}
 theorem isCaptureConvention_congr {first second : RewriteRule} (left : first.left = second.left)
     (right : first.right = second.right) (spec : RuleBindingSpec) :
     isCaptureConvention first spec = isCaptureConvention second spec := by
+  have onSite : ∀ {site : RulePatternSite} {pattern : Pattern} (capture : String → Nat),
+      sitePattern? first site = sitePattern? second site → ∀ entry ∈ spineOccurrences capture site [] 0 pattern,
+        arguments? first spec entry.occurrence.name entry.occurrence.site entry.occurrence.path =
+          arguments? second spec entry.occurrence.name entry.occurrence.site entry.occurrence.path := by
+    intro site pattern capture same entry member
+    rw [(spineOccurrences_address _ site [] 0 pattern entry member).1, arguments?_congr same]
   unfold isCaptureConvention
   rw [left, right]
-  have pointwise : ∀ entry ∈ spineOccurrences (fun name => ((dependencies? spec name).getD []).length) .left [] 0
-        second.left ++ spineOccurrences (fun name => ((dependencies? spec name).getD []).length) .right [] 0
-        second.right,
-      arguments? first spec entry.occurrence.name entry.occurrence.site entry.occurrence.path =
-        arguments? second spec entry.occurrence.name entry.occurrence.site entry.occurrence.path := by
-    intro entry member
-    rcases List.mem_append.mp member with onLeft | onRight
-    · rw [(spineOccurrences_address _ .left [] 0 second.left entry onLeft).1]
-      exact arguments?_congr (by simp only [sitePattern?, left]) spec _ _
-    · rw [(spineOccurrences_address _ .right [] 0 second.right entry onRight).1]
-      exact arguments?_congr (by simp only [sitePattern?, right]) spec _ _
-  apply Bool.eq_iff_iff.mpr
-  simp only [List.all_eq_true]
-  exact ⟨fun held entry member => pointwise entry member ▸ held entry member,
-    fun held entry member => (pointwise entry member).symm ▸ held entry member⟩
+  refine congrArg₂ and (Bool.eq_iff_iff.mpr ?_) (Bool.eq_iff_iff.mpr ?_) <;> simp only [List.all_eq_true] <;>
+    refine forall₂_congr fun entry member => ?_
+  · rw [onSite _ (by simp only [sitePattern?, left]) entry member]
+  · rw [onSite _ (by simp only [sitePattern?, right]) entry member]
 
 /-- A declaration in canonical form is the rule's own. -/
 theorem canonicalDeclaration_bindings {rule : RewriteRule} {spec : RuleBindingSpec}

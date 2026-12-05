@@ -1,4 +1,6 @@
-import Mettapedia.CognitiveArchitecture.MetaMo.Basic
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Basic
 
 /-!
 # Fixed-weight appraisal
@@ -6,6 +8,8 @@ import Mettapedia.CognitiveArchitecture.MetaMo.Basic
 Appraisal uses the shared scalar action. Monotonicity in the state follows from
 join preservation; monotonicity in sensitivity requires its own hypothesis.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.MetaMo
 

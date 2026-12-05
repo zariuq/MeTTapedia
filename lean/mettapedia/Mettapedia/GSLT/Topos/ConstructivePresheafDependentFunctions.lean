@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafFamilies
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafFamilies
 
 /-!
 # Dependent sections over parameterized worlds
@@ -8,6 +10,8 @@ future world. Its restriction law retains the actual arrow and argument.
 The construction is right adjoint to restriction along the category-of-elements
 projection. No representative of an inhabited fibre is chosen.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

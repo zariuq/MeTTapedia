@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # One authored step, modulo equations at its endpoints
@@ -7,6 +9,8 @@ The saturated relation is the least one containing the authored steps
 and insensitive to representatives at both ends. In particular, changing
 representative does not count as firing an additional rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

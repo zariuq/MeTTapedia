@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Signed matching sums
@@ -16,6 +18,8 @@ The recursion is stated at the smallest site only.  `pfSum_expand` shows it hold
 with the sign `(-1) ^ (pos S u + pos S v + 1)`: expanding twice, at the smallest site and at `u`,
 gives the same double sum.
 -/
+
+@[expose] public section
 
 namespace MatchingPfaffian
 

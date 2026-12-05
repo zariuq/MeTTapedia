@@ -1,5 +1,7 @@
-import Foundation.Modal.ModalCompanion.Standard.Int
-import Mettapedia.Logic.ModalCompanion.GoedelReverseTranslation
+module
+
+public import Foundation.Modal.ModalCompanion.Standard.Int
+public import Mettapedia.Logic.ModalCompanion.GoedelReverseTranslation
 
 /-!
 # Faithfulness of Gödel's modal translation, by Gödel's 1941 syntactic proof
@@ -58,6 +60,8 @@ reflection principle follows. Nor does anything here concern first-order logic.
   Barr's theorem*, Arch. Math. Logic 42 (2003), 389–401.
 * S. Negri and J. von Plato, *Proof Analysis*, Cambridge University Press, 2011.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

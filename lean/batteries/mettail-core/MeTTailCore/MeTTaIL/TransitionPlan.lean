@@ -1,4 +1,7 @@
+import MeTTailCore.ArtifactText
 namespace MeTTailCore.MeTTaIL.TransitionPlan
+
+open MeTTailCore.ArtifactText (jsonStr jsonNat jsonOptStr)
 
 inductive TransitionContract where
   | deterministicReduction
@@ -61,32 +64,6 @@ private def normalizeArtifact (a : TransitionPlanArtifact) : TransitionPlanArtif
   { a with
     transitions := sortListByKey (a.transitions.map normalizeEntry)
       (fun e => s!"{e.logicalTransitionId}:{e.sourceInstr}:{e.priority}") }
-
-private def jsonEscape (s : String) : String :=
-  s.foldl
-    (fun acc c =>
-      acc ++
-      match c with
-      | '"' => "\\\""
-      | '\\' => "\\\\"
-      | '\n' => "\\n"
-      | '\r' => "\\r"
-      | '\t' => "\\t"
-      | _ => String.singleton c)
-    ""
-
-private def jsonStr (s : String) : String :=
-  "\"" ++ jsonEscape s ++ "\""
-
-private def jsonBool (b : Bool) : String :=
-  if b then "true" else "false"
-
-private def jsonNat (n : Nat) : String :=
-  toString n
-
-private def jsonOptStr : Option String → String
-  | some s => jsonStr s
-  | none => "null"
 
 private def renderSemKey (k : TransitionSemanticKey) : String :=
   "{"
@@ -192,13 +169,7 @@ def TransitionPlanArtifact.lintErrors (a : TransitionPlanArtifact) : List String
 def TransitionPlanArtifact.isLintClean (a : TransitionPlanArtifact) : Bool :=
   a.lintErrors.isEmpty
 
-private def fnv64Offset : UInt64 := 14695981039346656037
-private def fnv64Prime : UInt64 := 1099511628211
-
-def checksumText (text : String) : UInt64 :=
-  text.toList.foldl
-    (fun h c => (h ^^^ (UInt64.ofNat c.toNat)) * fnv64Prime)
-    fnv64Offset
+def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
 
 def TransitionPlanArtifact.checksum (a : TransitionPlanArtifact) : UInt64 :=
   checksumText a.renderJson

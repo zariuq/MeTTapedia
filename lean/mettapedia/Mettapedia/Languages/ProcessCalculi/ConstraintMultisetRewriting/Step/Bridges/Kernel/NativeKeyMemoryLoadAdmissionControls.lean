@@ -70,7 +70,7 @@ theorem actual_named_load (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
       fixture.native.regs.get? .rip = some (snapshot.values (.inl 0)) ∧
       after.regs.get? .rip = some (afterValues (.inl 0)) ∧
       after.regs.get? .rflags = some nextFlags ∧
-      X86P1LoadCapture.Loaded X86P1LoadCapture.propImage after fixture.base ∧
+      X86LoadCapture.Loaded X86LoadCapture.propImage after fixture.base ∧
       X86ControlFlags.Preserved fixture.native after ∧ fixture.profile.Holds after ∧
       (after.regs.get? .rflags).map Functions._get_rflagsbits_ac = some (1#1) := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
@@ -180,9 +180,9 @@ theorem missing_ordinal_refused :
       snapshot.keys snapshot.values candidate = none := rfl
 
 theorem wrong_source_width_refused :
-    X86P1FieldLoadCapture.image.source.body.atPath ([1,1,1,1] ++ List.replicate 7 0 ++ [1]) ≠
+    X86FieldLoadCapture.image.source.body.atPath ([1,1,1,1] ++ List.replicate 7 0 ++ [1]) ≠
       some (.instruction (.load .u32z .word32 0 6 1 (8#32))) := by
-  rw [X86P1FieldLoadCapture.source_instruction]
+  rw [X86FieldLoadCapture.source_instruction]
   intro impossible
   cases impossible
 

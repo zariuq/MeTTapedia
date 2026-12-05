@@ -1,6 +1,9 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Tactic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.Core.GSLT
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Tactic
 
 /-!
 # Branching processes, scheduler streams, and finite shadows
@@ -27,6 +30,8 @@ stream has no finite multiset denotation satisfying the additive unfolding law.
 This is the precise boundary between a resumable temporal observation and a
 completed finite answer shadow.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.BranchingTemporal
 
@@ -89,14 +94,16 @@ node rather than confusing stream position with semantic origin. -/
 structure Emission (Node Answer : Type*) where
   origin : Node
   value : Answer
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Core.BranchingTemporal.Emission
 
 /-- A finite observation consists of what has been emitted and what remains
 live.  An empty frontier is completion; a nonempty frontier is an open run. -/
 structure Snapshot (Node Answer : Type*) where
   events : List (Emission Node Answer)
   frontier : List Node
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Core.BranchingTemporal.Snapshot
 
 /-- Transport producing nodes while retaining the ordered answer occurrences. -/
 def Emission.mapOrigin {Node NextNode Answer : Type*} (mapping : Node → NextNode)
@@ -140,7 +147,8 @@ def selected {Node : Type*} (scheduler : Scheduler Node)
     (frontier : List Node) : Option Node :=
   (scheduler.reorder frontier).head?
 
-private def eventFor {Node Answer : Type*} (node : Node) :
+/-- The emission recorded for an optional answer at a selected node. -/
+def eventFor {Node Answer : Type*} (node : Node) :
     Option Answer → List (Emission Node Answer)
   | none => []
   | some answer => [⟨node, answer⟩]
@@ -155,6 +163,22 @@ def tick {Node Answer : Type*} (system : BranchingSystem Node Answer)
   | node :: pending =>
       { events := snapshot.events ++ eventFor node (system.emit node)
         frontier := scheduler.integrate pending (system.successors node) }
+
+/-- The event list for a tick depends only on the picked occurrence and its emission. -/
+theorem tick_events {Node Answer : Type _}
+    (system : BranchingSystem Node Answer) (scheduler : Scheduler Node)
+    (snapshot : Snapshot Node Answer) :
+    (tick system scheduler snapshot).events =
+      snapshot.events ++
+        match scheduler.reorder snapshot.frontier with
+        | [] => []
+        | node :: _ =>
+            match system.emit node with
+            | none => []
+            | some answer => [⟨node, answer⟩] := by
+  cases ordered : scheduler.reorder snapshot.frontier with
+  | nil => simp [tick, ordered]
+  | cons node pending => cases emission : system.emit node <;> simp [tick, ordered, emission, eventFor]
 
 /-- Ordered one-step realization requires both the complete successor list
 and the scheduler's choices to commute. Forward reachability alone does not
@@ -404,6 +428,49 @@ def account {Node Answer : Type*} {system : BranchingSystem Node Answer}
     Multiset Answer :=
   eventBag snapshot.events + foldValues denotation.value snapshot.frontier
 
+/-- Bag conservation needs the unfolding law only at the selected occurrence.
+This allows a finite certificate on the live frontier to supply the law. -/
+theorem account_tick_of_selected {Node Answer : Type*}
+    (system : BranchingSystem Node Answer) (scheduler : Scheduler Node)
+    (value : Node → Multiset Answer) (snapshot : Snapshot Node Answer)
+    (unfoldSelected : ∀ node pending, scheduler.reorder snapshot.frontier = node :: pending →
+      value node = optionBag (system.emit node) + foldValues value (system.successors node)) :
+    eventBag (tick system scheduler snapshot).events +
+        foldValues value (tick system scheduler snapshot).frontier =
+      eventBag snapshot.events + foldValues value snapshot.frontier := by
+  let residual (state : Snapshot Node Answer) :=
+    eventBag state.events + foldValues value state.frontier
+  change residual (tick system scheduler snapshot) = residual snapshot
+  cases ordered : scheduler.reorder snapshot.frontier with
+  | nil => simp [tick, ordered]
+  | cons node pending =>
+      have reorderValue :
+          foldValues value (scheduler.reorder snapshot.frontier) =
+            foldValues value snapshot.frontier :=
+        foldValues_perm value (scheduler.reorder_complete _)
+      have integrateValue :
+          foldValues value
+              (scheduler.integrate pending (system.successors node)) =
+            foldValues value (pending ++ system.successors node) :=
+        foldValues_perm value (scheduler.integrate_complete _ _)
+      have accountOriginal :
+          residual snapshot =
+            eventBag snapshot.events +
+              foldValues value (node :: pending) := by
+        change eventBag snapshot.events + foldValues value snapshot.frontier = _
+        rw [← reorderValue, ordered]
+      rw [accountOriginal, show
+        residual (tick system scheduler snapshot) =
+          eventBag (snapshot.events ++ eventFor node (system.emit node)) +
+            foldValues value
+              (scheduler.integrate pending (system.successors node)) by
+          simp [residual, tick, ordered]]
+      rw [eventBag_append, eventBag_eventFor, integrateValue]
+      rw [foldValues_append]
+      simp only [foldValues]
+      rw [unfoldSelected node pending ordered]
+      ac_rfl
+
 /-- **Branching-temporal factorization.**  A scheduler step may change the
 stream and frontier order, but it preserves the completed bag represented by
 the emitted prefix plus the live frontier. -/
@@ -411,34 +478,8 @@ theorem account_tick {Node Answer : Type*}
     (system : BranchingSystem Node Answer) (scheduler : Scheduler Node)
     (denotation : AdditiveDenotation system) (snapshot : Snapshot Node Answer) :
     account denotation (tick system scheduler snapshot) = account denotation snapshot := by
-  cases ordered : scheduler.reorder snapshot.frontier with
-  | nil => simp [tick, ordered]
-  | cons node pending =>
-      have reorderValue :
-          foldValues denotation.value (scheduler.reorder snapshot.frontier) =
-            foldValues denotation.value snapshot.frontier :=
-        foldValues_perm denotation.value (scheduler.reorder_complete _)
-      have integrateValue :
-          foldValues denotation.value
-              (scheduler.integrate pending (system.successors node)) =
-            foldValues denotation.value (pending ++ system.successors node) :=
-        foldValues_perm denotation.value (scheduler.integrate_complete _ _)
-      have accountOriginal :
-          account denotation snapshot =
-            eventBag snapshot.events +
-              foldValues denotation.value (node :: pending) := by
-        rw [account, ← reorderValue, ordered]
-      rw [accountOriginal, show
-        account denotation (tick system scheduler snapshot) =
-          eventBag (snapshot.events ++ eventFor node (system.emit node)) +
-            foldValues denotation.value
-              (scheduler.integrate pending (system.successors node)) by
-          simp [account, tick, ordered]]
-      rw [eventBag_append, eventBag_eventFor, integrateValue]
-      rw [foldValues_append]
-      simp only [foldValues]
-      rw [denotation.unfold]
-      ac_rfl
+  exact account_tick_of_selected system scheduler denotation.value snapshot
+    (fun node _ _ => denotation.unfold node)
 
 theorem account_run {Node Answer : Type*}
     (system : BranchingSystem Node Answer) (scheduler : Scheduler Node)
@@ -750,7 +791,8 @@ inductive FiniteSearch (Answer : Type*) where
   | answer (value : Answer)
   | delay (next : FiniteSearch Answer)
   | choice (left right : FiniteSearch Answer)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Core.BranchingTemporal.FiniteSearch
 
 namespace FiniteSearch
 
@@ -840,7 +882,8 @@ namespace Starvation
 inductive Node where
   | loop
   | answer
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Core.BranchingTemporal.Starvation.Node
 
 def system : BranchingSystem Node Nat where
   emit

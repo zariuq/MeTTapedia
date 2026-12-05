@@ -24,10 +24,13 @@ entry — FLPR Lemma 1(b)) is developed in later sections; the failure of
 arbitrary permutations is witnessed here concretely by `exampleOne` (FLPR's
 Example 1): a non-last-fixing swap deadlocks the decoder at length 10 < 11.
 -/
+module
 
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.FinCases
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.FinCases
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiSuccessorDictionary
 

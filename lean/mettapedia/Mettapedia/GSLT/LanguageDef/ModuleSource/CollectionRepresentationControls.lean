@@ -10,6 +10,7 @@ import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 import Mettapedia.GSLT.LanguageDef.WellSortedChecker
 import Mettapedia.GSLT.LanguageDef.BagEquationDecision
 import Mettapedia.Languages.ProcessCalculi.OrientedRho.Module
+import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 
 /-! # Independent operations over the same collection carrier
 
@@ -306,12 +307,14 @@ theorem right_unit_member : rightUnit ∈ core.equations := by
 
 theorem raw_tail_unit_instance (base : BasePremiseEvaluator) :
     EquationInstance base core openTail (.fvar "a") := by
+  have rows := actual_rows rightUnit right_unit_member
   refine ⟨0,EquationInstanceAt.forward (equation := rightUnit)
     (initialBindings := [("x",.fvar "a")]) (finalBindings := [("x",.fvar "a")])
+    (plain := keepsPlace_of_binderFree rows.2.1.binderFree rows.2.2.1.binderFree)
     right_unit_member (by cbv) ?_ ?_ ?_⟩
   · cbv
     exact .head []
-  · rw [(actual_rows rightUnit right_unit_member).1]
+  · rw [rows.1]
     exact .nil _
   · cbv
 
@@ -453,12 +456,13 @@ theorem source_equation_shapes : source.equations.map (fun row => (row.left,row.
 
 theorem source_plain : PlainEquations source := by
   have finite : source.equations.all (fun row => row.premises.isEmpty) = true := by cbv
-  have declarations : source.equations.all (fun row => row.bindings.isNone) = true := by cbv
+  have sides : source.equations.all (fun row => Match.binderFree row.left && Match.binderFree row.right) = true := by
+    cbv
   intro row member
   have unconditional := List.isEmpty_iff.mp (List.all_eq_true.mp finite row member)
   have eligible := source_rows_eligible row member unconditional
-  exact ⟨unconditional,eligible.1.isMatchCorrect,eligible.2.1.isMatchCorrect,
-    readsRaw_of_none (Option.isNone_iff_eq_none.mp (List.all_eq_true.mp declarations row member))⟩
+  have free := Bool.and_eq_true_iff.mp (List.all_eq_true.mp sides row member)
+  exact ⟨unconditional,eligible.1.isMatchCorrect,eligible.2.1.isMatchCorrect,keepsPlace_of_binderFree free.1 free.2⟩
 
 theorem source_rows_projected : ∀ row ∈ source.equations, ∀ bindings : Match.Bindings,
     normalForm (some "PZero") (projectBinary sourceRule.label (applyBindings bindings row.left)) =
@@ -852,10 +856,11 @@ theorem actual_reference_rows_aligned : ReferenceStep.EquationsAligned core := b
   all_goals
     obtain ⟨leftEq,tailEq⟩ := Prod.mk.inj shape
     obtain ⟨rightEq,premiseEq⟩ := Prod.mk.inj tailEq
-    simp only [ReferenceStep.equationAligned,leftEq,rightEq,premiseEq,List.all_nil]
+    have read := fun orientation => ReferenceStep.readsOriented_of_binderFree (equation := row) (by rw [leftEq]; rfl)
+      (by rw [rightEq]; rfl) orientation
+    simp only [ReferenceStep.equationAligned,read,leftEq,rightEq,premiseEq,List.all_nil]
     simp [ReferenceStep.notDeeper,ReferenceStep.notDeeperList,ReferenceStep.captureSitesOf,
-      captureDepth,captureDepthList,zero,ReferenceStep.readsRaw,EquationSemantics.readsRaw,leftEq,rightEq,
-      Match.binderFree,Match.binderFreeList]
+      captureDepth,captureDepthList,zero]
 
 theorem actual_reference_rows_unconditional : ReferenceStep.UnconditionalEquations core :=
   fun row member => (actual_rows row member).1
@@ -902,10 +907,11 @@ theorem source_reference_rows_aligned : ReferenceStep.EquationsAligned source :=
   all_goals
     obtain ⟨leftEq,tailEq⟩ := Prod.mk.inj shape
     obtain ⟨rightEq,premiseEq⟩ := Prod.mk.inj tailEq
-    simp only [ReferenceStep.equationAligned,leftEq,rightEq,premiseEq,List.all_nil]
+    have read := fun orientation => ReferenceStep.readsOriented_of_binderFree (equation := row) (by rw [leftEq]; rfl)
+      (by rw [rightEq]; rfl) orientation
+    simp only [ReferenceStep.equationAligned,read,leftEq,rightEq,premiseEq,List.all_nil]
     simp [ReferenceStep.notDeeper,ReferenceStep.notDeeperList,ReferenceStep.captureSitesOf,
-      captureDepth,captureDepthList,zero,ReferenceStep.readsRaw,EquationSemantics.readsRaw,leftEq,rightEq,
-      Match.binderFree,Match.binderFreeList]
+      captureDepth,captureDepthList,zero]
 
 theorem source_reference_rows_unconditional : ReferenceStep.UnconditionalEquations source :=
   fun row member => (source_plain row member).1

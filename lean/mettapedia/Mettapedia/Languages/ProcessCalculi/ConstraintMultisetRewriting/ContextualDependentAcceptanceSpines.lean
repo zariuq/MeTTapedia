@@ -123,11 +123,7 @@ theorem tower_sigma_decided_of_unread
               (expandTo (piCount equation.1.1.code) equation.2.2.code)) →
           ¬ ShapeCoveredHead equation → ∃ bound, ∀ larger, bound ≤ larger → TowerSigmaReads larger problem)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (sigmaTower.solver larger) problem larger = run (sigmaTower.solver budget) problem budget ∧
-      ((∃ state finished, run (sigmaTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (sigmaTower.solver larger) problem larger = .refuted absent)) :=
+    sigmaTower.DecidesAtJointBudget problem :=
   tower_sigma_decided_of_uncovered_kinds (fun permuted nonempty threshold constant equation member normal head sides
       kind covered =>
       unread permuted nonempty threshold constant equation member normal head sides kind fun shape =>

@@ -236,16 +236,8 @@ theorem inPlace_decided_of_cumulative
         headTypingUnique rootComplete fuel problem)
     {Θ : Context S.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem)
     (opened : OpenedNormal problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run ((inPlaceFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete).solver larger) problem larger =
-        run ((inPlaceFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete).solver budget) problem budget ∧
-      ((∃ state finished, run ((inPlaceFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete).solver larger) problem larger =
-              .solved state finished ∧ (frames S.levels).Principal problem state.answer) ∨
-        (∃ absent, run ((inPlaceFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete).solver larger) problem larger = .refuted absent)) :=
+    (inPlaceFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
+      certifyNormal headTypingUnique rootComplete).DecidesAtJointBudget problem :=
   (inPlaceSettledOfConst facts roots heads algebra rigid complete declared choices reducer root normalizes
     certifyNormal headTypingUnique rootComplete stable (fun problem => MillerNormal problem)
     (fun held nonempty => by

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Valence
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Valence
 
 /-!
 # Read/write registers have consensus number one
@@ -24,6 +26,8 @@ So no wait-free protocol solves consensus for two processes from registers
 * `Controls.reader_sees_write`: a reader is not blind to a write; the order of a write and a read
   is hidden from the writer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

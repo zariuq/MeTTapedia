@@ -13531,4 +13531,186 @@ theorem mettaEval_expr_first_budget_root_continuation_stopped
 
 end RetainedResultOrigins
 
+/-- A single recursive root preserves the ordered prefix, reattaches the scoped
+bindings of every returned row, and publishes the state reached by the body. -/
+theorem selectedResultFoldStep_singleton_recurse
+    (evaluate : St → Bindings → Atom → List (Atom × Bindings) × St)
+    (reduce : St → Atom → List (Atom × Bindings) × St)
+    (scope : List String) (op : String) (args values : List Atom)
+    (partBindings rootBindings : Bindings) (accumulated : List (Atom × Bindings))
+    (st stRoot : St) (root : Atom)
+    (noError : ((values.zip args).find?
+      (fun row => (row.1 == emptyA || row.1.isError) && row.1 != row.2)) = none)
+    (reduced : reduce st (.expr (.sym op :: values)) = ([(root, rootBindings)], stRoot))
+    (notStuck : (root == notReducibleA) = false)
+    (notSelf : (root == .expr (.sym op :: values)) = false) :
+    let bound := restrictBnd scope ((Bindings.merge partBindings rootBindings).head?.getD rootBindings)
+    let answer := evaluate stRoot bound root
+    selectedResultFoldStep evaluate reduce scope op args false (accumulated, st) (values, partBindings) =
+      (accumulated ++ answer.1.map (fun row =>
+        (row.1, restrictBnd scope ((Bindings.merge bound row.2).head?.getD row.2))), answer.2) := by
+  simp [selectedResultFoldStep, noError, reduced, notStuck, notSelf]
+
+/-- The expected-aware argument phase may be supplied by any arity and
+policy. The recursive-result projection is exact for its single live row. -/
+theorem evaluateExpectedApplicationFrom_singleton_recurse
+    (evaluateExpected : St → Bindings → Atom → Atom → List (Atom × Bindings) × St)
+    (evaluate : St → Bindings → Atom → List (Atom × Bindings) × St)
+    (reduce : St → Atom → List (Atom × Bindings) × St)
+    (seed partBindings rootBindings : Bindings) (st stArgs stRoot : St)
+    (op : String) (args values : List Atom) (selected : SelectedFunctionType) (root : Atom)
+    (arguments : expectedApplicationArgumentFold evaluateExpected seed st args selected =
+      ([(values, partBindings)], stArgs))
+    (recursive : returnsAtom selected = false)
+    (expected : selectedResultExpected selected = .sym "%Undefined%")
+    (ordinary : ∀ s b a, evaluateExpected s b a (.sym "%Undefined%") = evaluate s b a)
+    (noError : ((values.zip args).find?
+      (fun row => (row.1 == emptyA || row.1.isError) && row.1 != row.2)) = none)
+    (reduced : reduce stArgs (.expr (.sym op :: values)) = ([(root, rootBindings)], stRoot))
+    (notStuck : (root == notReducibleA) = false)
+    (notSelf : (root == .expr (.sym op :: values)) = false) :
+    let scope := expectedApplicationRetentionScope seed args
+    let bound := restrictBnd scope ((Bindings.merge partBindings rootBindings).head?.getD rootBindings)
+    let answer := evaluate stRoot bound root
+    evaluateExpectedApplicationFrom evaluateExpected reduce seed st op args selected =
+      (answer.1.map (fun row =>
+        (row.1, restrictBnd scope ((Bindings.merge bound row.2).head?.getD row.2))), answer.2) := by
+  dsimp only
+  rw [evaluateExpectedApplicationFrom_eq_factored,
+    evaluateExpectedApplicationFromFactored_eq_selectedResultFold_of_argumentFold
+      evaluateExpected evaluate reduce seed st stArgs op args selected
+      [(values, partBindings)] arguments (fun _ => expected) ordinary, recursive]
+  simp only [List.foldl_cons, List.foldl_nil]
+  exact selectedResultFoldStep_singleton_recurse evaluate reduce
+    (expectedApplicationRetentionScope seed args) op args values
+    partBindings rootBindings [] stArgs stRoot root noError reduced notStuck notSelf
+
+/-- Publish the exact recursive readout of one selected argument row and one root. -/
+theorem mettaEval_expected_singleton_recurse
+    (env : MinEnv) (fuel : Nat) (st stArgs stRoot : St) (op : String)
+    (args values : List Atom) (partBindings rootBindings : Bindings)
+    (selected : SelectedFunctionType) (root : Atom)
+    (notError : (Atom.expr (Atom.sym op :: args)).isError = false)
+    (chosen : selectFunctionType env st.world (.sym op) args = .selected selected)
+    (plan : ApplicationPlanCorresponds [] (.selected selected chosen))
+    (arguments : expectedApplicationArgumentFold (mettaEvalExpected env fuel) [] st args selected =
+      ([(values, partBindings)], stArgs))
+    (recursive : returnsAtom selected = false)
+    (expected : selectedResultExpected selected = .sym "%Undefined%")
+    (noError : ((values.zip args).find?
+      (fun row => (row.1 == emptyA || row.1.isError) && row.1 != row.2)) = none)
+    (reduced : interpretFuel env (fuel + 1) stArgs [evalItemNil (.expr (.sym op :: values))] [] =
+      ([(root, rootBindings)], stRoot))
+    (notStuck : (root == notReducibleA) = false)
+    (notSelf : (root == .expr (.sym op :: values)) = false) :
+    let scope := args.flatMap Atom.vars
+    let bound := restrictBnd scope ((Bindings.merge partBindings rootBindings).head?.getD rootBindings)
+    let answer := mettaEval env fuel stRoot bound root
+    mettaEval env (fuel + 1) st [] (.expr (.sym op :: args)) =
+      prioritizeSemanticResults (answer.1.map (fun row =>
+        (row.1, restrictBnd scope ((Bindings.merge bound row.2).head?.getD row.2))), answer.2) := by
+  rw [mettaEval_eq_evaluateExpectedApplication_of_selected env fuel st op args selected notError chosen plan]
+  exact congrArg prioritizeSemanticResults
+    (evaluateExpectedApplicationFrom_singleton_recurse
+      (mettaEvalExpected env fuel) (mettaEval env fuel)
+      (fun nextSt application => interpretFuel env (fuel + 1) nextSt [evalItemNil application] [])
+      [] partBindings rootBindings st stArgs stRoot op args values selected root
+      arguments recursive expected (mettaEvalExpected_undefined env fuel)
+      noError reduced notStuck notSelf)
+
+/-- A lazy conditional composes its typed argument row with the recursive root readout. -/
+theorem mettaEval_eval_quoted_quoted_singleton_recurse
+    (env : MinEnv) (fuel : Nat) (st stCond stRoot : St) (op : String)
+    (cond thenAtom elseAtom condOut root : Atom) (rootBindings : Bindings)
+    (selected : SelectedFunctionType)
+    (notError : (Atom.expr [.sym op, cond, thenAtom, elseAtom]).isError = false)
+    (chosen : selectFunctionType env st.world (.sym op) [cond, thenAtom, elseAtom] = .selected selected)
+    (plan : ApplicationPlanCorresponds [] (.selected selected chosen))
+    (policies : argumentEvaluationPolicies selected 3 =
+      [(true, .sym "Bool"), (false, .sym "Atom"), (false, .sym "Atom")])
+    (condition : mettaEvalExpected env fuel st [] cond (.sym "Bool") = ([(condOut, [])], stCond))
+    (recursive : returnsAtom selected = false)
+    (expected : selectedResultExpected selected = .sym "%Undefined%")
+    (noError : (([condOut, thenAtom, elseAtom].zip [cond, thenAtom, elseAtom]).find?
+      (fun row => (row.1 == emptyA || row.1.isError) && row.1 != row.2)) = none)
+    (reduced : interpretFuel env (fuel + 1) stCond [evalItemNil (.expr [.sym op, condOut, thenAtom, elseAtom])] [] =
+      ([(root, rootBindings)], stRoot))
+    (notStuck : (root == notReducibleA) = false)
+    (notSelf : (root == .expr [.sym op, condOut, thenAtom, elseAtom]) = false) :
+    let scope := [cond, thenAtom, elseAtom].flatMap Atom.vars
+    let bound := restrictBnd scope ((Bindings.merge [] rootBindings).head?.getD rootBindings)
+    let answer := mettaEval env fuel stRoot bound root
+    mettaEval env (fuel + 1) st [] (.expr [.sym op, cond, thenAtom, elseAtom]) =
+      prioritizeSemanticResults (answer.1.map (fun row =>
+        (row.1, restrictBnd scope ((Bindings.merge bound row.2).head?.getD row.2))), answer.2) := by
+  have arguments := expectedApplicationArgumentFold_eval_quoted_quoted
+    (mettaEvalExpected env fuel) [] st stCond cond thenAtom elseAtom condOut thenAtom elseAtom
+    [] [] selected policies condition (restrictBnd_empty_merge_empty _)
+    (Metta.instantiate_nil thenAtom) (Metta.instantiate_nil elseAtom) noError
+  exact mettaEval_expected_singleton_recurse env fuel st stCond stRoot op
+    [cond, thenAtom, elseAtom] [condOut, thenAtom, elseAtom] [] rootBindings selected root
+    notError chosen plan arguments recursive expected noError reduced notStuck notSelf
+
+/-- A quoted argument list contributes one ordered row without changing the state. -/
+theorem mettaEval_quoted_singleton_recurse
+    (env : MinEnv) (fuel : Nat) (st stRoot : St) (op : String)
+    (args : List Atom) (root : Atom) (rootBindings : Bindings)
+    (policy : RecursionNeutralApplicationPolicy env st.world op args (List.replicate args.length false) false)
+    (notError : (Atom.expr (.sym op :: args)).isError = false)
+    (noError : ((args.zip args).find?
+      (fun row => (row.1 == emptyA || row.1.isError) && row.1 != row.2)) = none)
+    (reduced : interpretFuel env (fuel + 1) st [evalItemNil (.expr (.sym op :: args))] [] =
+      ([(root, rootBindings)], stRoot))
+    (notStuck : (root == notReducibleA) = false)
+    (notSelf : (root == .expr (.sym op :: args)) = false) :
+    let scope := args.flatMap Atom.vars
+    let bound := restrictBnd scope ((Bindings.merge [] rootBindings).head?.getD rootBindings)
+    let answer := mettaEval env fuel stRoot bound root
+    mettaEval env (fuel + 1) st [] (.expr (.sym op :: args)) =
+      prioritizeSemanticResults (answer.1.map (fun row =>
+        (row.1, restrictBnd scope ((Bindings.merge bound row.2).head?.getD row.2))), answer.2) := by
+  rw [mettaEval_eq_evaluateSelectedApplication_of_exactPolicy env fuel st op args
+    (List.replicate args.length false) false policy notError, evaluateSelectedApplication_eq_factored,
+    evaluateSelectedApplicationFactored_all_quoted _ _ st op args false noError]
+  exact congrArg prioritizeSemanticResults
+    (selectedResultFoldStep_singleton_recurse (mettaEval env fuel)
+      (fun nextSt application => interpretFuel env (fuel + 1) nextSt [evalItemNil application] [])
+      (args.flatMap Atom.vars) op args args [] rootBindings [] st stRoot root
+      noError reduced notStuck notSelf)
+
+/-- The selected single-row readout with an actual incoming binding theory. -/
+theorem mettaEval_expected_singleton_recurse_from
+    (env : MinEnv) (fuel : Nat) (st stArgs stRoot : St) (op : String)
+    (source : Atom) (args values : List Atom) (seed partBindings rootBindings : Bindings)
+    (plan : SelectedApplicationExecutionPlan env st.world seed op args) (root : Atom)
+    (instantiated : instantiate seed source = .expr (.sym op :: args))
+    (notError : (Atom.expr (Atom.sym op :: args)).isError = false)
+    (seedChosen : plan.seeds = [seed])
+    (arguments : expectedApplicationArgumentFold (mettaEvalExpected env fuel) seed st args plan.selected =
+      ([(values, partBindings)], stArgs))
+    (recursive : returnsAtom plan.selected = false)
+    (expected : selectedResultExpected plan.selected = .sym "%Undefined%")
+    (noError : ((values.zip args).find?
+      (fun row => (row.1 == emptyA || row.1.isError) && row.1 != row.2)) = none)
+    (reduced : interpretFuel env (fuel + 1) stArgs
+      [{ stack := atomToStack (.expr [.sym "eval", .expr (.sym op :: values)]) [], bnd := seed }] [] =
+        ([(root, rootBindings)], stRoot))
+    (notStuck : (root == notReducibleA) = false)
+    (notSelf : (root == .expr (.sym op :: values)) = false) :
+    let scope := expectedApplicationRetentionScope seed args
+    let bound := restrictBnd scope ((Bindings.merge partBindings rootBindings).head?.getD rootBindings)
+    let answer := mettaEval env fuel stRoot bound root
+    mettaEval env (fuel + 1) st seed source =
+      prioritizeSemanticResults (answer.1.map (fun row =>
+        (row.1, restrictBnd scope ((Bindings.merge bound row.2).head?.getD row.2))), answer.2) := by
+  rw [mettaEval_eq_evaluateExpectedApplication_of_selected_after_instantiate
+    env fuel st seed source op args instantiated notError plan seedChosen]
+  exact congrArg prioritizeSemanticResults
+    (evaluateExpectedApplicationFrom_singleton_recurse (mettaEvalExpected env fuel) (mettaEval env fuel)
+      (fun nextSt application => interpretFuel env (fuel + 1) nextSt
+        [{ stack := atomToStack (.expr [.sym "eval", application]) [], bnd := seed }] [])
+      seed partBindings rootBindings st stArgs stRoot op args values plan.selected root
+      arguments recursive expected (mettaEvalExpected_undefined env fuel)
+      noError reduced notStuck notSelf)
+
 end Mettapedia.Languages.MeTTa.LeaTTa.EvaluatorCorrectness.RuntimeCorrectness

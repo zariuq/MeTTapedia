@@ -1,7 +1,9 @@
-import Mathlib.Combinatorics.SimpleGraph.Clique
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Order.Minimal
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Order.Minimal
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Contention: conflict, components and maximal matchings
@@ -47,6 +49,8 @@ structures", 1987).
 * A receipt with two patterns and two data is one component with `2! = 2` matchings
   (`twoFoldJoin_maximal_card`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

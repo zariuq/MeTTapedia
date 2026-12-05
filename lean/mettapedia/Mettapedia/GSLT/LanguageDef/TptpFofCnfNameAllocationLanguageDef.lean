@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.RewriteValidationVocabulary
 import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.StructuralInclusion
 import Mettapedia.GSLT.LanguageDef.TptpFofCnfAllocatedBatchLanguageDef
@@ -337,39 +338,6 @@ private theorem requiredSignatures_declared :
   decide_eq_true_eq.mp
     (List.all_eq_true.mp requiredSignatures_declared signature membership)
 
-local macro "certify_name_allocation_row" : tactic =>
-  `(tactic|
-    (simp [RewriteValidationCertificate.check,
-      RewriteValidationCertificate.contextTypesCheck,
-      RewriteValidationCertificate.premiseTypesCheck,
-      RewriteValidationCertificate.patternDeclaredCheck,
-      RewriteValidationCertificate.premisesDeclaredCheck,
-      RewriteValidationCertificate.allPatternsScopedCheck,
-      RewriteValidationCertificate.fvarsAvoidConstructorsCheck,
-      RewriteValidationCertificate.bindersAvoidConstructorsCheck,
-      RewriteValidationCertificate.contextAvoidsConstructorsCheck,
-      RewriteValidationCertificate.rightBoundCheck,
-      requiredTypes, requiredSignatures, requiredType_declared,
-      requiredSignature_declared, startRule, nilRule, consRule, request,
-      allocateEntries, batchOutput, batchEntriesNil, batchEntriesCons,
-      batchClauseEntry, mkRule, congruence, a, v,
-      TptpFofCnfAllocatedBatchLanguageDef.a,
-      TptpFofCnfAllocatedBatchLanguageDef.allocationResult,
-      TptpFofCnfAllocatedBatchLanguageDef.allocatedOutput,
-      TptpFofCnfAllocatedBatchLanguageDef.entriesNil,
-      TptpFofCnfAllocatedBatchLanguageDef.entriesCons,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
-      Pattern.zipHead, Pattern.mapHead, Pattern.evalHead,
-      plainName_not_constructor, constructorLabelNamespaced] <;>
-      decide +kernel))
-
 theorem rewrite_names_exact : language.rewrites.map (·.name) = [
     "tptp-fof-cnf-name-allocation:start",
     "tptp-fof-cnf-name-allocation:entries-nil",
@@ -380,140 +348,35 @@ theorem rewrite_names_nodup : (language.rewrites.map (·.name)).Nodup := by
   rw [rewrite_names_exact]
   decide
 
-private theorem check_of_component_checks (rewrite : RewriteRule)
-    (contextTypes :
-      RewriteValidationCertificate.contextTypesCheck language rewrite = true)
-    (premiseTypes :
-      RewriteValidationCertificate.premiseTypesCheck language rewrite = true)
-    (leftDeclared :
-      RewriteValidationCertificate.patternDeclaredCheck language
-        rewrite.left = true)
-    (rightDeclared :
-      RewriteValidationCertificate.patternDeclaredCheck language
-        rewrite.right = true)
-    (premisesDeclared :
-      RewriteValidationCertificate.premisesDeclaredCheck language rewrite =
-        true)
-    (allPatternsScoped :
-      RewriteValidationCertificate.allPatternsScopedCheck rewrite = true)
-    (fvarsAvoidConstructors :
-      RewriteValidationCertificate.fvarsAvoidConstructorsCheck language
-        rewrite = true)
-    (bindersAvoidConstructors :
-      RewriteValidationCertificate.bindersAvoidConstructorsCheck language
-        rewrite = true)
-    (contextAvoidsConstructors :
-      RewriteValidationCertificate.contextAvoidsConstructorsCheck language
-        rewrite = true)
-    (rightBound :
-      RewriteValidationCertificate.rightBoundCheck rewrite = true) :
-    RewriteValidationCertificate.check language rewrite = true := by
-  simp [RewriteValidationCertificate.check, contextTypes, premiseTypes, leftDeclared,
-    rightDeclared, premisesDeclared, allPatternsScoped,
-    fvarsAvoidConstructors, bindersAvoidConstructors,
-    contextAvoidsConstructors, rightBound]
+private def vocabulary :
+    Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate.Vocabulary :=
+  ⟨requiredTypes, requiredSignatures, fun name =>
+    !List.isPrefixOf "tptp-fof-".toList name.toList⟩
 
-private theorem start_contextTypes :
-    RewriteValidationCertificate.contextTypesCheck language startRule = true := by
-  certify_name_allocation_row
-private theorem start_leftDeclared :
-    RewriteValidationCertificate.patternDeclaredCheck language
-      startRule.left = true := by
-  certify_name_allocation_row
-private theorem start_rightDeclared :
-    RewriteValidationCertificate.patternDeclaredCheck language
-      startRule.right = true := by
-  certify_name_allocation_row
-private theorem start_premisesDeclared :
-    RewriteValidationCertificate.premisesDeclaredCheck language startRule =
-      true := by
-  certify_name_allocation_row
-private theorem start_allPatternsScoped :
-    RewriteValidationCertificate.allPatternsScopedCheck startRule = true := by
-  certify_name_allocation_row
-private theorem start_fvarsAvoidConstructors :
-    RewriteValidationCertificate.fvarsAvoidConstructorsCheck language
-      startRule = true := by
-  certify_name_allocation_row
-private theorem start_bindersAvoidConstructors :
-    RewriteValidationCertificate.bindersAvoidConstructorsCheck language
-      startRule = true := by
-  certify_name_allocation_row
-private theorem start_contextAvoidsConstructors :
-    RewriteValidationCertificate.contextAvoidsConstructorsCheck language
-      startRule = true := by
-  certify_name_allocation_row
-private theorem start_rightBound :
-    RewriteValidationCertificate.rightBoundCheck startRule = true := by
-  certify_name_allocation_row
+private theorem rewrites_checked : rewrites.all vocabulary.check = true := by decide +kernel
 
-private theorem start_checked :
-    RewriteValidationCertificate.check language startRule = true := by
-  exact check_of_component_checks startRule start_contextTypes (by certify_name_allocation_row)
-    start_leftDeclared start_rightDeclared start_premisesDeclared
-    start_allPatternsScoped start_fvarsAvoidConstructors
-    start_bindersAvoidConstructors start_contextAvoidsConstructors
-    start_rightBound
-
-private theorem nil_checked :
-    RewriteValidationCertificate.check language nilRule = true := by
-  certify_name_allocation_row
-
-private theorem cons_contextTypes :
-    RewriteValidationCertificate.contextTypesCheck language consRule = true := by
-  certify_name_allocation_row
-private theorem cons_leftDeclared :
-    RewriteValidationCertificate.patternDeclaredCheck language consRule.left =
-      true := by
-  certify_name_allocation_row
-private theorem cons_rightDeclared :
-    RewriteValidationCertificate.patternDeclaredCheck language consRule.right =
-      true := by
-  certify_name_allocation_row
-private theorem cons_premisesDeclared :
-    RewriteValidationCertificate.premisesDeclaredCheck language consRule =
-      true := by
-  certify_name_allocation_row
-private theorem cons_allPatternsScoped :
-    RewriteValidationCertificate.allPatternsScopedCheck consRule = true := by
-  certify_name_allocation_row
-private theorem cons_fvarsAvoidConstructors :
-    RewriteValidationCertificate.fvarsAvoidConstructorsCheck language
-      consRule = true := by
-  certify_name_allocation_row
-private theorem cons_bindersAvoidConstructors :
-    RewriteValidationCertificate.bindersAvoidConstructorsCheck language
-      consRule = true := by
-  certify_name_allocation_row
-private theorem cons_contextAvoidsConstructors :
-    RewriteValidationCertificate.contextAvoidsConstructorsCheck language
-      consRule = true := by
-  certify_name_allocation_row
-private theorem cons_rightBound :
-    RewriteValidationCertificate.rightBoundCheck consRule = true := by
-  certify_name_allocation_row
-
-private theorem cons_checked :
-    RewriteValidationCertificate.check language consRule = true := by
-  exact check_of_component_checks consRule cons_contextTypes (by certify_name_allocation_row) cons_leftDeclared
-    cons_rightDeclared cons_premisesDeclared cons_allPatternsScoped
-    cons_fvarsAvoidConstructors cons_bindersAvoidConstructors
-    cons_contextAvoidsConstructors cons_rightBound
+private theorem certificate_of_membership (rewrite : RewriteRule) (member : rewrite ∈ rewrites) :
+    RewriteValidationCertificate.Certificate language rewrite := by
+  apply vocabulary.certificate_of_check requiredType_declared requiredSignature_declared
+  · intro name allowed
+    apply plainName_not_constructor name
+    apply String.startsWith_string_eq_false_iff.mpr
+    have flag : List.isPrefixOf "tptp-fof-".toList name.toList = false := by
+      simpa [vocabulary] using allowed
+    intro isPrefix
+    have accepted : List.isPrefixOf "tptp-fof-".toList name.toList = true :=
+      List.isPrefixOf_iff_prefix.mpr isPrefix
+    rw [flag] at accepted
+    cases accepted
+  · exact List.all_eq_true.mp rewrites_checked rewrite member
 
 private theorem rewrites_valid :
     ∀ rewrite ∈ rewrites, language.validateRewrite rewrite = [] := by
   intro rewrite membership
-  simp only [rewrites, List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl
-  · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-        signatureLanguage signatureLanguage_validate) start_checked
-  · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-        signatureLanguage signatureLanguage_validate) nil_checked
-  · exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check
-      (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
-        signatureLanguage signatureLanguage_validate) cons_checked
+  exact RewriteValidationCertificate.validateRewrite_eq_nil
+    (LanguageDef.constructorLabels_nodup_of_validate_eq_nil
+      signatureLanguage signatureLanguage_validate)
+    (certificate_of_membership rewrite membership)
 
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_rows

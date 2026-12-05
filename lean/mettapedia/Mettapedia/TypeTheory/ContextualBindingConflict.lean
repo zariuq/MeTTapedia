@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
+module
+
+public import Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
 
 /-!
 # Handled ground-binding conflicts
@@ -16,6 +18,8 @@ mandatory diagnostics, history retention, or a non-ground unification theory.
 The laws constrain dispatch and store updates, not arbitrary claims returned
 by a user-supplied handler.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.ContextualBindingConflict
 

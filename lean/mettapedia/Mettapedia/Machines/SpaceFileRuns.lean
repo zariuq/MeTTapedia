@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Space file v1: a lookup on any column order reads one run
@@ -21,6 +23,8 @@ This file proves, for every column order and every bound prefix:
 So a lookup on a bound prefix of any column order reads one contiguous range
 of the file, and answers what a scan answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -109,6 +109,18 @@ theorem capture_declaration_ne_exchange : captureDeclared.bindings ≠ forward.b
 theorem capture_declared_reads_by_capture : ReferenceStep.readsByCapture captureDeclared = true := by
   decide +kernel
 
+/-- The matching occurrence of P exchanges its two binders. This direction
+then discards P, so constructing its constant result consults no binding.
+The declaration still matters when judging the whole rule at both sides. -/
+theorem directional_capture_test :
+    let backwards := ScopedEquationExecution.orientedRule
+      Mettapedia.Languages.ProcessCalculi.PiCalculus.PiCalcInstance.restrictionExchange .reverse
+    let declaration := backwards.bindings.getD ⟨[],[]⟩
+    let leftOnly := {declaration with occurrences := declaration.occurrences.filter (·.site == .left)}
+    let erases := {backwards with bindings := some leftOnly, right := Pattern.apply "PiNil" []}
+    ReferenceStep.readsByCapture erases = true ∧ CaptureBindingSpec.isCaptureConvention erases leftOnly = false := by
+  decide +kernel
+
 theorem capture_declared_reduct :
     ReferenceStep.ruleReduct? captureDeclared [("P", outValue)] = some exchangeSource := by
   rw [ReferenceStep.ruleReduct?_of_readsByCapture capture_declared_reads_by_capture]

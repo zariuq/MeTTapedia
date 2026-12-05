@@ -61,7 +61,7 @@ theorem certificateAt?_sound
 paths for the raw term and raw type. -/
 theorem all_cases_certified :
     LFDTTBenchConversionReplay.cases.all certified = true := by
-  decide
+  decide +kernel
 
 /-- Producing normal-form paths is deliberately weaker than typing.  Even a
 malformed candidate can normalize; the independent indexed typing proof still

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialInduction
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialInduction
 
 /-!
 # Structured representations of indexed inductive families
@@ -11,6 +13,8 @@ two such representations agree with the canonical change of representation.
 These are semantic representation maps. Machine storage invariants, executable
 decoding and an object theory's judgmental computation remain separate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

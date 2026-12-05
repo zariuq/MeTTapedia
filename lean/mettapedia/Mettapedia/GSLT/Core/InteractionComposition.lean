@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.InteractionEvent
-import Mathlib.Combinatorics.Quiver.Path
+module
+
+public import Mettapedia.GSLT.Core.InteractionEvent
+public import Mathlib.Combinatorics.Quiver.Path
 
 /-!
 # Composition of proof-relevant interaction events
@@ -14,6 +16,8 @@ execution is bind with the identity continuation.  One-step inspection is the
 already existing enabled-event family.  Thus execution and inspection need no
 second source of semantic steps.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.RewritePath
 

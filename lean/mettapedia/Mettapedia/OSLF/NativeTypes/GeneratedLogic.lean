@@ -274,10 +274,10 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointControl
 - `Finite`: an exact evaluator on finite structures, with fixed points by iteration.
 - `CertificateEquations`: finite checks that a certificate's model respects the language's equations
   (bag, set and algebra laws, and first-order authored equations).
-- `CertificateFreshEquations`, `CertificateFreshEquationsControls`: certificates for equations with binders, read with
-  fresh values: a metavariable used under fewer binders than it is captured under is closed, and its table is a
-  constant. A model passing the check respects every reading of fresh or closed discipline; the η-law, with a model
-  that separates two terms the syntax theory equates, and a model that breaks η refused.
+- `CertificateFreshEquations`, `CertificateFreshEquationsControls`: certificates for equations with binders: a
+  metavariable is a table over the binders it is captured under, and an equation is checked in each orientation that is
+  read. A model passing the check respects every reading of the equations; the η-law, whose instances relate a term to
+  its expansion, with a model that tells `λx. x x` from a variable, and a model that breaks η refused.
 - `Certificates`: a valid finite-model certificate maps the language's structure into a finite one, so
   the evaluator's verdicts there are theorems about the language.
 - `Exploration`: a listed region of terms sits inside the language, so existential formulas that hold
@@ -730,8 +730,6 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.SetMembershipFixedPointControl
 - `ServedRelations`: relations that dynamic services serve are native to the front door: a provider with services
   reads as the relation environment that answers its rows and what its services serve for each request.
 - `ServedRelationControls`: a rule querying a served relation fires on what the service serves, and not unregistered.
-- `LanguageEquality`: languages have decidable equality, so what is proved for one language serves it wherever it is
-  met.
 - `RelationFreeReadings`: formulas without relations hold alike whatever the relations; the substructure some elements
   generate; a language without premises has one structure in every relation environment but for its relations.
 - `DeclaredReadings`: a language declares how it reads its sets (consume, keep, either) and where its native types

@@ -1,8 +1,10 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
-import Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
-import Mettapedia.Combinatorics.Matching.BlockRank
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+public import Mettapedia.Combinatorics.Matching.GHZ.ColorPerMatching
+public import Mettapedia.Combinatorics.Matching.BlockRank
 
 /-!
 # What the equations force on the weight blocks
@@ -24,6 +26,8 @@ This is a constraint derived from the equations rather than observed on examples
 it is the first step toward asking whether the solution variety meets the locus where
 a block degenerates.
 -/
+
+@[expose] public section
 
 namespace GHZ.FourVertexRank
 

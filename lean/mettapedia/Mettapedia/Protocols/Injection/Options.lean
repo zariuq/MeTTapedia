@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Basic
 
 /-!
 # Options and operands: what `--` guarantees
@@ -31,6 +34,8 @@ by quoting: an empty, unquoted `$k` in `-p $k --` is no argument at all, and `-p
 takes the `--`; the client writes `-p "$k" --`.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Protocols.Injection.Options
@@ -53,7 +58,8 @@ inductive Item where
   | withValue (name value : Arg)
   | operand (value : Arg)
   | endOfOptions
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Protocols.Injection.Options.Item
 
 /-- GNU-style parsing. `takesValue` says which options consume the next argument. -/
 def parse (takesValue : Arg → Bool) : List Arg → List Item

@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Functor.Basic
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Functor.Basic
 
 /-!
 # Relative finite-limit and closed categorical syntax
@@ -14,6 +16,8 @@ Categorical abstraction is expressed by curry. Its binder has explicit
 context, argument and result annotations. Equalizer lifts retain the candidate
 arrow; a generated commutativity derivation is required for its admission.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

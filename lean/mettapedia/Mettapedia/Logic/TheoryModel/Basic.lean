@@ -1,4 +1,6 @@
-import Mathlib.Order.Concept
+module
+
+public import Mathlib.Order.Concept
 
 /-!
 # Theories and model classes: the order-reversing Galois connection
@@ -25,6 +27,8 @@ The elementwise laws are stated with `⊆` and membership. The packaging as a
 `Set`, whose instance is the complete atomic Boolean algebra of sets; that
 instance term is where `Classical.choice` enters those declarations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

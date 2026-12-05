@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A chunk of a row: an array while it is small, bits while it is full
@@ -19,6 +21,8 @@ proves:
 * `array_small`: a chunk kept as an array holds at most `hi` numbers;
 * `copies_amortized`: the copying of any run stays within two per operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

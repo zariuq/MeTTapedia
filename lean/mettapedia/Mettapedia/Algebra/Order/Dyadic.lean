@@ -1,10 +1,12 @@
-import Mathlib.Algebra.Ring.Subring.Basic
-import Mathlib.Algebra.Ring.Subring.Order
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Ring.Subring.Basic
+public import Mathlib.Algebra.Ring.Subring.Order
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Dyadic rationals
@@ -31,6 +33,8 @@ rather than up to a normal form. That is the right primitive for stating
 theorems; a normalized pair type is the right primitive for computing, and the
 two should be related by a theorem rather than conflated.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

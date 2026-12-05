@@ -26,6 +26,9 @@ loses the clause.
 Other registrations (the frame's own predicate, other frames) only add
 protection and are left out.
 -/
+module
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

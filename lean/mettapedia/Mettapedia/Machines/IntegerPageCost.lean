@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Pages of interned integers: kept forever, or freed as they empty
@@ -26,6 +28,8 @@ This file proves, for any page header cost, entry cost and dense array cost:
 * `reachable_empty_absent`: with release, a reachable page with no live
   integer is gone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

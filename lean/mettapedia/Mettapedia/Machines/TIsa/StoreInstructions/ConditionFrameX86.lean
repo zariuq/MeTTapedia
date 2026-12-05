@@ -1,4 +1,4 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrameP1
+import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrameTIsa
 import Mettapedia.Machines.TIsa.StoreInstructions.NativeConditionCandidate
 
 /-! Installing or restoring a condition frame by fetched x86 instructions. -/

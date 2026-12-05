@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
 
 /-!
 # Companion and conjoint binding laws for proof-relevant relations
@@ -13,6 +15,8 @@ composition is associative and unital up to the fibre equivalences already
 proved in `LooseRelationEquipment`, so the horizontal triangles explicitly
 pass through those unitors.  No quotient of relation witnesses is taken.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LooseRelationEquipment
 

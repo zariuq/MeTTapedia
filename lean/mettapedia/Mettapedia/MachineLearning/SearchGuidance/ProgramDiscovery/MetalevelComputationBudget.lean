@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Value-of-information bounds for metalevel computation
@@ -15,6 +17,8 @@ The theorem is stated over real-valued expectations.  Constructing those
 expectations from a probability model, and proving almost-sure termination
 from integrability, remain separate measure-theoretic obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 namespace MetalevelComputationBudget

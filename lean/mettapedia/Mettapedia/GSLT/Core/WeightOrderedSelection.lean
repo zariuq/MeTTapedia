@@ -420,29 +420,6 @@ theorem generated_accounted {Node Answer : Type _} [DecidableEq Node]
   · exact Or.inr (by
       simpa only [InferenceControl.Snapshot.fixed_run_search] using reachable)
 
-/-- One scheduler step appends no event, or exactly the selected emission. -/
-private theorem tick_events {Node Answer : Type _}
-    (system : BranchingSystem Node Answer) (scheduler : Scheduler Node)
-    (snapshot : Snapshot Node Answer) :
-    (tick system scheduler snapshot).events =
-      snapshot.events ++
-        match scheduler.reorder snapshot.frontier with
-        | [] => []
-        | node :: _ =>
-            match system.emit node with
-            | none => []
-            | some answer => [⟨node, answer⟩] := by
-  cases h : scheduler.reorder snapshot.frontier with
-  | nil => simp [tick, h]
-  | cons node pending =>
-      cases e : system.emit node with
-      | none =>
-          simp [tick, h, e]
-          rfl
-      | some answer =>
-          simp [tick, h, e]
-          rfl
-
 theorem tick_records {Node Answer : Type _} (rank : Node → Node → Prop)
     [DecidableRel rank] [IsTrans Node rank] [Std.Total rank]
     (system : BranchingSystem Node Answer) (snapshot : Snapshot Node Answer)
@@ -451,8 +428,7 @@ theorem tick_records {Node Answer : Type _} (rank : Node → Node → Prop)
     (hemits : system.emit node = some answer) :
     (tick system (orderScheduler rank) snapshot).events =
       snapshot.events ++ [⟨node, answer⟩] := by
-  simp [tick, horder, hemits]
-  rfl
+  simp only [BranchingTemporal.tick_events, horder, hemits]
 
 theorem chosen_emission {Node Answer : Type _} (rank : Node → Node → Prop)
     [DecidableRel rank] [IsTrans Node rank] [Std.Total rank]
@@ -1213,8 +1189,7 @@ theorem step_from_zero :
   rw [run, hstart]
   simp only [tick]
   rw [sort_loop_goal]
-  simp [system, orderScheduler]
-  rfl
+  simp [system, orderScheduler, BranchingTemporal.eventFor]
 
 theorem step_stable (fuel : Nat)
     (hprev : run system (orderScheduler rank) fuel (initial roots) = ⟨[], [.goal, .loop]⟩) :
@@ -1222,8 +1197,7 @@ theorem step_stable (fuel : Nat)
   rw [run, hprev]
   simp only [tick]
   rw [sort_goal_loop]
-  simp [system, orderScheduler]
-  rfl
+  simp [system, orderScheduler, BranchingTemporal.eventFor]
 
 theorem silent_after (fuel : Nat) :
     run system (orderScheduler rank) (fuel + 1) (initial roots) = ⟨[], [.goal, .loop]⟩ := by
@@ -1296,8 +1270,7 @@ theorem step_from_zero :
   rw [run, hstart]
   simp only [tick]
   rw [sort_zero_target 0]
-  simp [system, orderScheduler]
-  rfl
+  simp [system, orderScheduler, BranchingTemporal.eventFor]
 
 theorem step_stable (fuel : Nat)
     (hprev : run system (orderScheduler rank) fuel (initial roots) =
@@ -1307,8 +1280,7 @@ theorem step_stable (fuel : Nat)
   rw [run, hprev]
   simp only [tick]
   rw [sort_target_zero fuel]
-  simp [system, orderScheduler]
-  rfl
+  simp [system, orderScheduler, BranchingTemporal.eventFor]
 
 theorem silent_after (fuel : Nat) :
     run system (orderScheduler rank) (fuel + 1) (initial roots) =
@@ -1402,8 +1374,7 @@ theorem step_from_zero :
   rw [run, hstart]
   simp only [tick]
   rw [sort_nest_goal 0]
-  simp [system, orderScheduler]
-  rfl
+  simp [system, orderScheduler, BranchingTemporal.eventFor]
 
 theorem step_stable (fuel : Nat)
     (hprev : run system (orderScheduler rank) fuel (initial roots) =
@@ -1413,8 +1384,7 @@ theorem step_stable (fuel : Nat)
   rw [run, hprev]
   simp only [tick]
   rw [sort_goal_nest fuel]
-  simp [system, orderScheduler]
-  rfl
+  simp [system, orderScheduler, BranchingTemporal.eventFor]
 
 theorem silent_after (fuel : Nat) :
     run system (orderScheduler rank) (fuel + 1) (initial roots) =

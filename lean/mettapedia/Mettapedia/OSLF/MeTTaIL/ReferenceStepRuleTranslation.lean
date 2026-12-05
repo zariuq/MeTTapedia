@@ -89,10 +89,10 @@ structure RuleTranslation (source target : LanguageDef) (domain : Pattern → Pr
   indices : Nat → Nat
   selected : ∀ redex, domain redex → ∀ (index : Nat) (rule : RewriteRule),
     source.rewrites[index]? = some rule → ∀ initial,
-      initial ∈ matchPattern rule.left redex → target.rewrites[indices index]? = some rule
+      initial ∈ matchRule rule redex → target.rewrites[indices index]? = some rule
   children : ∀ redex, domain redex → ∀ (index : Nat) (rule : RewriteRule),
     source.rewrites[index]? = some rule → ∀ initial,
-      initial ∈ matchPattern rule.left redex →
+      initial ∈ matchRule rule redex →
         ∀ premise ∈ rule.premises, CongruenceClosed domain (captureSites rule) premise
 
 variable {source target : LanguageDef} {domain : Pattern → Prop}
@@ -105,12 +105,9 @@ mutual
       StepValid environment target redex (witness.mapRules translation.indices) result := by
     cases valid with
     | @rule _ _ index rule initial final witnesses found matched premises reduced =>
-      have ordinary : initial ∈ matchPattern rule.left redex := by
-        simpa only [matchPatternForRule_eq_syntactic] using matched
-      exact .rule (translation.selected redex inside index rule found initial ordinary)
-        (by simpa only [matchPatternForRule_eq_syntactic] using ordinary)
+      exact .rule (translation.selected redex inside index rule found initial matched) matched
         (premisesValid_mapRules translation environment _ _ _ _
-          (translation.children redex inside index rule found initial ordinary) premises) reduced
+          (translation.children redex inside index rule found initial matched) premises) reduced
   termination_by sizeOf witness
   decreasing_by
     all_goals subst_vars

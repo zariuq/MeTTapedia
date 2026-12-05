@@ -1,12 +1,14 @@
-import Mathlib.Topology.Order.MonotoneConvergence
-import Mathlib.Topology.Order.Lattice
-import Mathlib.Topology.Algebra.Order.Field
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Topology.Order.MonotoneConvergence
+public import Mathlib.Topology.Order.Lattice
+public import Mathlib.Topology.Algebra.Order.Field
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Ordered rational approximation
@@ -19,6 +21,8 @@ bounds and one-sided error specifications follow from monotone convergence.
 Arithmetic constructions retain their supplied stage values. Nonnegative products
 clip each factor at zero; no uniform bound on the functions is needed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Analysis
 

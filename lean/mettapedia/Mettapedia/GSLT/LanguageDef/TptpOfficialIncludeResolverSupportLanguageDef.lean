@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.TptpOfficialIncludeLocalMachinesLanguageDef
+import Mettapedia.GSLT.LanguageDef.RewriteValidationVocabulary
 
 /-!
 # Structural support for recursive TPTP include resolution
@@ -487,121 +488,30 @@ private theorem plainName_not_constructor {name : String}
     (List.all_eq_true.mp constructor_labels_reserved) name membership
   simp [plain] at reserved
 
-private def contextSubsetCheck (rewrite : RewriteRule) : Bool :=
-  rewrite.typeContext.all fun entry =>
-    entry.2.baseNames.all fun name => decide (name ∈ requiredTypes)
+open RewriteValidationCertificate (Vocabulary)
 
-private def premiseTypesSubsetCheck (rewrite : RewriteRule) : Bool :=
-  (rewrite.premises.flatMap LanguageDef.premiseStepTypeExprs).all fun type =>
-    type.baseNames.all fun name => decide (name ∈ requiredTypes)
+private def vocabulary : Vocabulary :=
+  ⟨requiredTypes, requiredSignatures, fun name => !constructorLabelReserved name⟩
 
-private def patternSubsetCheck (pattern : Pattern) : Bool :=
-  pattern.constructorRefs.all fun signature =>
-    decide (signature ∈ requiredSignatures)
-
-private def premisesSubsetCheck (rewrite : RewriteRule) : Bool :=
-  (rewrite.premises.flatMap LanguageDef.premisePatterns).all
-    patternSubsetCheck
-
-private def fvarsPlainCheck (rewrite : RewriteRule) : Bool :=
-  ((LanguageDef.patternFvarNames [] rewrite.left ++
-    LanguageDef.patternFvarNames [] rewrite.right ++
-    rewrite.premises.flatMap
-      (LanguageDef.premiseFvarNames [])).eraseDups).all fun name =>
-    !constructorLabelReserved name
-
-private def bindersPlainCheck (rewrite : RewriteRule) : Bool :=
-  ((LanguageDef.patternBinderNames rewrite.left ++
-    LanguageDef.patternBinderNames rewrite.right ++
-    (rewrite.premises.flatMap LanguageDef.premisePatterns).flatMap
-      LanguageDef.patternBinderNames ++
-    rewrite.premises.flatMap
-      LanguageDef.premiseForAllParams).eraseDups).all fun name =>
-    !constructorLabelReserved name
-
-private def contextNamesPlainCheck (rewrite : RewriteRule) : Bool :=
-  rewrite.typeContext.all fun entry =>
-    !constructorLabelReserved entry.1
-
-private def subsetCheck (rewrite : RewriteRule) : Bool :=
-  contextSubsetCheck rewrite &&
-    (premiseTypesSubsetCheck rewrite &&
-    (patternSubsetCheck rewrite.left &&
-      (patternSubsetCheck rewrite.right &&
-        (premisesSubsetCheck rewrite &&
-          (RewriteValidationCertificate.allPatternsScopedCheck rewrite &&
-            (fvarsPlainCheck rewrite &&
-              (bindersPlainCheck rewrite &&
-                (contextNamesPlainCheck rewrite &&
-                  RewriteValidationCertificate.rightBoundCheck rewrite))))))))
+private abbrev subsetCheck : RewriteRule → Bool := vocabulary.check
 
 private theorem certificate_of_subsetCheck {rewrite : RewriteRule}
     (checked : subsetCheck rewrite = true) :
     RewriteValidationCertificate.Certificate language rewrite := by
-  simp only [subsetCheck, Bool.and_eq_true] at checked
-  rcases checked with
-    ⟨contextChecked, premiseTypesChecked, leftChecked, rightChecked, premisesChecked,
-      scopedChecked, fvarsChecked, bindersChecked, contextNamesChecked,
-      rightBoundedChecked⟩
-  simp only [contextSubsetCheck] at contextChecked
-  simp only [premiseTypesSubsetCheck] at premiseTypesChecked
-  simp only [patternSubsetCheck] at leftChecked rightChecked
-  simp only [premisesSubsetCheck] at premisesChecked
-  simp only [fvarsPlainCheck] at fvarsChecked
-  simp only [bindersPlainCheck] at bindersChecked
-  simp only [contextNamesPlainCheck] at contextNamesChecked
-  refine {
-    contextTypes := ?_
-    premiseTypes := ?_
-    leftDeclared := ?_
-    rightDeclared := ?_
-    premisesDeclared := ?_
-    allPatternsScoped := scopedChecked
-    fvarsAvoidConstructors := ?_
-    bindersAvoidConstructors := ?_
-    contextAvoidsConstructors := ?_
-    rightBound := ?_ }
-  · intro entry entryMembership name nameMembership
-    apply requiredType_declared
-    exact decide_eq_true_eq.mp (List.all_eq_true.mp
-      (List.all_eq_true.mp contextChecked entry entryMembership)
-      name nameMembership)
-  · intro type typeMembership name nameMembership
-    apply requiredType_declared
-    exact decide_eq_true_eq.mp (List.all_eq_true.mp
-      (List.all_eq_true.mp premiseTypesChecked type typeMembership)
-      name nameMembership)
-  · intro signature signatureMembership
-    apply requiredSignature_declared
-    exact decide_eq_true_eq.mp
-      (List.all_eq_true.mp leftChecked signature signatureMembership)
-  · intro signature signatureMembership
-    apply requiredSignature_declared
-    exact decide_eq_true_eq.mp
-      (List.all_eq_true.mp rightChecked signature signatureMembership)
-  · intro pattern patternMembership signature signatureMembership
-    apply requiredSignature_declared
-    exact decide_eq_true_eq.mp (List.all_eq_true.mp
-      (List.all_eq_true.mp premisesChecked pattern patternMembership)
-      signature signatureMembership)
-  · intro name nameMembership
+  apply vocabulary.certificate_of_check ?_ ?_ ?_ checked
+  · intro name member
+    exact requiredType_declared member
+  · intro signature member
+    exact requiredSignature_declared member
+  · intro name allowed
     apply plainName_not_constructor
-    simpa using List.all_eq_true.mp fvarsChecked name nameMembership
-  · intro name nameMembership
-    apply plainName_not_constructor
-    simpa using List.all_eq_true.mp bindersChecked name nameMembership
-  · intro entry entryMembership
-    apply plainName_not_constructor
-    simpa using List.all_eq_true.mp contextNamesChecked entry entryMembership
-  · intro name nameMembership
-    exact decide_eq_true_eq.mp
-      (List.all_eq_true.mp rightBoundedChecked name nameMembership)
+    simpa [vocabulary] using allowed
 
 private theorem support_rewrites_checked :
     supportRewrites.all subsetCheck = true := by
-  simp [supportRewrites, subsetCheck, contextSubsetCheck, premiseTypesSubsetCheck,
-    patternSubsetCheck, premisesSubsetCheck, fvarsPlainCheck,
-    bindersPlainCheck, contextNamesPlainCheck,
+  simp [supportRewrites, subsetCheck, vocabulary, Vocabulary.check, Vocabulary.contextTypes,
+      Vocabulary.premiseTypes, Vocabulary.patternDeclared, Vocabulary.premisesDeclared,
+      Vocabulary.fvarsAllowed, Vocabulary.bindersAllowed, Vocabulary.contextNamesAllowed,
     RewriteValidationCertificate.allPatternsScopedCheck,
     RewriteValidationCertificate.rightBoundCheck, requiredTypes,
     requiredSignatures, resultRequiredSignatures,
@@ -692,17 +602,7 @@ theorem rewrite_schema_names_unreserved (rewrite : RewriteRule)
         localMember
   · have checked :=
       List.all_eq_true.mp support_rewrites_checked rewrite supportMember
-    simp only [subsetCheck, Bool.and_eq_true] at checked
-    rcases checked with
-      ⟨_contextChecked, _premiseTypesChecked, _leftChecked, _rightChecked, _premisesChecked,
-        _scopedChecked, fvarsChecked, bindersChecked, contextNamesChecked,
-        _rightBoundedChecked⟩
-    simp only [fvarsPlainCheck] at fvarsChecked
-    simp only [bindersPlainCheck] at bindersChecked
-    simp only [contextNamesPlainCheck] at contextNamesChecked
-    exact RewriteValidationCertificateExtension.schemaNames_all_of_components
-      rewrite (fun name => !constructorLabelReserved name)
-        fvarsChecked bindersChecked contextNamesChecked
+    exact vocabulary.schemaNames_all_of_check checked
 
 private theorem rewrites_valid :
     ∀ rewrite ∈ rewrites, language.validateRewrite rewrite = [] := by

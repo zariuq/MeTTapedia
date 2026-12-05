@@ -1,4 +1,6 @@
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.Data.Real.Basic
 
 /-!
 # BinaryEvidence Counts Views
@@ -8,6 +10,8 @@ Shared count-based views for binary evidence.
 This module centralizes the standard count-to-probability formulas used across
 `Exchangeability` and `EvidenceBeta`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Evidence.EvidenceCounts
 

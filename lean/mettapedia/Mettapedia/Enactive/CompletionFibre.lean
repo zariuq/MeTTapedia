@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.ObservedVariety
-import Mettapedia.Enactive.Finite
-import Mettapedia.Order.PrincipalCompletion
+module
+
+public import Mettapedia.Cybernetics.ObservedVariety
+public import Mettapedia.Enactive.Finite
+public import Mettapedia.Order.PrincipalCompletion
 
 /-!
 # Typed completion fibres
@@ -11,6 +13,8 @@ relations: finite Bennett weakness is recovered as the cardinality of a finite
 completion fibre, while proof-relevant answer occurrences remain a separate,
 strictly finer layer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

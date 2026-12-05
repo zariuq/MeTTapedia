@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.QuadraticTwoTask
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.QuadraticTwoTask
 
 /-!
 # Additive evidence ledgers and double counting
@@ -8,6 +10,8 @@ This file proves that a correctly sequenced ledger is exactly additive and
 that reusing one causal contribution leaves precisely one extra copy in both
 coordinates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

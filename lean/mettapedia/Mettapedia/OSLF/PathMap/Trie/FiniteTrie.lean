@@ -1,3 +1,5 @@
+module
+
 /-!
 # Finite Trie — Inductive Byte-Indexed Trie
 
@@ -13,6 +15,8 @@ with child-list merge helpers.
 - PathMap Rust crate: `ring.rs`, `trie_node.rs`
 - CoinductiveTrie.lean: canonical coinductive semantics
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

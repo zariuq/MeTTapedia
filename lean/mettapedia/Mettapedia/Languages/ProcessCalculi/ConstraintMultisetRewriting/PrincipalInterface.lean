@@ -1,4 +1,6 @@
-import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
+module
+
+public import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.EquationStore
 
 /-!
 # Principal answers relative to an explicit observation interface
@@ -11,6 +13,8 @@ The stronger all-terms principality contract implies this one. Sequential
 solving retains the terms of new equations in the first interface, and guard
 transport requires a proved invariance law for every retained observation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

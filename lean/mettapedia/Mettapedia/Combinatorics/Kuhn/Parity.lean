@@ -1,7 +1,9 @@
-import Mettapedia.Combinatorics.Kuhn.GridSimplex
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.GroupTheory.Perm.Fin
+module
+
+public import Mettapedia.Combinatorics.Kuhn.GridSimplex
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.GroupTheory.Perm.Fin
 
 /-!
 # Kuhn's lemma: an odd number of completely labelled simplices
@@ -38,6 +40,8 @@ for each coordinate, a corner with each of the two labels.
 
 * Kuhn (1960). "Some combinatorial lemmas in topology", IBM Journal 4.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

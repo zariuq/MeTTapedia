@@ -265,11 +265,7 @@ theorem cross_undecided (family : ContextualDependentDecisiveDriver.Family setti
 
 /-- **The conclusion of acceptance is false for every family**, on a store of the fragment. -/
 theorem acceptance_conclusion_false (family : ContextualDependentDecisiveDriver.Family setting.levels) :
-    ¬ ∃ budget, ∀ larger, budget ≤ larger →
-      run (family.solver larger) crossStore larger = run (family.solver budget) crossStore budget ∧
-      ((∃ state finished, run (family.solver larger) crossStore larger = .solved state finished ∧
-          (frames setting.levels).Principal crossStore state.answer) ∨
-        (∃ absent, run (family.solver larger) crossStore larger = .refuted absent)) := by
+    ¬ family.DecidesAtJointBudget crossStore := by
   rintro ⟨budget, decided⟩
   exact cross_undecided family budget budget (decided budget (Nat.le_refl budget)).2
 

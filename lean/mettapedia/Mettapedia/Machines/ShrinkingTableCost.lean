@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A table that shrinks with its contents: room within four times the live
@@ -20,6 +22,8 @@ far.  A removal from an empty table changes nothing.  This file proves:
   plus the first room, by a potential on the room's distance from twice the
   entries.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

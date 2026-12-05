@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Best early decisions from a partial observation
@@ -14,6 +16,8 @@ The work saved by changing a threshold is charged only at measurements
 actually made, not at every integer between the thresholds. The model
 changes when a previously excluded history becomes reachable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

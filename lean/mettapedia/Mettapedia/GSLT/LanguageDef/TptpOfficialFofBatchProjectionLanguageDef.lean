@@ -549,7 +549,8 @@ local macro "projection_row_simp" : tactic =>
       | exact required_projection_type_declared _ (by decide)
       | exact required_projection_signature_declared _ (by decide)
       | exact schema_name_not_constructor _ (by decide)
-      | decide +kernel))
+      | decide +kernel
+      | ((repeat' apply And.intro) <;> decide +kernel)))
 
 private theorem projection_contextTypes (entry : RolePolicyEntry)
     (_entryMembership : entry ∈ rolePolicy) (withRefinement : Bool) :

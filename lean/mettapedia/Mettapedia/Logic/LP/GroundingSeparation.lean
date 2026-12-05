@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Semantics
+module
+
+public import Mettapedia.Logic.LP.Semantics
 
 /-!
 # Groundings separate distinct terms
@@ -12,6 +14,8 @@ free.
 The hypothesis is needed.  With a single ground term every two terms have the
 same ground instances.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

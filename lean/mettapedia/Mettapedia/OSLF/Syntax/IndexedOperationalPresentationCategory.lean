@@ -1,8 +1,10 @@
-import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraCategory
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.CategoryTheory.Adjunction.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRulePresentationCategory
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraCategory
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraPullback
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
 # Rule presentations equipped with proof-relevant operational models
@@ -13,6 +15,8 @@ presentation translation and an algebra map into the pullback target model.
 The context base remains fixed. Authored binding clones and equations must
 still be connected to this generic category by a separate construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.checkUnivs false

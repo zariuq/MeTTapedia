@@ -1,12 +1,15 @@
-import Mettapedia.OSLF.Syntax.FiniteLimitShapes
-import Mathlib.CategoryTheory.ObjectProperty.LimitsClosure
-import Mathlib.CategoryTheory.ObjectProperty.FiniteProducts
-import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
-import Mathlib.CategoryTheory.Limits.Preserves.Creates.Finite
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.Limits.Yoneda
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
-import Mathlib.CategoryTheory.Limits.Types.Limits
+module
+
+public import Mathlib.CategoryTheory.Limits.FullSubcategory
+public import Mettapedia.OSLF.Syntax.FiniteLimitShapes
+public import Mathlib.CategoryTheory.ObjectProperty.LimitsClosure
+public import Mathlib.CategoryTheory.ObjectProperty.FiniteProducts
+public import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
+public import Mathlib.CategoryTheory.Limits.Preserves.Creates.Finite
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+public import Mathlib.CategoryTheory.Limits.Types.Limits
 
 /-!
 # Finite-limit-generated Yoneda subcategory of a small category
@@ -20,6 +23,8 @@ contexts and authored equation-quotient contexts.
 The result is an ambient finite-limit realization and a minimal object
 property. It does not assert a free-extension hom-set universal property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -43,32 +48,21 @@ theorem represented (X : C) : Generated C (yoneda.obj X) := by
   change (yoneda.obj X).IsRepresentable
   infer_instance
 
-instance : HasTerminal (Generated C).FullSubcategory := by
-  change HasLimitsOfShape (finiteLimitDiagram FiniteLimitShape.terminal)
-    (Generated C).FullSubcategory
-  have : (Generated C).IsClosedUnderLimitsOfShape
-      (finiteLimitDiagram FiniteLimitShape.terminal) := by
-    unfold Generated
-    infer_instance
+theorem generatedClosedShape (shape : FiniteLimitShape) :
+    (Generated C).IsClosedUnderLimitsOfShape (finiteLimitDiagram shape) := by
+  unfold Generated
+  infer_instance
+
+private theorem generatedHasShape (shape : FiniteLimitShape) :
+    HasLimitsOfShape (finiteLimitDiagram shape) (Generated C).FullSubcategory := by
+  have := generatedClosedShape C shape
   apply hasLimitsOfShape_of_closedUnderLimits
 
-instance : HasBinaryProducts (Generated C).FullSubcategory := by
-  change HasLimitsOfShape (finiteLimitDiagram FiniteLimitShape.binaryProduct)
-    (Generated C).FullSubcategory
-  have : (Generated C).IsClosedUnderLimitsOfShape
-      (finiteLimitDiagram FiniteLimitShape.binaryProduct) := by
-    unfold Generated
-    infer_instance
-  apply hasLimitsOfShape_of_closedUnderLimits
+instance : HasTerminal (Generated C).FullSubcategory := generatedHasShape C .terminal
 
-instance : HasEqualizers (Generated C).FullSubcategory := by
-  change HasLimitsOfShape (finiteLimitDiagram FiniteLimitShape.equalizer)
-    (Generated C).FullSubcategory
-  have : (Generated C).IsClosedUnderLimitsOfShape
-      (finiteLimitDiagram FiniteLimitShape.equalizer) := by
-    unfold Generated
-    infer_instance
-  apply hasLimitsOfShape_of_closedUnderLimits
+instance : HasBinaryProducts (Generated C).FullSubcategory := generatedHasShape C .binaryProduct
+
+instance : HasEqualizers (Generated C).FullSubcategory := generatedHasShape C .equalizer
 
 theorem hasFiniteLimits : HasFiniteLimits (Generated C).FullSubcategory := by
   have : HasFiniteProducts (Generated C).FullSubcategory :=
@@ -79,16 +73,8 @@ instance : HasFiniteLimits (Generated C).FullSubcategory := hasFiniteLimits C
 
 theorem closedUnderFiniteProducts :
     (Generated C).IsClosedUnderFiniteProducts := by
-  have : (Generated C).IsClosedUnderLimitsOfShape (Discrete PEmpty) := by
-    change (Generated C).IsClosedUnderLimitsOfShape
-      (finiteLimitDiagram FiniteLimitShape.terminal)
-    unfold Generated
-    infer_instance
-  have : (Generated C).IsClosedUnderBinaryProducts := by
-    change (Generated C).IsClosedUnderLimitsOfShape
-      (finiteLimitDiagram FiniteLimitShape.binaryProduct)
-    unfold Generated
-    infer_instance
+  have : (Generated C).IsClosedUnderLimitsOfShape (Discrete PEmpty) := generatedClosedShape C .terminal
+  have : (Generated C).IsClosedUnderBinaryProducts := generatedClosedShape C .binaryProduct
   exact ObjectProperty.IsClosedUnderFiniteProducts.mk'
 
 @[instance_reducible]
@@ -103,11 +89,7 @@ noncomputable def inclusionCreatesFiniteLimits :
     CreatesFiniteLimits (Generated C).ι := by
   have : CreatesFiniteProducts (Generated C).ι := inclusionCreatesFiniteProducts C
   have : CreatesLimitsOfShape WalkingParallelPair (Generated C).ι := by
-    have : (Generated C).IsClosedUnderLimitsOfShape WalkingParallelPair := by
-      change (Generated C).IsClosedUnderLimitsOfShape
-        (finiteLimitDiagram FiniteLimitShape.equalizer)
-      unfold Generated
-      infer_instance
+    have : (Generated C).IsClosedUnderLimitsOfShape WalkingParallelPair := generatedClosedShape C .equalizer
     infer_instance
   exact createsFiniteLimitsOfCreatesEqualizersAndFiniteProducts (Generated C).ι
 

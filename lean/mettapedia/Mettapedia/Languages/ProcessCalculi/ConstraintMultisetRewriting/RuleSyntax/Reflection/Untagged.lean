@@ -252,7 +252,7 @@ theorem interp_result_untagged {u : State Tm O} (g : Firing O Ext U u.frame) (ad
   · rw [label, isDrop] at same
     simp [obj] at same
   · rw [label, isDrop] at same
-    simp [ruleCode, code] at same
+    simp [ruleCode, Expr.code] at same
 
 end AlongRuns
 

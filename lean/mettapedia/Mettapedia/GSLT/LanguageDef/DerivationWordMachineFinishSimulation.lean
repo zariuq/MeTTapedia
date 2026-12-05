@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.DerivationWordMachineDispatch
 import Mettapedia.GSLT.LanguageDef.DerivationWordMachineControlSimulation
 
 /-!
@@ -20,6 +21,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
 open Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+open Mettapedia.GSLT.LanguageDef.DerivationWordMachineDispatch
 open Mettapedia.GSLT.LanguageDef.DerivationWordMachineLanguageDef
 open Mettapedia.GSLT.LanguageDef.DerivationWordMachineRelationEnv
 open Mettapedia.GSLT.LanguageDef.DerivationWordMachineSimulation
@@ -50,6 +52,11 @@ def nonFinishSourceRules : List RewriteRule := [
 ]
 
 /-- Input rows are excluded at the common decoder premise. -/
+private theorem skipped_on_finish {rows : List RewriteRule} {row : RewriteRule} (member : row ∈ rows)
+    (classified : rows.all (fun r => !(keepForRecord (DerivationCheckMachineLanguageDef.a "dcm:finish") r)) = true) :
+    keepForRecord (DerivationCheckMachineLanguageDef.a "dcm:finish") row = false := by
+  simpa only [Bool.not_eq_true'] using List.all_eq_true.mp classified row member
+
 theorem input_lifted_rule_empty_on_finish_record
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
     (sourceRule : RewriteRule)
@@ -62,39 +69,8 @@ theorem input_lifted_rule_empty_on_finish_record
     applyRuleUsing (engineBasePremises (relationEnv host)) language
       (fun _ => []) (liftRewrite sourceRule unannotated)
       (run (recordsCons record rest) nodes nextId root serviceState) = [] := by
-  simp only [nonDropInputSourceRules, List.mem_cons, List.mem_nil_iff,
-    or_false] at membership
-  rcases membership with rfl | rfl | rfl | rfl
-  all_goals
-    apply generic_lifted_record_rule_empty_of_decode_mismatch host _ record
-      rest nodes nextId root serviceState
-      (DerivationCheckMachineLanguageDef.a "dcm:input"
-        [v "id", v "formula", v "provenance", v "relevance"])
-      (DerivationCheckMachineLanguageDef.a "dcm:finish")
-    · simp [sourceInstruction?,
-        DerivationCheckMachineLanguageDef.inputIndexFaultTransition,
-        DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition,
-        DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
-        DerivationCheckMachineLanguageDef.inputAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.v,
-        DerivationWordMachineLanguageDef.v]
-    · simp [liftLeft, liftPattern,
-        DerivationCheckMachineLanguageDef.inputIndexFaultTransition,
-        DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition,
-        DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
-        DerivationCheckMachineLanguageDef.inputAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.v, run, recordsCons, v,
-        DerivationWordMachineLanguageDef.a]
-    · exact recordDecoded
-    · simp [decoded,
-        DerivationWordMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.a, v, matchPattern, matchArgs]
+  exact pruned_row_empty host sourceRule unannotated _ recordDecoded
+    (skipped_on_finish membership (by decide +kernel))
 
 #print axioms input_lifted_rule_empty_on_finish_record
 
@@ -111,42 +87,8 @@ theorem infer_lifted_rule_empty_on_finish_record
     applyRuleUsing (engineBasePremises (relationEnv host)) language
       (fun _ => []) (liftRewrite sourceRule unannotated)
       (run (recordsCons record rest) nodes nextId root serviceState) = [] := by
-  simp only [nonDropInferSourceRules, List.mem_cons, List.mem_nil_iff,
-    or_false] at membership
-  rcases membership with rfl | rfl | rfl | rfl | rfl
-  all_goals
-    apply generic_lifted_record_rule_empty_of_decode_mismatch host _ record
-      rest nodes nextId root serviceState
-      (DerivationCheckMachineLanguageDef.a "dcm:infer"
-        [v "id", v "rule", v "parents", v "evidence", v "conclusion",
-          v "relevance"])
-      (DerivationCheckMachineLanguageDef.a "dcm:finish")
-    · simp [sourceInstruction?,
-        DerivationCheckMachineLanguageDef.inferIndexFaultTransition,
-        DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition,
-        DerivationCheckMachineLanguageDef.inferParentFaultTransition,
-        DerivationCheckMachineLanguageDef.inferRuleFaultTransition,
-        DerivationCheckMachineLanguageDef.inferAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.v,
-        DerivationWordMachineLanguageDef.v]
-    · simp [liftLeft, liftPattern,
-        DerivationCheckMachineLanguageDef.inferIndexFaultTransition,
-        DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition,
-        DerivationCheckMachineLanguageDef.inferParentFaultTransition,
-        DerivationCheckMachineLanguageDef.inferRuleFaultTransition,
-        DerivationCheckMachineLanguageDef.inferAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.v, run, recordsCons, v,
-        DerivationWordMachineLanguageDef.a]
-    · exact recordDecoded
-    · simp [decoded,
-        DerivationWordMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.a, v, matchPattern, matchArgs]
+  exact pruned_row_empty host sourceRule unannotated _ recordDecoded
+    (skipped_on_finish membership (by decide +kernel))
 
 #print axioms infer_lifted_rule_empty_on_finish_record
 
@@ -165,33 +107,8 @@ theorem drop_lifted_rule_empty_on_finish_record
     applyRuleUsing (engineBasePremises (relationEnv host)) language
       (fun _ => []) (liftRewrite sourceRule unannotated)
       (run (recordsCons record rest) nodes nextId root serviceState) = [] := by
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl
-  all_goals
-    apply generic_lifted_record_rule_empty_of_decode_mismatch host _ record
-      rest nodes nextId root serviceState
-      (DerivationCheckMachineLanguageDef.a "dcm:drop" [v "id"])
-      (DerivationCheckMachineLanguageDef.a "dcm:finish")
-    · simp [sourceInstruction?,
-        DerivationCheckMachineLanguageDef.dropFaultTransition,
-        DerivationCheckMachineLanguageDef.dropAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.v,
-        DerivationWordMachineLanguageDef.v]
-    · simp [liftLeft, liftPattern,
-        DerivationCheckMachineLanguageDef.dropFaultTransition,
-        DerivationCheckMachineLanguageDef.dropAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.v, run, recordsCons, v,
-        DerivationWordMachineLanguageDef.a]
-    · exact recordDecoded
-    · simp [decoded,
-        DerivationWordMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.a, v, matchPattern, matchArgs]
+  exact pruned_row_empty host sourceRule unannotated _ recordDecoded
+    (skipped_on_finish membership (by decide +kernel))
 
 #print axioms drop_lifted_rule_empty_on_finish_record
 
@@ -210,40 +127,8 @@ theorem non_finish_lifted_rule_empty_on_finish_record
     applyRuleUsing (engineBasePremises (relationEnv host)) language
       (fun _ => []) (liftRewrite sourceRule unannotated)
       (run (recordsCons record rest) nodes nextId root serviceState) = [] := by
-  simp only [nonFinishSourceRules, List.mem_cons, List.mem_nil_iff, or_false]
-    at membership
-  rcases membership with h | h | h | h | h | h | h | h | h | h | h
-  · exact input_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [nonDropInputSourceRules, h])
-      recordDecoded
-  · exact input_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [nonDropInputSourceRules, h])
-      recordDecoded
-  · exact input_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [nonDropInputSourceRules, h])
-      recordDecoded
-  · exact input_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [nonDropInputSourceRules, h])
-      recordDecoded
-  · exact infer_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [nonDropInferSourceRules, h])
-      recordDecoded
-  · exact infer_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [nonDropInferSourceRules, h])
-      recordDecoded
-  · exact infer_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [nonDropInferSourceRules, h])
-      recordDecoded
-  · exact infer_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [nonDropInferSourceRules, h])
-      recordDecoded
-  · exact infer_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [nonDropInferSourceRules, h])
-      recordDecoded
-  · exact drop_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [h]) recordDecoded
-  · exact drop_lifted_rule_empty_on_finish_record host sourceRule record rest
-      nodes nextId root serviceState (by simp [h]) recordDecoded
+  exact pruned_row_empty host sourceRule unannotated _ recordDecoded
+    (skipped_on_finish membership (by decide +kernel))
 
 #print axioms non_finish_lifted_rule_empty_on_finish_record
 
@@ -263,40 +148,8 @@ theorem root_rows_empty_on_finish_record_root_none
       (fun _ => []) (liftRewrite sourceRule unannotated)
       (run (recordsCons record rest) nodes nextId
         DerivationCheckMachineLanguageDef.rootNone serviceState) = [] := by
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl
-  · exact duplicate_root_on_root_none_applyRule_empty host record rest nodes
-      nextId serviceState
-  · simp [applyRuleUsing, premisesUsing, premiseStepUsing,
-      engineBasePremises, liftRewrite, sourceInstruction?, liftLeft,
-      liftPattern, liftPremise,
-      DerivationCheckMachineLanguageDef.rootFaultTransition,
-      DerivationCheckMachineLanguageDef.run,
-      DerivationCheckMachineLanguageDef.instructionsCons,
-      DerivationCheckMachineLanguageDef.rootNone,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationCheckMachineLanguageDef.v,
-      DerivationCheckMachineLanguageDef.query,
-      query, v, run, recordsCons, decoded,
-      DerivationWordMachineLanguageDef.a, relationEnv, relationTuples,
-      recordDecoded, premiseStepWithEnv, relationQueryStep,
-      builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-      matchPattern, matchArgs, mergeBindings, applyBindings, Bindings.lookup]
-  · simp [applyRuleUsing, premisesUsing, premiseStepUsing,
-      engineBasePremises, liftRewrite, sourceInstruction?, liftLeft,
-      liftPattern, liftPremise,
-      DerivationCheckMachineLanguageDef.rootAcceptTransition,
-      DerivationCheckMachineLanguageDef.run,
-      DerivationCheckMachineLanguageDef.instructionsCons,
-      DerivationCheckMachineLanguageDef.rootNone,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationCheckMachineLanguageDef.v,
-      DerivationCheckMachineLanguageDef.query,
-      query, v, run, recordsCons, decoded,
-      DerivationWordMachineLanguageDef.a, relationEnv, relationTuples,
-      recordDecoded, premiseStepWithEnv, relationQueryStep,
-      builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-      matchPattern, matchArgs, mergeBindings, applyBindings, Bindings.lookup]
+  exact pruned_row_empty host sourceRule unannotated _ recordDecoded
+    (skipped_on_finish membership (by decide +kernel))
 
 #print axioms root_rows_empty_on_finish_record_root_none
 
@@ -319,28 +172,8 @@ theorem root_rows_empty_on_finish_record_root_some
         (DerivationCheckMachineLanguageDef.rootSome priorId priorFormula
           priorObligation)
         serviceState) = [] := by
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl
-  · simp [applyRuleUsing, premisesUsing, premiseStepUsing,
-      engineBasePremises, liftRewrite, sourceInstruction?, liftLeft,
-      liftPattern,
-      DerivationCheckMachineLanguageDef.duplicateRootTransition,
-      DerivationCheckMachineLanguageDef.run,
-      DerivationCheckMachineLanguageDef.instructionsCons,
-      DerivationCheckMachineLanguageDef.rootSome,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationCheckMachineLanguageDef.v,
-      query, v, run, recordsCons, decoded,
-      DerivationWordMachineLanguageDef.a, relationEnv, relationTuples,
-      recordDecoded, premiseStepWithEnv, relationQueryStep,
-      builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-      matchPattern, matchArgs, mergeBindings, applyBindings, Bindings.lookup]
-  · exact root_rules_on_root_some_empty host
-      DerivationCheckMachineLanguageDef.rootFaultTransition record rest nodes
-      nextId serviceState priorId priorFormula priorObligation (by simp)
-  · exact root_rules_on_root_some_empty host
-      DerivationCheckMachineLanguageDef.rootAcceptTransition record rest nodes
-      nextId serviceState priorId priorFormula priorObligation (by simp)
+  exact pruned_row_empty host sourceRule unannotated _ recordDecoded
+    (skipped_on_finish membership (by decide +kernel))
 
 #print axioms root_rows_empty_on_finish_record_root_some
 
@@ -411,6 +244,50 @@ theorem nontrailing_finish_rules_empty_on_trailing
 
 #print axioms nontrailing_finish_rules_empty_on_trailing
 
+/-- A trailing finish instruction faults before inspecting the root. -/
+theorem finish_trailing_partition_of_decode
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (record nextRecord : DerivationCheckMachineBinary.WordRecord)
+    (trailingRecords : DerivationCheckMachineBinary.WordProgram)
+    (nodes nextId root serviceState : Pattern)
+    (recordDecoded :
+      decodeDecision host (wordsPattern record) =
+        decoded (DerivationCheckMachineLanguageDef.a "dcm:finish")) :
+    let source := run
+      (recordsCons (wordsPattern record)
+        (recordsCons (wordsPattern nextRecord)
+          (recordsPattern trailingRecords)))
+      nodes nextId root serviceState
+    rewriteAt (engineBasePremises (relationEnv host)) language 1 source =
+      applyRuleUsing (engineBasePremises (relationEnv host)) language
+        (fun _ => [])
+        (liftRewrite DerivationCheckMachineLanguageDef.finishTrailingTransition)
+        source := by
+  dsimp only
+  rw [dispatchRows_exact host 0 _ _ _ _ _ _ _ recordDecoded, dispatchRows_finish,
+    show rewriteAt (engineBasePremises (relationEnv host)) language 0 = (fun _ => []) from funext (fun _ => rfl)]
+  simp only [List.flatMap_cons, List.flatMap_nil]
+  rw [nontrailing_finish_rules_empty_on_trailing host
+    DerivationCheckMachineLanguageDef.finishMissingRootTransition
+    (wordsPattern record) (wordsPattern nextRecord)
+    (recordsPattern trailingRecords) nodes nextId root serviceState (by simp)]
+  rw [nontrailing_finish_rules_empty_on_trailing host
+    DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition
+    (wordsPattern record) (wordsPattern nextRecord)
+    (recordsPattern trailingRecords) nodes nextId root serviceState (by simp)]
+  rw [nontrailing_finish_rules_empty_on_trailing host
+    DerivationCheckMachineLanguageDef.finishRootFaultTransition
+    (wordsPattern record) (wordsPattern nextRecord)
+    (recordsPattern trailingRecords) nodes nextId root serviceState (by simp)]
+  rw [nontrailing_finish_rules_empty_on_trailing host
+    DerivationCheckMachineLanguageDef.finishVerifiedTransition
+    (wordsPattern record) (wordsPattern nextRecord)
+    (recordsPattern trailingRecords) nodes nextId root serviceState (by simp)]
+  simp
+
+
+-- The named root hypothesis is retained for existing applications of this specialization.
+set_option linter.unusedVariables false in
 theorem finish_trailing_rewriteAt_partition
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
     (record nextRecord : DerivationCheckMachineBinary.WordRecord)
@@ -440,117 +317,12 @@ theorem finish_trailing_rewriteAt_partition
         (fun _ => [])
         (liftRewrite DerivationCheckMachineLanguageDef.finishTrailingTransition)
         source := by
-  dsimp only
-  change language.rewrites.flatMap (fun rule =>
-      applyRuleUsing (engineBasePremises (relationEnv host)) language
-        (fun _ => []) rule
-        (run (recordsCons (wordsPattern record)
-          (recordsCons (wordsPattern nextRecord)
-            (recordsPattern trailingRecords)))
-          nodes nextId root serviceState)) = _
-  rw [show language.rewrites = transitions by rfl]
-  simp only [transitions, liftedTransitions_eq_admitted_map,
-    DerivationCheckMachineLanguageDef.transitions,
-    List.map_attach_eq_pmap, List.pmap, List.flatMap_cons, List.flatMap_nil]
-  rw [malformed_record_applyRule_empty host (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState
-    (DerivationCheckMachineLanguageDef.a "dcm:finish") recordDecoded]
-  rw [missing_finish_applyRule_empty host (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputIndexFaultTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputDecisionFaultTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputAcceptTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferIndexFaultTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferParentFaultTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferRuleFaultTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferAcceptTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.dropFaultTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.dropAcceptTransition
-    (wordsPattern record)
-    (recordsCons (wordsPattern nextRecord) (recordsPattern trailingRecords))
-    nodes nextId root serviceState (by simp [nonFinishSourceRules])
-    recordDecoded]
-  rw [rootRowsEmpty DerivationCheckMachineLanguageDef.duplicateRootTransition
-    rfl (by simp)]
-  rw [rootRowsEmpty DerivationCheckMachineLanguageDef.rootFaultTransition
-    rfl (by simp)]
-  rw [rootRowsEmpty DerivationCheckMachineLanguageDef.rootAcceptTransition
-    rfl (by simp)]
-  rw [nontrailing_finish_rules_empty_on_trailing host
-    DerivationCheckMachineLanguageDef.finishMissingRootTransition
-    (wordsPattern record) (wordsPattern nextRecord)
-    (recordsPattern trailingRecords) nodes nextId root serviceState (by simp)]
-  rw [nontrailing_finish_rules_empty_on_trailing host
-    DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition
-    (wordsPattern record) (wordsPattern nextRecord)
-    (recordsPattern trailingRecords) nodes nextId root serviceState (by simp)]
-  rw [nontrailing_finish_rules_empty_on_trailing host
-    DerivationCheckMachineLanguageDef.finishRootFaultTransition
-    (wordsPattern record) (wordsPattern nextRecord)
-    (recordsPattern trailingRecords) nodes nextId root serviceState (by simp)]
-  rw [nontrailing_finish_rules_empty_on_trailing host
-    DerivationCheckMachineLanguageDef.finishVerifiedTransition
-    (wordsPattern record) (wordsPattern nextRecord)
-    (recordsPattern trailingRecords) nodes nextId root serviceState (by simp)]
-  simp
+  exact finish_trailing_partition_of_decode host record nextRecord trailingRecords nodes nextId root serviceState recordDecoded
 
 #print axioms finish_trailing_rewriteAt_partition
 
+-- The named root hypothesis is retained for existing applications of this specialization.
+set_option linter.unusedVariables false in
 theorem finish_trailing_rewriteAt_exact_encoded_root
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
     (rootState : Option (RootClaim Formula Obligation))
@@ -571,55 +343,10 @@ theorem finish_trailing_rewriteAt_exact_encoded_root
         (DerivationCheckMachineLanguageDef.outcomeFault
           (faultPattern .trailingAfterFinish))
         nodes] := by
-  cases rootState with
-  | none =>
-      simp [rootPattern?] at rootEncoded
-      subst rootPatternValue
-      rw [finish_trailing_rewriteAt_partition host record nextRecord
-        trailingRecords nodes nextId DerivationCheckMachineLanguageDef.rootNone
-        serviceState recordDecoded]
-      · exact finish_trailing_applyRule_exact host (wordsPattern record)
-          (wordsPattern nextRecord) (recordsPattern trailingRecords) nodes
-          nextId DerivationCheckMachineLanguageDef.rootNone serviceState
-          recordDecoded
-      · intro sourceRule unannotated membership
-        exact root_rows_empty_on_finish_record_root_none host sourceRule
-          (wordsPattern record)
-          (recordsCons (wordsPattern nextRecord)
-            (recordsPattern trailingRecords))
-          nodes nextId serviceState membership recordDecoded unannotated
-  | some priorRoot =>
-      rcases priorRoot with ⟨priorId, priorFormula, priorObligation⟩
-      unfold rootPattern? at rootEncoded
-      cases formulaEncoded : encodeFormula? host priorFormula with
-      | none => simp [formulaEncoded] at rootEncoded
-      | some priorFormulaPattern =>
-          cases obligationEncoded : encodeObligation? host priorObligation with
-          | none => simp [formulaEncoded, obligationEncoded] at rootEncoded
-          | some priorObligationPattern =>
-              simp [formulaEncoded, obligationEncoded] at rootEncoded
-              subst rootPatternValue
-              rw [finish_trailing_rewriteAt_partition host record nextRecord
-                trailingRecords nodes nextId
-                (DerivationCheckMachineLanguageDef.rootSome
-                  (indexPattern priorId) priorFormulaPattern
-                  priorObligationPattern)
-                serviceState recordDecoded]
-              · exact finish_trailing_applyRule_exact host
-                  (wordsPattern record) (wordsPattern nextRecord)
-                  (recordsPattern trailingRecords) nodes nextId
-                  (DerivationCheckMachineLanguageDef.rootSome
-                    (indexPattern priorId) priorFormulaPattern
-                    priorObligationPattern)
-                  serviceState recordDecoded
-              · intro sourceRule unannotated membership
-                exact root_rows_empty_on_finish_record_root_some host
-                  sourceRule (wordsPattern record)
-                  (recordsCons (wordsPattern nextRecord)
-                    (recordsPattern trailingRecords))
-                  nodes nextId serviceState (indexPattern priorId)
-                  priorFormulaPattern priorObligationPattern membership
-                  recordDecoded unannotated
+  rw [finish_trailing_partition_of_decode host record nextRecord trailingRecords nodes nextId
+    rootPatternValue serviceState recordDecoded]
+  exact finish_trailing_applyRule_exact host (wordsPattern record) (wordsPattern nextRecord)
+    (recordsPattern trailingRecords) nodes nextId rootPatternValue serviceState recordDecoded
 
 #print axioms finish_trailing_rewriteAt_exact_encoded_root
 
@@ -1131,87 +858,9 @@ theorem finish_empty_rewriteAt_partition_root_none
           DerivationCheckMachineLanguageDef.finishMissingRootTransition)
         source := by
   dsimp only
-  change language.rewrites.flatMap (fun rule =>
-      applyRuleUsing (engineBasePremises (relationEnv host)) language
-        (fun _ => []) rule
-        (run (recordsCons (wordsPattern record) recordsNil) nodes nextId
-          DerivationCheckMachineLanguageDef.rootNone serviceState)) = _
-  rw [show language.rewrites = transitions by rfl]
-  simp only [transitions, liftedTransitions_eq_admitted_map,
-    DerivationCheckMachineLanguageDef.transitions,
-    List.map_attach_eq_pmap, List.pmap, List.flatMap_cons, List.flatMap_nil]
-  rw [malformed_record_applyRule_empty host (wordsPattern record) recordsNil
-    nodes nextId DerivationCheckMachineLanguageDef.rootNone serviceState
-    (DerivationCheckMachineLanguageDef.a "dcm:finish") recordDecoded]
-  rw [missing_finish_applyRule_empty host (wordsPattern record) recordsNil nodes
-    nextId DerivationCheckMachineLanguageDef.rootNone serviceState]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputIndexFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputDecisionFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputAcceptTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferIndexFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferParentFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferRuleFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferAcceptTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.dropFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.dropAcceptTransition
-    (wordsPattern record) recordsNil nodes nextId
-    DerivationCheckMachineLanguageDef.rootNone serviceState
-    (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [root_rows_empty_on_finish_record_root_none host
-    DerivationCheckMachineLanguageDef.duplicateRootTransition
-    (wordsPattern record) recordsNil nodes nextId serviceState (by simp)
-    recordDecoded]
-  rw [root_rows_empty_on_finish_record_root_none host
-    DerivationCheckMachineLanguageDef.rootFaultTransition
-    (wordsPattern record) recordsNil nodes nextId serviceState (by simp)
-    recordDecoded]
-  rw [root_rows_empty_on_finish_record_root_none host
-    DerivationCheckMachineLanguageDef.rootAcceptTransition
-    (wordsPattern record) recordsNil nodes nextId serviceState (by simp)
-    recordDecoded]
+  rw [dispatchRows_exact host 0 _ _ _ _ _ _ _ recordDecoded, dispatchRows_finish,
+    show rewriteAt (engineBasePremises (relationEnv host)) language 0 = (fun _ => []) from funext (fun _ => rfl)]
+  simp only [List.flatMap_cons, List.flatMap_nil]
   rw [finish_trailing_applyRule_empty_on_empty host (wordsPattern record)
     nodes nextId DerivationCheckMachineLanguageDef.rootNone serviceState]
   rw [finish_root_some_rules_on_root_none_empty host
@@ -1255,98 +904,16 @@ theorem finish_empty_rewriteAt_partition_root_some
             DerivationCheckMachineLanguageDef.finishVerifiedTransition)
           source := by
   dsimp only
-  change language.rewrites.flatMap (fun rule =>
-      applyRuleUsing (engineBasePremises (relationEnv host)) language
-        (fun _ => []) rule
-        (run (recordsCons (wordsPattern record) recordsNil) nodes nextId
-          (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-          serviceState)) = _
-  rw [show language.rewrites = transitions by rfl]
-  simp only [transitions, liftedTransitions_eq_admitted_map,
-    DerivationCheckMachineLanguageDef.transitions,
-    List.map_attach_eq_pmap, List.pmap, List.flatMap_cons, List.flatMap_nil]
-  rw [malformed_record_applyRule_empty host (wordsPattern record) recordsNil
-    nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (DerivationCheckMachineLanguageDef.a "dcm:finish")
-    recordDecoded]
-  rw [missing_finish_applyRule_empty host (wordsPattern record) recordsNil nodes
-    nextId (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputIndexFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputDecisionFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inputAcceptTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferIndexFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferParentFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferRuleFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.inferAcceptTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.dropFaultTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [non_finish_lifted_rule_empty_on_finish_record host
-    DerivationCheckMachineLanguageDef.dropAcceptTransition
-    (wordsPattern record) recordsNil nodes nextId
-    (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
-    serviceState (by simp [nonFinishSourceRules]) recordDecoded]
-  rw [root_rows_empty_on_finish_record_root_some host
-    DerivationCheckMachineLanguageDef.duplicateRootTransition
-    (wordsPattern record) recordsNil nodes nextId serviceState id formula
-    obligation (by simp) recordDecoded]
-  rw [root_rows_empty_on_finish_record_root_some host
-    DerivationCheckMachineLanguageDef.rootFaultTransition
-    (wordsPattern record) recordsNil nodes nextId serviceState id formula
-    obligation (by simp) recordDecoded]
-  rw [root_rows_empty_on_finish_record_root_some host
-    DerivationCheckMachineLanguageDef.rootAcceptTransition
-    (wordsPattern record) recordsNil nodes nextId serviceState id formula
-    obligation (by simp) recordDecoded]
+  rw [dispatchRows_exact host 0 _ _ _ _ _ _ _ recordDecoded, dispatchRows_finish,
+    show rewriteAt (engineBasePremises (relationEnv host)) language 0 = (fun _ => []) from funext (fun _ => rfl)]
+  simp only [List.flatMap_cons, List.flatMap_nil]
   rw [finish_trailing_applyRule_empty_on_empty host (wordsPattern record)
     nodes nextId
     (DerivationCheckMachineLanguageDef.rootSome id formula obligation)
     serviceState]
   rw [finish_missing_root_applyRule_empty_root_some host (wordsPattern record)
     nodes nextId serviceState id formula obligation]
-  simp
+  simp [List.append_assoc]
 
 #print axioms finish_empty_rewriteAt_partition_root_some
 

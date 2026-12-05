@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mettapedia.Machines.Cursor.Protocol
+module
+
+public import Mathlib.Data.List.Basic
+public import Mettapedia.Machines.Cursor.Protocol
 
 /-!
 # Ordered primitive protocols with separate terminal continuations
@@ -9,6 +11,8 @@ the world, fault, or suspend. Sequencing forwards each of these continuations;
 it also forwards the enclosing saved failure delimiter. This finite protocol
 algebra does not specify any particular primitive service or native lifetime.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Maximal sharing: interned identities decide structural equality
@@ -25,6 +27,8 @@ bottom-up.  This file proves:
   equal comparisons of a value of size `s` cost `k * s` by walks and at most
   `s + k` with interning: the break-even is one repeat.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -185,11 +185,17 @@ def orientationReduct (language : LanguageDef) (equation : Equation) (orientatio
   if readsRaw equation then some (applyBindingsForRule language (orientedRule equation orientation) bindings)
   else ruleReduct? (orientedRule equation orientation) bindings
 
+/-- **The matches of an orientation of an equation**: by the ordinary matcher for an equation it reads, and by the
+orientation's reading under its declaration otherwise (`ReferenceStep.matchRule`). -/
+def orientationMatches (equation : Equation) (orientation : Orientation) (source : Pattern) : List Bindings :=
+  if readsRaw equation then matchPattern (orientedRule equation orientation).left source
+  else Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule (orientedRule equation orientation) source
+
 /-- **What an orientation of an equation relates, read without typings**: its matched side matches the source with
 bindings whose instance is the target; any match, for an equation with premises. -/
 def orientationBound (language : LanguageDef) (equation : Equation) (orientation : Orientation)
     (source target : Pattern) : Bool :=
-  (matchPattern (orientedRule equation orientation).left source).any fun bindings =>
+  (orientationMatches equation orientation source).any fun bindings =>
     !equation.premises.isEmpty || decide (orientationReduct language equation orientation bindings = some target)
 
 /-- **The bound on the generators**: an orientation of an equation relates the terms, or a law of a collection
@@ -206,19 +212,21 @@ theorem reduct_of_instanceAt {base : BasePremiseEvaluator} {language : LanguageD
     {type : TypeExpr} {fuel : ℕ} {source target : Pattern}
     (instance' : SortedEquationInstanceAt base language bound type fuel source target) :
     ∃ equation ∈ language.equations, ∃ orientation,
-      ∃ bindings ∈ matchPattern (orientedRule equation orientation).left source,
+      ∃ bindings ∈ orientationMatches equation orientation source,
         equation.premises = [] → orientationReduct language equation orientation bindings = some target := by
   cases instance' with
   | oriented member raw _object matched premises _typed _sortedBindings _spliced applied =>
       rename_i equation orientation _scope initial _final
-      refine ⟨equation, member, orientation, initial, matched, fun premiseFree => ?_⟩
+      refine ⟨equation, member, orientation, initial, by simpa [orientationMatches, raw] using matched,
+        fun premiseFree => ?_⟩
       rw [premiseFree] at premises
       cases premises
       rw [← applied]
       simp [orientationReduct, raw]
   | declared member notRaw _premiseFree _declared _object matched _typed _sortedBindings _spliced reduct =>
       rename_i equation orientation _scope _spec bindings
-      exact ⟨equation, member, orientation, bindings, matched, fun _ => by simp [orientationReduct, notRaw, reduct]⟩
+      exact ⟨equation, member, orientation, bindings, by simpa [orientationMatches, notRaw] using matched,
+        fun _ => by simp [orientationReduct, notRaw, reduct]⟩
 
 /-- **Every instance of an equation is within the bound of an orientation of it.** -/
 theorem orientationBound_of_instanceAt {base : BasePremiseEvaluator} {language : LanguageDef}
@@ -248,8 +256,7 @@ the generators read them. -/
 def instanceReducts (language : LanguageDef) (source : Pattern) : List (Option Pattern) :=
   language.equations.flatMap fun equation =>
     [Orientation.forward, Orientation.reverse].flatMap fun orientation =>
-      (matchPattern (orientedRule equation orientation).left source).map
-        (orientationReduct language equation orientation)
+      (orientationMatches equation orientation source).map (orientationReduct language equation orientation)
 
 /-- **Every sorted instance from a term is one of its reducts**, at every binder context and sort, when the equations
 have no premises. -/

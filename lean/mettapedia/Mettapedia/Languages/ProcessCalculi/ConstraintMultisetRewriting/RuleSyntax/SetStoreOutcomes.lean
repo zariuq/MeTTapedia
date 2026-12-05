@@ -84,7 +84,7 @@ theorem discipline_exists_terminal (discipline : Discipline) (timing : SetStore.
         Relation.ReflTransGen (DisciplinedStep discipline timing P) rows after ∧ TerminalWith discipline timing P after := by
     intro n
     induction n using Nat.strong_induction_on with
-    | h n ih =>
+    | ind n ih =>
       intro rows measure subset rowsGround
       by_cases terminal : TerminalWith discipline timing P rows
       · exact ⟨rows, .refl, terminal⟩

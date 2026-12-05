@@ -49,7 +49,7 @@ variable [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functi
 theorem fetched (codes : PackedOccurrences.Codes (GroundTerm σ))
     (st : StoreInstructions.State (GroundTerm σ) (Bindings σ))
     {memory : PackedOccurrences.Layout} (packed : PackedOccurrences.pack codes st.store = some memory)
-    (role : Role) (pattern : Term σ) (identity level : ℕ) (index dst : P1Source.Reg) (term : GroundTerm σ)
+    (role : Role) (pattern : Term σ) (identity level : ℕ) (index dst : SourceSyntax.Reg) (term : GroundTerm σ)
     (row : PackedOccurrences.at? codes memory (st.machine.registers index).toNat = some (identity, term))
     (eligible : role.allows (st.levels level) identity = true)
     (table : BindingSlots.Table σ) (tableView : BindingSlots.Represents table (st.levels level).bindings)

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.CodomainComprehension
-import Mathlib.CategoryTheory.Comma.Over.Pullback
-import Mathlib.CategoryTheory.FiberedCategory.HasFibers
+module
+
+public import Mettapedia.CategoryTheory.CodomainComprehension
+public import Mathlib.CategoryTheory.Comma.Over.Pullback
+public import Mathlib.CategoryTheory.FiberedCategory.HasFibers
 
 /-!
 # The actual codomain fibration and its slice fibres
@@ -10,6 +12,8 @@ squares are then characterized by their pullback universal property.
 Slice morphisms are precisely the maps of display arrows over an identity
 base map; the fibre inclusion keeps their full domain map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

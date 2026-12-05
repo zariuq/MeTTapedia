@@ -1,11 +1,15 @@
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+public import Mathlib.Logic.Relation
 
 /-! Computational steps may be promoted to conversion while visible transitions
 retain their labels. Exactness of finite observable traces needs a lifting
 property: a visible transition of another representative has to be realizable
 from the present representative. Neither termination nor determinism is part
 of the construction. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.GSLT.ComputationQuotient

@@ -64,7 +64,7 @@ omit [DecidableEq O] in
 of `F`.** -/
 theorem coded_of_read {F : Set (Rule Tm)} {s u : State Tm O} (rep : Represents F s u) {c₀ : O}
     (present : c₀ ∈ s.present) {τ : ℕ → Expr} (known : action.Models τ u.knowledge) {pattern : Expr}
-    (codeRead : nf (subst τ pattern) = nf (subst τ (u.label c₀))) (isCode : ∃ c, nf (subst τ pattern) = code c) :
+    (codeRead : nf (subst τ pattern) = nf (subst τ (u.label c₀))) (isCode : ∃ c, nf (subst τ pattern) = Expr.code c) :
     ∃ r ∈ F, CodedAt s c₀ r := by
   obtain ⟨σ', knownS, labels⟩ := rep.forth τ known
   obtain ⟨c, hc⟩ := isCode
@@ -231,7 +231,7 @@ theorem backward_interp_of {F : Set (Rule Tm)} (frag : ∀ r ∈ F, Fragment r) 
     rw [← reads]
     exact readsG
   have codeRead := (List.forall₂_cons.mp readsG').1
-  have isCode : ∃ c, nf (subst τ₀ (subst ιU (codePattern sh))) = code c := by
+  have isCode : ∃ c, nf (subst τ₀ (subst ιU (codePattern sh))) = Expr.code c := by
     rw [subst_subst, nf_subst_codePattern]
     exact ⟨_, rfl⟩
   obtain ⟨r, hr, coded⟩ := coded_of_read rep c₀present known codeRead isCode

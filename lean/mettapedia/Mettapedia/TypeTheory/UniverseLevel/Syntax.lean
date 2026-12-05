@@ -1,4 +1,9 @@
+module
+
+meta import Mettapedia.Tools.ExposedRepr
 /-! # Syntax of explicit universe levels -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.UniverseLevel
 
@@ -10,6 +15,7 @@ inductive LevelExpr (L : Type) where
   | param : Nat → LevelExpr L
   | succ : LevelExpr L → LevelExpr L
   | max : LevelExpr L → LevelExpr L → LevelExpr L
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.UniverseLevel.LevelExpr
 
 end Mettapedia.TypeTheory.UniverseLevel

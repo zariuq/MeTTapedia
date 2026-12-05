@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Logic.MinimalEnablingContext
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Logic.MinimalEnablingContext
 
 /-!
 # Congruence of context-labelled bisimilarity, relative to a class of contexts
@@ -39,6 +41,8 @@ the two properties that qualification names:
 Both hypotheses are necessary, and `NecessityCanaries` below exhibits a failure
 of congruence when the second is dropped.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

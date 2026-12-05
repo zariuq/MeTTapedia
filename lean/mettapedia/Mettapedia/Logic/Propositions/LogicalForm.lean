@@ -1,5 +1,7 @@
-import Mathlib.Control.Bifunctor
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Control.Bifunctor
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Logical forms
@@ -34,6 +36,8 @@ This module fixes one such shape and makes the leaf type a parameter.
   universal claim carries an existential one exactly on an inhabited domain
   (`subalternation_iff_nonempty`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Finite distributions and couplings
@@ -32,6 +34,8 @@ specialises to `ℝ`.
   the cost functions satisfy a triangle inequality
   (`Coupling.cost_glue_le`): the source of the sequential composition law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

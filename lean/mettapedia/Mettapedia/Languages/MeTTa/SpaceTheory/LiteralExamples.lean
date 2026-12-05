@@ -1,5 +1,5 @@
 import Mettapedia.Languages.MeTTa.SpaceTheory.LiteralRealization
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 import Mettapedia.GSLT.LanguageDef.DefinitionalKeySize
 import Mettapedia.GSLT.LanguageDef.LiveModuleSteps
 
@@ -18,8 +18,13 @@ open LiveModuleEdits LiteralRealization
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Mettapedia.GSLT.Contracts.LiveAliasRepair
 
+open scoped ModuleSource.ComputedViews
+
 private def parsed := (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSpace.module).toOption
-def base : LanguageDef := parsed.get (by decide +kernel)
+def base : LanguageDef := module_language_view% parsed
+
+theorem base_loaded : (ModuleSource.elaborateAuthored LiveAliasSpace.library LiveAliasSpace.module).toOption =
+    some base := by decide +kernel
 
 private def leaf (h : String) : Pattern := .apply h []
 private def probe (h : String) : Pattern := .apply "Probe" [leaf h]

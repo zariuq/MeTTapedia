@@ -21,27 +21,15 @@ open Eval BridgeKit WireKit
 
 abbrev runtime := RetainedOperations.runtime
 
-private def rowFields (row : SpaceSemantics.Equation) := (row.head,row.arguments,row.body)
-
-private theorem rowFields_injective : Function.Injective rowFields := by
-  intro first second same
-  cases first
-  cases second
-  simpa only [rowFields,Prod.mk.injEq,SpaceSemantics.Equation.mk.injEq] using same
-
 theorem scan_agreement :
-    ProgramAgreementOn RetainedConstructors.proofHeads RetainedConstructors.proofLibrary.runtime runtime := by
-  apply programAgreementOn_of_retained_rows
-  · apply List.map_injective_iff.mpr rowFields_injective
-    decide +kernel
-  · decide +kernel
+    ProgramAgreementOn RetainedConstructors.proofHeads RetainedConstructors.proofLibrary.runtime runtime :=
+  agreement_trans RetainedConstructors.proof_agreement
+    (appended_program_agreement_of_all _ _ RetainedOperations.source.program (by decide +kernel) (by decide +kernel))
 
 theorem constructor_agreement :
-    ProgramAgreementOn ConstructorTyping.proofHeads ConstructorTyping.runtime runtime := by
-  apply programAgreementOn_of_retained_rows
-  · apply List.map_injective_iff.mpr rowFields_injective
-    decide +kernel
-  · decide +kernel
+    ProgramAgreementOn ConstructorTyping.proofHeads ConstructorTyping.runtime runtime :=
+  agreement_trans RetainedConstructors.constructor_agreement
+    (appended_program_agreement_of_all _ _ RetainedOperations.source.program (by decide +kernel) (by decide +kernel))
 
 def previousHeads (head : String) : Bool :=
   !(RetainedOperations.source.program.equations.map (·.head)).contains head

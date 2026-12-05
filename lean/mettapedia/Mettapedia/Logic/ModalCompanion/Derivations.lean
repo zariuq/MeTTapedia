@@ -1,5 +1,7 @@
-import Foundation.Modal.Hilbert.Normal.Basic
-import Foundation.Propositional.Hilbert.Standard
+module
+
+public import Foundation.Modal.Hilbert.Normal.Basic
+public import Foundation.Propositional.Hilbert.Standard
 
 /-!
 # Derivation trees for the intuitionistic, classical and S4 Hilbert calculi
@@ -26,6 +28,8 @@ derivation trees. The correspondence with Foundation is `IntDeriv.toFiniteContex
 `S4Deriv.nonempty_of_provable`. Finally `ttVal` is the truth-table value of a propositional
 formula and `PropDeriv.ttVal_sound` is soundness of classical derivations for it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Topos.PredicateFibration
-import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mathlib.CategoryTheory.Category.Preorder
+module
+
+public import Mettapedia.GSLT.Topos.PredicateFibration
+public import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.Category.Preorder
 
 /-!
 # The actual presheaf predicate projection
@@ -16,6 +18,8 @@ The construction is over small categories and presheaves in the same universe.
 It establishes the predicate projection, not dependent generated syntax or a
 classifying category for the complete native type theory.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Topos
 

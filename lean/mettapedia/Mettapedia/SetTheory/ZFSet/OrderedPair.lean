@@ -1,4 +1,6 @@
-import Mathlib.SetTheory.ZFC.Basic
+module
+
+public import Mathlib.SetTheory.ZFC.Basic
 
 /-!
 # Projections of Kuratowski pairs
@@ -7,6 +9,8 @@ The projections collect the corresponding components and take their union.
 They are defined on all sets; the computation laws apply to actual pairs.
 No ambient carrier or choice of a dependent-pair type is needed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.SetTheory.ZFSetOrderedPair
 

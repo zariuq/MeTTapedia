@@ -1,4 +1,6 @@
-import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # Entropy Inequalities for Binary Prediction (Hutter 2005, Lemma 3.11s)
@@ -16,6 +18,8 @@ We work in the binary setting (`|X| = 2`) and represent a distribution by a sing
 The definitions here are purely analytic; later files connect them to conditional probabilities
 derived from `PrefixMeasure`s.
 -/
+
+@[expose] public section
 
 noncomputable section
 

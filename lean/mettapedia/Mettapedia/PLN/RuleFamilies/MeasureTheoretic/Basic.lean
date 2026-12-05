@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.TruthValues.PLNDistributional
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Topology.UnitInterval
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.TruthValues.PLNDistributional
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Topology.UnitInterval
 
 /-!
 # Measure-Theoretic PLN Semantics: Basic Definitions
@@ -35,6 +37,8 @@ The standard prior choices are:
 - Goertzel et al., "Probabilistic Logic Networks" (2009)
 - Existing `EvidenceBeta.lean` for the convergence bounds
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.MeasureTheoretic
 

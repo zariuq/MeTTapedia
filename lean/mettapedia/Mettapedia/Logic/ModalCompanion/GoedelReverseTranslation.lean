@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ModalCompanion.GeometricBarr
+module
+
+public import Mettapedia.Logic.ModalCompanion.GeometricBarr
 
 /-!
 # Gödel's reverse translation from S4 to intuitionistic logic (Theorem 63)
@@ -49,6 +51,8 @@ shows that `p ⊃ □p` is not a theorem of S4 (`not_provable_imp_box_atom`).
 * J. von Plato, *Gödel's modal interpretation of intuitionistic logic and its proof theory*,
   Monatsh. Math. 208 (2025), 791–817, doi:10.1007/s00605-025-02083-0.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

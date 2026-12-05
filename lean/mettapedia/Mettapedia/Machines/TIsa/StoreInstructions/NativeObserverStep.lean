@@ -108,7 +108,7 @@ structure Source (σ : LPSignature.{u,u,p,u}) where
   equations : SymbolicExecution.Equations σ
   answer : Subst σ
   level : ℕ
-  destination : P1Source.Reg
+  destination : SourceSyntax.Reg
   resolved : (frame.levels level).bindings.answer = some answer
   patterns : List (Term σ)
 
@@ -215,7 +215,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     have same := Except.ok.inj (sourceStep.symm.trans applies)
     have actual : lookup after 0 = some (booleanWord result) := by
       rw [same] at bit
-      simpa [result, req, Source.request, Source.atoms, StoreInstructions.State.write, P1WordExecution.State.write] using bit
+      simpa [result, req, Source.request, Source.atoms, StoreInstructions.State.write, WordExecution.State.write] using bit
     have observation : BitAndClaim banks none src.ids after (src.report (.check (b := b) lhs query)) := by
       constructor
       · change lookup after 0 = some (booleanWord ((if result then some (none : Option Claim) else none).isSome))

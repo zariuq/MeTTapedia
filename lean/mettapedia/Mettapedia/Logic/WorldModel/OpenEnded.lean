@@ -1,5 +1,7 @@
-import Mettapedia.Computability.CantorSpace
-import Mettapedia.Logic.WorldModel.Generative
+module
+
+public import Mettapedia.Computability.CantorSpace
+public import Mettapedia.Logic.WorldModel.Generative
 
 /-!
 # Open-ended world-model observations
@@ -13,6 +15,8 @@ Finite cylinder properties are useful and decidable at a declared stage.  The
 negative control proves that even the elementary property "some future bit is
 true" is not determined by any fixed finite prefix of Cantor space.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.OpenEnded
 

@@ -1,7 +1,9 @@
-import Mettapedia.Logic.Derivation
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.Logic.Derivation
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Free cartesian multicategories on rule signatures
@@ -38,6 +40,8 @@ The single-sorted untyped case is the abstract clone; the List-indexed
 presentation `MultiSortedClone` is the restriction of this structure to
 contexts of the form `List.get`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

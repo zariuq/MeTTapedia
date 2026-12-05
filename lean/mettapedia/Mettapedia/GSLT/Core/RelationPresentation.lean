@@ -1,6 +1,10 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
 
 /-! # Structured proof-relevant relations and their equipment comparison -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.RelationPresentation
 

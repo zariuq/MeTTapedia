@@ -1,4 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
 
 /-!
 # Scoped return, sequencing and effect-call syntax
@@ -14,6 +17,8 @@ binders. These are syntax laws, independent of a typing profile, effect
 handler, or evaluation strategy. The fragment is not a full CBPV calculus:
 thunk/force and a choice of the parameterized calculus calculus are not supplied here.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 
@@ -32,7 +37,9 @@ inductive Code (Head Operation : Type) : Nat → Type where
       (body : Code Head Operation (n + 1)) : Code Head Operation n
   | choose {n : Nat} (left right : Code Head Operation n) : Code Head Operation n
   | call {n : Nat} (operation : Operation) (argument : Tm Head n) : Code Head Operation n
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.ScopedComputation.Code
 
 namespace Code
 

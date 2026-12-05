@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Types.Basic
-import Mathlib.CategoryTheory.Opposites
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mathlib.CategoryTheory.Opposites
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # Local sections on sets of features
@@ -16,6 +18,8 @@ directly. It can carry declared phenomenal descriptions as values, but it
 does not identify sections, their unions, or their carriers with subjects.
 Such an identification is additional structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

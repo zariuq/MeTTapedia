@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Collection points in every engine loop
@@ -33,6 +35,8 @@ every K steps.  This file proves:
 * `uncollected_card_ge`: without a collection, a loop whose steps make
   disjoint sets of `a` objects holds at least `t * a` after `t` steps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

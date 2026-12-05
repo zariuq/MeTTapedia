@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.GSLT.Core.UltrainfiniteTransport
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.GSLT.Core.UltrainfiniteTransport
 
 /-!
 # Hennessy–Milner formulas along operational translations
@@ -21,6 +23,8 @@ content of the slogan that exact behavioral transport needs outgoing
 coverage, and they are what the indexed operational diagrams use to move
 native types between fibres.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

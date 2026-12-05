@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Placement in an open-addressed table: crafted homes cost quadratic probes
@@ -20,6 +22,8 @@ probing from its home to the first free slot.  This file proves:
 * `shared_exceeds_spread`: from two entries on, sharing a home costs more,
   and the gap grows quadratically.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

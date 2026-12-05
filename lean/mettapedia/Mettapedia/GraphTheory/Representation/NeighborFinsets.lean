@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Representation.Basic
+module
+
+public import Mettapedia.GraphTheory.Representation.Basic
 
 /-!
 # Neighbour-finset presentation
@@ -9,6 +11,8 @@ occurrences.  The abstract work model below counts one finite-set membership
 operation; a concrete hash/tree/bitset refinement must later justify its own
 physical cost.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.NeighborFinsets
 

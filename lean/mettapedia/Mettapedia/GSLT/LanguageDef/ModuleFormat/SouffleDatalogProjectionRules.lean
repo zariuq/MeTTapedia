@@ -114,6 +114,10 @@ theorem relations_candidates : candidates "ProjectRelationsInto" = [10,11] := by
 theorem language_byCapture : ∀ rule ∈ language.rewrites, ReferenceStep.readsByCapture rule = true :=
   List.all_eq_true.mp (by decide +kernel)
 
+/-- Every rule of the projection reads its left side by the capture convention, so it is matched plainly. -/
+theorem language_leftByCapture : language.rewrites.all ReferenceStep.leftByCapture = true := by
+  decide +kernel
+
 /-- **A step of the projection, its target the scope-correct applier's instance of the rule's right side**: every rule
 of the projection reads by the capture convention (`language_byCapture`). -/
 theorem step_applier_iff (environment : Engine.RelationEnv) (source target : Pattern) :
@@ -128,8 +132,11 @@ theorem step_applier_iff (environment : Engine.RelationEnv) (source target : Pat
   · rintro ⟨index, rule, found, initial, matched, final, premises, reduced⟩
     rw [ReferenceStep.ruleReduct?_of_readsByCapture (language_byCapture rule (List.mem_of_getElem? found)),
       Option.some.injEq] at reduced
+    rw [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? found)] at matched
     exact ⟨index, rule, found, initial, matched, final, premises, reduced⟩
   · rintro ⟨index, rule, found, initial, matched, final, premises, reduced⟩
+    rw [← ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? found)]
+      at matched
     refine ⟨index, rule, found, initial, matched, final, premises, ?_⟩
     rw [ReferenceStep.ruleReduct?_of_readsByCapture (language_byCapture rule (List.mem_of_getElem? found)), reduced]
 

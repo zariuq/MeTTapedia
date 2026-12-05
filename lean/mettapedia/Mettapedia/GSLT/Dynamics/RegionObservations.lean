@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Information required by future region observers
@@ -13,6 +15,8 @@ summary's reachable image. The converse is false: sufficient summaries may
 retain extra information. No arbitrary value is chosen for unreachable codes.
 Finite cardinality is an information bound, not a byte or instruction bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

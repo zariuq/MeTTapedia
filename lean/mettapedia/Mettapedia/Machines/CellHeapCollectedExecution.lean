@@ -16,6 +16,7 @@ set_option autoImplicit false
 namespace Mettapedia.Machines.CellHeapCollectedExecution
 
 open OrderedCellHeap CellHeapTrail CellHeapControlState CellHeapEnvironment CellHeapEnvSteps
+open FiniteBindingEnvironment (EnvironmentMachine FiniteEnv)
 open CellHeapPacking CellHeapCollection CellHeapReachability CellHeapPackedCheckpoints
 open CellHeapReportedExecution RememberedSetTrace
 open Mettapedia.GSLT.Contracts

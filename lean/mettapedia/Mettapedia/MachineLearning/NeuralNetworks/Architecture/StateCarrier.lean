@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Defs
+module
+
+public import Mathlib.Data.List.Defs
 
 /-!
 # A common fast-state carrier interface
@@ -7,6 +9,8 @@ This module separates fast-state recurrence from parameter plasticity and from
 checker-owned legality.  A carrier exposes its read, route, proposal, and write
 stages instead of hiding them inside one opaque transition.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

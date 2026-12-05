@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalSubstitution
 
 /-!
 # Preservation of ordered declaration dependencies
@@ -7,6 +9,8 @@ Renaming leaves primitive dependencies unchanged. Substitution preserves a
 rank bound when each supplied argument respects that bound. These are syntax
 theorems; formation of declaration headers remains a separate judgment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

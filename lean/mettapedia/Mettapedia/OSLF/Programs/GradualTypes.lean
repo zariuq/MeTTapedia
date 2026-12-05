@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TheoryModel.Consistency
+module
+
+public import Mettapedia.Logic.TheoryModel.Consistency
 
 /-!
 # Gradual types as sets of static types
@@ -45,6 +47,8 @@ constrained separately.  With *shared* unknowns (type variables that may
 repeat) this fails: `x → x`, `Int → y` and `z → Bool` are pairwise consistent
 and jointly inconsistent (`SharedUnknowns.pairwise`, `SharedUnknowns.not_joint`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

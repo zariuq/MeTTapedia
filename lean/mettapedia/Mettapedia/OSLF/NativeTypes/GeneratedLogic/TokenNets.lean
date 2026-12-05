@@ -32,7 +32,6 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon canon_collection canon_apply arrange arrange_bag perm_of_sortLex_eq)
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance)
@@ -66,7 +65,7 @@ def NetRule.Presents (net : NetRule) (rule : RewriteRule) : Prop :=
     rule.right = .collection .hashBag (net.produced.map token) (some net.rest)
 
 /-- **A token net**: no equations or collection algebra, a declared bag former of a sort, tokens of that sort, and
-rules that consume and produce tokens beside a rest. -/
+rules that consume and produce tokens beside a rest, both sides read by the capture convention. -/
 structure TokenNet (language : LanguageDef) where
   noEquations : language.equations = []
   noAlgebra : language.hasAlgebraDeclarations = false
@@ -80,6 +79,7 @@ structure TokenNet (language : LanguageDef) where
   rules : ∀ rule ∈ language.rewrites, ∃ net : NetRule, net.Presents rule ∧ (∀ name ∈ net.consumed, name ∈ tokens) ∧
     ∀ name ∈ net.produced, name ∈ tokens
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
+  leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
 variable {language : LanguageDef} (net : TokenNet language) {relEnv : RelationEnv}
 
@@ -346,7 +346,8 @@ theorem step_iff {names : List String} (region : Region net names) {target : Pat
       subst reduced
       rw [presents.1] at premises
       cases premises
-      rw [matchPatternForRule_eq_syntactic, matchPattern_iff_matchRel, presents.2.1, marking] at matched
+      rw [matchRule_eq_matchPattern (net.leftByCapture _ member), matchPattern_iff_matchRel, presents.2.1, marking]
+        at matched
       cases matched with
       | collection _ bagMatch =>
         obtain ⟨remainder, split, rfl⟩ := matchBag_tokens bagMatch
@@ -384,8 +385,9 @@ theorem step_iff {names : List String} (region : Region net names) {target : Pat
       objectEquivalent_of_perm net contractumRegion
         (Multiset.coe_eq_coe.mp (by rw [← Multiset.coe_add, result, ← restSum, add_tsub_cancel_left]))
     have matched : [(netRule.rest, .collection .hashBag (rest.map token) none)] ∈
-        matchPatternForRule language rule (marking (netRule.consumed ++ rest)) := by
-      rw [matchPatternForRule_eq_syntactic, matchPattern_iff_matchRel, presents.2.1, marking, List.map_append]
+        matchRule rule (marking (netRule.consumed ++ rest)) := by
+      rw [matchRule_eq_matchPattern (net.leftByCapture _ member), matchPattern_iff_matchRel, presents.2.1, marking,
+        List.map_append]
       exact .collection (by decide) (matchBag_prefix _ _ _)
     have premises : PremisesValid relEnv language (captureSites rule)
         [(netRule.rest, .collection .hashBag (rest.map token) none)] rule.premises []

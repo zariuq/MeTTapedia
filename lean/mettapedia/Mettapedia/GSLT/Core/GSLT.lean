@@ -1,5 +1,9 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.Order.Defs.PartialOrder
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.Order.Defs.PartialOrder
+
+@[expose] public section
 
 set_option linter.dupNamespace false
 

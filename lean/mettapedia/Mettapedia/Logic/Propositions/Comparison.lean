@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Propositions.Views
-import Mettapedia.GSLT.Scope.PredicateDescent
+module
+
+public import Mettapedia.Logic.Propositions.Views
+public import Mettapedia.GSLT.Scope.PredicateDescent
 
 /-!
 # The views compared
@@ -41,6 +43,8 @@ universal image (`Mettapedia.GSLT.Scope.PredicateDescent`).
 * Eliminative view: with no propositions, every thesis about all propositions
   holds vacuously (`eliminative_thesis`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

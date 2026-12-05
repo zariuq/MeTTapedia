@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConstraintPropagation
+module
+
+public import Mettapedia.Machines.ConstraintPropagation
 
 /-!
 # Readiness, selective watches and rechecking
@@ -13,6 +15,8 @@ wakeup. A bound variable may introduce new dependencies through its value; this
 file does not identify unification with setting a Boolean readiness flag. It
 also does not introduce a second evaluator or delay service.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

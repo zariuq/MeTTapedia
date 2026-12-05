@@ -147,7 +147,7 @@ theorem fetched {A : Type*} (other : OtherOpcodeHandlers) (extra : OtherTwoByteH
         obtain ⟨position, _, records, root, binding, uses, ⟨atChild⟩⟩ := caseResult
         let source := state.write SymbolicPortCode.indexReg ordinal
         have atOrdinal : (source.machine.registers SymbolicPortCode.indexReg).toNat = ordinal.toNat := by
-          simp [source, StoreInstructions.State.write, P1WordExecution.State.write]
+          simp [source, StoreInstructions.State.write, WordExecution.State.write]
         have stepExact := NativeSymbolicPremise.source knowledge codes source forms port.body.role pattern level
           SymbolicPortCode.indexReg SymbolicPortCode.passReg identity atom (by rw [atOrdinal]; exact offered)
         have sourceLevel : source.levels level = state.levels level := rfl

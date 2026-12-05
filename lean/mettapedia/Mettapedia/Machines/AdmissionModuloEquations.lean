@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Admission modulo the language's equations: no cliff between equal programs
@@ -25,6 +27,8 @@ that `eval` respects, a normalizer with `equiv (N P) P`, and a fast route
 * `normalized_admits_more`: when `N` fixes what the route already admitted, the
   normalized route admits everything the spelled route admitted, and more.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

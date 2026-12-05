@@ -1,6 +1,8 @@
-import Mathlib.Data.W.Constructions
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.Group.End
+module
+
+public import Mathlib.Data.W.Constructions
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Group.End
 
 /-!
 # Ornaments of datatype descriptions and the linear class
@@ -47,6 +49,8 @@ with a node of two recursive positions is no ornament of the naturals
 bijection, such as `max`, the value on the whole does not determine the value
 on a suffix (`Controls.max_suffix_not_recovered`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

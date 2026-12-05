@@ -237,9 +237,7 @@ theorem atMost_sound (scope : ScopeProgram program) : ∀ (depth m n : ℕ) (w :
       simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [atMostZero, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input
         rw [numeral_zero_inv input.1]
@@ -280,9 +278,7 @@ theorem add_sound (scope : ScopeProgram program) : ∀ (depth m n : ℕ) (w : Ex
       simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [addZero, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input output
         rw [numeral_zero_inv input.1, ← output, input.2, Nat.zero_add]
@@ -326,9 +322,7 @@ mutual
         simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [liftBelow, triple, bvarTerm, RootRewritesOnTheStep.inst_appTerm,
             RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨cIs, -⟩, pIs⟩ := input
@@ -417,9 +411,7 @@ mutual
         simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [liftNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨-, psIs⟩ := input
@@ -565,9 +557,7 @@ mutual
         simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [instantiateBelow, triple, bvarTerm, RootRewritesOnTheStep.inst_appTerm,
             RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨dIs, -⟩, pIs⟩ := input
@@ -669,9 +659,7 @@ mutual
         simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [instantiateNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨-, psIs⟩ := input
@@ -926,9 +914,7 @@ theorem add_numeral_inv (scope : ScopeProgram program) : ∀ (depth : ℕ) (x : 
       simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [addZero, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input output
         refine ⟨0, input.1.symm, ?_⟩
@@ -971,9 +957,7 @@ mutual
         have inside := lowerClause_of lowers member isR (by decide) (by decide)
         simp only [lowerClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [lowerBelow, triple, bvarTerm, succTerm, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨rfl, rfl⟩ := input
           subst output
@@ -1080,9 +1064,7 @@ mutual
         have inside := lowerClause_of lowers member isR (by decide) (by decide)
         simp only [lowerClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [lowerNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨rfl, rfl⟩ := input
           subst output
@@ -1120,9 +1102,7 @@ mutual
         simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [liftBelow, triple, bvarTerm, succTerm, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨rfl, kIs⟩, rfl⟩ := input
           subst output
@@ -1244,9 +1224,7 @@ mutual
         simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [liftNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨rfl, kIs⟩, rfl⟩ := input
           subst output
@@ -1285,9 +1263,7 @@ mutual
         simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [liftBelow, triple, bvarTerm, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨-, -⟩, rfl⟩ := input
           exact ⟨p, output⟩
@@ -1348,9 +1324,7 @@ mutual
         simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [liftNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨-, -⟩, rfl⟩ := input
           exact ⟨[], rfl⟩
@@ -1474,9 +1448,7 @@ mutual
         have inside := abstractClause_of abstracts member isR (by decide) (by decide)
         simp only [abstractClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [abstractBelow, triple, bvarTerm, succTerm, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨rfl, rfl⟩ := input
@@ -1611,9 +1583,7 @@ mutual
         have inside := abstractClause_of abstracts member isR (by decide) (by decide)
         simp only [abstractClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [abstractNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨rfl, rfl⟩ := input
@@ -1652,9 +1622,7 @@ mutual
         have inside := scopeClause_of abstracts.scope member isR (by decide) (by decide)
         simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [instantiateBelow, triple, bvarTerm, succTerm, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨rfl, rfl⟩ := input
@@ -1789,9 +1757,7 @@ mutual
         have inside := scopeClause_of abstracts.scope member isR (by decide) (by decide)
         simp only [scopeClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [instantiateNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨rfl, rfl⟩ := input
@@ -1831,9 +1797,7 @@ mutual
         have inside := abstractClause_of abstracts member isR (by decide) (by decide)
         simp only [abstractClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [abstractBelow, triple, bvarTerm, RootRewritesOnTheStep.inst_appTerm,
             RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨dIs, -⟩, uIs⟩ := input
@@ -1938,9 +1902,7 @@ mutual
         have inside := abstractClause_of abstracts member isR (by decide) (by decide)
         simp only [abstractClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [abstractNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨-, usIs⟩ := input

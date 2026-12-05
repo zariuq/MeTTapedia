@@ -1,7 +1,11 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mettapedia.PLN.TruthValues.PLNConfidenceWeight
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mettapedia.PLN.TruthValues.PLNConfidenceWeight
 
 /-! Finite binary counts and their strength and confidence projections. -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNTruthTower
 

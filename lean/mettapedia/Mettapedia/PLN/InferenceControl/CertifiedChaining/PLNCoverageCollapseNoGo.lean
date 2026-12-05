@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Real.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.Order
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Order
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # No-Go: Chain Coverage Collapse
@@ -26,6 +28,8 @@ chain-length-independent certificates. Adaptive truncation is necessary.
 
 This is a no-go theorem for the WM-PLN certified chaining system.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.CertifiedChaining.PLNCoverageCollapseNoGo
 

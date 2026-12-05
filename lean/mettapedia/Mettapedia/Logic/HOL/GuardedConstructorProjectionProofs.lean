@@ -34,13 +34,13 @@ def specialize (constructor : Term Const Γ (Constructor first second third carr
     (domain : Term Const Γ (Admission first second third))
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
     (injectivity : ProofSyntax Const Δ (fieldInjective constructor domain))
-    (given : ProofSyntax Const Δ (admitted domain a b c)) :
+    (provided : ProofSyntax Const Δ (admitted domain a b c)) :
     ProofSyntax Const Δ (components constructor domain a b c) := by
   have instantiated : ProofSyntax Const Δ (.imp (admitted domain a b c) (components constructor domain a b c)) := by
     apply ProofSyntax.castIndices rfl ?_ (.allE c (.allE b (.allE a injectivity)))
     simp [instantiate,admitted,subst,subst_weaken,Subst.single,Subst.lift,Rename.weaken,
       subst_rename,subst_comp,subst_drop_shift,subst_vars]
-  exact .impE instantiated given
+  exact .impE instantiated provided
 
 def compare (constructor : Term Const Γ (Constructor first second third carrier))
     (domain : Term Const Γ (Admission first second third))
@@ -55,20 +55,20 @@ def compare (constructor : Term Const Γ (Constructor first second third carrier
 def second_exists (constructor : Term Const Γ (Constructor first second third carrier))
     (domain : Term Const Γ (Admission first second third))
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
-    (given : ProofSyntax Const Δ (admitted domain a b c)) :
+    (provided : ProofSyntax Const Δ (admitted domain a b c)) :
     ProofSyntax Const Δ (.ex (secondBody constructor domain (apply constructor a b c))) := by
   refine .exI b (.exI a (.exI c ?_))
-  apply ProofSyntax.castIndices rfl ?_ (.andI given (.eqRefl (apply constructor a b c)))
+  apply ProofSyntax.castIndices rfl ?_ (.andI provided (.eqRefl (apply constructor a b c)))
   simp [instantiate,admitted,subst,subst_weaken,Subst.single,Subst.lift,Rename.weaken,
     subst_rename,subst_comp,subst_drop_shift,subst_vars]
 
 def third_exists (constructor : Term Const Γ (Constructor first second third carrier))
     (domain : Term Const Γ (Admission first second third))
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
-    (given : ProofSyntax Const Δ (admitted domain a b c)) :
+    (provided : ProofSyntax Const Δ (admitted domain a b c)) :
     ProofSyntax Const Δ (.ex (thirdBody constructor domain (apply constructor a b c))) := by
   refine .exI c (.exI a (.exI b ?_))
-  apply ProofSyntax.castIndices rfl ?_ (.andI given (.eqRefl (apply constructor a b c)))
+  apply ProofSyntax.castIndices rfl ?_ (.andI provided (.eqRefl (apply constructor a b c)))
   simp [instantiate,admitted,subst,subst_weaken,Subst.single,Subst.lift,Rename.weaken,
     subst_rename,subst_comp,subst_drop_shift,subst_vars]
 
@@ -132,12 +132,12 @@ def second_at (selection : Term Const Γ (SelectionProofs.Selection second))
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
     (choice : ProofSyntax Const Δ (SelectionProofs.principle selection))
     (injectivity : ProofSyntax Const Δ (fieldInjective constructor domain))
-    (given : ProofSyntax Const Δ (admitted domain a b c)) :
+    (provided : ProofSyntax Const Δ (admitted domain a b c)) :
     ProofSyntax Const Δ (.eq (.app (secondProjection selection constructor domain) (apply constructor a b c)) b) :=
   .eqTrans (second_apply selection constructor domain (apply constructor a b c))
     (ConstructorProjections.selected_eq selection (secondBody constructor domain (apply constructor a b c)) b choice
-      (second_exists constructor domain a b c given)
-      (.impE (second_unique constructor domain a b c) (specialize constructor domain a b c injectivity given)))
+      (second_exists constructor domain a b c provided)
+      (.impE (second_unique constructor domain a b c) (specialize constructor domain a b c injectivity provided)))
 
 def third_at (selection : Term Const Γ (SelectionProofs.Selection third))
     (constructor : Term Const Γ (Constructor first second third carrier))
@@ -145,34 +145,34 @@ def third_at (selection : Term Const Γ (SelectionProofs.Selection third))
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
     (choice : ProofSyntax Const Δ (SelectionProofs.principle selection))
     (injectivity : ProofSyntax Const Δ (fieldInjective constructor domain))
-    (given : ProofSyntax Const Δ (admitted domain a b c)) :
+    (provided : ProofSyntax Const Δ (admitted domain a b c)) :
     ProofSyntax Const Δ (.eq (.app (thirdProjection selection constructor domain) (apply constructor a b c)) c) :=
   .eqTrans (third_apply selection constructor domain (apply constructor a b c))
     (ConstructorProjections.selected_eq selection (thirdBody constructor domain (apply constructor a b c)) c choice
-      (third_exists constructor domain a b c given)
-      (.impE (third_unique constructor domain a b c) (specialize constructor domain a b c injectivity given)))
+      (third_exists constructor domain a b c provided)
+      (.impE (third_unique constructor domain a b c) (specialize constructor domain a b c injectivity provided)))
 
 theorem specialize_free (constructor : Term Const Γ (Constructor first second third carrier))
     (domain : Term Const Γ (Admission first second third))
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
     (injectivity : ProofSyntax Const Δ (fieldInjective constructor domain))
-    (given : ProofSyntax Const Δ (admitted domain a b c))
-    (injectivityFree : injectivity.FunctionExtensionalityFree) (givenFree : given.FunctionExtensionalityFree) :
-    (specialize constructor domain a b c injectivity given).FunctionExtensionalityFree := by
+    (provided : ProofSyntax Const Δ (admitted domain a b c))
+    (injectivityFree : injectivity.FunctionExtensionalityFree) (givenFree : provided.FunctionExtensionalityFree) :
+    (specialize constructor domain a b c injectivity provided).FunctionExtensionalityFree := by
   simpa [specialize,ProofSyntax.FunctionExtensionalityFree] using And.intro injectivityFree givenFree
 
 theorem second_exists_free (constructor : Term Const Γ (Constructor first second third carrier))
     (domain : Term Const Γ (Admission first second third))
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
-    (given : ProofSyntax Const Δ (admitted domain a b c)) (free : given.FunctionExtensionalityFree) :
-    (second_exists constructor domain a b c given).FunctionExtensionalityFree := by
+    (provided : ProofSyntax Const Δ (admitted domain a b c)) (free : provided.FunctionExtensionalityFree) :
+    (second_exists constructor domain a b c provided).FunctionExtensionalityFree := by
   simpa [second_exists,ProofSyntax.FunctionExtensionalityFree] using free
 
 theorem third_exists_free (constructor : Term Const Γ (Constructor first second third carrier))
     (domain : Term Const Γ (Admission first second third))
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
-    (given : ProofSyntax Const Δ (admitted domain a b c)) (free : given.FunctionExtensionalityFree) :
-    (third_exists constructor domain a b c given).FunctionExtensionalityFree := by
+    (provided : ProofSyntax Const Δ (admitted domain a b c)) (free : provided.FunctionExtensionalityFree) :
+    (third_exists constructor domain a b c provided).FunctionExtensionalityFree := by
   simpa [third_exists,ProofSyntax.FunctionExtensionalityFree] using free
 
 theorem second_unique_free (constructor : Term Const Γ (Constructor first second third carrier))
@@ -193,16 +193,16 @@ theorem second_at_free (selection : Term Const Γ (SelectionProofs.Selection sec
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
     (choice : ProofSyntax Const Δ (SelectionProofs.principle selection))
     (injectivity : ProofSyntax Const Δ (fieldInjective constructor domain))
-    (given : ProofSyntax Const Δ (admitted domain a b c))
+    (provided : ProofSyntax Const Δ (admitted domain a b c))
     (choiceFree : choice.FunctionExtensionalityFree) (injectivityFree : injectivity.FunctionExtensionalityFree)
-    (givenFree : given.FunctionExtensionalityFree) :
-    (second_at selection constructor domain a b c choice injectivity given).FunctionExtensionalityFree := by
+    (givenFree : provided.FunctionExtensionalityFree) :
+    (second_at selection constructor domain a b c choice injectivity provided).FunctionExtensionalityFree := by
   unfold second_at
   constructor
   · simp [second_apply,ProofSyntax.FunctionExtensionalityFree]
   · apply ConstructorProjections.selected_eq_free _ _ _ _ _ _ choiceFree
-    · exact second_exists_free _ _ _ _ _ given givenFree
-    · exact ⟨second_unique_free _ _ _ _ _,specialize_free _ _ _ _ _ injectivity given injectivityFree givenFree⟩
+    · exact second_exists_free _ _ _ _ _ provided givenFree
+    · exact ⟨second_unique_free _ _ _ _ _,specialize_free _ _ _ _ _ injectivity provided injectivityFree givenFree⟩
 
 theorem third_at_free (selection : Term Const Γ (SelectionProofs.Selection third))
     (constructor : Term Const Γ (Constructor first second third carrier))
@@ -210,16 +210,16 @@ theorem third_at_free (selection : Term Const Γ (SelectionProofs.Selection thir
     (a : Term Const Γ first) (b : Term Const Γ second) (c : Term Const Γ third)
     (choice : ProofSyntax Const Δ (SelectionProofs.principle selection))
     (injectivity : ProofSyntax Const Δ (fieldInjective constructor domain))
-    (given : ProofSyntax Const Δ (admitted domain a b c))
+    (provided : ProofSyntax Const Δ (admitted domain a b c))
     (choiceFree : choice.FunctionExtensionalityFree) (injectivityFree : injectivity.FunctionExtensionalityFree)
-    (givenFree : given.FunctionExtensionalityFree) :
-    (third_at selection constructor domain a b c choice injectivity given).FunctionExtensionalityFree := by
+    (givenFree : provided.FunctionExtensionalityFree) :
+    (third_at selection constructor domain a b c choice injectivity provided).FunctionExtensionalityFree := by
   unfold third_at
   constructor
   · simp [third_apply,ProofSyntax.FunctionExtensionalityFree]
   · apply ConstructorProjections.selected_eq_free _ _ _ _ _ _ choiceFree
-    · exact third_exists_free _ _ _ _ _ given givenFree
-    · exact ⟨third_unique_free _ _ _ _ _,specialize_free _ _ _ _ _ injectivity given injectivityFree givenFree⟩
+    · exact third_exists_free _ _ _ _ _ provided givenFree
+    · exact ⟨third_unique_free _ _ _ _ _,specialize_free _ _ _ _ _ injectivity provided injectivityFree givenFree⟩
 
 def restrict_fieldInjective (constructor : Term Const Γ (Constructor first second third carrier))
     (domain : Term Const Γ (Admission first second third)) :

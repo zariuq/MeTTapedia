@@ -1,9 +1,11 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.Algebra.QuantaleWeakness
-import Foundation.Logic.Predicate.Quantifier
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Foundation.Logic.Predicate.Quantifier
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # PLN First-Order Quantifiers - Basic Definitions
@@ -38,6 +40,8 @@ Foundation FOL          PLN Semantics          Quantale Weakness
 - Foundation library (Foundation/Logic/Predicate/Quantifier.lean)
 - This formalization plan (hashed-baking-bumblebee.md)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

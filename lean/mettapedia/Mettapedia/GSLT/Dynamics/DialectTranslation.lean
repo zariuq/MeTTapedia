@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # Dialect translation: the partiality guard, sealed
@@ -39,6 +41,8 @@ substitutions, bodies map substitutions to answers); recursion through the
 store, effects, and the reverse direction are NOT modeled here — these are
 the anchors for the generated passes, not a whole-language bisimulation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.DialectTranslation
 

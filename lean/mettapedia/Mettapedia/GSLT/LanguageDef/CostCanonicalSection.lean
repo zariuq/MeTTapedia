@@ -4,6 +4,8 @@ import Mettapedia.GSLT.LanguageDef.Cost.StaticTypeImage
 import Mettapedia.GSLT.LanguageDef.CostInteractive
 import Mettapedia.GSLT.LanguageDef.ReflectiveCanonicalSection
 import Mettapedia.GSLT.LanguageDef.CostStaticTyping
+import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
+import Mettapedia.GSLT.LanguageDef.SchemaNamePlaces
 import Mettapedia.GSLT.LanguageDef.EquationSubstitution
 import Mettapedia.OSLF.MeTTaIL.DerivedContexts
 import Mettapedia.OSLF.MeTTaIL.MatchSpec
@@ -1200,6 +1202,39 @@ theorem costWholeLanguage_readsRaw (source : WrappableIGSLT) :
       simp [costWrappedEquationDecl, mapEquationSchemaNames, costWrappedEquation, mapEquation,
         (source.equationsRetypable equation sourceMembership).undeclared])
 
+/-- **A generated static Cost equation keeps its places**, as its source does: renaming symbols and schema names moves
+no metavariable and no binder. -/
+theorem keepsPlace_costStaticEquationDecl (source : CIGSLT) (color : CostStaticColor) {equation : Equation}
+    (membership : equation ∈ source.theory.presentation.presentation.language.equations) :
+    EquationSemantics.keepsPlace (costStaticEquationDecl source color equation) = true := by
+  have retypable := source.equationsRetypable equation membership
+  cases color
+  · rw [costStaticEquationDecl, costBaseEquationDecl,
+      SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective, costBaseEquation,
+      SymbolMapPlaces.keepsPlace_mapEquation]
+    exact retypable.keepsPlace
+  · rw [costStaticEquationDecl, costWrappedEquationDecl,
+      SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective, costWrappedEquation,
+      SymbolMapPlaces.keepsPlace_mapEquation]
+    exact retypable.keepsPlace
+
+/-- **Every generated Cost equation keeps its places**, as its source does. -/
+theorem costWholeLanguage_keepsPlace (source : WrappableIGSLT) :
+    ∀ equation ∈ source.costWholeLanguage.equations,
+      EquationSemantics.keepsPlace equation = true := by
+  intro generated membership
+  rw [WrappableIGSLT.costWholeLanguage_equations, WrappableIGSLT.costStaticEquations_def,
+    List.mem_append] at membership
+  rcases membership with base | wrapped
+  · obtain ⟨equation, sourceMembership, rfl⟩ := List.mem_map.mp base
+    rw [costBaseEquationDecl, SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective,
+      costBaseEquation, SymbolMapPlaces.keepsPlace_mapEquation]
+    exact (source.equationsRetypable equation sourceMembership).keepsPlace
+  · obtain ⟨equation, sourceMembership, rfl⟩ := List.mem_map.mp wrapped
+    rw [costWrappedEquationDecl, SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective,
+      costWrappedEquation, SymbolMapPlaces.keepsPlace_mapEquation]
+    exact (source.equationsRetypable equation sourceMembership).keepsPlace
+
 /-- One premise-free source equation instance transports to either generated
 static Cost fiber.  Matching, repeated-variable equality, schema coverage,
 and binder-eliminating substitution are all transported by the preceding
@@ -1244,6 +1279,7 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
                 mapCostStaticBindings source color initialBindings)
               (finalBindings :=
                 mapCostStaticBindings source color initialBindings)
+              (plain := keepsPlace_costStaticEquationDecl source color equationMembership)
           · change costStaticEquationDecl source color equation ∈
               source.costStaticEquations
             exact costStaticEquationDecl_mem source color equation
@@ -1300,6 +1336,7 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
                 mapCostStaticBindings source color initialBindings)
               (finalBindings :=
                 mapCostStaticBindings source color initialBindings)
+              (plain := keepsPlace_costStaticEquationDecl source color equationMembership)
           · change costStaticEquationDecl source color equation ∈
               source.costStaticEquations
             exact costStaticEquationDecl_mem source color equation
@@ -1329,6 +1366,9 @@ theorem equationInstanceAt_mapCostStatic (source : CIGSLT)
       rw [EquationSemantics.readsRaw_of_none
         (source.equationsRetypable equation equationMembership).undeclared] at notRaw
       cases notRaw
+  | moving equationMembership notPlain _ _ _ _ =>
+      rw [(source.equationsRetypable _ equationMembership).keepsPlace] at notPlain
+      cases notPlain
 
 /-- Existential premise depth is preserved by either generated static
 embedding. -/

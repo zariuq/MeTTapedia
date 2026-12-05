@@ -24,7 +24,7 @@ A presentation is **compilable** (`Compilable`) when the compiler reads the shap
 * **a rule** (`RuleCompilable`): its premises' patterns carry no binder display names, as those of every canonical
   presentation do (`premiseCanonical_eraseBinderMetadata`); its freshness tests read only rests that matching bound to
   collections of their kinds (`freshFlows`): a test is not matched again, and a rest bound otherwise is read by its
-  name, not by its value; and it is read by the capture convention (`ReferenceStep.readsByCapture`), the reading of its
+  name, not by its value; and both sides agree with the capture convention (`StepPremises.captureCompatible`), the reading of its
   compiled triple. A rule whose binding declaration is not the capture convention is refused
   (`DemandRules.ruleClause`);
 * **an equation** (`EquationCompilable`): an orientation of it has clauses (`EquationRules.orientationEmitted`): it
@@ -1242,14 +1242,12 @@ structure WellFormed (signatures : List LogicRelationDecl) (language : LanguageD
 /-! ## Compilable presentations -/
 
 /-- **A rule the compiler reads**: its premises' patterns carry no binder display names, its freshness tests read only
-rests matched before them, with their kinds, and it is read by the capture convention
-(`ReferenceStep.readsByCapture`): it declares no binding, or a declaration that is the capture convention. Its
-compiled triple reads it by the capture convention, so a rule whose declaration is not the capture convention is
-refused (`DemandRules.ruleClause`). -/
+rests matched before them, with their kinds. Its left occurrences must match directly, and its right side must use the capture
+reading (`StepPremises.captureCompatible`). -/
 structure RuleCompilable (rule : RewriteRule) : Prop where
   canonical : ∀ premise ∈ rule.premises, premiseCanonical premise = true
   freshTests : freshFlows rule.left.freeFvarNames (kindedRests rule.left) rule.premises = true
-  byCapture : Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture rule = true
+  byCapture : StepPremises.captureCompatible rule = true
 
 /-- **An equation the compiler reads**: an orientation of it has clauses (`EquationRules.orientationEmitted`), binding
 the variables of its instances and typed at a sort its sides determine. Read by the ordinary matcher, its premises'

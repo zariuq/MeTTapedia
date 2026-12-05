@@ -82,6 +82,17 @@ theorem not_equationInstance_of_headed_source
       | reverse =>
           obtain ⟨_, headed⟩ := Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.matchRuleAt_headed matched right
           exact rightDifferent (Pattern.apply.inj headed).1.symm
+  | moving membership notPlain read matched premises applied =>
+      rename_i equation orientation initial final
+      obtain ⟨⟨leftHead, leftSchema, left, leftDifferent⟩,
+        rightHead, rightSchema, right, rightDifferent⟩ := avoid _ membership
+      cases orientation with
+      | forward =>
+          rw [show (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule equation .forward).left = equation.left from rfl, left] at matched
+          exact matchPattern_apply_eq_nil_of_ne leftDifferent _ matched
+      | reverse =>
+          rw [show (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule equation .reverse).left = equation.right from rfl, right] at matched
+          exact matchPattern_apply_eq_nil_of_ne rightDifferent _ matched
 
 /-- No authored equation produces a term headed by `label`. -/
 theorem not_equationInstance_of_headed_target
@@ -111,6 +122,19 @@ theorem not_equationInstance_of_headed_target
       | reverse =>
           obtain ⟨_, headed⟩ := Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.reduct?_headed applied left
           exact leftDifferent (Pattern.apply.inj headed).1.symm
+  | moving membership notPlain read matched premises applied =>
+      rename_i equation orientation initial final
+      obtain ⟨⟨leftHead, leftSchema, left, leftDifferent⟩,
+        rightHead, rightSchema, right, rightDifferent⟩ := avoid _ membership
+      cases orientation with
+      | forward =>
+          rw [show (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule equation .forward).right = equation.right from rfl, right] at applied
+          simp only [applyBindingsScoped, Pattern.apply.injEq] at applied
+          exact rightDifferent applied.1
+      | reverse =>
+          rw [show (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule equation .reverse).right = equation.left from rfl, left] at applied
+          simp only [applyBindingsScoped, Pattern.apply.injEq] at applied
+          exact leftDifferent applied.1
 
 /-- Without a declared collection algebra, a presentation-derived law relates
 collections to collections: it neither consumes nor produces a constructor

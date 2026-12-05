@@ -137,7 +137,7 @@ theorem mem_next_iff_liftp (V : Coalgebra (qpfFunctor (F := F))) (P : Set V.V) (
     apply asF_injective
     calc
       asF (F := F) (qpfFunctor.map (inclusion P) (toObj (F := F) u)) = Subtype.val <$> asF (F := F) (toObj (F := F) u) := by
-        have hinc : inclusion P = (↾ Subtype.val : Subtype P ⟶ V.V) := rfl
+        have hinc : inclusion P = (↾ Subtype.val : Subtype (· ∈ P) ⟶ V.V) := rfl
         rw [hinc]
         exact map_asF _ _
       _ = Subtype.val <$> u := by rw [asF_toObj]
@@ -514,6 +514,7 @@ def cofixHom (V : Coalgebra (qpfFunctor (F := F))) : V ⟶ cofixCoalgebra where
             rw [CategoryTheory.comp_apply, TypeCat.ofHom_apply]
             rfl
 
+omit [LawfulFunctor F] in
 theorem cofix_dest_injective :
     Function.Injective (QPF.Cofix.dest : QPF.Cofix F → F (QPF.Cofix F)) := by
   intro x y hxy
@@ -525,7 +526,7 @@ theorem cofix_dest_injective :
     rw [← hrepr]
     exact QPF.abs_repr (QPF.Cofix.dest a)
   refine ⟨s, children, children, habs.symm, ?_, fun _ => rfl⟩
-  rw [← hab, habs.symm]
+  exact hab.symm.trans habs.symm
 
 theorem hom_dest {V : Coalgebra (qpfFunctor (F := F))} (φ : V ⟶ cofixCoalgebra) (b : V.V) :
     QPF.Cofix.dest (φ.f b) = (φ.f : V.V → QPF.Cofix F) <$> asF (F := F) (V.str b) := by
@@ -575,8 +576,8 @@ theorem iota_hom :
   apply ConcreteCategory.hom_ext
   intro x
   apply asF_injective (α := QPF.Cofix F)
-  simp only [CategoryTheory.comp_apply, TypeCat.ofHom_apply, TypeCat.hom_ofHom,
-    TypeCat.Fun.coe_mk, fixCoalgebra, cofixCoalgebra, asF_eq, toObj_eq, asF_toObj, iota]
+  simp only [CategoryTheory.comp_apply, TypeCat.hom_ofHom,
+    TypeCat.Fun.coe_mk, fixCoalgebra, cofixCoalgebra, asF_eq, toObj_eq, iota]
   exact (QPF.Cofix.dest_corec QPF.Fix.dest x).symm
 
 /-- `iota` as the coalgebra morphism out of the Lambek coalgebra. -/
@@ -597,6 +598,7 @@ theorem iota_unique_from_lambek
 def cofixMk (y : F (QPF.Cofix F)) : QPF.Cofix F :=
   QPF.Cofix.corec (Functor.map QPF.Cofix.dest) y
 
+omit [LawfulFunctor F] in
 theorem cofixMk_dest_step (y : F (QPF.Cofix F)) :
     QPF.Cofix.dest (cofixMk y) = cofixMk <$> (QPF.Cofix.dest <$> y) :=
   QPF.Cofix.dest_corec (Functor.map QPF.Cofix.dest) y
@@ -774,7 +776,7 @@ def accessibleIncl (hU : QPF.IsUniform (F := F)) :
     apply ConcreteCategory.hom_ext
     intro y
     apply asF_injective (α := QPF.Cofix F)
-    simp only [CategoryTheory.comp_apply, TypeCat.ofHom_apply, TypeCat.hom_ofHom,
+    simp only [CategoryTheory.comp_apply, TypeCat.hom_ofHom,
       TypeCat.Fun.coe_mk, accessibleCoalgebra, cofixCoalgebra, asF_eq, toObj_eq]
     exact accessible_children_spec hU y
 
@@ -788,7 +790,7 @@ theorem accessibleCoalgebra_wellFounded (hU : QPF.IsUniform (F := F)) :
   intro a ih
   apply hP
   rw [mem_next_iff_liftp]
-  let emb : {c // child cofixCoalgebra c a.1} → Subtype P :=
+  let emb : {c // child cofixCoalgebra c a.1} → Subtype (· ∈ P) :=
     fun c => ⟨⟨c.1, accInv a.2 c.2⟩, ih ⟨c.1, accInv a.2 c.2⟩ c.2⟩
   refine ⟨emb <$> suppWitness hU cofixCoalgebra a.1, ?_⟩
   rw (config := { transparency := .default }) [← comp_map]

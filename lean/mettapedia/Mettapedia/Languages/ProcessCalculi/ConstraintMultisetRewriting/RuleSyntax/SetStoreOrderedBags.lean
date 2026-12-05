@@ -63,7 +63,7 @@ theorem exists_ordered_every_bag (slots : signature.vars ≃ ℕ) (rows : Finset
 
 theorem ordered_complete_is_symmetric_complete (rows : Finset (Term signature)) (bag : SetStore.Candidate P)
     (complete : bag.Complete X (SetStore.represent rows) P) :
-    bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ := by
+    bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _)) := by
   intro f _ yes
   obtain ⟨member, inside, same⟩ := List.mem_map.mp (complete f f.member yes)
   apply List.mem_map.mpr
@@ -89,7 +89,7 @@ theorem exists_maximal_complete_bag (slots : signature.vars ≃ ℕ) (rows : Fin
     (rules : List (Rule (Terms (Term signature)))) (covers : ∀ rule ∈ P, rule ∈ rules) :
     ∃ bag : SetStore.Candidate P,
       bag.AdmitsOwn X (SetStore.represent rows) ∧ bag.AdmitsMaximal X (SetStore.represent rows) ∧
-        bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ := by
+        bag.CompleteBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _)) := by
   obtain ⟨bag, every⟩ := exists_ordered_every_bag slots rows ground pure rules covers
   exact ⟨bag, every.1, ordered_every_is_maximal rows ground pure bag every,
     ordered_complete_is_symmetric_complete rows bag every.2.2.2⟩

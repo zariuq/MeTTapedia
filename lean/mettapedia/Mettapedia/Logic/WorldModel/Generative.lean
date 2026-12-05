@@ -1,4 +1,6 @@
-import Mettapedia.Logic.WorldModel.Basic
+module
+
+public import Mettapedia.Logic.WorldModel.Basic
 
 /-!
 # Relational generative world models
@@ -17,6 +19,8 @@ The central distinction is between:
 PLN evidence, probabilities, algorithmic descriptions, and Gibbs specifications
 are downstream instances of this interface, not prerequisites for it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.Generative
 

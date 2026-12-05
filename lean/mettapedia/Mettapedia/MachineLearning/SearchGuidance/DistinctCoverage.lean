@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.SearchGuidance.DecisivenessYield
+module
+
+public import Mettapedia.MachineLearning.SearchGuidance.DecisivenessYield
 
 /-!
 # Distinct verified coverage under a finite sampling budget
@@ -13,6 +15,8 @@ acceptance set.  Duplicate rejection, without-replacement enumeration, and
 adaptive allocation are identified explicitly when they depart from that
 scope.
 -/
+
+@[expose] public section
 
 noncomputable section
 

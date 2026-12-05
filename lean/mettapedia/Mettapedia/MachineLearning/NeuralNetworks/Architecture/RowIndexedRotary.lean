@@ -1,6 +1,8 @@
-import Mathlib.Data.Int.Basic
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.Int.Basic
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Row-indexed positional actions and relabeling
@@ -10,6 +12,8 @@ A graph relabeling transports content, but the positional action remains tied
 to serialized rows.  Equivariance therefore requires preservation of every
 pairwise positional kernel; ordinary graph isomorphism alone is insufficient.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

@@ -1,4 +1,6 @@
-import Mathlib.Algebra.Order.Ring.Basic
+module
+
+public import Mathlib.Algebra.Order.Ring.Basic
 
 /-!
 # Endpoint hulls for interval multiplication
@@ -7,6 +9,8 @@ Multiplication sends two closed intervals into the hull of their four endpoint
 products. This common ordered-algebra lemma is used by executable rational
 enclosures and real-valued interval certificates alike.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

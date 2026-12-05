@@ -1,7 +1,9 @@
-import Mathlib.Computability.PartrecCode
-import Mathlib.Data.List.Basic
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
-import Mathlib.Order.OrderIsoNat
+module
+
+public import Mathlib.Computability.PartrecCode
+public import Mathlib.Data.List.Basic
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Order.OrderIsoNat
 
 /-!
 # Conditional programs and exact natural-word interpreter adapters
@@ -11,6 +13,8 @@ a computable program decoder induce a genuine partial interpreter. Its output
 relation and compiler-prefix universality are proved from natural-code
 execution. Different program formats need not have identical decoders.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

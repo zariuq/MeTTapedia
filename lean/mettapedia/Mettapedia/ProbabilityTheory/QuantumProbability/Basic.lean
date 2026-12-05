@@ -32,11 +32,14 @@ In quantum probability, measurements don't commute: A·B ≠ B·A.
 - von Neumann, J. "Mathematical Foundations of Quantum Mechanics" (1932)
 - Meyer, P.A. "Quantum Probability for Probabilists" (1993)
 -/
+module
 
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Data.Matrix.Basis
-import Mathlib.LinearAlgebra.Matrix.Hermitian
-import Mathlib.Data.Complex.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Data.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.Hermitian
+public import Mathlib.Data.Complex.Basic
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.QuantumProbability
 

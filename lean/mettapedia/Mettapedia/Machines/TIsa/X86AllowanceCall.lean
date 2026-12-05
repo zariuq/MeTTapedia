@@ -1,11 +1,11 @@
 import Mettapedia.Machines.TIsa.X86AllowanceRestore
-import Mettapedia.Machines.TIsa.X86P1Sub1Entry
+import Mettapedia.Machines.TIsa.X86Sub1Entry
 import Mettapedia.Machines.TIsa.X86CallWrapper
 
 /-!
 # Public calls through the allowance prologue and receipt epilogue
 
-An allowance-bearing p1 image opens with the five-register prologue, a sixth
+An allowance-bearing t-ISA image opens with the five-register prologue, a sixth
 push of RBP and two frame instructions that install `budget - receipt` in RBP.
 It closes with three instructions that publish `budget - RBP` to the receipt
 word, the RBP pop and the five-register epilogue. Both blocks are proved here
@@ -23,7 +23,7 @@ set_option maxHeartbeats 1500000
 namespace Mettapedia.Machines.TIsa.X86AllowanceCall
 
 open _root_.X86Registers X86Execution X86RegisterRefinement
-open X86P1Sub1Exit (SavedStack)
+open X86Sub1Exit (SavedStack)
 local instance : MemoryPrimitives := X86Memory.ordinary
 
 /-- `mov rbp,[rdi+0xa0]; sub rbp,[rdi+0xa8]`. -/
@@ -43,10 +43,10 @@ theorem exit_length : exitCode.length = 28 := rfl
 
 /-- The saves agree with the allowance prologue the image layout check requires. -/
 theorem saves_match_layout :
-    (X86Prologue.expected ++ [0x55]).map (BitVec.ofNat 8) = P1Capture.allowancePrologue := by decide
+    (X86Prologue.expected ++ [0x55]).map (BitVec.ofNat 8) = ProgramCapture.allowancePrologue := by decide
 
 /-- The restores agree with the allowance epilogue the image layout check requires. -/
-theorem restores_match_layout : X86AllowanceRestore.bytes.map (BitVec.ofNat 8) = P1Capture.allowanceEpilogue := by
+theorem restores_match_layout : X86AllowanceRestore.bytes.map (BitVec.ofNat 8) = ProgramCapture.allowanceEpilogue := by
   decide
 
 /-- The exit block does not begin with the five-register epilogue: the receipt write comes first. -/
@@ -110,7 +110,7 @@ theorem displacement_bytes {state : State} (start : Int) (bytes : List Nat) (loa
 namespace Setup
 
 /-- The two allowance instructions at `start`, after the six saves. -/
-structure Inputs (state : State) extends X86P1Sub1Fuel.SetupFacts state where
+structure Inputs (state : State) extends X86Sub1Fuel.SetupFacts state where
   mode : X86PlainFetch.Facts state
   start : BitVec 48
   upper : start.toInt + 14 < (2 ^ 47 : Int)
@@ -165,7 +165,7 @@ theorem code_byte {state : State} (input : Inputs state) (index : Nat) (value : 
 
 theorem loads_budget (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     (state : State) (input : Inputs state) :
-    letI : OtherOpcodeHandlers := X86P1Sub1Fuel.handlers other
+    letI : OtherOpcodeHandlers := X86Sub1Fuel.handlers other
     letI : VectorOpcodeHandlers := vector
     (Functions.x86_fetch_decode_execute ()).run state = .ok () (afterBudget input) := by
   have start : address input.start.toInt 0 = input.start := by simp [address]
@@ -184,7 +184,7 @@ theorem loads_budget (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandler
 
 theorem subtracts_receipt (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     (state : State) (input : Inputs state) :
-    letI : OtherOpcodeHandlers := X86P1Sub1Fuel.handlers other
+    letI : OtherOpcodeHandlers := X86Sub1Fuel.handlers other
     letI : VectorOpcodeHandlers := vector
     ∃ output, (Functions.x86_fetch_decode_execute ()).run (afterBudget input) =
       .ok () (afterAllowance input output) := by
@@ -220,10 +220,10 @@ theorem subtracts_receipt (other : OtherOpcodeHandlers) (vector : VectorOpcodeHa
 
 theorem initializes (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     (state : State) (input : Inputs state) :
-    letI : OtherOpcodeHandlers := X86P1Sub1Fuel.handlers other
+    letI : OtherOpcodeHandlers := X86Sub1Fuel.handlers other
     letI : VectorOpcodeHandlers := vector
     ∃ output, (X86FuelPrefix.fetches 2).run state = .ok () (afterAllowance input output) := by
-  let : OtherOpcodeHandlers := X86P1Sub1Fuel.handlers other
+  let : OtherOpcodeHandlers := X86Sub1Fuel.handlers other
   let : VectorOpcodeHandlers := vector
   obtain ⟨output, second⟩ := subtracts_receipt other vector state input
   exact ⟨output, X86FuelPrefix.fetches_then 1 1 state (afterBudget input) _
@@ -235,7 +235,7 @@ end Setup
 namespace Writeback
 
 /-- The three receipt instructions at `start`, before the RBP pop. -/
-structure Inputs (state : State) extends X86P1Sub1Fuel.Receipt.Facts state where
+structure Inputs (state : State) extends X86Sub1Fuel.Receipt.Facts state where
   mode : X86PlainFetch.Facts state
   start : BitVec 48
   upper : start.toInt + 17 < (2 ^ 47 : Int)
@@ -274,7 +274,7 @@ theorem difference_frame {state : State} (input : Inputs state) (output : BitVec
 
 theorem loads_budget (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     (state : State) (input : Inputs state) :
-    letI : OtherOpcodeHandlers := X86P1Sub1Fuel.Receipt.handlers other
+    letI : OtherOpcodeHandlers := X86Sub1Fuel.Receipt.handlers other
     letI : VectorOpcodeHandlers := vector
     (Functions.x86_fetch_decode_execute ()).run state = .ok () (afterBudget input) := by
   have start : address input.start.toInt 0 = input.start := by simp [address]
@@ -296,7 +296,7 @@ theorem loads_budget (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandler
 
 theorem subtracts_remaining (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     (state : State) (input : Inputs state) :
-    letI : OtherOpcodeHandlers := X86P1Sub1Fuel.Receipt.handlers other
+    letI : OtherOpcodeHandlers := X86Sub1Fuel.Receipt.handlers other
     letI : VectorOpcodeHandlers := vector
     ∃ output, (Functions.x86_fetch_decode_execute ()).run (afterBudget input) =
       .ok () (afterDifference input output) := by
@@ -323,7 +323,7 @@ theorem subtracts_remaining (other : OtherOpcodeHandlers) (vector : VectorOpcode
 
 theorem stores_receipt (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     (state : State) (input : Inputs state) (output : BitVec 32) :
-    letI : OtherOpcodeHandlers := X86P1Sub1Fuel.Receipt.handlers other
+    letI : OtherOpcodeHandlers := X86Sub1Fuel.Receipt.handlers other
     letI : VectorOpcodeHandlers := vector
     (Functions.x86_fetch_decode_execute ()).run (afterDifference input output) = .ok () (afterWrite input output) := by
   let current := afterDifference input output
@@ -344,7 +344,7 @@ theorem stores_receipt (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandl
     simp [X86Flags.putFlags]
   have offset13 := offset_int input.start input.upper 13 (by decide)
   have offset17 := offset_int input.start input.upper 17 (by decide)
-  refine X86FrameStore.fetched_register (X86P1Sub1Fuel.Receipt.handlers other) vector current 14 origin
+  refine X86FrameStore.fetched_register (X86Sub1Fuel.Receipt.handlers other) vector current 14 origin
     (address input.start.toInt 17) input.receiptAddress input.visible input.controls input.frame
     (input.budget - input.remaining) (X86Flags.mergeFlags input.flags output) (168#32) ?_ input.receiptUpper
     ((frame.lookup 7 (by decide)).trans input.frameKnown) value
@@ -385,7 +385,7 @@ theorem flags_after_write {state : State} (input : Inputs state) (output : BitVe
 
 theorem publishes (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     (state : State) (input : Inputs state) :
-    letI : OtherOpcodeHandlers := X86P1Sub1Fuel.Receipt.handlers other
+    letI : OtherOpcodeHandlers := X86Sub1Fuel.Receipt.handlers other
     letI : VectorOpcodeHandlers := vector
     ∃ output, (X86FuelPrefix.fetches 3).run state = .ok () (afterWrite input output) ∧
       (afterWrite input output).regs.get? .rip = some ((address input.start.toInt 17).signExtend 64) ∧
@@ -393,7 +393,7 @@ theorem publishes (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
         state (afterWrite input output) ∧
       ∀ index < 8, (afterWrite input output).mem.get? (X86WriteWords.physicalAddress input.receiptAddress index) =
         some ((input.budget - input.remaining).extractLsb' (8 * index) 8) := by
-  let : OtherOpcodeHandlers := X86P1Sub1Fuel.Receipt.handlers other
+  let : OtherOpcodeHandlers := X86Sub1Fuel.Receipt.handlers other
   let : VectorOpcodeHandlers := vector
   obtain ⟨output, subtract⟩ := subtracts_remaining other vector state input
   have load := X86FuelPrefix.fetches_one _ _ (loads_budget other vector state input)
@@ -423,7 +423,7 @@ structure Inputs (state : State) where
   entryLoaded : codeLoaded state (prologue.code.toInt + 9) entryCode
   entrySafe : ∀ index byte, entryCode[index]? = some byte →
     ((address (prologue.code.toInt + 9) index).signExtend 52).toNat ∉ spillBytes prologue.bottom bottom
-  fuel : X86P1Sub1Fuel.SetupFacts state
+  fuel : X86Sub1Fuel.SetupFacts state
   budgetSafe : ∀ n < 8, X86WriteWords.physicalAddress fuel.budgetAddress n ∉ spillBytes prologue.bottom bottom
   receiptSafe : ∀ n < 8, X86WriteWords.physicalAddress fuel.receiptAddress n ∉ spillBytes prologue.bottom bottom
   exit : BitVec 48
@@ -437,10 +437,10 @@ namespace Inputs
 variable {state : State} (call : Inputs state)
 
 noncomputable def saved : State :=
-  X86P1Sub1Allowance.afterSaves state call.prologue call.bottom call.savedRbp
+  X86Sub1Allowance.afterSaves state call.prologue call.bottom call.savedRbp
 
 theorem saved_frame : X86StateFrame.Frame {.rsp, .rip} (spillBytes call.prologue.bottom call.bottom) state call.saved :=
-  X86P1Sub1Allowance.six_saves_frame state call.prologue call.bottom call.savedRbp
+  X86Sub1Allowance.six_saves_frame state call.prologue call.bottom call.savedRbp
 
 theorem code_offset (offset : Nat) (within : offset ≤ 24) :
     (address call.prologue.code.toInt offset).toInt = call.prologue.code.toInt + offset :=
@@ -509,8 +509,8 @@ noncomputable def setup : Setup.Inputs call.saved := by
     have tail := X86FetchEntry.codeLoaded_right call.saved _ [0x55] setupCode loaded
     rw [call.code_offset 10 (by decide)]
     simpa [Int.add_assoc] using tail
-  · rw [saved, X86P1Sub1Allowance.afterSaves, X86Stack.pushResult, X86FuelPrefix.pointer_rip,
-      X86P1Sub1Allowance.save_offset]
+  · rw [saved, X86Sub1Allowance.afterSaves, X86Stack.pushResult, X86FuelPrefix.pointer_rip,
+      X86Sub1Allowance.save_offset]
 
 /-- The body state: six saves done and the allowance installed in RBP. -/
 noncomputable def entered (output : BitVec 32) : State := Setup.afterAllowance call.setup output
@@ -546,7 +546,7 @@ noncomputable def enteredMode (output : BitVec 32) : X86PlainFetch.Facts (call.e
 
 /-- The six saved words at the body state. -/
 noncomputable def stack (output : BitVec 32) : SavedStack (call.entered output) :=
-  let prior := X86P1Sub1Entry.savedStack state call.prologue call.bottom call.savedRbp call.step call.aligned
+  let prior := X86Sub1Entry.savedStack state call.prologue call.bottom call.savedRbp call.step call.aligned
   let frame := Setup.allowance_frame call.setup output
   { prior with
     current := (frame.lookup 4 (by decide)).trans prior.current
@@ -554,12 +554,12 @@ noncomputable def stack (output : BitVec 32) : SavedStack (call.entered output) 
     present := fun slot index within => (frame.memory _ (by simp)).trans (prior.present slot index within) }
 
 theorem enters (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers) :
-    letI : OtherOpcodeHandlers := X86Stack.linkedHandlers (X86P1Sub1Fuel.handlers other)
+    letI : OtherOpcodeHandlers := X86Stack.linkedHandlers (X86Sub1Fuel.handlers other)
     letI : VectorOpcodeHandlers := vector
     ∃ output, (X86FuelPrefix.fetches 8).run state = .ok () (call.entered output) := by
-  let : OtherOpcodeHandlers := X86Stack.linkedHandlers (X86P1Sub1Fuel.handlers other)
+  let : OtherOpcodeHandlers := X86Stack.linkedHandlers (X86Sub1Fuel.handlers other)
   let : VectorOpcodeHandlers := vector
-  have saves := call.saves (X86P1Sub1Fuel.handlers other) vector
+  have saves := call.saves (X86Sub1Fuel.handlers other) vector
   obtain ⟨output, setup⟩ := Setup.initializes (X86Stack.linkedHandlers other) vector call.saved call.setup
   exact ⟨output, X86FuelPrefix.fetches_then 6 2 state call.saved _ saves setup⟩
 
@@ -691,7 +691,7 @@ theorem saved_registers_restored (after : State)
     exact X86CallWrapper.lookup_register_equal state after _ (restored.trans (call.prologue.savedKnown index).symm)
 
 abbrev exitDispatch (other : OtherOpcodeHandlers) : OtherOpcodeHandlers :=
-  X86P1Sub1Fuel.Receipt.handlers (X86Stack.linkedHandlers other)
+  X86Sub1Fuel.Receipt.handlers (X86Stack.linkedHandlers other)
 
 /-- The exit block publishes the receipt and returns to the caller in ten fetched instructions. -/
 theorem returns (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
@@ -725,7 +725,7 @@ theorem returns (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     flagsKnown := Writeback.flags_after_write receipt flagsOutput
     quiet := (kept .log_register_writes (by decide)).trans receipt.quiet }
   obtain ⟨after, restored, restoreFrame, pointer, stackPointer, rbp, savedRead⟩ :=
-    X86AllowanceRestore.restores (X86P1Sub1Fuel.Receipt.handlers other) vector middle entry
+    X86AllowanceRestore.restores (X86Sub1Fuel.Receipt.handlers other) vector middle entry
   have tail : X86StateFrame.Frame (insert .rbp (insert .r14 (insert .rflags X86Epilogue.clobbers)))
       (receiptBytes call.fuel.receiptAddress) body after :=
     (middleFrame.trans (X86StateFrame.registerOnly restoreFrame)).mono (by decide) (by simp)

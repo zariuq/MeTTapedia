@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Finite evidence-source scopes
@@ -12,6 +14,8 @@ calculus, an evidence carrier, or a conflict-resolution policy. NARS path
 semantics and PLN stamped revision therefore use the same independence law
 without identifying their distinct interpretations of evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Evidence.SourceScope
 

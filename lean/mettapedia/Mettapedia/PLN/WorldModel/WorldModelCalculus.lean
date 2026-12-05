@@ -1,4 +1,6 @@
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # PLN World-Model Calculus (Query Rewrite Layer)
@@ -12,6 +14,8 @@ This module adds the **query-rewrite** layer on top of the WM calculus:
 
 This is the core template for “PLN rule = query rewrite under Σ”.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel
 

@@ -1,3 +1,5 @@
+module
+
 /-!
 # Ordered finite search judgments
 
@@ -6,6 +8,8 @@ were exhausted or stopped. Choice and continuation rules never visit a
 later branch after a stop. Inspecting a private search need not expose its
 answers, and a stopped empty word is not an absence witness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

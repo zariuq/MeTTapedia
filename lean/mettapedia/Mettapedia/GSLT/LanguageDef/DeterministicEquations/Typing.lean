@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Termination
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Termination
 
 /-!
 # Typed programs return values of their sorts
@@ -23,6 +25,8 @@ of its argument sorts runs out of fuel or returns a value of its result sort
 fuel ends the call (`apply_terminates`), so it returns a value of its result
 sort (`apply_returns`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

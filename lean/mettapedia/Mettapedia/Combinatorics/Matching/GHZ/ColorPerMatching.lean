@@ -1,7 +1,11 @@
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.EdgeColoring
+module
+
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.EdgeColoring
 
 /-! Krenn–Gu specialization of the generic edge-colouring construction. -/
+
+@[expose] public section
 
 namespace GHZ.ColorPerMatching
 

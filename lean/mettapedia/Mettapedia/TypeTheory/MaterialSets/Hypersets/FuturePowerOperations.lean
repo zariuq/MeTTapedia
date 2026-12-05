@@ -78,27 +78,27 @@ theorem unit_value (A : D ⥤ Type u) (point : D) (argument : A.obj point) :
 Its current truth is tested on the retained future argument. -/
 def flatten (A : D ⥤ Type u) (point : D) (outer : Predicate (family A) point) : Predicate A point where
   holds future := ∃ inner : Predicate A future.1.1,
-    outer.holds ⟨⟨future.1.1, future.1.2⟩, inner⟩ ∧
+    outer.holds { obj := ⟨future.1.1, future.1.2⟩, val := inner } ∧
       inner.holds (current A future.1.1 future.2)
   closed {first second} move available := by
     obtain ⟨inner, admitted, truth⟩ := available
     refine ⟨restrict A move.1.1 inner, ?_, ?_⟩
     · exact outer.closed
-        (CategoryOfElements.homMk (F := Future.domain (family A) point)
-          ⟨⟨first.1.1, first.1.2⟩, inner⟩
-          ⟨⟨second.1.1, second.1.2⟩, restrict A move.1.1 inner⟩ move.1 rfl) admitted
-    · change inner.holds ⟨⟨second.1.1, move.1.1 ≫ 𝟙 second.1.1⟩, second.2⟩
+        (Functor.Elements.homMk (F := Future.domain (family A) point)
+          (x := { obj := ⟨first.1.1, first.1.2⟩, val := inner })
+          (y := { obj := ⟨second.1.1, second.1.2⟩, val := restrict A move.1.1 inner }) move.1 rfl) admitted
+    · change inner.holds { obj := ⟨second.1.1, move.1.1 ≫ 𝟙 second.1.1⟩, val := second.2 }
       rw [Category.comp_id]
       exact inner.closed
         (show current A first.1.1 first.2 ⟶
-          (⟨⟨second.1.1, move.1.1⟩, second.2⟩ : Arguments A first.1.1) from
+          ({ obj := ⟨second.1.1, move.1.1⟩, val := second.2 } : Arguments A first.1.1) from
             ⟨⟨move.1.1, Category.id_comp _⟩, move.2⟩) truth
 
 theorem flatten_future (A : D ⥤ Type u) (point : D) (outer : Predicate (family A) point)
     (future : Arguments A point) :
     (flatten A point outer).holds future ↔
       ∃ inner : Predicate A future.1.1,
-        outer.holds ⟨⟨future.1.1, future.1.2⟩, inner⟩ ∧
+        outer.holds { obj := ⟨future.1.1, future.1.2⟩, val := inner } ∧
           inner.holds (current A future.1.1 future.2) := Iff.rfl
 
 theorem flatten_restrict (A : D ⥤ Type u) {first second : D} (step : first ⟶ second)
@@ -128,15 +128,15 @@ theorem flatten_singleton (A : D ⥤ Type u) (point : D) (predicate : Predicate 
   · rintro ⟨inner, same, truth⟩
     change restrict A future.1.2 predicate = inner at same
     subst inner
-    change predicate.holds ⟨⟨future.1.1, future.1.2 ≫ 𝟙 future.1.1⟩, future.2⟩ at truth
+    change predicate.holds { obj := ⟨future.1.1, future.1.2 ≫ 𝟙 future.1.1⟩, val := future.2 } at truth
     rw [Category.comp_id] at truth
-    rcases future with ⟨⟨_, _⟩, _⟩
+    rcases future with @⟨⟨_, _⟩, _⟩
     exact truth
   · intro truth
     refine ⟨restrict A future.1.2 predicate, rfl, ?_⟩
-    change predicate.holds ⟨⟨future.1.1, future.1.2 ≫ 𝟙 future.1.1⟩, future.2⟩
+    change predicate.holds { obj := ⟨future.1.1, future.1.2 ≫ 𝟙 future.1.1⟩, val := future.2 }
     rw [Category.comp_id]
-    rcases future with ⟨⟨_, _⟩, _⟩
+    rcases future with @⟨⟨_, _⟩, _⟩
     exact truth
 
 theorem left_unit (A : D ⥤ Type u) :
@@ -165,11 +165,11 @@ theorem flatten_image_singleton (A : D ⥤ Type u) (point : D) (predicate : Pred
       exact truth
     have argumentEq := (singleton_current A future.1.1 argument future.2).mp currentTruth
     rw [argumentEq] at admitted
-    rcases future with ⟨⟨_, _⟩, _⟩
+    rcases future with @⟨⟨_, _⟩, _⟩
     exact admitted
   · intro truth
     refine ⟨singleton A future.1.1 future.2, ⟨future.2, rfl, ?_⟩, ?_⟩
-    · rcases future with ⟨⟨_, _⟩, _⟩
+    · rcases future with @⟨⟨_, _⟩, _⟩
       exact truth
     · exact (singleton_current A future.1.1 future.2 future.2).mpr rfl
 

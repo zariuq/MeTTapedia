@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Removing rows from a column index: shifting each time, or marking and settling
@@ -24,6 +26,8 @@ This file proves:
 * `lazy_reads_eager`: the posting read through its marks is the one eager
   removal leaves.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

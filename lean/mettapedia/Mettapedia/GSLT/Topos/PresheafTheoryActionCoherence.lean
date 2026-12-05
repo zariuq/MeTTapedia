@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.PresheafTheoryAction
+module
+
+public import Mettapedia.GSLT.Topos.PresheafTheoryAction
 
 /-!
 # Reversed theory cells and coherent precomposition
@@ -7,6 +9,8 @@ Both the base functor direction and the direction of its natural
 transformations are reversed. The comparison isomorphisms are the actual
 associator and unitors of precomposition, with their component readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

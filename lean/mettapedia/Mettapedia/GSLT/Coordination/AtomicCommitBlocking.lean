@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Finset.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Atomic commit across owners: blocking, and what sagas give up
@@ -32,6 +35,8 @@ and nothing fails.
   transfers keeps the total.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Coordination.AtomicCommitBlocking
@@ -54,7 +59,8 @@ theorem indistinguishable_forces_wait {Run : Type u} {View : Type v} {Outcome : 
 inductive Decision where
   | commit
   | abort
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Coordination.AtomicCommitBlocking.Decision
 
 /-- A two-phase commit run with two participants, `p` and `q`: their votes, the coordinator's
 decision, and which participants received it before the coordinator crashed. -/

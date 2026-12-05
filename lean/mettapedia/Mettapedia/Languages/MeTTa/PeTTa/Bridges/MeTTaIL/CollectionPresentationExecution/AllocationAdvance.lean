@@ -1,5 +1,7 @@
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.RetainedTransitionJoin
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution
+import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+import Mettapedia.Tools.KernelReflexivity
 
 set_option autoImplicit false
 set_option Elab.async false
@@ -14,6 +16,7 @@ open Mettapedia.GSLT.LanguageDef.BagNormalForm.WithAuthoredEquations.AlgebraFocu
 open RecursiveView Retained
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Eval BridgeKit WireKit
+open SpaceSemantics (Program)
 open scoped ProgramQuotation
 
 def source : ProgramQuotation.QuotedProgram :=
@@ -74,11 +77,37 @@ theorem grouping_agreement :
     decide +kernel
   · decide +kernel
 
+private def advanceBlocks : List Program :=
+  RuleExecutionProgram.interpretedPremiseSupportSources.map (fun p => p.program) ++
+    [RuleExecutionProgram.interpretedPremiseMatching, PremiseOperationsExecution.RestSchema.source.program,
+     ConstructorTyping.source.program, RetainedConstructors.source.program, RetainedOperations.source.program,
+     source.program]
+
+private theorem advanceRuntime_blocks :
+    runtime = advanceBlocks.foldl Program.append RuleExecutionProgram.interpretedPremiseBase := by
+  simp only [runtime, RetainedOperations.runtime, RetainedConstructors.runtime, ConstructorTyping.interpretedRuntime,
+    PremiseOperationsExecution.RestSchema.interpretedRuntime, RuleExecutionProgram.interpretedPremiseProgram,
+    advanceBlocks, List.foldl_append, List.foldl_map, List.foldl_cons, List.foldl_nil]
+
+private def advanceAddresses : Nat → List Nat
+  | 0 => [0, 1, 65, 120, 134]
+  | 3 => [12, 26]
+  | 12 => [4, 5, 6, 7, 8, 9, 10]
+  | 27 => [0, 1, 2, 3, 4, 5, 6]
+  | 28 => [0]
+  | _ => []
+
+private theorem advance_addresses_checked
+    (position : Fin (RuleExecutionProgram.interpretedPremiseBase :: advanceBlocks).length) :
+    retainedAddresses proofHeads ((RuleExecutionProgram.interpretedPremiseBase :: advanceBlocks).get position) =
+      (advanceAddresses position.val, advanceAddresses position.val) := by
+  fin_cases position <;> kernel_reflexivity
+
 theorem runtime_agreement : ProgramAgreementOn proofHeads library.runtime runtime := by
-  apply programAgreementOn_of_retained_rows
-  · apply List.map_injective_iff.mpr rowFields_injective
-    decide +kernel
-  · decide +kernel
+  apply agreement_of_retainedRows
+  rw [advanceRuntime_blocks, retainedRows_load_of_addresses _ _ _
+    (fun i => (advanceAddresses i.val, advanceAddresses i.val)) advance_addresses_checked]
+  kernel_reflexivity
 
 theorem native_within (head : String) (supported : RetainedOperations.proofHeads head = true) :
     proofHeads head = true := by simp [proofHeads, supported]

@@ -129,7 +129,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (basePointer : lookup before 7 = some baseRoot)
     (localChain : readWords stored localRoot = some newer) (baseChain : readWords stored baseRoot = some originalBase.reverse)
     (trailEmpty : readWords oldTrail (NativeBindingTrail.root oldTrail) = some [])
-    (facts : SymbolicExecution.Equations σ) (state : SymbolicExecution.Frame σ) (level : ℕ) (target : P1Source.Reg)
+    (facts : SymbolicExecution.Equations σ) (state : SymbolicExecution.Frame σ) (level : ℕ) (target : SourceSyntax.Reg)
     {decoded : Array (Term σ)} (interned : PackedTerms.decode symbols terms = some decoded)
     (baseRead : PackedWorklist.readEquations symbols terms originalBase = some facts)
     (source : PackedEquations.read (PackedTerms.codebook decoded) stored localRoot = some (state.levels level).bindings.newer)

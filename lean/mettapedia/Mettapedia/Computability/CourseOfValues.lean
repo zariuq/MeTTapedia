@@ -1,4 +1,6 @@
-import Mathlib.Computability.Primrec.List
+module
+
+public import Mathlib.Computability.Primrec.List
 
 /-!
 # Course-of-values recursion from a step
@@ -9,6 +11,8 @@ Given the step that does the computing, the function is built here by
 ordinary recursion on the table of earlier values, and it is primitive
 recursive whenever the step is.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQueryDemand
+module
+
+public import Mettapedia.Machines.ReadOnlyQueryDemand
 
 /-!
 # Result invariants of partially available adaptive queries
@@ -9,6 +11,8 @@ Sequential composition transports the intermediate invariant to the selected
 continuation. The soundness theorem concerns actually completed executions,
 without demanding observations from branches that were not visited.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

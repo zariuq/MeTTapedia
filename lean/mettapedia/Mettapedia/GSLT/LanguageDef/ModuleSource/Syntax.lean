@@ -1,5 +1,7 @@
+import Mettapedia.GSLT.LanguageDef.ModuleSource.PresentationRows
 import Mettapedia.OSLF.MeTTaIL.Syntax
 import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveSyntax
+import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsSyntax
 
 /-!
 # The `.module` format, as data
@@ -14,6 +16,10 @@ Declaration blocks hold the rows of a `LanguageDef` exactly as they are written 
 `languageDef!`: sorts, constructors, equations and rewrites. `Exports` lists visible sorts and
 may rename one (`Elem => Proc`); `Replacements` replace a constructor while keeping its identity
 (`One => Zero . |- "0" : Elem`).
+`Inductives` declares inductive families, and `Operations` declares operations over them
+(`ContextualOperationDeclarations`); neither is a row of the language.
+Labelled-BNF `Terms` blocks can interleave productions with lexical, list,
+coercion and layout directives. Their concrete rows stay in source order.
 
 Both readers produce this data: the Lean commands of `ModuleSource.Commands` and the
 grammar-driven reader. Elaboration (`ModuleSource.Elaborate`) gives it its meaning.
@@ -51,6 +57,9 @@ inductive Block where
   | equations (rows : List Equation)
   | rewrites (rows : List RewriteRule)
   | inductives (families : List InductiveSyntax.Family)
+  | operations (rows : List ContextualOperationDeclarations.Operation)
+  /-- Concrete labelled-BNF declarations and their interleaved productions. -/
+  | presentation (rows : List PresentationRows.Row)
   deriving Repr
 
 /-- A theory expression. -/

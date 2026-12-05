@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Indexes bought on demand: rent or buy
@@ -26,6 +28,8 @@ rows its lookups have paid reach the build:
 * `rentOrBuyVar_le_two_mul_opt_add` : it costs at most twice the hindsight
   optimum, plus the one scan that carried its payments past the build.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.RelationStoreFloors
 

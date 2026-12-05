@@ -72,7 +72,7 @@ def body (map : WitnessMap E F sourceCharge targetCharge) :
 theorem body_introduce (map : WitnessMap E F sourceCharge targetCharge)
     (allowance : Nat) (index : I) (evidence : E index)
     (affordable : sourceCharge index evidence ≤ allowance) :
-    map.body.app ⟨Opposite.op allowance, index⟩
+    map.body.app { obj := Opposite.op allowance, val := index }
       (introduce E sourceCharge allowance index evidence affordable) =
       introduce F targetCharge allowance (map.index index) (map.witness index evidence)
         (by rw [map.charge]; exact affordable) := rfl
@@ -121,7 +121,7 @@ index. Its source origin remains available to dependent eliminators. -/
 def retain (map : WitnessMap E F sourceCharge targetCharge)
     (allowance : Nat) (index : I) (evidence : E index)
     (affordable : sourceCharge index evidence ≤ allowance) :
-    map.receipts.obj ⟨Opposite.op allowance, map.index index⟩ :=
+    map.receipts.obj { obj := Opposite.op allowance, val := map.index index } :=
   (unit map.indices (fundedFamily E sourceCharge)).app _
     (introduce E sourceCharge allowance index evidence affordable)
 
@@ -153,9 +153,9 @@ theorem retained_composition (first : WitnessMap E F sourceCharge targetCharge)
     (allowance : Nat) (index : I) (evidence : E index)
     (affordable : sourceCharge index evidence ≤ allowance) :
     (receiptComposition first second).hom.app
-      ⟨Opposite.op allowance, second.index (first.index index)⟩
+      { obj := Opposite.op allowance, val := second.index (first.index index) }
       ((unit second.indices first.receipts).app
-        ⟨Opposite.op allowance, first.index index⟩
+        { obj := Opposite.op allowance, val := first.index index }
         (first.retain allowance index evidence affordable)) =
       (first.comp second).retain allowance index evidence affordable :=
   composition_unit first.indices second.indices (fundedFamily E sourceCharge) _ _
@@ -166,7 +166,7 @@ def eliminate (map : WitnessMap E F sourceCharge targetCharge) :
 theorem eliminate_retained (map : WitnessMap E F sourceCharge targetCharge)
     (allowance : Nat) (index : I) (evidence : E index)
     (affordable : sourceCharge index evidence ≤ allowance) :
-    map.eliminate.app ⟨Opposite.op allowance, map.index index⟩
+    map.eliminate.app { obj := Opposite.op allowance, val := map.index index }
       (map.retain allowance index evidence affordable) =
       introduce F targetCharge allowance (map.index index) (map.witness index evidence)
         (by rw [map.charge]; exact affordable) :=

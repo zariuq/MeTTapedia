@@ -1,8 +1,10 @@
-import Mathlib.Order.Monotone.Basic
-import Mathlib.Data.Real.Basic
-import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN_PLNBridge
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
-import Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity
+module
+
+public import Mathlib.Order.Monotone.Basic
+public import Mathlib.Data.Real.Basic
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN_PLNBridge
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity
 
 /-!
 # Optimality Transfer Lemmas for Premise Selection
@@ -18,6 +20,8 @@ We keep the statements intentionally structural:
 These are the small, sound bridges that connect the external theory papers
 to the existing PLN emulation lemmas in this repo.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FiniteActionTree
-import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTree
+public import Mettapedia.CategoryTheory.FinitePowersetWeakPullback
 
 /-!
 # The coloured two-sided bisimulation quotient
@@ -10,6 +12,8 @@ Its greatest instance is an equivalence relation. Root colours and actual
 successor images descend to that quotient, forgetting branch order and
 repeated bisimilar subtrees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

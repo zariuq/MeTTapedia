@@ -1,5 +1,8 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic
 
 /-!
 # Unique witnesses: stop on ambiguity, not on the first match
@@ -12,6 +15,8 @@ information and is not subject to that fresh-read lower bound; after a
 deletion, however, a count saturated at two cannot maintain itself.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Data.List.UniqueWitnessScan
@@ -20,7 +25,8 @@ inductive Result (Item : Type*) where
   | none
   | one (item : Item)
   | many
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Data.List.UniqueWitnessScan.Result
 
 variable {Item : Type*}
 

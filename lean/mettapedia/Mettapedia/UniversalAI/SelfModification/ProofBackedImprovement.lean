@@ -1,5 +1,7 @@
-import Mathlib.Basic.IsEmpty.Basic
-import Mathlib.Order.Defs.PartialOrder
+module
+
+public import Mathlib.Basic.IsEmpty.Basic
+public import Mathlib.Order.Defs.PartialOrder
 
 /-!
 # Proof-backed improvement as a reusable interface
@@ -10,6 +12,8 @@ language.  Evidence is `Type`-valued so a realization may retain distinct proof
 objects.  Historical Gödel-machine machinery and other reflective systems can
 map into this interface by an explicit representation theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SelfModification
 

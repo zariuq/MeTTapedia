@@ -20,23 +20,15 @@ namespace Mettapedia.GSLT.Compilation.Uniform.CoreDeclarations
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (orientedRule)
-open Mettapedia.OSLF.MeTTaIL.RuleBinding (arguments? dependencies?)
-open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (spineOccurrences)
-
 /-- **A declaration that is the capture convention of an equation**: each occurrence of a metavariable on either side
 receives the capture spine of its declared dependencies at its depth. -/
 def isCaptureConvention (row : Equation) (spec : RuleBindingSpec) : Bool :=
-  let capture := fun name => ((dependencies? spec name).getD []).length
-  (spineOccurrences capture .left [] 0 row.left ++ spineOccurrences capture .right [] 0 row.right).all fun entry =>
-    arguments? (orientedRule row .forward) spec entry.occurrence.name entry.occurrence.site entry.occurrence.path ==
-      some entry.occurrence.arguments
+  Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.isCaptureConvention (orientedRule row .forward) spec
 
 /-- **The canonical form of an equation's declaration**: none when it is the capture convention, the declaration
 otherwise. -/
 def canonicalDeclaration (row : Equation) : Option RuleBindingSpec :=
-  match row.bindings with
-  | some spec => if isCaptureConvention row spec then none else some spec
-  | none => none
+  Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.canonicalDeclaration (orientedRule row .forward)
 
 /-- An equation carrying the canonical declaration of a core row, its sides kept. -/
 def carryDeclaration (equation row : Equation) : Equation :=

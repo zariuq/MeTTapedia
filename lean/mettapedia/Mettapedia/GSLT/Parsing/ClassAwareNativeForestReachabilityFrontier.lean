@@ -49,11 +49,11 @@ theorem mem_foldl_addChoice (choices : List Choice) (table : Std.HashMap Nat (Li
     rw [List.foldl_cons, ih]
     by_cases same : first.parent = parent
     · subst same
-      simp only [addChoice, Std.HashMap.getD_insert, beq_self_eq_true, if_true,
+      simp only [addChoice, Std.HashMap.getD_insert, beq_self_eq_true, ite_true,
         List.mem_append, List.filter_cons, List.flatMap_cons]
       tauto
     · have different : (first.parent == parent) = false := by simpa using same
-      simp only [addChoice, Std.HashMap.getD_insert, different, Bool.false_eq_true, if_false,
+      simp only [addChoice, Std.HashMap.getD_insert, different, Bool.false_eq_true, ite_false,
         List.filter_cons]
 
 theorem mem_successorTable (view : ForestView) (parent child : Nat) :
@@ -101,7 +101,7 @@ theorem visit_all (bound : Nat) (nodes : List Nat) (search : Search) (node : Nat
         exact ⟨trivial, trivial⟩
     · have unchanged : visit bound search first = search := by
         unfold visit
-        rw [if_neg fresh]
+        exact ite_eq_right fresh
       rw [unchanged]
       by_cases equal : first = node
       · subst equal

@@ -1,3 +1,5 @@
+module
+
 /-!
 # WorldModel: The Minimal General Interface and Hierarchy
 
@@ -19,6 +21,8 @@ probability hypercube connection, and Pearl's SCM mapping.
 -/
 
 /-! ## Level 0: Minimal WorldModel (no laws) -/
+
+@[expose] public section
 
 /-- The minimal world-model interface: three typed operations, no laws.
 

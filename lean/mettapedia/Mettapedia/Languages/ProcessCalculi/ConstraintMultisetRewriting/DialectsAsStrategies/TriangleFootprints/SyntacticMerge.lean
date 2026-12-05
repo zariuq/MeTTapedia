@@ -583,6 +583,17 @@ theorem goodv_det {x y : HEConfig} (moves : HEStep dispatch lookup policy x y)
     (next : GoodV dispatch lookup policy target y) : GoodV dispatch lookup policy target x :=
   .step ⟨y, moves, free⟩ fun z step => by rw [only z step.1]; exact next
 
+open Mettapedia.Languages.MeTTa.HE.RecursiveMachine.Contextual (deterministicStep step_deterministic_iff) in
+open Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual (Control) in
+theorem goodv_deterministic {space : Space} {emitted : List Result}
+    {before after : Control} {stack remaining : List Continuation}
+    (computed : deterministicStep (before, stack) = some (after, remaining))
+    (free : FrontierSyntactic ⟨space, before, stack, emitted⟩ ⟨space, after, remaining, emitted⟩)
+    (next : GoodV dispatch lookup policy target ⟨space, after, remaining, emitted⟩) :
+    GoodV dispatch lookup policy target ⟨space, before, stack, emitted⟩ :=
+  goodv_det ((step_deterministic_iff computed _).mpr rfl)
+    (fun z step => (step_deterministic_iff computed z).mp step) free next
+
 section Frames
 
 variable {space : Space} {stack : List Continuation} {emitted : List Result} {live : List Atom}
@@ -592,60 +603,46 @@ theorem goodv_singleton {R : List Result}
     (next : GoodV dispatch lookup policy target ⟨space, .returning (R.map Completed.tupleSingleton),
       stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning R, .singleton :: stack, emitted⟩ :=
-  goodv_det (.internal .singleton) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_branches_frame {tail : List Entry.Value} {heads : List Result}
     (next : GoodV dispatch lookup policy target ⟨space, .work (.branches live scope tail heads),
       stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning heads,
       .branches live scope tail :: stack, emitted⟩ :=
-  goodv_det (.internal .branches) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_tupleTail {head : Entry.Value} {R : List Result}
     (next : GoodV dispatch lookup policy target ⟨space,
       .returning (R.map (Completed.tuplePrepend head)), stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning R, .tupleTail head :: stack, emitted⟩ :=
-  goodv_det (.internal .tupleTail) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_append {remaining : Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual.Task}
     {R : List Result}
     (next : GoodV dispatch lookup policy target ⟨space, .work remaining, .prepend R :: stack,
       emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning R, .append remaining :: stack, emitted⟩ :=
-  goodv_det (.internal .append) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_prepend {selected R : List Result}
     (next : GoodV dispatch lookup policy target ⟨space, .returning (selected ++ R), stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning R, .prepend selected :: stack, emitted⟩ :=
-  goodv_det (.internal .prepend) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_calls_frame {expected : Atom} {rows : List Result}
     (next : GoodV dispatch lookup policy target ⟨space, .work (.calls live scope expected rows),
       stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning rows,
       .calls live scope expected :: stack, emitted⟩ :=
-  goodv_det (.internal .calls) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_diagnostics {errors : List Atom} {activation : Frame} {R : List Result}
     (next : GoodV dispatch lookup policy target ⟨space,
       .returning (R ++ Completed.diagnosticResults errors activation), stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning R,
       .diagnostics errors activation :: stack, emitted⟩ :=
-  goodv_det (.internal .diagnostics) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_boundaryBatch_frame {caller : Option Atom} {site : Completed.Boundary}
     {rows : List Result}
@@ -653,9 +650,7 @@ theorem goodv_boundaryBatch_frame {caller : Option Atom} {site : Completed.Bound
       .work (.boundaryBatch live scope caller site rows), stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning rows,
       .boundaryBatch live scope caller site :: stack, emitted⟩ :=
-  goodv_det (.internal .boundaryBatch) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 /-- The publication frame: every answer is answerable, so all are kept. -/
 theorem goodv_publish {R : List Result} {original : Atom} (clean : ∀ r ∈ R, Answerable r.1.erase)
@@ -691,9 +686,7 @@ theorem goodv_tuple_singleton {v : Entry.Value} {activation : Frame}
       .work (.atom live scope v Atom.undefinedType activation), .singleton :: stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .work (.tuple live scope [v] activation), stack,
       emitted⟩ :=
-  goodv_det (.internal .tupleSingleton) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_tuple_cons {head second : Entry.Value} {remaining : List Entry.Value}
     {activation : Frame}
@@ -703,17 +696,13 @@ theorem goodv_tuple_cons {head second : Entry.Value} {remaining : List Entry.Val
         emitted⟩) :
     GoodV dispatch lookup policy target ⟨space,
       .work (.tuple live scope (head :: second :: remaining) activation), stack, emitted⟩ :=
-  goodv_det (.internal .tupleCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_branches_nil {tail : List Entry.Value}
     (next : GoodV dispatch lookup policy target ⟨space, .returning [], stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .work (.branches live scope tail []), stack,
       emitted⟩ :=
-  goodv_det (.internal .branchesNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_branches_cons {tail : List Entry.Value} {head : Result} {heads : List Result}
     (clean : ¬ IsEmptyOrErrorRel head.1.erase)
@@ -733,9 +722,7 @@ theorem goodv_calls_nil {expected : Atom}
     (next : GoodV dispatch lookup policy target ⟨space, .returning [], stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .work (.calls live scope expected []), stack,
       emitted⟩ :=
-  goodv_det (.internal .callsNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_calls_cons {expected : Atom} {head : Result} {heads : List Result}
     (next : GoodV dispatch lookup policy target ⟨space,
@@ -743,17 +730,13 @@ theorem goodv_calls_cons {expected : Atom} {head : Result} {heads : List Result}
       .append (.calls live scope expected heads) :: stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .work (.calls live scope expected (head :: heads)),
       stack, emitted⟩ :=
-  goodv_det (.internal .callsCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_equations_nil {original : Entry.Value} {expected : Atom} {activation : Frame}
     (next : GoodV dispatch lookup policy target ⟨space, .returning [], stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space,
       .work (.equations live scope original expected activation []), stack, emitted⟩ :=
-  goodv_det (.internal .equationsNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_boundary_producer {caller : Option Atom} {value : Entry.Value} {activation : Frame}
     (raw : ¬ Completed.FunctionPending policy value)
@@ -772,9 +755,7 @@ theorem goodv_boundaryBatch_nil {caller : Option Atom} {site : Completed.Boundar
     (next : GoodV dispatch lookup policy target ⟨space, .returning [], stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .work (.boundaryBatch live scope caller site []),
       stack, emitted⟩ :=
-  goodv_det (.internal .boundaryBatchNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_boundaryBatch_cons {caller : Option Atom} {site : Completed.Boundary} {head : Result}
     {heads : List Result}
@@ -783,9 +764,7 @@ theorem goodv_boundaryBatch_cons {caller : Option Atom} {site : Completed.Bounda
       .append (.boundaryBatch live scope caller site heads) :: stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space,
       .work (.boundaryBatch live scope caller site (head :: heads)), stack, emitted⟩ :=
-  goodv_det (.internal .boundaryBatchCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_boundary_returned {caller : Option Atom} {original value : Entry.Value}
     {expected : Atom} {activation : Frame}
@@ -794,9 +773,7 @@ theorem goodv_boundary_returned {caller : Option Atom} {original value : Entry.V
     GoodV dispatch lookup policy target ⟨space,
       .work (.boundary live scope caller (.returned original expected) value activation), stack,
         emitted⟩ :=
-  goodv_det (.internal .boundaryReturned) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_returned_evaluate {original value : Entry.Value} {expected : Atom} {activation : Frame}
     (notRefused : value.erase ≠ Atom.notReducible) (notStopped : ¬ IsEmptyOrErrorRel value.erase)
@@ -817,9 +794,7 @@ theorem goodv_invocations_nil {expected : Atom} {signature : SelectedTypePolicy}
     (next : GoodV dispatch lookup policy target ⟨space, .returning [], stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space,
       .work (.invocations live scope expected signature operator arguments []), stack, emitted⟩ :=
-  goodv_det (.internal .invocationsNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_invocations_cons {expected : Atom} {signature : SelectedTypePolicy}
     {operator : Entry.Value} {arguments : List Entry.Value} {activation : Frame}
@@ -833,9 +808,7 @@ theorem goodv_invocations_cons {expected : Atom} {signature : SelectedTypePolicy
     GoodV dispatch lookup policy target ⟨space,
       .work (.invocations live scope expected signature operator arguments
         (activation :: activations)), stack, emitted⟩ :=
-  goodv_det (.internal .invocationsCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_functionStart {expected : Atom} {signature : SelectedTypePolicy}
     {operator : Entry.Value} {arguments : List Entry.Value} {activation : Frame}
@@ -858,17 +831,13 @@ theorem goodv_functionHeads_frame {requests : List Completed.ArgumentRequest} {h
       .work (.functionBranches live scope requests heads), stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning heads,
       .functionHeads live scope requests :: stack, emitted⟩ :=
-  goodv_det (.internal .functionHeads) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_functionBranches_nil {requests : List Completed.ArgumentRequest}
     (next : GoodV dispatch lookup policy target ⟨space, .returning [], stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .work (.functionBranches live scope requests []),
       stack, emitted⟩ :=
-  goodv_det (.internal .functionBranchesNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_functionBranches_continue {requests : List Completed.ArgumentRequest}
     {head : Result} {heads : List Result} (notStopped : ¬ IsEmptyOrErrorRel head.1.erase)
@@ -890,18 +859,14 @@ theorem goodv_functionAssemble {head : Entry.Value} {R : List Result}
       .returning (R.map (Completed.functionAssemble head)), stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning R, .functionAssemble head :: stack,
       emitted⟩ :=
-  goodv_det (.internal .functionAssemble) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_argumentsNil {activation : Frame}
     (next : GoodV dispatch lookup policy target ⟨space,
       .returning [(Entry.Value.argumentPacket [], activation)], stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .work (.arguments live scope [] activation), stack,
       emitted⟩ :=
-  goodv_det (.internal .argumentsNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_argumentsCons {request : Completed.ArgumentRequest}
     {requests : List Completed.ArgumentRequest} {activation : Frame}
@@ -910,9 +875,7 @@ theorem goodv_argumentsCons {request : Completed.ArgumentRequest}
       .arguments live scope request.1 requests :: stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space,
       .work (.arguments live scope (request :: requests) activation), stack, emitted⟩ :=
-  goodv_det (.internal .argumentsCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_arguments_frame {original : Entry.Value} {requests : List Completed.ArgumentRequest}
     {heads : List Result}
@@ -920,18 +883,14 @@ theorem goodv_arguments_frame {original : Entry.Value} {requests : List Complete
       .work (.argumentBranches live scope original requests heads), stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning heads,
       .arguments live scope original requests :: stack, emitted⟩ :=
-  goodv_det (.internal .arguments) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_argumentBranches_nil {original : Entry.Value}
     {requests : List Completed.ArgumentRequest}
     (next : GoodV dispatch lookup policy target ⟨space, .returning [], stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space,
       .work (.argumentBranches live scope original requests []), stack, emitted⟩ :=
-  goodv_det (.internal .argumentBranchesNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 theorem goodv_argumentBranches_continue {original : Entry.Value}
     {requests : List Completed.ArgumentRequest} {head : Result} {heads : List Result}
@@ -953,9 +912,7 @@ theorem goodv_argumentTail {head : Entry.Value} {R : List Result}
     (next : GoodV dispatch lookup policy target ⟨space,
       .returning (R.map (Completed.argumentPrepend head)), stack, emitted⟩) :
     GoodV dispatch lookup policy target ⟨space, .returning R, .argumentTail head :: stack, emitted⟩ :=
-  goodv_det (.internal .argumentTail) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) True.intro next
+  goodv_deterministic rfl True.intro next
 
 /-- Pending work under an `Atom` demand: delivery is the only step. -/
 theorem goodv_atom_demand {value : Entry.Value} {activation : Frame}

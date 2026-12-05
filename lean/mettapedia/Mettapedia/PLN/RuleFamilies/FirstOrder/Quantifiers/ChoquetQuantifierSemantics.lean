@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyMeasureCore
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyMeasureCore
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Order
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
 # Choquet Quantifier Semantics
@@ -21,6 +23,8 @@ This file keeps the theorem family intentionally compact:
 - constant-profile cases
 - Chapter-11 style truth predicates based on the Choquet score
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

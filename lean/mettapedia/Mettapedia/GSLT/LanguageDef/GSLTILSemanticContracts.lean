@@ -242,24 +242,7 @@ theorem conditional_binder_vector_frontier :
 
 theorem guest_validates : guest.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  intro rule member
-  simp only [guest, List.mem_cons, List.mem_nil_iff, or_false] at member
-  rcases member with rfl | rfl
-  all_goals
-    simp [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-      LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
-      Pattern.constructorRefs, Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-      LanguageDef.typeNames, guest, advance, advanceVector, vector, ready, atom]
-  all_goals
-    apply LanguageDef.validateTypeExpr_eq_nil_of_baseNames
-    intro name member
-    simpa [TypeExpr.baseNames, TypeDecl.plain] using member
+  all_goals decide +kernel
 
 theorem duplicate_command_answers :
     rewriteStepWithPremisesUsing
@@ -355,20 +338,7 @@ private def guest : LanguageDef :=
 
 theorem guest_validates : guest.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_constructorAndRewrites
-  all_goals try decide +kernel
-  intro rule member
-  simp only [guest, List.mem_cons, List.mem_nil_iff, or_false] at member
-  rcases member with rfl | rfl
-  all_goals
-    simp [LanguageDef.validateRewrite, LanguageDef.validateRulePatterns,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.patternFvarNames, LanguageDef.patternBinderNames,
-      LanguageDef.premisePatterns, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseForAllParams,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped,
-      Pattern.constructorRefs, Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt, Pattern.isWellScopedListAt,
-      LanguageDef.typeNames, guest, advance, underBox, box, ready, done]
+  all_goals decide +kernel
 
 theorem guest_equation_free : guest.isEquationFree = true := by decide +kernel
 

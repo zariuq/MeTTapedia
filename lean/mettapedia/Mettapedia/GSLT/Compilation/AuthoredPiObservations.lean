@@ -24,7 +24,7 @@ open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.
 
 theorem declarations : withCoreDeclarations pi piCore = pi :=
   ElaboratedOperationalCorrespondence.declarations (library := Corpus.PiCalc.library) (module := Corpus.PiCalc.module)
-    pi_loaded piCore_reduced
+    pi_loaded piCore_reduced (by decide_cbv)
 
 theorem canonical : piDeclaredCanonical = piCanonical := by
   have equal := coreDeclarations_canonical

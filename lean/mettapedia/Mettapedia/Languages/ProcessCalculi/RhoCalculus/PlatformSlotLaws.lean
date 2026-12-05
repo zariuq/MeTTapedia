@@ -1,4 +1,5 @@
 import Mettapedia.Languages.ProcessCalculi.RhoCalculus.PlatformPresentation
+import Mettapedia.Data.List.EraseDups
 import Mettapedia.OSLF.MeTTaIL.DecimalNames
 import Mettapedia.OSLF.Framework.GeneratedHypercube
 
@@ -298,18 +299,7 @@ them: what is left is the parallel remainder together with each participant's
 channel and value. -/
 
 theorem eraseDups_of_nodup {α : Type} [DecidableEq α] :
-    ∀ {list : List α}, list.Nodup → list.eraseDups = list
-  | [], _ => rfl
-  | head :: tail, nodup => by
-      rw [List.eraseDups_cons]
-      have notMem : head ∉ tail := (List.nodup_cons.mp nodup).1
-      have filterEq : (tail.filter fun element => !element == head) = tail := by
-        refine List.filter_eq_self.mpr ?_
-        intro element member
-        simp only [Bool.not_eq_eq_eq_not, Bool.not_true, beq_eq_false_iff_ne, ne_eq]
-        rintro rfl
-        exact notMem member
-      rw [filterEq, eraseDups_of_nodup (List.nodup_cons.mp nodup).2]
+    ∀ {list : List α}, list.Nodup → list.eraseDups = list := List.eraseDups_eq_self_of_nodup
 
 /-- **The rely parameters of a generated join, at every arity.** -/
 theorem joinRule_relyVars (arity : Nat) :

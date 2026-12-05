@@ -149,6 +149,9 @@ theorem generator_shape {base : BasePremiseEvaluator} {source target : Pattern}
     | reverse member raw matched _ applied =>
         exact blockLaw_raw_reverse (laws.equations ▸ member) raw matched applied
     | declared member notRaw declared => exact blockLaw_declared (laws.equations ▸ member) notRaw declared
+    | moving member notPlain read =>
+        exact absurd (keepsPlace_of_blockLaw (laws.equations ▸ member)
+          (Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_readsOriented read)) (by simp [notPlain])
   · exact .derived derived
 
 /-! ## The reference relation and the canonical relation agree on π -/
@@ -174,7 +177,8 @@ theorem authored_iff_instance (relEnv : RelationEnv) (base : BasePremiseEvaluato
         rw [premises_nil (block := block) member] at premises
         cases premises
         rcases laws.equations_mem member with rfl | rfl | rfl | ⟨label, listed, rfl⟩
-        · exact ⟨0, .forward member raw matched (.nil _) (by simp [restrictionNilOf, applyBindings])⟩
+        · exact ⟨0, .forward member raw matched (.nil _) (by simp [restrictionNilOf, applyBindings])
+            (nil_keepsPlace block)⟩
         · exact absurd raw (fun same => Bool.false_ne_true same)
         · exact absurd raw (fun same => Bool.false_ne_true same)
         · exact absurd raw (fun same => Bool.false_ne_true same)
@@ -183,7 +187,8 @@ theorem authored_iff_instance (relEnv : RelationEnv) (base : BasePremiseEvaluato
         cases premises
         rcases laws.equations_mem member with rfl | rfl | rfl | ⟨label, listed, rfl⟩
         · exact ⟨0, .reverse member raw matched (.nil _)
-            (by simp [restrictionNilOf, applyBindings, applyBindingsScoped, applyBindingsScopedList])⟩
+            (by simp [restrictionNilOf, applyBindings, applyBindingsScoped, applyBindingsScopedList])
+            (nil_keepsPlace block)⟩
         · exact absurd raw (fun same => Bool.false_ne_true same)
         · exact absurd raw (fun same => Bool.false_ne_true same)
         · exact absurd raw (fun same => Bool.false_ne_true same)
@@ -215,6 +220,9 @@ theorem authored_iff_instance (relEnv : RelationEnv) (base : BasePremiseEvaluato
         · exact absurd raw (fun same => Bool.false_ne_true same)
     | declared member notRaw declared =>
         exact .declared member notRaw ((declaredInstanceAt_iff_applyEquationAt (premises_nil (block := block) member)).mp declared)
+    | moving member notPlain read =>
+        exact absurd (keepsPlace_of_blockLaw (laws.equations ▸ member)
+          (Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_readsOriented read)) (by simp [notPlain])
 
 include laws in
 /-- **the reference equation steps are its canonical equation steps.** -/

@@ -1,7 +1,10 @@
-import Std
-import Mettapedia.Machines.AsyncWait
-import Mettapedia.Machines.AdmissionFrontier
-import Mettapedia.Machines.CooperativeQueue
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Std
+public import Mettapedia.Machines.AsyncWait
+public import Mettapedia.Machines.AdmissionFrontier
+public import Mettapedia.Machines.CooperativeQueue
 
 /-!
 Adapted from godelclaw/MeTTapedia commit
@@ -31,6 +34,8 @@ an enforced bound for the whole slot, including event/storage/evaluator work.
 No result promises provider completion or success of an arbitrary task.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Machines.EventPump
 
 open CooperativeQueue
@@ -41,11 +46,15 @@ structure Event where
   serial : Nat
   owner : Key
   payload : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.EventPump.Event
 
 inductive Delivery where
   | queued | claimed | settled
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.EventPump.Delivery
 
 structure Inbox where
   owner : Key
@@ -58,7 +67,9 @@ structure Inbox where
 structure WaitTicket where
   owner : Key
   epoch : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.EventPump.WaitTicket
 
 def pending (s : Inbox) : List Event :=
   s.journal.filter fun e => decide (s.phase e.serial = some .queued)
@@ -1000,43 +1011,43 @@ theorem pump_preserves_settlement (slots : Nat) (arrivals : Nat → List Event) 
 
 namespace Controls
 
-private def owner : Key := ⟨1, 0, 0⟩
-private def event (serial : Nat) (payload : Nat := 42) : Event := ⟨serial, owner, payload⟩
-private def two : Inbox := recordBurst (initial owner) [event 7, event 8]
-private def bursts : Nat → List Event
-  | 0 => [⟨9, ⟨2, 0, 0⟩, 42⟩, event 7 999, event 9]
-  | 1 => [event 8 999, event 10]
-  | _ => []
+local notation "sampleOwner" => (AsyncWait.Identity.mk 1 0 0)
+local notation "sampleEvent" => (fun (serial : Nat) => Event.mk serial sampleOwner 42)
+local notation "sampleInbox" => (recordBurst (initial sampleOwner) [sampleEvent 7, sampleEvent 8])
+local notation "sampleBursts" => (fun (slot : Nat) => match slot with
+  | 0 => [Event.mk 9 (AsyncWait.Identity.mk 2 0 0) 42, Event.mk 7 sampleOwner 999, sampleEvent 9]
+  | 1 => [Event.mk 8 sampleOwner 999, sampleEvent 10]
+  | _ => [])
 
 /-- Equal payloads remain distinct occurrences. Foreign/repeated serials do not
 replace either original or jump the older pending prefix. -/
 theorem equal_payloads_late_bursts :
-    let final := pump 2 bursts two
-    final.receipts = [7, 8] ∧ pending final = [event 9, event 10] ∧
-      final.journal = [event 7, event 8, event 9, event 10] ∧
+    let final := pump 2 sampleBursts sampleInbox
+    final.receipts = [7, 8] ∧ pending final = [sampleEvent 9, sampleEvent 10] ∧
+      final.journal = [sampleEvent 7, sampleEvent 8, sampleEvent 9, sampleEvent 10] ∧
       final.phase 7 = some .settled ∧ final.phase 8 = some .settled := by decide
 
 /-- With no queued work a slot admits its later burst; zero allowance leaves
 that complete mailbox untouched, and the next resumed slot settles it. -/
 theorem idle_arrival_zero_resume :
-    let arrivals : Nat → List Event := fun | 0 => [event 7] | _ => []
-    let arrived := pump 1 arrivals (initial owner)
-    pending arrived = [event 7] ∧ arrived.receipts = [] ∧
+    let arrivals : Nat → List Event := fun | 0 => [sampleEvent 7] | _ => []
+    let arrived := pump 1 arrivals (initial sampleOwner)
+    pending arrived = [sampleEvent 7] ∧ arrived.receipts = [] ∧
       pump 0 arrivals arrived = arrived ∧
       (pump 1 (fun i => arrivals (i + 1)) arrived).receipts = [7] ∧
-      pump 2 arrivals (initial owner) = pump 1 (fun i => arrivals (i + 1)) arrived := by
+      pump 2 arrivals (initial sampleOwner) = pump 1 (fun i => arrivals (i + 1)) arrived := by
   refine ⟨by decide, rfl, rfl, by decide, ?_⟩
   exact pump_add 1 1 _ _
 
 /-- Claiming alone is not settlement. Waiting without a settlement action
 keeps the claim and produces no acknowledgment; recovery can retry it once. -/
 theorem claim_wait_recover_settle :
-    let claimed := receive two (fun _ => true)
-    let waiting := run [.wake, .arrival (event 9)] claimed
+    let claimed := receive sampleInbox (fun _ => true)
+    let waiting := run [.wake, .arrival (sampleEvent 9)] claimed
     let retried := (serveOldest (recover waiting)).2
     claimed.phase 7 = some .claimed ∧ claimed.receipts = [] ∧
       waiting.phase 7 = some .claimed ∧ waiting.receipts = [] ∧
-      pending (recover waiting) = [event 7, event 8, event 9] ∧
+      pending (recover waiting) = [sampleEvent 7, sampleEvent 8, sampleEvent 9] ∧
       retried.phase 7 = some .settled ∧ retried.receipts = [7] ∧
       (settle retried 7).receipts = [7] := by decide
 
@@ -1044,15 +1055,15 @@ theorem claim_wait_recover_settle :
 The preserved stronger invariant excludes that state before a FIFO bound. -/
 theorem forged_serial_rejected_by_invariant :
     let forged : Inbox := {
-      owner := owner
-      journal := [event 7, event 7 999]
+      owner := sampleOwner
+      journal := [sampleEvent 7, ⟨7, sampleOwner, 999⟩]
       phase := fun id => if id = 7 then some .queued else none }
     invariant forged ∧ ¬ WellFormed forged := by
   constructor
-  · simp [invariant, accounted, owned, safeSleep, event]
+  · simp [invariant, accounted, owned, safeSleep]
   · intro well
     have unique := well.2.1
-    simp [event] at unique
+    simp at unique
 
 end Controls
 

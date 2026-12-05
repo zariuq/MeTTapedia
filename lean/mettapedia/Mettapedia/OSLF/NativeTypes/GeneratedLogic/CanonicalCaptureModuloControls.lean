@@ -93,6 +93,7 @@ theorem twice_modulo : ModuloSetLanguage RelationEnv.empty twice hfRule [2] true
         exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_empty
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev twiceForms : CanonicalForms RelationEnv.empty twice 1 := tabledFormsAt twice_modulo 1 (set [token "A"]) 6
 
@@ -140,6 +141,7 @@ theorem drain_modulo : ModuloSetLanguage RelationEnv.empty drain hfRule [2] true
       exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_empty
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev drainForms : CanonicalForms RelationEnv.empty drain 1 := tabledFormsAt drain_modulo 1 (set [token "A"]) 6
 
@@ -182,6 +184,7 @@ theorem scopedDrain_modulo : ModuloSetLanguage RelationEnv.empty scopedDrain hfR
       exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_empty
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 /-- **The scoped spelling steps alike.** -/
 theorem scopedDrain_reaches :
@@ -248,6 +251,7 @@ theorem guarded_modulo : ModuloSetLanguage smallEnv guarded hfRule [2] true wher
       · exact ⟨by decide, .var _ _, by decide⟩
   answers := answersAlike_small
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev guardedForms : CanonicalForms smallEnv guarded 2 := moduloForms guarded_modulo 2
 
@@ -350,6 +354,7 @@ theorem relabelling_modulo : ModuloSetLanguage nextEnv relabelling hfRule [2] tr
     exact (by decide : [Pattern.fvar "x", Pattern.fvar "y"].all BagForms.isMetavariable = true)
   answers := answersAlike_next
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev relabellingForms : CanonicalForms nextEnv relabelling 2 := moduloForms relabelling_modulo 2
 
@@ -414,6 +419,7 @@ theorem allStep_modulo : ModuloSetLanguage RelationEnv.empty allStep hfRule [2] 
       exact ⟨by decide, ⟨by decide, .var _ _, by decide⟩, fun deep => by cases deep⟩
   answers := answersAlike_empty
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev allStepForms : CanonicalForms RelationEnv.empty allStep 2 := moduloForms allStep_modulo 2
 

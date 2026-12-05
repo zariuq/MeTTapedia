@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Option.Basic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Option.Basic
 
 /-!
 # Coloured partial action trees
@@ -12,6 +14,8 @@ Coiteration follows the supplied deterministic transition function along a
 finite path. Its universal property concerns the complete tree, including
 absence of transitions, rather than only its root colour.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

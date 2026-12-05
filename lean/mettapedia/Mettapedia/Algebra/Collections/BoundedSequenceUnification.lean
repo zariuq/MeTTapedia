@@ -1,10 +1,12 @@
-import Mettapedia.Algebra.Collections.Unification
-import Mettapedia.Algebra.Collections.BoundedWordCompression
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Sigma
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.Fintype.Sets
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.Algebra.Collections.Unification
+public import Mettapedia.Algebra.Collections.BoundedWordCompression
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.Fintype.Sets
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Bounded symbolic sequence-unifier families
@@ -18,6 +20,8 @@ Residual instantiation preserves unification, but can increase image lengths.
 Concrete bounded answers must retain their length check; a bound is not a
 global unsatisfiability certificate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Distinction.RouteGrades
-import Mettapedia.GSLT.Dynamics.DemandAgreement
+module
+
+public import Mettapedia.GSLT.Distinction.RouteGrades
+public import Mettapedia.GSLT.Dynamics.DemandAgreement
 
 /-!
 # A distinction graph of demand strategies, with its observers as data
@@ -55,6 +57,8 @@ separate two options are witnesses.
 
 The weighted readings are the observation; the defects are relative to it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

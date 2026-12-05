@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
-import Mathlib.CategoryTheory.Monoidal.Closed.Types
+module
+
+public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+public import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
 # A finite-limit-preserving functor that does not preserve exponentials
@@ -11,6 +13,8 @@ each component using the same index. For two indices a coordinate-exchanging
 function is outside this comparison's image. Thus finite-limit preservation
 alone does not supply a closed functor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

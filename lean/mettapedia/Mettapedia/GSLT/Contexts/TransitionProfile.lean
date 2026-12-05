@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.ContextMorphism
-import Mathlib.Logic.Relation
+module
+
+public import Mettapedia.GSLT.Contexts.ContextMorphism
+public import Mathlib.Logic.Relation
 
 /-!
 # Reduction profiles for context theories
@@ -13,6 +15,8 @@ inaction as a step. Transport into this profile proves finite operational
 simulation; it does not by itself prove backward lifting, bisimilarity
 preservation, divergence reflection or preservation of execution cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

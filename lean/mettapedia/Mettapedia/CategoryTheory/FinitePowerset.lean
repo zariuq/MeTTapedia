@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Types.Basic
-import Mathlib.Data.Finset.Option
-import Mathlib.Data.Finset.Prod
+module
+
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mathlib.Data.Finset.Option
+public import Mathlib.Data.Finset.Prod
 
 /-!
 # Actual finite powersets and deterministic successor inclusion
@@ -9,6 +11,8 @@ The map is direct image of the complete finite successor set. State maps may
 identify successors, so cardinality and occurrence receipts are not preserved.
 The categorical functor laws are derived from finite-set image laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

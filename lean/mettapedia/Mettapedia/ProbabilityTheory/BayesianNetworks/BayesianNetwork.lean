@@ -26,17 +26,20 @@ The joint distribution factorizes as:
 - Koller & Friedman, "Probabilistic Graphical Models" (2009)
 - Mathlib probability kernel documentation
 -/
+module
 
-import Mathlib.Probability.Kernel.Basic
-import Mathlib.Probability.Kernel.Composition.Comp
-import Mathlib.Probability.Independence.Conditional
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Finset.Sort
-import Mathlib.Order.Extension.Linear
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+public import Mathlib.Probability.Kernel.Basic
+public import Mathlib.Probability.Kernel.Composition.Comp
+public import Mathlib.Probability.Independence.Conditional
+public import Mathlib.MeasureTheory.Measure.MeasureSpace
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Order.Extension.Linear
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

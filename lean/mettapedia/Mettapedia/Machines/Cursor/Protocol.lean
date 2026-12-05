@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.IndexedPolynomialCoalgebra
-import Mettapedia.GSLT.Logic.AbstractSeparationLogic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialCoalgebra
+public import Mettapedia.GSLT.Logic.AbstractSeparationLogic
+public import Mathlib.Tactic
 
 /-!
 # Indexed cursor protocols and live residual execution
@@ -17,6 +19,8 @@ The exact chunking law preserves the actual residual and accumulated charges;
 it never restarts a client from its original state. Nothing here selects a
 search order or makes one physical cursor representation mandatory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

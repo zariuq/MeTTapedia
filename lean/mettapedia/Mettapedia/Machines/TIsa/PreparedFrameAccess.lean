@@ -12,7 +12,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.PreparedFrameAccess
 
-open P1Source P1WordExecution
+open SourceSyntax WordExecution
 
 structure Convention where
   region : Region

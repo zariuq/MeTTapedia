@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mathlib.Order.Fin.Basic
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mathlib.Order.Fin.Basic
 
 /-!
 # Common cuts from locally stamped read windows
@@ -15,6 +17,8 @@ The cut order belongs to the supplied history. A sample must already
 denote a read at its reported cut; stamp equality is not a memory-safety
 or pointer-lifetime argument.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

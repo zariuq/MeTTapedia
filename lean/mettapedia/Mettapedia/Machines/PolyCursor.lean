@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mathlib.Computability.Language
-import Mathlib.Data.PFunctor.Univariate.Basic
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Computability.Language
+public import Mathlib.Data.PFunctor.Univariate.Basic
 
 /-!
 # Cursors as zippers over polynomial trees
@@ -45,6 +47,8 @@ Main results:
 * `undo_bind`, `Version.store_up_down`, `Version.live_down`, `Version.live_up`:
   the trail laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

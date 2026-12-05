@@ -1,8 +1,10 @@
-import Mathlib.Probability.Distributions.Beta
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Probability.Distributions.Beta
+public import Mathlib.MeasureTheory.Function.JacobianOneDim
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.Tactic
 
 /-!
 # Positive cosine powers and the Beta integral
@@ -12,6 +14,8 @@ derivative and all power cancellations are justified. Endpoints are removed
 only by null-set agreement. The result gives the integral needed for uniform
 complex-phase moments without defining those moments by a Gamma expression.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Analysis
 

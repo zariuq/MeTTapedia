@@ -5,6 +5,22 @@ import Mettapedia.Logic.TierZero.Extension
 import Mettapedia.Logic.TierZero.Hilbert
 import Mettapedia.Logic.TierZero.Criteria
 import Mettapedia.Logic.TierZero.ChildBound
+import Mettapedia.Logic.TierZero.ComputedConversion
+import Mettapedia.Logic.TierZero.ContextualInstantiation
+import Mettapedia.Logic.TierZero.ComputedConversionControls
+import Mettapedia.Logic.TierZero.PresentationPushout
+import Mettapedia.Logic.TierZero.FiniteTranslations
+import Mettapedia.Logic.TierZero.WitnessGraph
+import Mettapedia.Logic.TierZero.LeastProofSlice
+import Mettapedia.Logic.TierZero.DeclarationSlice
+import Mettapedia.Logic.TierZero.ScopedOptions
+import Mettapedia.Logic.TierZero.ScopedSpecialization
+import Mettapedia.Logic.TierZero.AuthoredAgenda
+import Mettapedia.Logic.TierZero.AuthoredEvaluation
+import Mettapedia.Logic.TierZero.OverlayEpoch
+import Mettapedia.Logic.TierZero.OverlayRebase
+import Mettapedia.Logic.TierZero.InterpretationFiring
+import Mettapedia.Logic.TierZero.Adequacy.HOLLightMetagraphImports
 
 /-!
 # MeTTa Prime's tier-0 kernel built from steps
@@ -23,4 +39,33 @@ import Mettapedia.Logic.TierZero.ChildBound
 * `TierZero.Criteria`: the naturalness criteria measured on the kernel's steps: parts used,
   what keep and the full read buy, Bennett weakness and Goertzel's counting weakness of the
   schedule constraints.
+* `ContextualInstantiation`: instantiating an unknown that stands for a term with a scope is what the scope
+  clauses compute (a lift, then one instantiation per variable it depends on), and it does not depend on the
+  names of bound variables. It is the meaning a kernel with framework binders must give its substitution.
+* `ComputedConversion`: a conversion that a checker decides by running declared computation rules is a
+  derivation of the conversion judgment, of size linear in the run. A checker whose strategy is not
+  trusted can only fail to answer. A conversion that needs typing is not a relation on terms.
+* `PresentationTransport` and `PresentationPushout` characterize contextual translations,
+  restriction of closed theories, and conservative attachment at an explicit interface.
+* `FiniteTranslations` decides preservation and reflection on finite presentations and
+  lists precisely the closed source theories that do not expand.
+* `WitnessGraph` relates the entire verdict and ordered parent graph of a witnessed proof
+  to the tier-zero walk.
+* `ScopedOptions` compares scoped proof graphs, uncached goal frames, scheduled dataflow,
+  and specialized ground Transform firings. It includes open-judgment equivalences,
+  ordered physical receipts, guest adequacy and a separation by proof-sharing cost.
+* `AuthoredAgenda` generates an agenda machine from licensed inference clauses.
+  `AuthoredEvaluation` compares strict-position declarations with generated value guards.
+  `TransactionalControl` relates finite first-success plans to occurrence commits,
+  including rollback, sequential composition and the exact-row Transform step.
+* `Adequacy.HOLLightTransport` gives two-sided GSLT translations for HOL Light
+  inference receipts on scoped graphs, finite flat programs and completed frame calls.
+  `HOLLightNativeReplay` connects these to recorded OCaml proofs and native HOLR replay
+  within a fixed signature. `HOLLightMetagraphImports` checks theory-indexed proof ports,
+  local assumptions, provenance-bearing declaration uses and authorized library citations.
+* `ScopedProofSearch` returns replayable scripts from proposed witnesses, with completeness
+  relative to the provider and path budget. `ResumableControl` proves private suspension,
+  first-success replay, and rejection of competing stale publications.
+* `InterpretationFiring` realizes consequence-preserving interpretations by persistent
+  Transform reads. The composed and staged routes agree on their final publication.
 -/

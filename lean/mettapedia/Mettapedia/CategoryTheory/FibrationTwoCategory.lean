@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.StrictTwoArrow
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.FiberedCategory.Fibered
+module
+
+public import Mettapedia.CategoryTheory.StrictTwoArrow
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.FiberedCategory.Fibered
 
 /-!
 # The two-category of fibrations with varying bases
@@ -12,6 +14,8 @@ The construction forgets faithfully and locally fully to the strict arrow
 two-category of Cat. No logical constructors or comprehension adjunctions
 are included in this bundle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

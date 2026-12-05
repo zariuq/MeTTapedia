@@ -1,6 +1,8 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Data.Multiset.Sum
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Data.Multiset.Sum
+public import Mathlib.Tactic
 
 /-!
 # Finite ensemble means and error transport
@@ -9,6 +11,8 @@ The numerical mean is zero for an empty multiset. Interpreting it as a pooled
 probability requires a nonempty ensemble. Component error budgets pass to the
 mean, with a separate term when a nonlinear estimator is applied after pooling.
 -/
+
+@[expose] public section
 
 open scoped ENNReal
 

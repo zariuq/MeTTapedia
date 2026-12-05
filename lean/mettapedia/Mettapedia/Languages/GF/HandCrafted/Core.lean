@@ -11,6 +11,10 @@ Core abstractions from the Grammatical Framework:
 - GF Resource Grammar Library: gf-rgl/
 - GF Tutorial: http://www.grammaticalframework.org/
 -/
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.HandCrafted.Core
 
@@ -24,7 +28,8 @@ GF categories represent grammatical types:
 inductive Category where
   | base : String → Category
   | arrow : Category → Category → Category
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.Core.Category
 
 namespace Category
 
@@ -224,7 +229,8 @@ structure AbstractTree where
   cat : Category
   /-- Tree identifier (for simplified MVP - full version would have constructor+args) -/
   id : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.GF.HandCrafted.Core.AbstractTree
 
 
 /-! ## Concrete Syntax

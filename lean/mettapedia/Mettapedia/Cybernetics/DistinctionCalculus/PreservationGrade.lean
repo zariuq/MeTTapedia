@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
-import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
-import Mathlib.Topology.MetricSpace.Lipschitz
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+public import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+public import Mathlib.Topology.MetricSpace.Lipschitz
 
 /-!
 # Preservation grades and the metric structure of graded observers
@@ -27,6 +29,8 @@ distance form it is a symmetric Lawvere metric space bounded by `1`.
   observers as data rather than instances, since a carrier carries many
   observers at once; the synonym gives each one Mathlib's metric API.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

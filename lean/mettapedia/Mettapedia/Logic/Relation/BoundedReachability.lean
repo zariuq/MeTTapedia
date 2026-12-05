@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Relation.FiniteReachability
-import Mathlib.Data.List.Dedup
+module
+
+public import Mettapedia.Logic.Relation.FiniteReachability
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Reachability inside a finite closed carrier
@@ -9,6 +11,8 @@ under successors, that set's size bounds the existing saturation. The
 same algorithm works directly on the ambient keys, with no subtype
 representation in its computed sets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

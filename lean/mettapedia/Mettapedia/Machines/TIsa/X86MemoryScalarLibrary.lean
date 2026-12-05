@@ -5,7 +5,7 @@ import Mettapedia.Machines.TIsa.X86Readiness
 # Existing scalar native certificates over the memory-cell source carrier
 
 Scalar actions are genuine firings over the existing register/byte/capability
-cells. Their evaluation agrees with p1 and projects to the original scalar
+cells. Their evaluation agrees with t-ISA and projects to the original scalar
 source step. The local native certificate reuses the proved fetched scalar
 library and derives preservation of every nonregister readback from its frame.
 
@@ -41,12 +41,12 @@ def action (instruction : Instruction) : Mettapedia.GSLT.Logic.AbstractSeparatio
   Step world _ following := ∃ invocation : Cells.Invocation (effect instruction),
     Cells.system.Enables world invocation ∧ Cells.system.fire world invocation = following
 
-theorem evaluate_p1 (instruction : Instruction) (values : Key → Word) :
+theorem evaluate_tisa (instruction : Instruction) (values : Key → Word) :
     (effect instruction).scalar.evaluate ((effect instruction).inputs.map values) =
-      P1Scalar.evaluate (X86ScalarLibrary.p1 instruction)
-        ((X86ScalarLibrary.p1 instruction).reads.map (fun register => values (.register register))) := by
+      ScalarInstructions.evaluate (X86ScalarLibrary.tisa instruction)
+        ((X86ScalarLibrary.tisa instruction).reads.map (fun register => values (.register register))) := by
   simp only [effect, List.map_map, Function.comp_def]
-  exact X86ScalarLibrary.source_evaluate_p1 instruction (fun register => values (.register register))
+  exact X86ScalarLibrary.source_evaluate_tisa instruction (fun register => values (.register register))
 
 theorem support_included (instruction : Instruction) (keys : Finset Key)
     (registers : ∀ register, Memory.Key.register register ∈ keys) : (effect instruction).support ⊆ keys := by
@@ -60,17 +60,17 @@ theorem step_iff (instruction : Instruction) (keys : Finset Key) (values : Key �
     (registers : ∀ register, Memory.Key.register register ∈ keys) (following : World) :
     (action instruction).Step (Cells.encode keys values) () following ↔
       ∃ result,
-        P1Scalar.evaluate (X86ScalarLibrary.p1 instruction)
-          ((X86ScalarLibrary.p1 instruction).reads.map (fun register => values (.register register))) = some result ∧
+        ScalarInstructions.evaluate (X86ScalarLibrary.tisa instruction)
+          ((X86ScalarLibrary.tisa instruction).reads.map (fun register => values (.register register))) = some result ∧
         following = Cells.encode keys
           (Function.update values (.register (X86ScalarLibrary.effect instruction).destination) result) := by
   constructor
   · rintro ⟨invocation, enabled, fired⟩
     obtain ⟨computed, updated⟩ := Cells.scalar_update_reflected (effect instruction) invocation keys values enabled
-    rw [evaluate_p1] at computed
+    rw [evaluate_tisa] at computed
     exact ⟨invocation.result, computed, fired.symm.trans updated⟩
   · rintro ⟨result, computed, rfl⟩
-    rw [← evaluate_p1] at computed
+    rw [← evaluate_tisa] at computed
     obtain ⟨invocation, enabled, fired⟩ := Cells.scalar_update_realized (effect instruction) keys values result
       (support_included instruction keys registers) computed
     exact ⟨invocation, enabled, fired⟩
@@ -100,7 +100,7 @@ theorem projects_original (instruction : Instruction) (keys : Finset Key) (value
       following = Cells.encode keys
         (Function.update values (.register (X86ScalarLibrary.effect instruction).destination) result) := by
   obtain ⟨result, computed, updated⟩ := (step_iff instruction keys values registers following).mp step
-  rw [← X86ScalarLibrary.source_evaluate_p1] at computed
+  rw [← X86ScalarLibrary.source_evaluate_tisa] at computed
   obtain ⟨invocation, enabled, fired⟩ := Cells.scalar_update_realized (X86ScalarLibrary.effect instruction)
     Finset.univ (fun register => values (.register register)) result (Finset.subset_univ _) computed
   exact ⟨result, (original_step_iff instruction _ _).mpr ⟨invocation, enabled, fired⟩, updated⟩
@@ -187,15 +187,15 @@ theorem progress (instruction : Instruction) : (action instruction).Progress := 
 
 theorem source_wp_step (view : View) (profile : X86Readiness.Profile) (instruction : Instruction)
     (values : Key → Word) (result : Word)
-    (computed : P1Scalar.evaluate (X86ScalarLibrary.p1 instruction)
-      ((X86ScalarLibrary.p1 instruction).reads.map (fun register => values (.register register))) = some result)
+    (computed : ScalarInstructions.evaluate (X86ScalarLibrary.tisa instruction)
+      ((X86ScalarLibrary.tisa instruction).reads.map (fun register => values (.register register))) = some result)
     (post : Unit → World → Prop)
     (expected : post () (Cells.encode view.keys
       (Function.update values (.register (X86ScalarLibrary.effect instruction).destination) result))) :
     (Prog.prim instruction).wp (spec view profile).action post (Cells.encode view.keys values) := by
   apply (wp_prim (spec view profile).action instruction post _).mpr
   have computation := computed
-  rw [← evaluate_p1] at computation
+  rw [← evaluate_tisa] at computation
   obtain ⟨invocation, enabled, _⟩ := Cells.scalar_update_realized (effect instruction) view.keys values result
     (support_included instruction view.keys view.registers) computation
   refine ⟨⟨invocation, enabled⟩, ?_⟩
@@ -253,8 +253,8 @@ theorem wrong_result_refused (following : World)
     (step : (action double).Step (Cells.encode keys values) () following) :
     Cells.Cell.mk (.register 2 : Key) 15 ∉ following := by
   obtain ⟨result, computed, updated⟩ := (step_iff double keys values registers following).mp step
-  have expected : P1Scalar.evaluate (X86ScalarLibrary.p1 double)
-      ((X86ScalarLibrary.p1 double).reads.map (fun register => values (.register register))) = some 14 := by decide
+  have expected : ScalarInstructions.evaluate (X86ScalarLibrary.tisa double)
+      ((X86ScalarLibrary.tisa double).reads.map (fun register => values (.register register))) = some 14 := by decide
   have same : result = 14 := Option.some.inj (computed.symm.trans expected)
   subst result
   rw [updated]

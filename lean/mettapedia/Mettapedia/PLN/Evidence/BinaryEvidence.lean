@@ -1,13 +1,17 @@
-import Mathlib.Tactic
-import Mathlib.Algebra.Order.Quantale
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Operations
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Data.NNReal.Defs
-import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mettapedia.PLN.Evidence.EvidenceClass
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Algebra.Order.Quantale
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.ENNReal.Operations
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mettapedia.Algebra.QuantaleWeakness
+
+@[expose] public section
 
 open scoped NNReal
 

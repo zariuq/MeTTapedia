@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Finite occurrence-preserving inventory loading
@@ -12,6 +14,8 @@ Lists are intentional.  Equal values at different positions are distinct
 occurrences in the loading path even when the eventual runtime carrier is a
 set.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

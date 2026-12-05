@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.PreservationGrade
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # Preservation grades along routes
@@ -32,6 +34,8 @@ d-Calculus, HS16.02–HS16.04) from maps to relations.
   law (`optionTolerance_metric`): the graph of options, observed through its
   routes, is itself an observer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

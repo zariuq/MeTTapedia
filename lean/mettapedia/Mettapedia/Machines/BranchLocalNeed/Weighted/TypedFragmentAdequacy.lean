@@ -900,7 +900,7 @@ theorem derives_groundComp_adequacy {G : GroundTy} (m : GroundComp G)
         injection hw with hw'
         exact ⟨v₀, hw'.symm⟩
       · intro v
-        simp only [values, List.filterMap_cons, List.filterMap_nil, List.count_singleton', denote]
+        simp only [values, List.filterMap_cons, List.filterMap_nil, List.count_singleton, denote]
         by_cases h : v₀ = v
         · subst h; simp
         · have hne : GroundTy.encodeVal v₀ ≠ GroundTy.encodeVal v :=
@@ -1434,7 +1434,7 @@ theorem derives_needScope_done {G : GroundTy} (b : NeedScopeComp G)
         injection hw with hw'
         exact ⟨v₀, hw'.symm⟩
       · intro v
-        simp only [values, List.filterMap_cons, List.filterMap_nil, List.count_singleton',
+        simp only [values, List.filterMap_cons, List.filterMap_nil, List.count_singleton,
           NeedScopeComp.denoteRel, needCounit]
         by_cases h : v₀ = v
         · subst h; simp
@@ -1455,7 +1455,7 @@ theorem derives_needScope_done {G : GroundTy} (b : NeedScopeComp G)
         injection hw with hw'
         exact ⟨a₀, hw'.symm⟩
       · intro v
-        simp only [values, List.filterMap_cons, List.filterMap_nil, List.count_singleton',
+        simp only [values, List.filterMap_cons, List.filterMap_nil, List.count_singleton,
           NeedScopeComp.denoteRel, forceNeedRel]
         cases a₀ <;> cases v <;> decide
   | choose b₁ b₂ ih₁ ih₂ =>

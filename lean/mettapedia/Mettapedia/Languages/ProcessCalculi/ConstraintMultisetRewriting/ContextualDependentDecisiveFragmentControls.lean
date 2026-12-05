@@ -268,11 +268,7 @@ theorem crossed_in_fragment : InFragment crossedEquation := by
 fragment: from one budget on, used both for the executables and for the rounds, the rigid solver
 reaches the same outcome, a principal answer or a certified refutation. -/
 theorem crossed_decided :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (family.solver larger) crossedStore larger = run (family.solver budget) crossedStore budget ∧
-      ((∃ state finished, run (family.solver larger) crossedStore larger = .solved state finished ∧
-          (frames setting.levels).Principal crossedStore state.answer) ∨
-        (∃ absent, run (family.solver larger) crossedStore larger = .refuted absent)) :=
+    family.DecidesAtJointBudget crossedStore :=
   crossedSettled.decided (Or.inr rfl)
 
 /-- The crossed store is solvable, so the decided outcome is the principal answer. -/

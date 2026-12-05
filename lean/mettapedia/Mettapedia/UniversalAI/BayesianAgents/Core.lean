@@ -1,9 +1,11 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Real.Basic
-import Mathlib.Topology.Instances.ENNReal.Lemmas
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
 
 /-!
 # Universal Bayesian Agents (Core Abstractions)
@@ -19,6 +21,8 @@ The existing file `Mettapedia/UniversalAI/BayesianAgents.lean` provides a
 concrete toy instantiation (3 actions, 4 percepts). This `Core` module is the
 generic API intended for later chapters/book-wide reuse.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.BayesianAgents.Core
 

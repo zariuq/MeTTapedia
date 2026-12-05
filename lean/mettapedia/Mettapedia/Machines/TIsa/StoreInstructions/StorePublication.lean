@@ -207,7 +207,7 @@ def Update.made : Update st → List V
   | .take .. => []
   | .make _ _ value _ => [value]
 
-def Update.operation : Update st → P1Source.Instruction (TransformOp T) true
+def Update.operation : Update st → SourceSyntax.Instruction (TransformOp T) true
   | .take level slot _ _ => .transform (.take level slot)
   | .make level slot _ _ => .transform (.make level slot)
 
@@ -216,7 +216,7 @@ def Update.result (pending : Update st) : StoreInstructions.State V B :=
 
 theorem Update.executed [DecidableEq V] (matcher : Matcher T V B) (pending : Update st) :
     executeInstruction matcher st pending.operation = .ok pending.result := by
-  cases pending <;> simp [Update.operation, Update.result, Update.taken, Update.made, executeInstructionWith, P1Source.Instruction.view, StoreProfile.step,
+  cases pending <;> simp [Update.operation, Update.result, Update.taken, Update.made, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step,
     Store.takeAll, Store.makeAll, *]
 
 /-- TAKE and MAKE can publish their prepared array changes using the

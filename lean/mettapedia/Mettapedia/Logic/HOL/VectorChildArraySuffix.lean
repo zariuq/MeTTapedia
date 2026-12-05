@@ -130,20 +130,20 @@ def boundaryMotive (rest : Term Const Γ ops.ArrayType) : Term Const Γ ops.toSi
 
 def suffixAt (rest : Term Const Γ ops.ArrayType) (index : Term Const Γ ops.number)
     (vector : Term Const Γ ops.vector) (offset total : Term Const Γ ops.number)
-    (given : ProofSyntax Const Δ (ops.suffixCondition rest index vector)) :
+    (provided : ProofSyntax Const Δ (ops.suffixCondition rest index vector)) :
     ProofSyntax Const Δ (.imp (ops.sumAt index offset total)
       (.eq (.app (ops.suffix index vector rest) total) (.app rest offset))) := by
   apply ProofSyntax.castIndices rfl ?_
-    (forallArguments_elim _ _ (ops.suffixPointBody_natural rest index vector) (offset,total,PUnit.unit) given)
+    (forallArguments_elim _ _ (ops.suffixPointBody_natural rest index vector) (offset,total,PUnit.unit) provided)
   simp only [suffixPointBody, HOL.subst_id]
 
 theorem suffixAt_free (rest : Term Const Γ ops.ArrayType) (index : Term Const Γ ops.number)
     (vector : Term Const Γ ops.vector) (offset total : Term Const Γ ops.number)
-    (given : ProofSyntax Const Δ (ops.suffixCondition rest index vector)) (free : given.FunctionExtensionalityFree) :
-    (ops.suffixAt rest index vector offset total given).FunctionExtensionalityFree := by
+    (provided : ProofSyntax Const Δ (ops.suffixCondition rest index vector)) (free : provided.FunctionExtensionalityFree) :
+    (ops.suffixAt rest index vector offset total provided).FunctionExtensionalityFree := by
   unfold suffixAt
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-  exact forallArguments_elim_free _ _ _ _ given free
+  exact forallArguments_elim_free _ _ _ _ provided free
 
 def boundaryMotive_apply (rest : Term Const Γ ops.ArrayType) (index : Term Const Γ ops.number)
     (vector : Term Const Γ ops.vector) :

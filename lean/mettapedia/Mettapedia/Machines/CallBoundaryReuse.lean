@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Paying for a plan at call boundaries
@@ -10,6 +12,8 @@ accounts for entry validation without ever replaying an earlier call.
 Only the next call's saving, not the future invocation sequence, is
 visible to the lookahead algorithm.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

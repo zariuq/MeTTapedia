@@ -1,5 +1,7 @@
-import Mathlib.SetTheory.Ordinal.Family
-import Mathlib.Order.SuccPred.CompleteLinearOrder
+module
+
+public import Mathlib.SetTheory.Ordinal.Family
+public import Mathlib.Order.SuccPred.CompleteLinearOrder
 
 /-!
 # The natural sum of ordinals
@@ -28,6 +30,8 @@ argument by several younger arguments instead requires a multiset measure.
 The suprema are legitimate because `Set.Iio a` is small, so upstream's
 `Ordinal.le_iSup` and `Ordinal.iSup_le` apply.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

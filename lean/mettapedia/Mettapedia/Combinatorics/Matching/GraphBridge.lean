@@ -1,5 +1,7 @@
-import Mettapedia.Combinatorics.Matching.Pairing
-import Mathlib.Combinatorics.SimpleGraph.Matching
+module
+
+public import Mettapedia.Combinatorics.Matching.Pairing
+public import Mathlib.Combinatorics.SimpleGraph.Matching
 
 /-!
 # Pairings and graph perfect matchings
@@ -13,6 +15,8 @@ Keeping support explicit matters for non-complete graphs.  It also lets the
 graph-free exchange and parity results be used with Mathlib's matching API
 without changing their general statements.
 -/
+
+@[expose] public section
 
 namespace MatchingParity
 

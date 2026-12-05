@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Bicategory.Strict.Basic
-import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Strict.Basic
+public import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
 
 /-!
 # Equality transport for strict two-categories
@@ -8,6 +10,8 @@ The equalities below expose strict unit and associativity laws on actual
 two-cells. Heterogeneous equality records only the transport of their
 one-cell endpoints; no two-cell is identified by its endpoints alone.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

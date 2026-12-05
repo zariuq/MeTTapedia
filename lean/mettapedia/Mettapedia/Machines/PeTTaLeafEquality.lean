@@ -1,5 +1,7 @@
-import Mathlib.Data.Rat.Defs
-import Mathlib.Order.Basic
+module
+
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Order.Basic
 
 /-!
 # PeTTa's equality of numeric leaves
@@ -27,6 +29,8 @@ the float's exact value is the integer, and two integers when they are equal.
 Controls: a NaN equals a NaN of another payload, and neither equals a finite
 number; `1` equals `1.0` as a finite float of value 1.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

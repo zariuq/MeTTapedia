@@ -1,8 +1,10 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Tactic
 
 /-!
 # Inclusion-Exclusion Identifiability Limits (Counterexample)
@@ -15,6 +17,8 @@ terms plus a correction. This file proves a concrete finite counterexample:
 
 so the union cannot be determined from first-two-term statistics alone.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInclusionExclusionIdentifiability
 

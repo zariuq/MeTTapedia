@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.Count
-import Mettapedia.GSLT.LanguageDef.RefinementInterface
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ObservationalEquivalence
+module
+
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.GSLT.LanguageDef.RefinementInterface
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.ObservationalEquivalence
 
 /-!
 # Checker-mediated carrier behavior
@@ -15,6 +17,8 @@ paired comparison uses the same schedule multiset, equality of every mass is
 equivalent to equality after normalization whenever the common total mass is
 nonzero.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

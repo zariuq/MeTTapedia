@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianChain
-import Mettapedia.PLN.Bridges.PredictiveCoding.GaussianRevisionBridge
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.EvidenceLedger
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianChain
+public import Mettapedia.PLN.Bridges.PredictiveCoding.GaussianRevisionBridge
 
 /-!
 # Additive evidence-register bridge
@@ -12,6 +14,8 @@ existing Gaussian fusion, PLN revision, and depth-two settling equilibrium are
 readouts of the same additive ledger.  Reusing a contribution is therefore the
 same extra copy in every chart.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.PredictiveCoding
 

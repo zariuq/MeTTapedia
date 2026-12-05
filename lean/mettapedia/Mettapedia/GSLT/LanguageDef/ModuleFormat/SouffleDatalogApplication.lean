@@ -168,9 +168,8 @@ theorem application_step_of_all (environment : Engine.RelationEnv)
     rw [application_rule_premises]
     exact .cons allValid (.nil _)
   have matched : applicationBindings identifier grounding conclusion premises known ∈
-      ReflectiveCanonical.matchPatternForRule language applicationRule
-        (groundApplication identifier grounding conclusion premises known) := by
-    rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic, application_match]
+      ReferenceStep.matchRule applicationRule (groundApplication identifier grounding conclusion premises known) := by
+    rw [matchRule_eq application_rule_at, application_match]
     exact List.mem_singleton_self _
   have valid := ReferenceStep.StepValid.rule application_rule_at
     matched premisesValid (ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture _)
@@ -205,6 +204,7 @@ theorem application_step_shape (environment : Engine.RelationEnv)
   obtain ⟨witness, valid⟩ := step
   cases valid with
   | @rule _ _ index rule initial final witnesses found matched validPremises reduced =>
+    rw [matchRule_eq found] at matched
     have bound : index < language.rewrites.length := by
       by_contra outside
       rw [List.getElem?_eq_none (by omega)] at found
@@ -214,13 +214,11 @@ theorem application_step_shape (environment : Engine.RelationEnv)
     rcases possibilities with rfl | rfl
     · rw [membership_rule_at] at found
       cases Option.some.inj found
-      simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic,
-        membership_rule_has_no_application_match] at matched
+      simp only [membership_rule_has_no_application_match] at matched
       cases matched
     · rw [application_rule_at] at found
       cases Option.some.inj found
-      simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic,
-        application_match, List.mem_singleton] at matched
+      simp only [application_match, List.mem_singleton] at matched
       subst initial
       rw [application_rule_premises] at validPremises
       cases validPremises with

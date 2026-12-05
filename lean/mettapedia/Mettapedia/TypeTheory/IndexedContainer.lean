@@ -1,7 +1,9 @@
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Finite.Defs
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Finite.Defs
 
 /-!
 # Indexed containers as normal forms for unary strictly-positive families
@@ -22,6 +24,8 @@ Executable source-ordered traversal needs one further capability. A bare
 enumeration represents source order. `OrderedFinitary` therefore retains an
 explicit duplicate-free, complete position list for every shape.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory
 

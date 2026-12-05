@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Basic
 
 /-!
 # MM0 preterms and simultaneous substitution
@@ -13,6 +16,8 @@ the independent graph relation; the evaluator's agreement and composition
 laws do not assume typing, dependency safety or definition conversion.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Kernel
@@ -21,18 +26,21 @@ inductive Preterm where
   | var (index : Nat)
   | term (index : Nat)
   | app (function argument : Preterm)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr Preterm
 
 namespace Preterm
 
 /-- Relocate constructor references; an unresolved source reference is refused. -/
+-- The case binders preserve the public equation signatures.
 def relocateTerms? (references : Nat → Option Nat) : Preterm → Option Preterm
-  | .var index => some (.var index)
-  | .term index => (references index).map .term
-  | .app function argument => do
-      let function' ← relocateTerms? references function
-      let argument' ← relocateTerms? references argument
-      pure (.app function' argument')
+  | .var a => some (.var a)
+  | .term a => (references a).map .term
+  | .app a a_1 => do
+      let a' ← relocateTerms? references a
+      let a_1' ← relocateTerms? references a_1
+      pure (.app a' a_1')
 
 
 def applyArgs : Preterm → List Preterm → Preterm
@@ -60,10 +68,11 @@ theorem relocateTerms?_applyArgs (references : Nat → Option Nat)
       simp [relocateTerms?, head, first]
 
 /-- Every variable of the expression is below the bound. -/
+-- The case binders preserve the public equation signatures.
 def VarsBelow (bound : Nat) : Preterm → Prop
-  | .var index => index < bound
-  | .term _ => True
-  | .app function argument => VarsBelow bound function ∧ VarsBelow bound argument
+  | .var a => a < bound
+  | .term a => True
+  | .app a a_1 => VarsBelow bound a ∧ VarsBelow bound a_1
 
 theorem varsBelow_applyArgs (bound : Nat) (function : Preterm) (arguments : List Preterm) :
     VarsBelow bound (applyArgs function arguments) ↔
@@ -115,13 +124,14 @@ end Substitution
 
 namespace Preterm
 
+-- The case binders preserve the public equation signatures.
 def substitute (substitution : Substitution) : Preterm → Option Preterm
-  | .var index => substitution index
-  | .term index => some (.term index)
-  | .app function argument => do
-      let function' ← substitute substitution function
-      let argument' ← substitute substitution argument
-      pure (.app function' argument')
+  | .var a => substitution a
+  | .term a => some (.term a)
+  | .app a a_1 => do
+      let a' ← substitute substitution a
+      let a_1' ← substitute substitution a_1
+      pure (.app a' a_1')
 
 /-- Independent structural rules for simultaneous substitution. -/
 inductive Substitutes (substitution : Substitution) : Preterm → Preterm → Prop where

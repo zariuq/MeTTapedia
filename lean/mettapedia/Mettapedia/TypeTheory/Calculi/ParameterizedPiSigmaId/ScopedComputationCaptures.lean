@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PartialSubstitution
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PartialSubstitution
+public import Mathlib.Data.Finset.Sort
 
 /-!
 # Checked capture packets for scoped computation returns
@@ -16,6 +18,8 @@ native substitution algebra. The support inventory is syntactic, including
 type dependencies; it is not a semantic dead-code analysis or a native GC root
 map for opaque handles, effect handlers or unification stores.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -137,7 +141,7 @@ theorem lookup_capture {slots : List (Fin n)} (environment : Sub Head n m)
       simp only [capture, List.map_cons, lookup]
       by_cases same : index = slot
       · simp [same]
-      · rw [if_neg same]
+      · rw [ite_eq_right same]
         exact ih ((List.mem_cons.mp present).resolve_left same)
 
 /-- The runtime packet names immutable code and stores first-order captures. -/

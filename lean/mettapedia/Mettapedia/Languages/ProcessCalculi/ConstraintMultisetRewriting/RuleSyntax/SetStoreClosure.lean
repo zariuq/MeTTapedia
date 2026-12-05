@@ -166,4 +166,32 @@ theorem no_infinite_run (rules : I → Instance G) (carrier : Finset G)
   have card := Finset.card_le_card contradiction.1
   omega
 
+omit [DecidableEq G] in
+/-- A finite least closure is a finite closed carrier. -/
+theorem closure_toFinset_closed (rules : I → Instance G) (seed : Finset G) (finite : (closure rules seed).Finite) :
+    Closed rules finite.toFinset := by
+  intro i enabled value made
+  rw [Set.Finite.mem_toFinset]
+  exact closure_closed rules seed i ⟨fun x inRead => (Set.Finite.mem_toFinset finite).mp (enabled inRead), made⟩
+
+/-- **A run reaches a terminal state exactly when the least closure is finite.** A finite least closure is a finite
+closed carrier holding the seed; a terminal reached state is the least closure. -/
+theorem exists_terminal_iff_finite (rules : I → Instance G) (seed : Finset G) :
+    (∃ rows, Relation.ReflTransGen (Step rules) seed rows ∧ Terminal rules rows) ↔ (closure rules seed).Finite := by
+  constructor
+  · rintro ⟨rows, run, terminal⟩
+    rw [← terminal_eq_closure rules seed run terminal]
+    exact rows.finite_toSet
+  · intro finite
+    exact exists_terminal rules finite.toFinset (closure_toFinset_closed rules seed finite) seed fun x inSeed =>
+      (Set.Finite.mem_toFinset finite).mpr (seed_subset_closure rules seed inSeed)
+
+/-- With a finite least closure, no run from the seed is infinite. -/
+theorem no_infinite_run_of_finite (rules : I → Instance G) (seed : Finset G) (finite : (closure rules seed).Finite)
+    (run : ℕ → Finset G) (start : run 0 = seed) : ¬ ∀ n, Step rules (run n) (run (n + 1)) := by
+  have inside : run 0 ⊆ finite.toFinset := by
+    rw [start]
+    exact fun x inSeed => (Set.Finite.mem_toFinset finite).mpr (seed_subset_closure rules seed inSeed)
+  exact no_infinite_run rules finite.toFinset (closure_toFinset_closed rules seed finite) run inside
+
 end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.SetStoreClosure

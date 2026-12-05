@@ -1,5 +1,7 @@
-import Mathlib.Computability.PartrecCode
-import Mathlib.Computability.TuringMachine.Config
+module
+
+public import Mathlib.Computability.PartrecCode
+public import Mathlib.Computability.TuringMachine.Config
 
 /-!
 # A primitive-recursive encoding of `Turing.ToPartrec.Code`
@@ -22,6 +24,8 @@ Every constructor of `Turing.ToPartrec.Code`, and the constant-list code
 `constCode`, is then primitive recursive for this encoding.  No second encoding of
 codes is written: the numbers are Mathlib's.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

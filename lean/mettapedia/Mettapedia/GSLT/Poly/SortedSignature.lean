@@ -1,5 +1,7 @@
-import PolyFun.IPFunctor.Free.Family
-import Mettapedia.OSLF.Syntax.SortedConstructorContexts
+module
+
+public import PolyFun.IPFunctor.Free.Family
+public import Mettapedia.OSLF.Syntax.SortedConstructorContexts
 
 /-!
 # Sorted constructor signatures as indexed polynomials
@@ -26,6 +28,8 @@ Their diagonal is equivalent to the derivative. An argument cursor advances
 the cut by accepting one reply, preserving all other slots; its focused frame
 and independent pointwise readback agree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

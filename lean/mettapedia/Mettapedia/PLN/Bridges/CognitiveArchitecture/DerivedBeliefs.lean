@@ -1,10 +1,12 @@
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.List.MinMax
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.MinMax
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Derived beliefs: deduction, contradiction and withdrawal
@@ -62,6 +64,8 @@ and stores each derived atom with its rule, premises and support. Retracting a
 claim then withdraws its consequences, and their truth values are recomputed
 from the evidence that remains.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

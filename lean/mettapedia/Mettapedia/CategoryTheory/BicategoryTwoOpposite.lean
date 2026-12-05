@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Bicategory.Opposites
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Opposites
 
 /-!
 # Reversing two-cells of an actual bicategory
@@ -9,6 +11,8 @@ associators and unitors use their actual opposite isomorphisms. Composing
 this construction with the ordinary one-cell opposite gives the variance
 needed for contravariant context and natural-transformation actions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LawsOfForm.Form
+module
+
+public import Mettapedia.Logic.LawsOfForm.Form
 
 /-!
 # Laws of Form: re-entry, finitely unfolded
@@ -10,6 +12,8 @@ alternate in value, so the re-entrant form has no fixed Boolean value — the
 "imaginary" value.  This module records both facts with a fuel-indexed
 unfolding; a coalgebraic presentation is left to a separate development.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LawsOfForm
 

@@ -1,3 +1,4 @@
+import Mathlib.Algebra.Order.Archimedean.Basic
 import Mathlib.RingTheory.HahnSeries.Lex
 import Mathlib.RingTheory.HahnSeries.Summable
 import Mettapedia.Algebra.Order.Infinitesimal.NilpotentNotOrdered

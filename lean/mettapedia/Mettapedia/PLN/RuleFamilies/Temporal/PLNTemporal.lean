@@ -1,5 +1,7 @@
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Tactic.Ring
 
 /-!
 # Temporal Probabilistic Logic Networks
@@ -40,6 +42,8 @@ We introduce symbolic notation matching the paper:
     and Procedural Reasoning". Lecture Notes in Computer Science, vol 13869.
     DOI: 10.1007/978-3-031-33469-6_9
 -/
+
+@[expose] public section
 
 universe u v
 

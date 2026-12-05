@@ -852,30 +852,11 @@ theorem roots : RootPreserving (rules lv) := by
       (declaresRaw lv (fun _ => 0) (laws lv fun _ => 0)) (RulesSub.refl _) formed mem σ as has typing
 
 /-- Head equality steps preserve typing. -/
-theorem heads : HeadPreserving (rules lv) := by
-  intro n Γ h h' A same typing
-  obtain ⟨w, headTyping, le⟩ := Typed.generation typing
-  cases headTyping with
-  | legacyGround =>
-      cases h' with
-      | legacyGround => exact Typed.subsume (.headType .legacyGround) le
-      | sort _ => exact same.elim
-  | sort l =>
-      cases h' with
-      | legacyGround => exact same.elim
-      | sort r =>
-          have raise : (rules lv).cumulative (.sort (.succ r)) (.sort (.succ l)) := by
-            intro ν
-            show LevelExpr.eval ν r + 1 ≤ LevelExpr.eval ν l + 1
-            have := same ν
-            omega
-          exact Typed.subsume (.cumul (.headType (.sort r)) raise) le
+theorem heads : HeadPreserving (rules lv) :=
+  TowerModel.heads_of_level_policy rfl rfl rfl
 
-theorem algebra : CumulativeAlgebra (rules lv) where
-  trans := TowerModel.algebra.trans
-  same_left := TowerModel.algebra.same_left
-  same_right := TowerModel.algebra.same_right
-  join_least := TowerModel.algebra.join_least
+theorem algebra : CumulativeAlgebra (rules lv) :=
+  { TowerModel.algebra (L := Nat) with }
 
 end TowerSyntaxModel
 

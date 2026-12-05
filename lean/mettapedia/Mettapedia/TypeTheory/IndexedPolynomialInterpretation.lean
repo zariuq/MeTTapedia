@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialFree
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialFree
 
 /-!
 # Substitution-compatible interpretations of indexed plans
@@ -13,6 +15,8 @@ plans remain admissible families for the same interface. Source and target share
 their base and goal indices; changes of goal indices require a separate
 reindexing construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

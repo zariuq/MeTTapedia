@@ -101,6 +101,14 @@ theorem membership_match_iff (facts : List Pattern) (selected : Pattern) :
 theorem membership_rule_at : language.rewrites[0]? = some membershipRule := by
   simp [membershipRule]
 
+/-- The kernel's rules read their left sides by capture. -/
+theorem rules_leftByCapture : language.rewrites.all ReferenceStep.leftByCapture = true := by decide +kernel
+
+/-- **A kernel rule is matched plainly.** -/
+theorem matchRule_eq {index : Nat} {rule : RewriteRule} (found : language.rewrites[index]? = some rule)
+    (source : Pattern) : ReferenceStep.matchRule rule source = matchPattern rule.left source :=
+  ReferenceStep.matchRule_eq_matchPattern_of_mem rules_leftByCapture (List.mem_of_getElem? found) source
+
 theorem membership_step_of_mem (environment : Engine.RelationEnv)
     {facts : List Pattern} {selected : Pattern} (member : selected ∈ facts) :
     ReferenceStep.Step environment language (.apply "HasFact" [factStore facts, selected])
@@ -111,7 +119,7 @@ theorem membership_step_of_mem (environment : Engine.RelationEnv)
     rw [membership_rule_premises]
     exact .nil bindings
   have valid := ReferenceStep.StepValid.rule membership_rule_at
-    (by simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic] using matched) premises
+    (by rw [matchRule_eq membership_rule_at]; exact matched) premises
     (ReferenceStep.ruleReduct?_of_readsByCapture (by decide +kernel) _)
   rw [membership_rule_right] at valid
   exact ⟨.rule 0 bindings [], valid⟩
@@ -136,6 +144,7 @@ theorem membership_step_only_mem (environment : Engine.RelationEnv)
   obtain ⟨witness, valid⟩ := step
   cases valid with
   | @rule _ _ index rule initial final witnesses found matched premises =>
+    rw [matchRule_eq found] at matched
     have bound : index < language.rewrites.length := by
       by_contra outside
       rw [List.getElem?_eq_none (by omega)] at found
@@ -145,14 +154,12 @@ theorem membership_step_only_mem (environment : Engine.RelationEnv)
     rcases possibilities with rfl | rfl
     · rw [membership_rule_at] at found
       cases Option.some.inj found
-      exact membership_match_only_mem
-        (by simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic] using matched)
+      exact membership_match_only_mem matched
     · have ruleAt : language.rewrites[1]? =
           some (language.rewrites[1]'(by decide +kernel)) := by simp
       rw [ruleAt] at found
       cases Option.some.inj found
-      simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic,
-        other_rule_has_no_membership_match] at matched
+      simp only [other_rule_has_no_membership_match] at matched
       cases matched
 
 theorem membership_step_iff (environment : Engine.RelationEnv) (facts : List Pattern) (selected : Pattern) :

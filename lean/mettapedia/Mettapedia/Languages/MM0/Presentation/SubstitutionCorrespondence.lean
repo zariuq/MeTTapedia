@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Presentation.SubstitutionProgram
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.Languages.MM0.Presentation.SubstitutionProgram
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
 # Authored substitution computes the independent MM0 substitution
@@ -9,6 +11,8 @@ The only primitive contracts used are natural zero testing and predecessor.
 The correspondence includes missing-variable refusal, arbitrary finite terms
 and substitution lists, and indices without a machine-word restriction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

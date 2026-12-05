@@ -1,10 +1,12 @@
-import Mathlib.CategoryTheory.Category.ULift
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.Subfunctor.Basic
-import Mathlib.CategoryTheory.Subfunctor.Image
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
-import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
+module
+
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Subfunctor.Basic
+public import Mathlib.CategoryTheory.Subfunctor.Image
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+public import Mathlib.CategoryTheory.Limits.Shapes.FiniteLimits
 
 /-!
 # Yoneda and predicates across independent category universes
@@ -17,6 +19,8 @@ predicate correspondence has both inverse laws and commutes with reindexing.
 Finite limits and cartesian closure are transported through the actual
 category equivalence rather than supplied as new assumptions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

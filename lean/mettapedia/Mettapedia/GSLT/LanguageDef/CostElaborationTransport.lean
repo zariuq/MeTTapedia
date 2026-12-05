@@ -65,7 +65,7 @@ def mapCostStatic (source : CIGSLT) (color : CostStaticColor)
       refine .forward fuel
         ⟨costStaticEquationDecl source color equation.1,
           costStaticEquationDecl_mem source color equation.1 equation.2⟩
-        (costWholeLanguage_readsRaw source.toWrappableIGSLT _
+        (costWholeLanguage_keepsPlace source.toWrappableIGSLT _
           (costStaticEquationDecl_mem source color equation.1 equation.2))
         (mapCostStaticBindings source color initialBindings)
         (mapCostStaticBindings source color initialBindings) ?_ ?_ ?_
@@ -114,7 +114,7 @@ def mapCostStatic (source : CIGSLT) (color : CostStaticColor)
       refine .reverse fuel
         ⟨costStaticEquationDecl source color equation.1,
           costStaticEquationDecl_mem source color equation.1 equation.2⟩
-        (costWholeLanguage_readsRaw source.toWrappableIGSLT _
+        (costWholeLanguage_keepsPlace source.toWrappableIGSLT _
           (costStaticEquationDecl_mem source color equation.1 equation.2))
         (mapCostStaticBindings source color initialBindings)
         (mapCostStaticBindings source color initialBindings) ?_ ?_ ?_

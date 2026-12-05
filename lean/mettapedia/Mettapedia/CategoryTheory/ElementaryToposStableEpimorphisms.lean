@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.ElementaryToposImages
-import Mathlib.CategoryTheory.Functor.EpiMono
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposImages
+public import Mathlib.CategoryTheory.Functor.EpiMono
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Epimorphisms are stable under pullback in an elementary topos
@@ -10,6 +12,8 @@ epimorphism. Cartesian closure preserves that epimorphism. Classifying two
 graph subobjects then shows that a monomorphism containing the pulled-back
 arrow must have a section. Equalizers give epimorphic cancellation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

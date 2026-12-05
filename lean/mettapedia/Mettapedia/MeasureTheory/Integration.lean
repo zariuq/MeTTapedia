@@ -1,5 +1,7 @@
-import Mettapedia.MeasureTheory.AdditiveValuation
-import Mathlib.MeasureTheory.Group.Integral
+module
+
+public import Mettapedia.MeasureTheory.AdditiveValuation
+public import Mathlib.MeasureTheory.Group.Integral
 
 /-!
 # Integration and translation invariance of constructed measures
@@ -8,6 +10,8 @@ Measurable-event invariance gives left invariance. Haar measure additionally
 requires finiteness on compact sets and positivity on nonempty open sets.
 Integration uses the resulting Mathlib measure without extra symmetry laws.
 -/
+
+@[expose] public section
 
 open MeasureTheory Set
 open scoped ENNReal

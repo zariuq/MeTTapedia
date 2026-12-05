@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.WeaknessConnection
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.WeaknessConnection
 
 /-!
 # Bridge to Foundation's Quantifier Infrastructure
@@ -108,6 +110,8 @@ This is the ARCHITECTURE we're building toward. The key achievement so far:
 
 The foundation is solid. The rest is straightforward expansion.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

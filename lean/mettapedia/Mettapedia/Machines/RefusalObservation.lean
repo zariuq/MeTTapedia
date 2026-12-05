@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Tactic
 
 /-!
 # Observing a run whose identity acquisitions may be refused
@@ -29,6 +31,8 @@ with identities to spare.
   different answer multiset after a refusal it took for a failure, or absorbed
   on another path; a quiet fallback that drops answers changes them too.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

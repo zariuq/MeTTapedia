@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Removing loop weights from matching amplitudes
@@ -7,6 +9,8 @@ Perfect matchings contain no loops. Consequently an amplitude depends only on
 weights whose two underlying vertices are distinct, and every weighting has a
 canonical loop-free normalization with the same amplitudes.
 -/
+
+@[expose] public section
 
 namespace MatchingLoopless
 

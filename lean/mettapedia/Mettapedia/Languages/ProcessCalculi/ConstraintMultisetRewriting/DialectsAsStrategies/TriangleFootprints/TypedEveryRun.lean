@@ -258,29 +258,22 @@ theorem typed_call_source {live : List Atom} {scope : List String} {value : Entr
       | cons _ _ boundary batch later =>
           cases later
           rw [body, HERuns.read_closed policy _ (answerable_of_data yesData).closed] at boundary
-          cases boundary with
-          | producerFunction pending _ =>
-              obtain ⟨⟨inner, same⟩, _⟩ := pending
+          have plain : ¬ Completed.FunctionPending policy (Entry.Value.ofAtom (sym "yes")) := by
+            rintro ⟨⟨inner, same⟩, _⟩
+            rw [Entry.Value.erase_ofAtom] at same
+            cases same
+          cases EveryRun.raw_body_return plain boundary batch with
+          | notReducible same =>
               rw [Entry.Value.erase_ofAtom] at same
-              cases same
-          | producerRaw _ =>
-              cases batch with
-              | cons returned tail =>
-                  cases tail
-                  cases returned with
-                  | returned answered =>
-                      cases answered with
-                      | notReducible same =>
-                          rw [Entry.Value.erase_ofAtom] at same
-                          simp [Atom.notReducible] at same
-                      | stopped stopped =>
-                          rw [Entry.Value.erase_ofAtom] at stopped
-                          exact absurd stopped yesData.not_stopped
-                      | evaluate _ _ evaluated =>
-                          obtain ⟨after, rfl⟩ := typed_cast_source yesData
-                            (symbol_cast_entry (by decide) (by decide) (by decide +kernel)) yes_types
-                            number_meets_undefined evaluated
-                          simp
+              simp [Atom.notReducible] at same
+          | stopped stopped =>
+              rw [Entry.Value.erase_ofAtom] at stopped
+              exact absurd stopped yesData.not_stopped
+          | evaluate _ _ evaluated =>
+              obtain ⟨after, rfl⟩ := typed_cast_source yesData
+                (symbol_cast_entry (by decide) (by decide) (by decide +kernel)) yes_types
+                number_meets_undefined evaluated
+              simp
 
 /-- A batch of answerable results is published whole, under every selection by success priority. -/
 theorem publish_answers {raw selected : List Result} {original : Atom} {L : List Atom}

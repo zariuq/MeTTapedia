@@ -513,38 +513,32 @@ theorem error_only_source (policy : Policy) {results : List Result}
     | cons _ _ boundary batch later =>
         cases later
         rw [body, HERuns.read_closed policy _ fooBar_closed] at boundary
-        cases boundary with
-        | producerFunction pending _ => exact absurd pending (fooBar_stopped.notFunction policy)
-        | producerRaw _ =>
-            cases batch with
-            | cons returned tail =>
-                cases tail
-                cases returned with
-                | returned answered =>
-                    cases answered with
-                    | notReducible same =>
-                        rw [Entry.Value.erase_ofAtom] at same
-                        cases same
-                    | evaluate _ notStopped _ =>
-                        exact absurd (by
-                          rw [Entry.Value.erase_ofAtom]
-                          exact fooBar_stopped.stopped) notStopped
-                    | stopped _ =>
-                        simp only [List.append_nil] at chosen
-                        rw [map_fixed fun r member => HERuns.readResult_closed policy r (by
-                          rw [List.mem_singleton] at member
-                          subst member
-                          simpa using fooBar_closed)] at chosen
-                        have same :=
-                          Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel.functional
-                            chosen
-                            (Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel.allErrors
-                              fun x member => by
-                                rw [List.mem_singleton] at member
-                                subst member
-                                simp [isErrorAtom, fooBar, Atom.error])
-                        rw [erased, same]
-                        simp
+        have plain : ¬ Completed.FunctionPending policy (Entry.Value.ofAtom fooBar) := by
+          exact fooBar_stopped.notFunction policy
+        cases EveryRun.raw_body_return plain boundary batch with
+        | notReducible same =>
+            rw [Entry.Value.erase_ofAtom] at same
+            cases same
+        | evaluate _ notStopped _ =>
+            exact absurd (by
+              rw [Entry.Value.erase_ofAtom]
+              exact fooBar_stopped.stopped) notStopped
+        | stopped _ =>
+            simp only [List.append_nil] at chosen
+            rw [map_fixed fun r member => HERuns.readResult_closed policy r (by
+              rw [List.mem_singleton] at member
+              subst member
+              simpa using fooBar_closed)] at chosen
+            have same :=
+              Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel.functional
+                chosen
+                (Mettapedia.Machines.OrderedProtocol.Completion.SuccessPriorityRel.allErrors
+                  fun x member => by
+                    rw [List.mem_singleton] at member
+                    subst member
+                    simp [isErrorAtom, fooBar, Atom.error])
+            rw [erased, same]
+            simp
 
 /-- `(g)` with only `(= (g) 1)` settles. -/
 theorem success_settles : Settles noHost successRows (app "g" []) := by

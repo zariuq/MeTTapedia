@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
-import Mathlib.CategoryTheory.Equivalence
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+public import Mathlib.CategoryTheory.Equivalence
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Changing the size presentation of a dependent contextual model
@@ -16,6 +18,8 @@ CwF morphism interfaces to compare models whose native size presentations
 differ. This is an external change of carriers, not an internal universe
 type or a new universe capability of the modeled language.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

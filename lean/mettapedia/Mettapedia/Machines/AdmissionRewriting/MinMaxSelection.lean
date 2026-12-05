@@ -1,4 +1,6 @@
-import Mettapedia.Machines.AdmissionRewriting.MinMaxSWI
+module
+
+public import Mettapedia.Machines.AdmissionRewriting.MinMaxSWI
 
 /-!
 # PeTTa's `min` and `max` as selections (CeTTa, DIFF-17)
@@ -83,6 +85,8 @@ either orientation (`Controls.no_single_test`).
 **Not modelled.** Rationals, which no PeTTa program reaches (`MinMaxSWI`), and operands
 that are not numbers, which keep the comparison path.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

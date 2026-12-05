@@ -1,9 +1,11 @@
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
 
 /-!+# Real-valued three-horizon attention
 
@@ -19,6 +21,8 @@ the mathematical parameter domains over real numbers. Native `pow`/`log` and
 arithmetic use floating point. These proofs do not certify those C functions,
 their roundoff, serialization, relevance quality, or the MeTTa interpreter.
 -/
+
+@[expose] public section
 
 noncomputable section
 

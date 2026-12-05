@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSSignature
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSSignature
 
 /-!
 # Arbitrary-action labelwise deterministic behavior
@@ -7,6 +9,8 @@ A state supplies at most one successor for each action. Renaming preserves
 action availability and maps the complete successor. The action carriers
 are independent of the variable families and may be infinite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

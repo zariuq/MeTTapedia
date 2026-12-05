@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalScopedEventPremise
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalScopedEventPremise
 
 /-!
 # Scoped event witnesses under a change of binder context
@@ -9,6 +11,8 @@ extends to a function of the new one. The contextual function maps below are
 therefore explicit parts of the interpretation, with endpoint and request
 compatibility laws. Pullback witnesses then transport functorially.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

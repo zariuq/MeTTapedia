@@ -221,8 +221,8 @@ theorem Catalogue.step_iff (code : Presentation Context World) (env : WorldEnvir
     (catalogue : Catalogue env.arguments (env.view world scope) p request view action)
     (stack : List Continuation) (parents : List (Parent Context)) (emitted : List Result)
     {current : Store Expr} (ready : current.WellFormed)
-    (encoded : Rows.bagOf current = {HEControlOnTransform.encodeFocus code
-      ⟨world, scope, .work request.task, stack, parents, emitted⟩})
+    (encoded : Rows.bagOf current = {(HEControlOnTransform.encodeFocus code
+      ⟨world, scope, .work request.task, stack, parents, emitted⟩)})
     (next : HEFocused.Focus Context World) :
     HEExecutablePorts.EncodedFiring code (catalogue.offers code env p request world scope agrees) current next ↔
       HEExecutablePorts.Move env p ⟨world, scope, .work request.task, stack, parents, emitted⟩ next := by

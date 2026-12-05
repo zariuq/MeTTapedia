@@ -1,6 +1,8 @@
-import Mathlib.Data.Set.Lattice
-import Mathlib.Order.Bounds.Basic
-import Mathlib.Order.Minimal
+module
+
+public import Mathlib.Data.Set.Lattice
+public import Mathlib.Order.Bounds.Basic
+public import Mathlib.Order.Minimal
 
 /-!
 # Least sufficient bubbles: when meets exist and why they fail
@@ -61,6 +63,8 @@ before any particular calculus is chosen.
   that is neither, `DisjunctiveBubbles` gives the canonical upset of
   sufficient bubbles and `PresentationLimits` its Horn envelope.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Switch-routing load-balance boundary
@@ -20,6 +22,8 @@ expert zero; one tenth have probabilities `(0, 0.51, 0.49)` and dispatch to
 expert one.  Its normalized auxiliary factor is `4653/5000 < 1`, below the
 uniform value `1`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

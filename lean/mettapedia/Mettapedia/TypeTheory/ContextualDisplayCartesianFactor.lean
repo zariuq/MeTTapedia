@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualTypeReindexing
+module
+
+public import Mettapedia.GSLT.Core.ContextualTypeReindexing
 
 /-!
 # Cartesian factorization of display substitutions
@@ -9,6 +11,8 @@ The factor is constructed from the actual reading of the target generic
 variable. Existence and computation accompany the previously available
 cancellation theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

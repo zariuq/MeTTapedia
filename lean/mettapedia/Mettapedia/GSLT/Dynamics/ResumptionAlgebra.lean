@@ -1,4 +1,6 @@
-import Mathlib.Data.PFunctor.Univariate.Basic
+module
+
+public import Mathlib.Data.PFunctor.Univariate.Basic
 
 /-!
 # Free operations and bounded resumptions
@@ -13,6 +15,8 @@ The substitution law for two budgets preserves those leaves and every pending
 response continuation. A state may include a heap, shared choices and receipts;
 this algebra does not erase or duplicate those components.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

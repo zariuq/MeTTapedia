@@ -636,10 +636,11 @@ private theorem every_rewrite_certificate (rewrite : RewriteRule)
 
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  intro rewrite membership
-  exact RewriteValidationCertificate.validateRewrite_eq_nil
-    constructorLabels_nodup (every_rewrite_certificate rewrite membership)
+  case hrewriteValid =>
+    intro rewrite membership
+    exact RewriteValidationCertificate.validateRewrite_eq_nil
+      constructorLabels_nodup (every_rewrite_certificate rewrite membership)
+  all_goals decide +kernel
 
 /-- Reusable structural certificate for every authored Skolemization row.
 Later disjoint signature extensions can transport this evidence without

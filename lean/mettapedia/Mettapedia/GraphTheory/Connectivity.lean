@@ -2,11 +2,13 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Combinatorics.SimpleGraph.Finite
-import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.EdgeConnectivity
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 
 /-!
 # Vertex connectivity
@@ -20,6 +22,8 @@ import Mathlib.Combinatorics.SimpleGraph.Walk.Maps
 * `SimpleGraph.IsVertexConnected.isEdgeConnected`: `κ(G) ≤ λ(G)`.
 * `SimpleGraph.not_isEdgeConnected_minDegree_add_one`: `λ(G) ≤ δ(G)`.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.Basic
+module
+
+public import Mettapedia.ProbabilityTheory.Basic
 
 /-!
 # Term logic in a probability space: the middle-term identity
@@ -36,6 +38,8 @@ and 3.5; Goertzel, *Optimal Approximations to PLN Truth-Value Formulas under Low
 (2026), Theorem 3.1(a); Jeffrey, *The Logic of Decision* (1965); Diaconis and Zabell, *Updating subjective
 probability* (1982).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.TermLogic
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Compaction and recovery from an oversized request
@@ -36,6 +38,8 @@ again. This file compares three recovery rules and one accounting rule.
 The model knows sizes only; what a summary says is outside it. The provider
 accepts exactly the requests that fit its window.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

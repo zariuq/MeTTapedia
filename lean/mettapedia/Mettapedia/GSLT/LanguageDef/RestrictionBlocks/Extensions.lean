@@ -242,16 +242,16 @@ theorem equationInstanceAt_mono {base : BasePremiseEvaluator}
     (equationInstance : EquationInstanceAt base first fuel source target) :
     EquationInstanceAt base second fuel source target := by
   cases equationInstance with
-  | forward member raw matched premisesHold applied =>
+  | forward member raw matched premisesHold applied plain =>
       have none := premises _ member
       rw [none] at premisesHold
       cases premisesHold
-      exact .forward (laws _ member) raw matched (by rw [none]; exact .nil _) applied
-  | reverse member raw matched premisesHold applied =>
+      exact .forward (laws _ member) raw matched (by rw [none]; exact .nil _) applied plain
+  | reverse member raw matched premisesHold applied plain =>
       have none := premises _ member
       rw [none] at premisesHold
       cases premisesHold
-      exact .reverse (laws _ member) raw matched (by rw [none]; exact .nil _) applied
+      exact .reverse (laws _ member) raw matched (by rw [none]; exact .nil _) applied plain
   | declared member notRaw declared =>
       obtain ⟨spec, captured, final, oriented, admitted, sourceScoped, matched, premisesHold, reduced,
         targetScoped⟩ := declared
@@ -261,6 +261,11 @@ theorem equationInstanceAt_mono {base : BasePremiseEvaluator}
       exact .declared (laws _ member) notRaw
         ⟨spec, captured, _, oriented, admitted, sourceScoped, matched, by rw [none]; exact .nil _, reduced,
           targetScoped⟩
+  | moving member notPlain read matched premisesHold applied =>
+      have none := premises _ member
+      rw [none] at premisesHold
+      cases premisesHold
+      exact .moving (laws _ member) notPlain read matched (by rw [none]; exact .nil _) applied
 
 theorem algebraRule_mono (included : first.terms ⊆ second.terms) {rule : GrammarRule} {kind : CollType}
     {algebra : CollectionAlgebra} (algebraRule : AlgebraRule first rule kind algebra) :

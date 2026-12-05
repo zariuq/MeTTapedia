@@ -74,11 +74,7 @@ theorem id_identity_firm : identityFirm (S := setting) TowerModel.facts TowerMod
 one budget on, used for the executables and the rounds, it refutes the store with a certificate,
 the same at every larger budget. -/
 theorem id_identity_decided :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (identityTower.solver larger) idStore larger = run (identityTower.solver budget) idStore budget ∧
-      ((∃ state finished, run (identityTower.solver larger) idStore larger = .solved state finished ∧
-          (frames setting.levels).Principal idStore state.answer) ∨
-        (∃ absent, run (identityTower.solver larger) idStore larger = .refuted absent)) := by
+    identityTower.DecidesAtJointBudget idStore := by
   exact (identitySettled (S := setting) TowerModel.facts TowerModel.roots TowerModel.heads TowerModel.algebra
     ContextualDependentInversion.Controls.declarations_formed ExecutableTowerChoices.choices
     ContextualDependentInversion.Controls.reducer ContextualDependentPiSpine.Controls.rigid TowerModel.complete

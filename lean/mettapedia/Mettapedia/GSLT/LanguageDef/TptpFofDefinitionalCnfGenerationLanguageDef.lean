@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.RewriteValidationVocabulary
 import Mettapedia.GSLT.LanguageDef.BaseSortOperatorRows
 import Mettapedia.GSLT.LanguageDef.BaseSortDeclarations
 import Mettapedia.GSLT.LanguageDef.StructuralInclusion
@@ -340,6 +341,7 @@ private theorem plainName_not_constructor (name : String)
   simp [plain] at namespaced
 
 private def requiredTypes : List String := [
+  "TptpFofSymbol:PredicateHead",
   "String", "TptpResolvedFof:Index", "TptpFofSkolem:Term",
   "TptpFofSkolem:Terms", "TptpFofSkolem:Formula",
   "TptpFofNamed:Reference", "TptpFofNamed:Definition",
@@ -404,296 +406,55 @@ private theorem requiredSignatures_declared :
   decide_eq_true_eq.mp
     (List.all_eq_true.mp requiredSignatures_declared signature membership)
 
-local macro "certify_generation_row" : tactic =>
-  `(tactic|
-    (simp [RewriteValidationCertificate.check,
-      RewriteValidationCertificate.contextTypesCheck,
-      RewriteValidationCertificate.premiseTypesCheck,
-      RewriteValidationCertificate.patternDeclaredCheck,
-      RewriteValidationCertificate.premisesDeclaredCheck,
-      RewriteValidationCertificate.allPatternsScopedCheck,
-      RewriteValidationCertificate.fvarsAvoidConstructorsCheck,
-      RewriteValidationCertificate.bindersAvoidConstructorsCheck,
-      RewriteValidationCertificate.contextAvoidsConstructorsCheck,
-      RewriteValidationCertificate.rightBoundCheck,
-      requiredTypes, requiredSignatures, requiredType_declared,
-      requiredSignature_declared, typed, mkRule, congruence, negateRule,
-      definitionRule, variablesRequest, variablesResult, negateRequest,
-      negateResult, clausesRequest, clausesResult, generateRequest,
-      generateResult, indexZero, indexSucc, unitClause, binaryClause,
-      ternaryClause, prependThree, a, v,
-      TptpFofDefinitionalCnfLanguageDef.typeNames_exact,
-      TptpFofDefinitionalCnfLanguageDef.constructorSignatures_exact,
-      TptpFofDefinitionalCnfLanguageDef.constructorLabels_exact,
-      TptpFofSkolemLanguageDef.typeNames_exact,
-      TptpFofSkolemLanguageDef.constructorSignatures_exact,
-      TptpFofSkolemLanguageDef.constructorLabels_exact,
-      TptpFofDefinitionalCnfLanguageDef.a,
-      TptpFofDefinitionalCnfLanguageDef.refVerum,
-      TptpFofDefinitionalCnfLanguageDef.refFalsum,
-      TptpFofDefinitionalCnfLanguageDef.refOriginalPositive,
-      TptpFofDefinitionalCnfLanguageDef.refOriginalNegative,
-      TptpFofDefinitionalCnfLanguageDef.refEqual,
-      TptpFofDefinitionalCnfLanguageDef.refNotEqual,
-      TptpFofDefinitionalCnfLanguageDef.refDefinedPositive,
-      TptpFofDefinitionalCnfLanguageDef.refDefinedNegative,
-      TptpFofDefinitionalCnfLanguageDef.definitionAnd,
-      TptpFofDefinitionalCnfLanguageDef.definitionOr,
-      TptpFofDefinitionalCnfLanguageDef.definitionsNil,
-      TptpFofDefinitionalCnfLanguageDef.definitionsCons,
-      TptpFofDefinitionalCnfLanguageDef.introducedPredicate,
-      TptpFofDefinitionalCnfLanguageDef.introducedNil,
-      TptpFofDefinitionalCnfLanguageDef.introducedCons,
-      TptpFofDefinitionalCnfLanguageDef.namedOutput,
-      TptpFofDefinitionalCnfLanguageDef.clauseNil,
-      TptpFofDefinitionalCnfLanguageDef.clauseCons,
-      TptpFofDefinitionalCnfLanguageDef.clausesNil,
-      TptpFofDefinitionalCnfLanguageDef.clausesCons,
-      TptpFofDefinitionalCnfLanguageDef.cnfOutput,
-      TptpFofSkolemLanguageDef.termVariable,
-      TptpFofSkolemLanguageDef.termsNil,
-      TptpFofSkolemLanguageDef.termsCons,
-      TptpFofSkolemLanguageDef.a,
-      LanguageDef.premisePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.premiseFvarNames,
-      LanguageDef.premiseForAllParams,
-      LanguageDef.premiseProducedFvarNames,
-      LanguageDef.premiseStepTypeExprs, LanguageDef.premiseLocallyScoped, TypeExpr.baseNames,
-      Pattern.zipHead, Pattern.mapHead, Pattern.evalHead,
-      plainName_not_constructor, constructorLabelNamespaced] <;>
-      decide +kernel))
+private def vocabulary :
+    Mettapedia.GSLT.LanguageDef.RewriteValidationCertificate.Vocabulary :=
+  ⟨requiredTypes, requiredSignatures, fun name =>
+    !List.isPrefixOf "tptp-fof-".toList name.toList⟩
 
-local macro "certify_variables_row" : tactic =>
-  `(tactic| (simp only [variablesRewrites]; certify_generation_row))
-local macro "certify_negate_row" : tactic =>
-  `(tactic| (simp only [negateRewrites]; certify_generation_row))
-local macro "certify_clauses_row" : tactic =>
-  `(tactic| (simp only [clausesRewrites]; certify_generation_row))
-local macro "certify_generate_row" : tactic =>
-  `(tactic| (simp only [generateRewrites]; certify_generation_row))
+private theorem variablesRewrites_checked :
+    variablesRewrites.all vocabulary.check = true := by decide +kernel
 
-private theorem check_of_component_checks (rewrite : RewriteRule)
-    (contextTypes :
-      RewriteValidationCertificate.contextTypesCheck language rewrite = true)
-    (premiseTypes :
-      RewriteValidationCertificate.premiseTypesCheck language rewrite = true)
-    (leftDeclared :
-      RewriteValidationCertificate.patternDeclaredCheck language
-        rewrite.left = true)
-    (rightDeclared :
-      RewriteValidationCertificate.patternDeclaredCheck language
-        rewrite.right = true)
-    (premisesDeclared :
-      RewriteValidationCertificate.premisesDeclaredCheck language rewrite =
-        true)
-    (allPatternsScoped :
-      RewriteValidationCertificate.allPatternsScopedCheck rewrite = true)
-    (fvarsAvoidConstructors :
-      RewriteValidationCertificate.fvarsAvoidConstructorsCheck language
-        rewrite = true)
-    (bindersAvoidConstructors :
-      RewriteValidationCertificate.bindersAvoidConstructorsCheck language
-        rewrite = true)
-    (contextAvoidsConstructors :
-      RewriteValidationCertificate.contextAvoidsConstructorsCheck language
-        rewrite = true)
-    (rightBound :
-      RewriteValidationCertificate.rightBoundCheck rewrite = true) :
-    RewriteValidationCertificate.check language rewrite = true := by
-  simp [RewriteValidationCertificate.check, contextTypes, premiseTypes, leftDeclared,
-    rightDeclared, premisesDeclared, allPatternsScoped,
-    fvarsAvoidConstructors, bindersAvoidConstructors,
-    contextAvoidsConstructors, rightBound]
+private theorem negateRewrites_checked :
+    negateRewrites.all vocabulary.check = true := by decide +kernel
 
-private def andRule : RewriteRule :=
-  definitionRule "tptp-fof-cnf-gen:clauses-and" true
+private theorem clausesRewrites_checked :
+    clausesRewrites.all vocabulary.check = true := by decide +kernel
 
-private theorem and_contextTypes :
-    RewriteValidationCertificate.contextTypesCheck language andRule = true := by
-  simp only [andRule]
-  certify_generation_row
-private theorem and_leftDeclared :
-    RewriteValidationCertificate.patternDeclaredCheck language andRule.left =
-      true := by
-  simp only [andRule]
-  certify_generation_row
-set_option backward.isDefEq.respectTransparency false in
-private theorem and_rightDeclared :
-    RewriteValidationCertificate.patternDeclaredCheck language andRule.right =
-      true := by
-  simp only [andRule]
-  certify_generation_row
-private theorem and_premisesDeclared :
-    RewriteValidationCertificate.premisesDeclaredCheck language andRule =
-      true := by
-  simp only [andRule]
-  certify_generation_row
-private theorem and_allPatternsScoped :
-    RewriteValidationCertificate.allPatternsScopedCheck andRule = true := by
-  simp only [andRule]
-  certify_generation_row
-set_option backward.isDefEq.respectTransparency false in
-private theorem and_fvarsAvoidConstructors :
-    RewriteValidationCertificate.fvarsAvoidConstructorsCheck language andRule =
-      true := by
-  simp only [andRule]
-  certify_generation_row
-private theorem and_bindersAvoidConstructors :
-    RewriteValidationCertificate.bindersAvoidConstructorsCheck language
-      andRule = true := by
-  simp only [andRule]
-  certify_generation_row
-private theorem and_contextAvoidsConstructors :
-    RewriteValidationCertificate.contextAvoidsConstructorsCheck language
-      andRule = true := by
-  simp only [andRule]
-  certify_generation_row
-private theorem and_rightBound :
-    RewriteValidationCertificate.rightBoundCheck andRule = true := by
-  simp only [andRule]
-  certify_generation_row
+private theorem generateRewrites_checked :
+    generateRewrites.all vocabulary.check = true := by decide +kernel
 
-private def orRule : RewriteRule :=
-  definitionRule "tptp-fof-cnf-gen:clauses-or" false
+private theorem rewrites_checked : rewrites.all vocabulary.check = true := by
+  simp only [rewrites, List.all_append, Bool.and_true, variablesRewrites_checked,
+    negateRewrites_checked,
+    clausesRewrites_checked,
+    generateRewrites_checked]
 
-private theorem or_contextTypes :
-    RewriteValidationCertificate.contextTypesCheck language orRule = true := by
-  simp only [orRule]
-  certify_generation_row
-private theorem or_leftDeclared :
-    RewriteValidationCertificate.patternDeclaredCheck language orRule.left =
-      true := by
-  simp only [orRule]
-  certify_generation_row
-set_option backward.isDefEq.respectTransparency false in
-private theorem or_rightDeclared :
-    RewriteValidationCertificate.patternDeclaredCheck language orRule.right =
-      true := by
-  simp only [orRule]
-  certify_generation_row
-private theorem or_premisesDeclared :
-    RewriteValidationCertificate.premisesDeclaredCheck language orRule =
-      true := by
-  simp only [orRule]
-  certify_generation_row
-private theorem or_allPatternsScoped :
-    RewriteValidationCertificate.allPatternsScopedCheck orRule = true := by
-  simp only [orRule]
-  certify_generation_row
-set_option backward.isDefEq.respectTransparency false in
-private theorem or_fvarsAvoidConstructors :
-    RewriteValidationCertificate.fvarsAvoidConstructorsCheck language orRule =
-      true := by
-  simp only [orRule]
-  certify_generation_row
-private theorem or_bindersAvoidConstructors :
-    RewriteValidationCertificate.bindersAvoidConstructorsCheck language
-      orRule = true := by
-  simp only [orRule]
-  certify_generation_row
-private theorem or_contextAvoidsConstructors :
-    RewriteValidationCertificate.contextAvoidsConstructorsCheck language
-      orRule = true := by
-  simp only [orRule]
-  certify_generation_row
-private theorem or_rightBound :
-    RewriteValidationCertificate.rightBoundCheck orRule = true := by
-  simp only [orRule]
-  certify_generation_row
-
-private theorem rewrite00_checked :
-    RewriteValidationCertificate.check language variablesRewrites[0] = true := by
-  certify_variables_row
-set_option backward.isDefEq.respectTransparency false in
-private theorem rewrite01_checked :
-    RewriteValidationCertificate.check language variablesRewrites[1] = true := by
-  certify_variables_row
-private theorem rewrite02_checked :
-    RewriteValidationCertificate.check language negateRewrites[0] = true := by
-  certify_negate_row
-private theorem rewrite03_checked :
-    RewriteValidationCertificate.check language negateRewrites[1] = true := by
-  certify_negate_row
-private theorem rewrite04_checked :
-    RewriteValidationCertificate.check language negateRewrites[2] = true := by
-  certify_negate_row
-private theorem rewrite05_checked :
-    RewriteValidationCertificate.check language negateRewrites[3] = true := by
-  certify_negate_row
-private theorem rewrite06_checked :
-    RewriteValidationCertificate.check language negateRewrites[4] = true := by
-  certify_negate_row
-private theorem rewrite07_checked :
-    RewriteValidationCertificate.check language negateRewrites[5] = true := by
-  certify_negate_row
-private theorem rewrite08_checked :
-    RewriteValidationCertificate.check language negateRewrites[6] = true := by
-  certify_negate_row
-private theorem rewrite09_checked :
-    RewriteValidationCertificate.check language negateRewrites[7] = true := by
-  certify_negate_row
-private theorem rewrite10_checked :
-    RewriteValidationCertificate.check language clausesRewrites[0] = true := by
-  certify_clauses_row
-private theorem rewrite11_checked :
-    RewriteValidationCertificate.check language clausesRewrites[1] = true := by
-  simpa [clausesRewrites, andRule] using
-    check_of_component_checks andRule and_contextTypes (by certify_generation_row) and_leftDeclared
-      and_rightDeclared and_premisesDeclared and_allPatternsScoped
-      and_fvarsAvoidConstructors and_bindersAvoidConstructors
-      and_contextAvoidsConstructors and_rightBound
-private theorem rewrite12_checked :
-    RewriteValidationCertificate.check language clausesRewrites[2] = true := by
-  simpa [clausesRewrites, orRule] using
-    check_of_component_checks orRule or_contextTypes (by certify_generation_row) or_leftDeclared
-      or_rightDeclared or_premisesDeclared or_allPatternsScoped
-      or_fvarsAvoidConstructors or_bindersAvoidConstructors
-      or_contextAvoidsConstructors or_rightBound
-set_option backward.isDefEq.respectTransparency false in
-private theorem rewrite13_checked :
-    RewriteValidationCertificate.check language generateRewrites[0] = true := by
-  certify_generate_row
+private theorem certificate_of_membership (rewrite : RewriteRule) (member : rewrite ∈ rewrites) :
+    RewriteValidationCertificate.Certificate language rewrite := by
+  apply vocabulary.certificate_of_check requiredType_declared requiredSignature_declared
+  · intro name allowed
+    apply plainName_not_constructor name
+    apply String.startsWith_string_eq_false_iff.mpr
+    have flag : List.isPrefixOf "tptp-fof-".toList name.toList = false := by
+      simpa [vocabulary] using allowed
+    intro isPrefix
+    have accepted : List.isPrefixOf "tptp-fof-".toList name.toList = true :=
+      List.isPrefixOf_iff_prefix.mpr isPrefix
+    rw [flag] at accepted
+    cases accepted
+  · exact List.all_eq_true.mp rewrites_checked rewrite member
 
 private theorem constructorLabels_nodup :
     (language.terms.map (fun term => term.label)).Nodup := by
   decide +kernel
 
-private theorem every_rewrite_checked (rewrite : RewriteRule)
-    (membership : rewrite ∈ rewrites) :
-    RewriteValidationCertificate.check language rewrite = true := by
-  simp only [rewrites, variablesRewrites, negateRewrites, clausesRewrites,
-    generateRewrites, List.append_assoc, List.mem_append, List.mem_cons,
-    List.not_mem_nil, or_false] at membership
-  rcases membership with variableRows | negations | clauses | generation
-  · rcases variableRows with (rfl | rfl)
-    · simpa [variablesRewrites] using rewrite00_checked
-    · simpa [variablesRewrites] using rewrite01_checked
-  · rcases negations with (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-    · simpa [negateRewrites] using rewrite02_checked
-    · simpa [negateRewrites] using rewrite03_checked
-    · simpa [negateRewrites] using rewrite04_checked
-    · simpa [negateRewrites] using rewrite05_checked
-    · simpa [negateRewrites] using rewrite06_checked
-    · simpa [negateRewrites] using rewrite07_checked
-    · simpa [negateRewrites] using rewrite08_checked
-    · simpa [negateRewrites] using rewrite09_checked
-  · rcases clauses with (rfl | rfl | rfl)
-    · simpa [clausesRewrites] using rewrite10_checked
-    · simpa [clausesRewrites] using rewrite11_checked
-    · simpa [clausesRewrites] using rewrite12_checked
-  · rcases generation with rfl
-    simpa [generateRewrites] using rewrite13_checked
-
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  intro rewrite membership
-  apply RewriteValidationCertificate.validateRewrite_eq_nil_of_check
-    constructorLabels_nodup
-  exact every_rewrite_checked rewrite membership
+  case hrewriteValid =>
+    intro rewrite membership
+    exact RewriteValidationCertificate.validateRewrite_eq_nil
+      constructorLabels_nodup (certificate_of_membership rewrite membership)
+  all_goals decide +kernel
 
 def validated : ValidatedLanguageDef := ⟨language, language_validate⟩
 

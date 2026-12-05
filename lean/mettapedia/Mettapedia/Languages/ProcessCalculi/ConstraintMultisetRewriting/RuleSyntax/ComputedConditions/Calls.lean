@@ -452,8 +452,8 @@ theorem related_atomic (only : ρ.conditions = [c]) (isName : c.name = d.name)
     ⟨_, List.mem_singleton_self _, bindParams d.params (c.arguments.map (inst θ)),
       (ρ.rule.body.take.map (inst θ) : Multiset Expr) + rest + pending + answers, ?_, fun q inside => ?_,
       fun e inside => ?_, ?_⟩,
-    ⟨_, List.mem_singleton_self _, θ, rest + pending + ({groundRow d.name (c.arguments.map (inst θ))
-      (inst (bindParams d.params (c.arguments.map (inst θ))) d.body)} + answers), ?_, fun q inside => ?_,
+    ⟨_, List.mem_singleton_self _, θ, rest + pending + ({(groundRow d.name (c.arguments.map (inst θ))
+      (inst (bindParams d.params (c.arguments.map (inst θ))) d.body))} + answers), ?_, fun q inside => ?_,
       fun e inside => ?_, rfl⟩, ?_⟩
   · -- the request reads the rule's rows
     have inA : ∀ x ∈ (ρ.rule.body.take.map (inst θ) : Multiset Expr) + rest,
@@ -490,8 +490,8 @@ theorem related_atomic (only : ρ.conditions = [c]) (isName : c.name = d.name)
         inst_row θ c.name c.arguments c.value, isName, valueEq]
       exact Multiset.mem_add.mpr (.inr (Multiset.mem_add.mpr (.inl (Multiset.mem_singleton_self _))))
   · exact equations e (by simpa [equationsOf] using inside)
-  · refine ⟨fun e inside => ?_, pending, {groundRow d.name (c.arguments.map (inst θ))
-      (inst (bindParams d.params (c.arguments.map (inst θ))) d.body)} + answers, ?_, asks, fun e inside => ?_⟩
+  · refine ⟨fun e inside => ?_, pending, {(groundRow d.name (c.arguments.map (inst θ))
+      (inst (bindParams d.params (c.arguments.map (inst θ))) d.body))} + answers, ?_, asks, fun e inside => ?_⟩
     · rcases Multiset.mem_add.mp inside with made | old
       · obtain ⟨q, inProduce, rfl⟩ := List.mem_map.mp (Multiset.mem_coe.mp made)
         exact unseen θ q (List.mem_append_right _ inProduce)

@@ -4,9 +4,11 @@ LLM Context:
 - Combines: PLN optimality per bin + Lipschitz regularity → error → 0
 - Logistic regression corollary: sigmoid is 1/4-Lipschitz (PROVEN via mathlib)
 -/
-import Mettapedia.PLN.RuleFamilies.Stratified.HistogramEstimator
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
-import Mathlib.Analysis.Calculus.MeanValue
+module
+
+public import Mettapedia.PLN.RuleFamilies.Stratified.HistogramEstimator
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
+public import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
 # Consistency of Stratified PLN
@@ -39,6 +41,8 @@ Choosing N large and diameter small makes both terms → 0.
 * Györfi et al., "A Distribution-Free Theory of Nonparametric Regression"
 * Stone (1977), "Consistent Nonparametric Regression"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.Stratified
 

@@ -1,7 +1,9 @@
-import Mathlib.Order.CompleteLattice.Basic
-import Mathlib.Data.Set.Lattice
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic.Set
+module
+
+public import Mathlib.Order.CompleteLattice.Basic
+public import Mathlib.Data.Set.Lattice
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic.Set
 
 /-!
 # Presence, absence and coordination
@@ -70,6 +72,8 @@ of its programs have.  Joining two programs runs the rules of both.
   atomicity and a scheduler, and then the scheduler's order decides the
   outcome.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

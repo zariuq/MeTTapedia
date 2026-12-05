@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalData
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalData
 
 /-!
 # Unbounded natural arithmetic for computational presentations
@@ -10,13 +13,17 @@ This specifies primitive meaning; a native implementation is a separate
 realization obligation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
 inductive NaturalBinary where
   | add | monus | maximum | le | lt | equal
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr NaturalBinary
 
 def naturalBinary? : String → Option NaturalBinary
   | "nik:nat-add" => some .add

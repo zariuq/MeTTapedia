@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.JudgmentDerivation
-import Mathlib.Data.Fintype.Defs
-import Mathlib.Data.List.OfFn
+module
+
+public import Mettapedia.TypeTheory.JudgmentDerivation
+public import Mathlib.Data.Fintype.Defs
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Finite certificate checking for generated judgment presentations
@@ -11,6 +13,8 @@ child's conclusion. Its acceptance theorem reconstructs the original indexed
 derivation and proves that erasing that derivation recovers the exact input
 certificate. No semantic truth or derivability oracle is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

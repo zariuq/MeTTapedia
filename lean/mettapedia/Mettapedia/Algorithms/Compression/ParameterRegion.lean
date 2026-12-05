@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
-import Mettapedia.Algorithms.Compression.CostedArtifact
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
+public import Mettapedia.Algorithms.Compression.CostedArtifact
 
 /-!
 # Finite parameter regions with resumable traversal
@@ -10,6 +12,8 @@ separate occurrences. The frontier expands one frame per tick rather than
 materializing the Cartesian product at preparation. A simple product supplies
 an independent specification of emitted order and remaining work.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Coherent finite observations
@@ -8,6 +10,8 @@ An inverse sequence has one view type at each natural-number depth. Its
 coherent towers form the semantic limit. Faithfulness, completeness and
 exactness concern the supplied observation map; view types need not be finite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

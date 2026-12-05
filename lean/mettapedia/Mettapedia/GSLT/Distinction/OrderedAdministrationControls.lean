@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.Distinction.OrderedAdministration
+import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
 
 /-!
 # Controls for ordered simulations up to ranked administration

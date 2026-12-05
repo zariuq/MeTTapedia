@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # PLN Revision Rule
@@ -32,6 +34,8 @@ The Revision Rule corresponds to Beta conjugate updating:
 
 - Goertzel et al., "Probabilistic Logic Networks" (2009), Section 5.10
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
 

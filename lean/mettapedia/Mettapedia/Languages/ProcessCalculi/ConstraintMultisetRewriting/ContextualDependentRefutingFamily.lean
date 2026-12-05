@@ -153,15 +153,7 @@ theorem refute_decided_of_firing
       problem ≠ [] → ∃ bound, ∀ larger, bound ≤ larger →
         refuteRound facts roots heads algebra rigid complete below refute larger problem ≠ .stuck)
     {Θ : Context S.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run ((refuteFamily facts roots heads algebra rigid complete below refute).solver larger) problem larger =
-        run ((refuteFamily facts roots heads algebra rigid complete below refute).solver budget) problem budget ∧
-      ((∃ state finished,
-          run ((refuteFamily facts roots heads algebra rigid complete below refute).solver larger) problem
-            larger = .solved state finished ∧ (frames S.levels).Principal problem state.answer) ∨
-        (∃ absent,
-          run ((refuteFamily facts roots heads algebra rigid complete below refute).solver larger) problem
-            larger = .refuted absent)) :=
+    (refuteFamily facts roots heads algebra rigid complete below refute).DecidesAtJointBudget problem :=
   (Settled.ofConst (refuteFamily facts roots heads algebra rigid complete below refute)
     (fun problem => refuteRound_const facts roots heads algebra rigid complete below refute belowConst refuteConst
       problem)

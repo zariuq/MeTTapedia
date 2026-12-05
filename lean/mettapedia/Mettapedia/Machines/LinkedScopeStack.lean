@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Nodup
+module
+
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Linked activation scopes
@@ -13,6 +15,8 @@ The finite traversal retains its cursor on exhaustion. A complete traversal
 follows from the representation invariant, without imposing a runtime depth
 bound. Payload ownership and physical pointer validity are separate contracts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

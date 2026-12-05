@@ -1,5 +1,7 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN_PLNBridge
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN_PLNBridge
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Fusion of Premise Selectors via PLN Revision
@@ -10,6 +12,8 @@ operator that combines two selectors by PLN revision (hplus).
 It also records the exact strength formula (weighted average) for the fusion,
 reusing `BinaryEvidence.toStrength_hplus`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 

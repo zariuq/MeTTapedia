@@ -1,4 +1,8 @@
-import Mathlib.Logic.Relator
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+meta import MeTTailCore.Tools.EnumIndex
+public import Mathlib.Logic.Relator
 
 /-!
 # Insertion-ordered finite maps
@@ -24,6 +28,8 @@ import Mathlib.Logic.Relator
   keeping the previous map as its shared, unchanged base (`Overlay.upsert_represents`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Data.KeyedContainers
@@ -37,7 +43,9 @@ unchanged. -/
 inductive InsertStatus where
   | ok
   | held
-  deriving Repr, DecidableEq, BEq
+derive_exposed_repr _root_.Mettapedia.Data.KeyedContainers.InsertStatus
+derive_enum_index _root_.Mettapedia.Data.KeyedContainers.InsertStatus
+deriving instance BEq for _root_.Mettapedia.Data.KeyedContainers.InsertStatus
 
 /-- An insertion-ordered finite map: its bindings, as an association list in insertion order. -/
 abbrev OMap (K : Type u) (V : Type v) := List (K × V)

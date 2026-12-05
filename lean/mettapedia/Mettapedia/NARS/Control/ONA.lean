@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
-import Mettapedia.Evidence.SourceScope
-import Mettapedia.NARS.TruthFunctions
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic
+public import Mettapedia.Evidence.SourceScope
+public import Mettapedia.NARS.TruthFunctions
 
 /-!
 # OpenNARS for Applications control contracts
@@ -24,6 +26,8 @@ The definitions below formalize the reusable control contracts. They do not
 identify NAL with ONA: NAL supplies inference and truth functions, whereas ONA
 is one resource-bounded architecture executing them.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Control.ONA
 

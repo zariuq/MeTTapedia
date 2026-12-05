@@ -46,9 +46,9 @@ def Allowed (discipline : Discipline) (rows : Finset (Term signature)) (bag : Se
   | .round => SerialRound rows bag
   | .synchronous => bag.AdmitsSnapshot X (SetStore.represent rows)
   | .joint => bag.Admits X (SetStore.represent rows)
-  | .every => bag.AdmitsEveryBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ
+  | .every => bag.AdmitsEveryBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _))
   | .maximal => bag.AdmitsMaximal X (SetStore.represent rows)
-  | .unique => bag.AdmitsUniqueBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ
+  | .unique => bag.AdmitsUniqueBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _))
 
 /-- In the non-consuming fragment, entry-wise enabling is exactly joint enabling. -/
 theorem snapshot_iff_joint_of_no_takes (rows : Finset (Term signature))
@@ -99,9 +99,9 @@ def Determinate (rows : Finset (Term signature)) : Prop :=
     second.Admits X (SetStore.represent rows) → SymmetricMatches.identity.key first = SymmetricMatches.identity.key second
 
 theorem unique_of_determinate (rows : Finset (Term signature)) (bag : SetStore.Candidate P)
-    (every : bag.AdmitsEveryBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ)
+    (every : bag.AdmitsEveryBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _)))
     (nonempty : bag.members ≠ []) (determinate : Determinate (P := P) rows) :
-    bag.AdmitsUniqueBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ := by
+    bag.AdmitsUniqueBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _)) := by
   refine ⟨every, ?_⟩
   obtain ⟨⟨⟩, members⟩ := bag
   cases members with

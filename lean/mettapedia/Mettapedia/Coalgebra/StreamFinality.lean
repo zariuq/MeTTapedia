@@ -1,4 +1,6 @@
-import Mettapedia.Coalgebra.FiniteViewSystem
+module
+
+public import Mettapedia.Coalgebra.FiniteViewSystem
 
 /-!
 # Stream finality and finite observation
@@ -8,6 +10,8 @@ information when the label type has two values, while the complete family
 of finite observations separates streams. The unfolding map is defined
 independently of any programming language or evaluation strategy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

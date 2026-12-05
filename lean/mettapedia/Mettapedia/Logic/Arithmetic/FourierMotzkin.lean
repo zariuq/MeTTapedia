@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.FieldTheory.IsRealClosed.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.FieldTheory.IsRealClosed.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Fourier–Motzkin elimination for linear real arithmetic
@@ -39,6 +41,8 @@ two axioms of `IsRealClosed` that this linear theory does not use are that
 every element or its negative is a square, and that every odd-degree polynomial
 has a root.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

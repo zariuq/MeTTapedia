@@ -1,4 +1,7 @@
-import Mathlib.Logic.Function.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # A simply typed calculus over booleans, with products and propositions
@@ -15,6 +18,8 @@ This module gives the syntax, renaming and simultaneous substitution, and the
 erasure of a term to its untyped `Code`, which a code observer can inspect.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.Calculi.BooleanSTLC
@@ -25,7 +30,8 @@ inductive Ty where
   | prop : Ty
   | prod (left right : Ty) : Ty
   | arr (domain codomain : Ty) : Ty
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.BooleanSTLC.Ty
 
 /-- Typing contexts, newest variable first. -/
 abbrev Ctx := List Ty
@@ -164,7 +170,8 @@ inductive Code where
   | imp (left right : Code)
   | isTrue (boolean : Code)
   | allBool (body : Code)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.BooleanSTLC.Code
 
 /-- The de Bruijn index of a variable. -/
 def Var.index : {Γ : Ctx} → {A : Ty} → Var Γ A → Nat

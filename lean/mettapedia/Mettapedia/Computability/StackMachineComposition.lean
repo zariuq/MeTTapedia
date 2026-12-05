@@ -1,6 +1,8 @@
-import Mathlib.Computability.TuringMachine.Computable
-import Mathlib.Tactic
-import Mettapedia.Computability.StackMachineRegisters
+module
+
+public import Mathlib.Computability.TuringMachine.Computable
+public import Mathlib.Tactic
+public import Mettapedia.Computability.StackMachineRegisters
 
 /-!
 # Sequential composition of finite stack machines
@@ -13,6 +15,8 @@ stack; no intermediate word is stored in an internal machine variable.
 the remaining physical input, and drains refused inputs before returning the
 fixed failure output. All branch and cleanup transitions are counted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

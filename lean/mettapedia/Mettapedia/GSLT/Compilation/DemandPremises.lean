@@ -43,7 +43,7 @@ private theorem readChars_encoded (characters : List Char) : readChars (charsCod
       have tail : charsCode (char :: rest) / 1114113 = charsCode rest := by
         simp only [charsCode]
         omega
-      rw [readChars, dif_neg positive, digit, tail, Char.ofNat_toNat, ih]
+      rw [readChars, dite_eq_right positive, digit, tail, Char.ofNat_toNat, ih]
 
 private def checkedDecode {A B : Type} [DecidableEq B] (raw : B → Option A)
     (encode : A → B) (code : B) : Option A :=
@@ -195,11 +195,23 @@ theorem builtins_iff (relEnv : RelationEnv) (language : LanguageDef) (name : ℕ
         List.mem_map_of_mem (f := encodeList) present
     · simp [Builtins.relates, builtins, fresh]
 
-def source (relEnv : RelationEnv) (language : LanguageDef) : AnswerSource (premiseRelations relEnv language) := by
-  have same : (builtins relEnv language).relates = premiseRelations relEnv language :=
-    funext fun name => funext fun args => funext fun value =>
-      propext (builtins_iff relEnv language name args value)
-  rw [← same]
-  exact AnswerSource.finite (builtins relEnv language)
+/-- The finite descriptions returned for a call are directly executable.
+The relation agreement is used only in the three semantic fields. -/
+def source (relEnv : RelationEnv) (language : LanguageDef) : AnswerSource (premiseRelations relEnv language) :=
+  let provider := AnswerSource.finite (builtins relEnv language)
+  { answers := provider.answers
+    exhausted := provider.exhausted
+    sound := fun n key args v h => (builtins_iff relEnv language key args v).mp (provider.sound n key args v h)
+    complete := fun key args v h => provider.complete key args v ((builtins_iff relEnv language key args v).mpr h)
+    monotone := provider.monotone
+    exhaustion_sound := fun n key args done_ v h =>
+      provider.exhaustion_sound n key args done_ v ((builtins_iff relEnv language key args v).mpr h)
+    exhaustion_monotone := provider.exhaustion_monotone }
+
+theorem source_answers (relEnv : RelationEnv) (language : LanguageDef) (budget : Nat) :
+    (source relEnv language).answers budget = builtins relEnv language := rfl
+
+theorem source_exhausted (relEnv : RelationEnv) (language : LanguageDef) (budget key : Nat) (args : List Expr) :
+    (source relEnv language).exhausted budget key args = true := rfl
 
 end Mettapedia.GSLT.Compilation.DemandPremises

@@ -1,6 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerRawSyntax
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax
-import Mettapedia.TypeTheory.UniverseLevel.Algebra
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerRawSyntax
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax
+public import Mettapedia.TypeTheory.UniverseLevel.Algebra
 
 /-!
 # Two-sort and cumulative universe profiles
@@ -10,6 +13,8 @@ profile represents the historical MeTTaPure experiment, not a selected Prime
 kernel. The embedding sends its ground head to an opaque ground head, not to
 the bottom universe of the cumulative profile.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.UniverseLevel
 
@@ -23,7 +28,8 @@ namespace Legacy
 inductive Head where
   | ground
   | marker
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.Legacy.Head
 
 abbrev Tm (n : Nat) := Presentation.Tm Head n
 abbrev Ctx (n : Nat) := Presentation.Ctx Head n

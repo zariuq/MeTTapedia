@@ -106,9 +106,12 @@ def largeCatalog : ArrayPointers.Catalog := [(1, ⟨9, 0, 1, 70000⟩)]
 
 theorem ptrdiff_overflow_refused :
     ArrayPointers.subtract difference17 largeStorage largeCatalog ⟨1, 70000⟩ ⟨1, 0⟩ = none := by
-  norm_num [ArrayPointers.subtract, ArrayPointers.descriptor?, largeStorage, largeCatalog,
-    difference17, ArrayPointers.DifferenceProfile.format, IntegerFormat.Represents,
-    IntegerFormat.lower, IntegerFormat.upper, powerOfTwo]
+  cases found : ArrayPointers.subtract difference17 largeStorage largeCatalog ⟨1, 70000⟩ ⟨1, 0⟩ with
+  | none => rfl
+  | some difference =>
+    obtain ⟨_, _, _, _, rfl, representable⟩ := ArrayPointers.subtract_sound _ _ _ _ _ _ found
+    norm_num [difference17, ArrayPointers.DifferenceProfile.format, IntegerFormat.Represents,
+      IntegerFormat.lower, IntegerFormat.upper, powerOfTwo] at representable
 
 def charLayout : ObjectLayout.Layout := ⟨0, 1, by decide, by decide⟩
 def shortLayout : ObjectLayout.Layout := ⟨1, 2, by decide, by decide⟩

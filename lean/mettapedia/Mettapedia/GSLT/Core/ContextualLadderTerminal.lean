@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
 
 /-!
 # Terminal contexts for the contextual ladder
@@ -14,6 +16,8 @@ instances with `PUnit` as the empty context.  `PEmpty` is a negative canary:
 it cannot even receive a substitution from every context, so terminality is
 not being obtained vacuously.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

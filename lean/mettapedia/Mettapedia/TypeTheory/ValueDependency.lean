@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Relation.ObservationTransport
-import Mettapedia.Logic.Relation.NormalFormDecision
+module
+
+public import Mettapedia.Logic.Relation.ObservationTransport
+public import Mettapedia.Logic.Relation.NormalFormDecision
 
 /-!
 # Types that mention only values
@@ -65,6 +67,8 @@ Scope: a first-order syntax with free variables and no binders. A bubble rule th
 as β does, keeps value-like terms value-like when what it substitutes is value-like
 (`valueLike_subst`); a calculus with binders has to ask that of its β rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

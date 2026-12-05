@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.ComposableArrows.Basic
+module
+
+public import Mathlib.CategoryTheory.ComposableArrows.Basic
 
 /-!
 # Commuting squares as diagrams of length one
@@ -7,6 +9,8 @@ The arrow category and the functor category on the two-element ordered
 category describe the same objects and morphisms. The equivalence retains
 both components of every commuting square, with explicit readout laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

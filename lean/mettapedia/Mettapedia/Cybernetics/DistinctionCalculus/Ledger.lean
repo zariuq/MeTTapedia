@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Completeness
-import Mettapedia.Cybernetics.DistinctionCalculus.Weighted
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Completeness
+public import Mettapedia.Cybernetics.DistinctionCalculus.Weighted
 
 /-!
 # Exact ledgers for expected indistinction
@@ -34,6 +36,8 @@ Every numerical statement here is over `ℚ`. Its axioms include
 (`Rat.add_comm`, `Rat.le_refl` and their sources `Rat.normalize_eq`,
 `Rat.add_def`); the constructions are computable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

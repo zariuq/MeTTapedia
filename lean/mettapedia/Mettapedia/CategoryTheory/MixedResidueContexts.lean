@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.UnionInter
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mathlib.Data.Multiset.UnionInter
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # Typed constructor frames interleaved with parallel residues
@@ -11,6 +13,8 @@ commute through residues. Taking an empty residue carrier at a fresh sort
 therefore adds no parallel equations at that sort. The category operations
 are constructed from these normal forms, independently of any ground action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

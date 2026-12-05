@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalInterpreter
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalInterpreter
 
 /-!
 # Plain conditional Kolmogorov complexity
@@ -12,6 +14,8 @@ The prefix-free theory remains separate.  Results in this file provide a checked
 computability baseline and must not be substituted for prefix-complexity chain or
 symmetry theorems.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

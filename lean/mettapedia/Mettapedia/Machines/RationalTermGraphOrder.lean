@@ -3,7 +3,7 @@ import Mettapedia.Logic.LP.FiniteDependencyClosure
 import Mathlib.Data.List.Shortlex
 import Mathlib.Order.PiLex
 import Mathlib.Order.WithBot
-import Mathlib.Data.Prod.Lex
+import Mathlib.Order.Prod.Lex.Basic
 
 /-!
 # Comparing ordered term graphs
@@ -134,7 +134,7 @@ theorem enqueue_nodup (queue children : List Node) (unique : queue.Nodup) :
       apply ih
       by_cases present : child ∈ queue
       · simpa [present] using unique
-      · simp only [if_neg present, List.nodup_append, List.nodup_singleton, true_and,
+      · simp only [ite_eq_right present, List.nodup_append, List.nodup_singleton, true_and,
           List.mem_singleton]
         refine ⟨unique, ?_⟩
         intro node member other same collision
@@ -156,7 +156,7 @@ theorem enqueue_mem (queue children : List Node) (node : Node) :
   | nil => simp [enqueue]
   | cons child children ih =>
       by_cases present : child ∈ queue
-      · simp only [enqueue, if_pos present, ih, List.mem_cons]
+      · simp only [enqueue, ite_eq_left present, ih, List.mem_cons]
         constructor
         · intro h; rcases h with h | h
           · exact Or.inl h
@@ -165,7 +165,7 @@ theorem enqueue_mem (queue children : List Node) (node : Node) :
           · exact Or.inl h
           · exact Or.inl (h ▸ present)
           · exact Or.inr h
-      · simp only [enqueue, if_neg present, ih, List.mem_append, List.mem_cons]
+      · simp only [enqueue, ite_eq_right present, ih, List.mem_append, List.mem_cons]
         tauto
 
 theorem enqueue_take (queue children : List Node) (count : Nat)
@@ -646,8 +646,9 @@ theorem less_asymm {g : Graph A Label} {h : Graph B Label} {a : A} {b : B}
 bisimilarity observation. No recursive child-lexicographic law is asserted. -/
 theorem trichotomy (g : Graph A Label) (h : Graph B Label) (a : A) (b : B) :
     Less g h a b ∨ Bisimilar g h a b ∨ Less h g b a := by
+  let _ : WellFounded PositionLT := List.Shortlex.wf Nat.lt_wfRel.wf
   let _ : Std.Trichotomous (Pi.Lex PositionLT (fun x y : WithBot (Lex (Label × Nat)) => x < y)) :=
-    Pi.trichotomous_lex PositionLT (· < ·) (List.Shortlex.wf Nat.lt_wfRel.wf)
+    Pi.trichotomous_lex PositionLT (· < ·)
   rcases trichotomous_of (Pi.Lex PositionLT (· < ·)) (orderedView g a) (orderedView h b) with
     smaller | equal | larger
   · exact Or.inl smaller

@@ -73,7 +73,7 @@ inductive DeclaredEquationInstanceWitness
   | forward {sourcePattern targetPattern : Pattern}
       (fuel : Nat)
       (equation : { equation : Equation // equation ∈ language.equations })
-      (raw : readsRaw equation.1 = true)
+      (plain : keepsPlace equation.1 = true)
       (initialBindings finalBindings : Bindings)
       (matched : initialBindings ∈ matchPattern equation.1.left sourcePattern)
       (premises : PremisesAt base language fuel initialBindings
@@ -83,7 +83,7 @@ inductive DeclaredEquationInstanceWitness
   | reverse {sourcePattern targetPattern : Pattern}
       (fuel : Nat)
       (equation : { equation : Equation // equation ∈ language.equations })
-      (raw : readsRaw equation.1 = true)
+      (plain : keepsPlace equation.1 = true)
       (initialBindings finalBindings : Bindings)
       (matched : initialBindings ∈ matchPattern equation.1.right sourcePattern)
       (premises : PremisesAt base language fuel initialBindings
@@ -99,20 +99,20 @@ theorem erase {base : BasePremiseEvaluator} {language : LanguageDef}
     {sourcePattern targetPattern : Pattern} :
     DeclaredEquationInstanceWitness base language sourcePattern targetPattern →
       EquationInstance base language sourcePattern targetPattern
-  | .forward fuel equation raw _initialBindings _finalBindings matched premises
+  | .forward fuel equation plain _initialBindings _finalBindings matched premises
       target_eq =>
-        ⟨fuel, .forward equation.2 raw matched premises target_eq⟩
-  | .reverse fuel equation raw _initialBindings _finalBindings matched premises
+        ⟨fuel, .forward equation.2 (readsRaw_of_keepsPlace plain) matched premises target_eq plain⟩
+  | .reverse fuel equation plain _initialBindings _finalBindings matched premises
       target_eq =>
-        ⟨fuel, .reverse equation.2 raw matched premises target_eq⟩
+        ⟨fuel, .reverse equation.2 (readsRaw_of_keepsPlace plain) matched premises target_eq plain⟩
 
 /-- Every ordinary equation instance is supported by at least one
-proof-relevant authored occurrence, when the ordinary matcher reads every
+proof-relevant authored occurrence, when plain substitution reads every
 authored equation. The result proves support completeness without choosing
 an occurrence from an erased proof. -/
 theorem exists_erasing_to {base : BasePremiseEvaluator} {language : LanguageDef}
     {sourcePattern targetPattern : Pattern}
-    (raw : ∀ equation ∈ language.equations, readsRaw equation = true)
+    (plain : ∀ equation ∈ language.equations, keepsPlace equation = true)
     (instanceWitness : EquationInstance base language
       sourcePattern targetPattern) :
     ∃ occurrence : DeclaredEquationInstanceWitness base language sourcePattern
@@ -122,17 +122,20 @@ theorem exists_erasing_to {base : BasePremiseEvaluator} {language : LanguageDef}
   cases instanceAt with
   | @forward equation sourcePattern targetPattern initialBindings finalBindings
       membership raw matched premises target_eq =>
-      refine ⟨.forward fuel ⟨equation, membership⟩ raw initialBindings finalBindings
+      refine ⟨.forward fuel ⟨equation, membership⟩ (plain _ membership) initialBindings finalBindings
         matched premises target_eq, ?_⟩
       exact Subsingleton.elim _ _
   | @reverse equation sourcePattern targetPattern initialBindings finalBindings
       membership raw matched premises target_eq =>
-      refine ⟨.reverse fuel ⟨equation, membership⟩ raw initialBindings finalBindings
+      refine ⟨.reverse fuel ⟨equation, membership⟩ (plain _ membership) initialBindings finalBindings
         matched premises target_eq, ?_⟩
       exact Subsingleton.elim _ _
   | declared membership notRaw _ =>
-      rw [raw _ membership] at notRaw
+      rw [readsRaw_of_keepsPlace (plain _ membership)] at notRaw
       cases notRaw
+  | moving membership notPlain _ _ _ _ =>
+      rw [plain _ membership] at notPlain
+      cases notPlain
 
 /-- Selected orientation, retained independently of proposition-valued
 equation semantics. -/
@@ -441,13 +444,13 @@ theorem erase {base : BasePremiseEvaluator} {language : LanguageDef}
   | .derived context lawWitness =>
       .inContext context (Or.inr lawWitness.erase)
 
-/-- Support erasure is complete: when the ordinary matcher reads every
+/-- Support erasure is complete: when plain substitution reads every
 authored equation, every proposition-valued generator, authored or derived,
 has a proof-relevant occurrence above it.  This does not choose an
 occurrence from an erased proof. -/
 theorem exists_erasing_to {base : BasePremiseEvaluator}
     {language : LanguageDef} {left right : Pattern}
-    (raw : ∀ equation ∈ language.equations, readsRaw equation = true)
+    (plain : ∀ equation ∈ language.equations, keepsPlace equation = true)
     (step : EquationContextStep base language left right) :
     ∃ occurrence : AuthoredGeneratorWitness base language left right,
       occurrence.erase = step := by
@@ -455,7 +458,7 @@ theorem exists_erasing_to {base : BasePremiseEvaluator}
   | inContext context generator =>
       rcases generator with instanceWitness | lawWitness
       · obtain ⟨instanceOccurrence, _⟩ :=
-          DeclaredEquationInstanceWitness.exists_erasing_to raw instanceWitness
+          DeclaredEquationInstanceWitness.exists_erasing_to plain instanceWitness
         refine ⟨.equation context instanceOccurrence, ?_⟩
         exact Subsingleton.elim _ _
       · obtain ⟨lawOccurrence, _⟩ := DerivedGeneratorWitness.exists_erasing_to lawWitness

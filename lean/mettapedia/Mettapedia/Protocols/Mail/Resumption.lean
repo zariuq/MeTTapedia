@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Acknowledgement counters and stream resumption (XEP-0198)
@@ -38,6 +40,8 @@ The theorems:
 Not modelled: the 2^32 wrap of `h`, both directions at once, timeouts that
 discard the session, and stanza content.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

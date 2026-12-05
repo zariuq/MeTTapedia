@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Policy families and their least sufficient readout
@@ -13,6 +15,8 @@ The realization is proof-relevant data rather than only an existence claim.
 This lets a later admission layer retain the actual functions run after the
 factorization has been established.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

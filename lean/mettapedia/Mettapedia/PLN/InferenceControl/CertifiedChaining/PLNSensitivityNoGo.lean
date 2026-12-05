@@ -1,6 +1,8 @@
-import Mathlib.Topology.EMetricSpace.Lipschitz
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mathlib.Topology.EMetricSpace.Lipschitz
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # No-Go: Sensitivity Amplification in Lipschitz Chains
@@ -26,6 +28,8 @@ The central contribution here is:
 2. Extension to heterogeneous chains (each step has its own Lipschitz constant Lᵢ).
 3. The asymptotic divergence corollary for K > 1.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.CertifiedChaining.PLNSensitivityNoGo
 

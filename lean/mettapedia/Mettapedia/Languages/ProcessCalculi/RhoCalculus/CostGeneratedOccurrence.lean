@@ -197,7 +197,7 @@ theorem nonempty_rhoCostTypedGeneratorOccurrence
     Nonempty (RhoCostTypedGeneratorOccurrence generator) := by
   obtain ⟨witness, erasesTo⟩ :=
     ReflectiveEquationSemantics.ReflectiveAuthoredGeneratorWitness.exists_erasing_to
-      (costWholeLanguage_readsRaw rhoCIGSLT.toWrappableIGSLT) generator
+      (costWholeLanguage_keepsPlace rhoCIGSLT.toWrappableIGSLT) generator
   obtain ⟨origin⟩ := nonempty_rhoCostAuthoredGeneratorOrigin witness
   exact ⟨⟨witness, erasesTo, origin⟩⟩
 

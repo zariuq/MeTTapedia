@@ -1,6 +1,8 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Finite
-import Mettapedia.Cybernetics.DistinctionCalculus.Completeness
-import Mettapedia.Cybernetics.DistinctionCalculus.Weighted
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Finite
+public import Mettapedia.Cybernetics.DistinctionCalculus.Completeness
+public import Mettapedia.Cybernetics.DistinctionCalculus.Weighted
 
 /-!
 # Controls for authored distinction versus derived completion
@@ -10,6 +12,8 @@ Its least metric completion merges those endpoints. A graded chain instead
 derives similarity 3/5 from two similarities 4/5: merging its endpoints is
 refuted for every certificate, not merely rejected for one bad proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -55,11 +55,7 @@ theorem tower_sigma_decided_of_uncovered
           ContextualDependentNormalizing.NormalEquation (fun _ => (0 : Nat)) equation → ClassifiedHead equation →
           ¬ PieceCoveredHead equation → ∃ bound, ∀ larger, bound ≤ larger → TowerSigmaReads larger problem)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (sigmaTower.solver larger) problem larger = run (sigmaTower.solver budget) problem budget ∧
-      ((∃ state finished, run (sigmaTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (sigmaTower.solver larger) problem larger = .refuted absent)) :=
+    sigmaTower.DecidesAtJointBudget problem :=
   tower_sigma_decided_of_sigmaReads (fun permuted nonempty => by
       obtain ⟨threshold, constant, equation, member, normal, head⟩ := tower_stable_classified_head permuted nonempty
       by_cases covered : PieceCoveredHead equation
@@ -71,29 +67,13 @@ theorem tower_sigma_decided_of_uncovered
 fails at the tower for the same reason (`ContextualDependentSweep.Witnesses.fragment_without_principal_answer`). -/
 theorem tower_sigma_decided_of_uncovered_kinds
     (uncovered : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)},
-      PermutedMiller setting.levels problem → problem ≠ [] → ∀ threshold,
-        (∀ larger, threshold ≤ larger → towerPrepare larger problem = towerPrepare threshold problem) →
-        ∀ equation ∈ (towerPrepare threshold problem).remaining,
-          ContextualDependentNormalizing.NormalEquation (fun _ => (0 : Nat)) equation → ClassifiedHead equation →
-          ContextualDependentShortClosure.FragmentSidesMiller equation →
-          Kind (openedFlexible (piCount equation.1.1.code))
-            (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
-              (expandTo (piCount equation.1.1.code) equation.1.2.code))
-            (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
-              (expandTo (piCount equation.1.1.code) equation.2.2.code)) →
-          ¬ PieceCoveredHead equation → ∃ bound, ∀ larger, bound ≤ larger → TowerSigmaReads larger problem)
+      PermutedMiller setting.levels problem → problem ≠ [] →
+        TowerUncoveredHeadReads problem @PieceCoveredHead (fun larger => TowerSigmaReads larger problem))
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (sigmaTower.solver larger) problem larger = run (sigmaTower.solver budget) problem budget ∧
-      ((∃ state finished, run (sigmaTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (sigmaTower.solver larger) problem larger = .refuted absent)) :=
+    sigmaTower.DecidesAtJointBudget problem :=
   tower_sigma_decided_of_uncovered (fun {_} {problem} permuted nonempty threshold constant equation member normal
       head covered => by
-      have prepared := ContextualDependentCumulativeClosure.prepare_keeps (S := setting) (fun _ => none)
-        (ContextualDependentNormalizing.tower_rootComplete (fun _ => (0 : Nat))) TowerModel.facts TowerModel.roots
-        TowerModel.heads ContextualDependentPiSpine.Controls.rigid tower_stronglyNormalizing threshold problem permuted
-      have sides := PermutedMiller.sides_of_mem prepared member
+      have sides := tower_prepared_millerSides permuted member
       exact uncovered permuted nonempty threshold constant equation member normal head sides
         (eta_kind sides normal.2.1 normal.2.2.2) covered)
     inside

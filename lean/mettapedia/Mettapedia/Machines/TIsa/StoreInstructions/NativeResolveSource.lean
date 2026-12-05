@@ -67,7 +67,7 @@ variable {agenda : NativeAgendaRecords.Layout ac} {trail : NativeAgendaRecords.L
 
 /-- The original encoded local and base knowledge have a
 complete native TEST execution when its plan fits. The usual
-p1 boolean and the readable principal trail agree with the
+t-ISA boolean and the readable principal trail agree with the
 same source resolution instruction. -/
 theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {image : NativeImage.View} {codeBase : BitVec 48} {start next exhausted malformed : ℕ} {before : Native}
@@ -80,7 +80,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (basePointer : lookup before 7 = some baseRoot)
     (localChain : readWords stored localRoot = some newer) (baseChain : readWords stored baseRoot = some originalBase.reverse)
     (trailEmpty : readWords oldTrail (NativeBindingTrail.root oldTrail) = some [])
-    (facts : SymbolicExecution.Equations σ) (state : SymbolicExecution.Frame σ) (level : ℕ) (target : P1Source.Reg)
+    (facts : SymbolicExecution.Equations σ) (state : SymbolicExecution.Frame σ) (level : ℕ) (target : SourceSyntax.Reg)
     {decoded : Array (Term σ)} (interned : PackedTerms.decode symbols terms = some decoded)
     (baseRead : PackedWorklist.readEquations symbols terms originalBase = some facts)
     (held : PackedEquations.read (PackedTerms.codebook decoded) stored localRoot = some (state.levels level).bindings.newer)

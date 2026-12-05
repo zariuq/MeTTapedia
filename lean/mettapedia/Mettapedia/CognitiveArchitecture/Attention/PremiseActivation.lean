@@ -1,4 +1,6 @@
-import Mettapedia.ProbabilityTheory.MarkovChain.FiniteMassTransport
+module
+
+public import Mettapedia.ProbabilityTheory.MarkovChain.FiniteMassTransport
 
 /-!
 # Broad finite-round premise discovery
@@ -9,6 +11,8 @@ every score or the final top-k recall. A needed premise outside the supplied
 graph cannot be recovered by changing its ranking. Zero rounds retains the
 seed premises. These sets describe discovery, not permission to read a source.
 -/
+
+@[expose] public section
 
 noncomputable section
 

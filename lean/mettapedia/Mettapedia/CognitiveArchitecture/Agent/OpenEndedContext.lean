@@ -1,6 +1,8 @@
-import Mathlib.Data.Fintype.Card
-import Mettapedia.CognitiveArchitecture.Agent.WorldState
-import Mettapedia.Cybernetics.ObservedVariety
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mettapedia.CognitiveArchitecture.Agent.WorldState
+public import Mettapedia.Cybernetics.ObservedVariety
 
 /-!
 # Open-ended context through weakest sufficient views
@@ -32,6 +34,8 @@ different premises:
 
 No fixed action policy or compaction algorithm is installed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

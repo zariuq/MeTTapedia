@@ -33,7 +33,6 @@ open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchBagRel matchPattern_iff_ma
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon Same arrange arrange_mem canon_idempotent canon_apply canon_collection)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 
 variable {language : LanguageDef} {sort : String}
 
@@ -210,7 +209,8 @@ structure MemberStep (rule : RewriteRule) (premise : Premise) (source target : S
   fresh : target ∉ patternNames rule.left
 
 /-- **A set language whose rules' premises hold at canonical captures or step a member**, its left sides nested
-element patterns with at most `width` elements and rest at each of `depth` levels, with distinct names. -/
+element patterns with at most `width` elements and rest at each of `depth` levels, with distinct names, both sides of
+each rule read by the capture convention. -/
 structure StepSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (carrier : GrammarRule) (width depth : ℕ) :
     Prop where
   hereditary : HereditaryLanguage language carrier
@@ -218,6 +218,7 @@ structure StepSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (carri
     (patternNames rule.left).Nodup ∧
       (PremisesCanon relEnv language rule.premises ∨ ∃ premise source target, MemberStep rule premise source target)
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
+  leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
 /-- **The presentations listed to a state's height**: `width` copies at each of the state's height and the rules'
 `depth` levels. -/
@@ -244,7 +245,8 @@ variable {relEnv : RelationEnv}
 matched with the same labels and up to canonical form, the rule steps with the same labels to a contractum with the
 same canonical form. -/
 theorem memberStep_at {rule : RewriteRule} {premise : Premise} {source target : String}
-    (step : MemberStep rule premise source target) (reads : readsByCapture rule = true) {index : ℕ}
+    (step : MemberStep rule premise source target) (reads : readsByCapture rule = true)
+    (plain : leftByCapture rule = true) {index : ℕ}
     (found : language.rewrites[index]? = some rule)
     {redex partner : Pattern} {initial initial' final matchedTarget : Bindings} {candidate candidate' : Pattern}
     {child child' : Witness} (matched : MatchRel rule.left redex initial) (matched' : MatchRel rule.left partner initial')
@@ -281,8 +283,8 @@ theorem memberStep_at {rule : RewriteRule} {premise : Premise} {source target : 
       [.premiseStep child' candidate' [(target, candidate')] result'] result' := by
     rw [step.premises]
     exact .cons premiseValid (.nil _)
-  have matchedFinal : initial' ∈ matchPatternForRule language rule partner := by
-    rw [matchPatternForRule_eq_syntactic]
+  have matchedFinal : initial' ∈ matchRule rule partner := by
+    rw [matchRule_eq_matchPattern plain]
     exact matchPattern_iff_matchRel.mpr matched'
   refine ⟨_, _, .rule found matchedFinal premisesValid (ruleReduct?_of_readsByCapture reads _), fun label => ?_,
     (BagForms.applyBindingsScoped_same (captureSites rule) resultSame 0 rule.right).symm⟩
@@ -303,12 +305,13 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
     | @rule _ _ index rule initial final witnesses found matched premises reduced =>
       obtain ⟨element, distinct, shape⟩ := lang.rules rule (List.mem_of_getElem? found)
       have reads := lang.byCapture rule (List.mem_of_getElem? found)
+      have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
       rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
       subst reduced
       have wide : ∀ value ∈ List.replicate (height (BagForms.sortBags redex) + depth) width, width ≤ value :=
         fun value member => (List.eq_of_mem_replicate member).ge
       have element' := element.mono (boundsLe_replicate (by simp) wide)
-      rw [matchPatternForRule_eq_syntactic] at matched
+      rw [matchRule_eq_matchPattern plain] at matched
       have matchedRel := matchPattern_iff_matchRel.mp matched
       rcases shape with holdsCanon | ⟨premise, source, target, step⟩
       · obtain ⟨partner, listed, bindings', matched', same, canonicalValues⟩ :=
@@ -316,8 +319,8 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
         have bindingsIs := eq_canonBindings_of_same same canonicalValues
         obtain ⟨noSteps, witnesses', premises', noSteps'⟩ := holdsCanon premises
         rw [← bindingsIs] at premises'
-        have matchedFinal : bindings' ∈ matchPatternForRule language rule partner := by
-          rw [matchPatternForRule_eq_syntactic]
+        have matchedFinal : bindings' ∈ matchRule rule partner := by
+          rw [matchRule_eq_matchPattern plain]
           exact matchPattern_iff_matchRel.mpr matched'
         exact ⟨partner, listed, .rule index bindings' witnesses',
           applyBindingsScoped (captureSites rule) (BagForms.canonBindings final) 0 rule.right,
@@ -354,7 +357,7 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
                   cases present
               rw [applyBindings_fvar_of_find?_none found?] at stepped
               obtain ⟨witness', contractum', fired, agree, sameContractum⟩ :=
-                memberStep_at step reads found matchedRel matched' same targetMatched merged
+                memberStep_at step reads plain found matchedRel matched' same targetMatched merged
                   (by rw [applyBindings_fvar_of_find?_none missing]; exact stepped) rfl (fun _ => rfl)
               exact ⟨partner, listed, witness', contractum', fired, agree, sameContractum⟩
             | some entry =>
@@ -419,7 +422,7 @@ theorem step_listed_below (lang : StepSetLanguage relEnv language carrier width 
                     exact sameValue.symm
                   simp [pick, named, sameClass]
               obtain ⟨witness', contractum', fired, agree', sameContractum⟩ :=
-                memberStep_at step reads found matchedRel matched' same targetMatched merged
+                memberStep_at step reads plain found matchedRel matched' same targetMatched merged
                   (by rw [movedChild]; exact stepped') sameCandidate agree
               exact ⟨partner, listed, witness', contractum', fired, agree', sameContractum⟩
 

@@ -117,7 +117,7 @@ theorem tensor_label_odd (s t : ByInstantiation.State) (k : ℕ) :
     (tensor s t).label (2 * k + 1) = knowledge.act (rightIn s.frame t.frame) (t.label k) := by
   have odd : (2 * k + 1) % 2 ≠ 0 := by omega
   have half : (2 * k + 1) / 2 = k := by omega
-  simp only [tensor, odd, if_false, half]
+  simp only [tensor, odd, ite_false, half]
 
 theorem tensorValue_even (left right : ℕ → G [] .pr) (k : ℕ) :
     tensorValue left right (2 * k) = left k := by
@@ -127,7 +127,7 @@ theorem tensorValue_odd (left right : ℕ → G [] .pr) (k : ℕ) :
     tensorValue left right (2 * k + 1) = right k := by
   have odd : (2 * k + 1) % 2 ≠ 0 := by omega
   have half : (2 * k + 1) / 2 = k := by omega
-  simp only [tensorValue, odd, if_false, half]
+  simp only [tensorValue, odd, ite_false, half]
 
 /-- A grounding of the tensor solving its knowledge solves each side along its weakening. -/
 theorem tensor_solves_left {s t : ByInstantiation.State}

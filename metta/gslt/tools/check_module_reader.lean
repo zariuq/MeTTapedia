@@ -42,6 +42,10 @@ open Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
 #module_file "../module/controls/Spellings.module"
 #module_file "../module/controls/QuotedVariables.module"
 #module_file "../module/controls/DelimitedLabels.module"
+#module_file "../module/KernelPrim.module"
+#module_file "../module/LeanModuleScope.module"
+#module_file "../module/LeanModulePhase.module"
+#module_file "../module/LeanImportPath.module"
 open Mettapedia.GSLT.LanguageDef.ModuleSource
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 
@@ -83,7 +87,11 @@ def readings : List (String × ModuleData) := [("UnivAlg", UnivAlg.module), ("Rh
     ("Wrapped", WrappedAsWritten.module),
     ("Spellings", Spellings.module),
     ("QuotedVariables", QuotedVariables.module),
-    ("DelimitedLabels", DelimitedLabels.module)]
+    ("DelimitedLabels", DelimitedLabels.module),
+    ("KernelPrim", KernelPrim.module),
+    ("LeanModuleScope", LeanModuleScope.module),
+    ("LeanModulePhase", LeanModulePhase.module),
+    ("LeanImportPath", LeanImportPath.module)]
 
 def check (input : System.FilePath) : IO Unit := do
   let source ← IO.FS.readFile input
@@ -99,7 +107,7 @@ def check (input : System.FilePath) : IO Unit := do
             | _ => .error "expected one tree" with
         | .error e => throw (IO.userError s!"(ModuleReaderControl {label} false) decode error {e}")
         | .ok decoded =>
-            if reprStr decoded == reprStr lean then IO.println s!"(ModuleReaderControl {label} true)"
+            if decoded = lean then IO.println s!"(ModuleReaderControl {label} true)"
             else
               let a := (reprStr decoded).toList
               let b := (reprStr lean).toList

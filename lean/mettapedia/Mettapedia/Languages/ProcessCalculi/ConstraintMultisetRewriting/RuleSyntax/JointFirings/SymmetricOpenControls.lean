@@ -171,7 +171,7 @@ theorem spawn_key (f : Firing Nat E spawnProgram source.frame) :
   change (Presentation.key (signature := signature) (O := Nat) ⟨spawnRule, 0, 0⟩) = _
   rfl
 
-theorem spawn_unique : (Bag.single (spawn 5 10)).AdmitsUniqueBy X source identity Set.univ := by
+theorem spawn_unique : (Bag.single (spawn 5 10)).AdmitsUniqueBy X source identity (· ∈ (Set.univ : Set _)) := by
   refine ⟨⟨(Bag.admitsOwn_single X source _).mpr (spawn_admitted 5 10 (by decide)),
     fun key _ => Set.mem_univ key, List.nodup_singleton _, ?_⟩, rfl⟩
   intro f _ _
@@ -181,7 +181,7 @@ theorem spawn_unique : (Bag.single (spawn 5 10)).AdmitsUniqueBy X source identit
 theorem renamed_copy_preserves_actual_unique :
     (renameRule Controls.shift.forward spawnRule ≠ spawnRule) ∧
       ∃ bag : Bag Nat E (spawnProgram ∪ renamedProgram Controls.shift spawnProgram) source.frame,
-        bag.AdmitsUniqueBy X source identity Set.univ := by
+        bag.AdmitsUniqueBy X source identity (· ∈ (Set.univ : Set _)) := by
   constructor
   · intro same
     have outputs := congrArg (β := List (Term signature))
@@ -189,7 +189,7 @@ theorem renamed_copy_preserves_actual_unique :
     change [Term.var (σ := signature) 7] = [Term.var (σ := signature) 0] at outputs
     have value : (Term.var (σ := signature) 7) = Term.var (σ := signature) 0 := List.cons.inj outputs |>.1
     cases value
-  · exact (copies_exist_every_unique Controls.shift Set.univ).2.mp ⟨Bag.single (spawn 5 10), spawn_unique⟩
+  · exact (copies_exist_every_unique Controls.shift (· ∈ (Set.univ : Set _))).2.mp ⟨Bag.single (spawn 5 10), spawn_unique⟩
 
 theorem private_output_names_are_variants :
     ∃ names inverse : Nat → Nat,

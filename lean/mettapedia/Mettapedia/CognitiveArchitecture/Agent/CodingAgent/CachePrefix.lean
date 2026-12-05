@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Prompt-prefix caching
@@ -34,6 +36,8 @@ is still held. The costs below are therefore ideal costs: a real step pays at
 least as much, and a layout that is bad for the ideal cache is bad for every
 cache.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

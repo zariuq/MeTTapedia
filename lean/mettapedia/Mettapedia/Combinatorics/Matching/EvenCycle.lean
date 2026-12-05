@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Perfect matchings along a cycle alternate
@@ -11,6 +13,8 @@ and on a cycle of even length it is fixed by whether the first vertex belongs.
 
 The vertices are taken to be `ZMod m`, which is what a cycle is.
 -/
+
+@[expose] public section
 
 namespace EvenCycle
 

@@ -1,1 +1,3 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT

@@ -106,10 +106,10 @@ def completedPhase : Set Phase :=
 equations are equality, so this retains exactly its original satisfaction. -/
 def phasePredicate (protocol : ProtocolPolynomial.{0, 0, 0} Phase)
     (predicate : Set Phase) : Set (SemanticTerm (lts protocol)) :=
-  descendPredicate (lts protocol) ⟨predicate, by
+  Set.ofPred (descendPredicate (lts protocol) ⟨(· ∈ predicate), by
     intro left right equal
     cases equal
-    rfl⟩
+    rfl⟩)
 
 @[simp] theorem phasePredicate_mk
     (protocol : ProtocolPolynomial.{0, 0, 0} Phase) (predicate : Set Phase)
@@ -147,12 +147,13 @@ theorem resultDisplay_inhabited_iff_completed (phase : Phase) :
 /-- States that can take one operational step to a state with an inhabited
 result fibre. -/
 def mayReachInhabitedResult : Set Phase :=
-  gsltDiamond (lts codedQuery) inhabitedResult
+  Set.ofPred (gsltDiamond (lts codedQuery) (· ∈ inhabitedResult))
 
 /-- The initial phase may reach an inhabited dependent result. -/
 theorem start_mayReachInhabitedResult :
     Phase.start ∈ mayReachInhabitedResult := by
-  apply (gsltDiamond_spec (lts codedQuery) inhabitedResult Phase.start).mpr
+  show gsltDiamond (lts codedQuery) (· ∈ inhabitedResult) Phase.start
+  apply (gsltDiamond_spec (lts codedQuery) (· ∈ inhabitedResult) Phase.start).mpr
   exact ⟨Phase.unitDone, unitEvent.step, ⟨PUnit.unit⟩⟩
 
 /-- The second response supplies a distinct target witness for the same modal
@@ -184,6 +185,7 @@ theorem completedPhase_not_derivable_without_premises :
       (phasePredicate codedQuery completedPhase) :=
     (derives_iff_entails codedSignature ∅ (phasePredicate codedQuery completedPhase)).mp derives
   have startCompleted : Phase.start ∈ completedPhase :=
+    (phasePredicate_mk codedQuery completedPhase Phase.start).mp <|
     entails (Quotient.mk (lts codedQuery).equations Phase.start) (by
       intro predicate member
       have impossible : False := (Set.mem_empty_iff_false predicate).mp member
@@ -215,9 +217,9 @@ def encodingSignatureMap : codedSignature ⟶ sourceSignature :=
 the two concrete examples. -/
 theorem exact_code_preserves_mayReachInhabitedResult :
     Set.preimage encodingModalTranslation.mapTerm
-        (gsltDiamond (lts codedQuery) inhabitedResult) =
-      gsltDiamond (lts query)
-        (Set.preimage encodingModalTranslation.mapTerm inhabitedResult) :=
+        (Set.ofPred (gsltDiamond (lts codedQuery) (· ∈ inhabitedResult))) =
+      Set.ofPred (gsltDiamond (lts query)
+        (· ∈ Set.preimage encodingModalTranslation.mapTerm inhabitedResult)) :=
   Mettapedia.OSLF.Framework.LanguageIndexedModalFunctor.CoveredTranslation.preimage_diamond
     encodingModalTranslation.toCoveredTranslation inhabitedResult
 

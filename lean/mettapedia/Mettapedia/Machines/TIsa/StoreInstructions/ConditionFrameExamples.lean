@@ -60,9 +60,9 @@ private def targetBank : WordRegion.Region 4 :=
 private def frameLayout : WordFrameTransfer.Layout 4 :=
   ⟨sourceBank, targetBank, Or.inr (by decide)⟩
 
-private def state (pos : Nat) : P1WordExecution.State :=
-  ⟨fun index => if index = WordFrameTransfer.P1.sourceReg then 12288 else if index = 0 then 4096 else 0,
-    fun region => if region = WordFrameTransfer.P1.sourceRegion then ⟨12288, 32, .readWrite⟩
+private def state (pos : Nat) : WordExecution.State :=
+  ⟨fun index => if index = WordFrameTransfer.TIsa.sourceReg then 12288 else if index = 0 then 4096 else 0,
+    fun region => if region = WordFrameTransfer.TIsa.sourceRegion then ⟨12288, 32, .readWrite⟩
       else if region = ConditionCursorProgram.tapeRegion then ⟨8192, 24, .readWrite⟩ else ⟨4096, 32, .readWrite⟩,
     fun _ => 0,
     fun address =>
@@ -76,36 +76,36 @@ private def state (pos : Nat) : P1WordExecution.State :=
     100, 4⟩
 
 theorem copy_ready (pos : Nat) :
-    WordFrameTransfer.P1.Ready frameLayout (words saved pos (P1.tapeBase (state pos))) (state pos) := by
+    WordFrameTransfer.TIsa.Ready frameLayout (words saved pos (TIsa.tapeBase (state pos))) (state pos) := by
   refine ⟨?_, ?_, rfl, rfl, rfl, rfl, ?_⟩
-  · change P1WordExecution.Usable ⟨12288, 32, .readWrite⟩ 32
+  · change WordExecution.Usable ⟨12288, 32, .readWrite⟩ 32
     exact ⟨rfl, by decide, by decide, by decide⟩
-  · change P1WordExecution.Usable ⟨4096, 32, .readWrite⟩ 32
+  · change WordExecution.Usable ⟨4096, 32, .readWrite⟩ 32
     exact ⟨rfl, by decide, by decide, by decide⟩
   · intro i
     fin_cases i <;> rfl
 
-theorem tape_ready (pos : Nat) : P1.TapeReady frameLayout saved.tape.words (state pos) := by
+theorem tape_ready (pos : Nat) : TIsa.TapeReady frameLayout saved.tape.words (state pos) := by
   refine ⟨?_, ?_, Or.inl (by change 4096 + 32 ≤ 8192; decide)⟩
-  · change P1WordExecution.Usable ⟨8192, 24, .readWrite⟩ 24
+  · change WordExecution.Usable ⟨8192, 24, .readWrite⟩ 24
     exact ⟨rfl, by decide, by decide, by decide⟩
   · intro i bounded
     change i < 3 at bounded
     have slots : i = 0 ∨ i = 1 ∨ i = 2 := by omega
     rcases slots with rfl | rfl | rfl <;> rfl
 
-private def observe (flow : P1WordExecution.Flow) : Option (Nat × Word × Word) := do
+private def observe (flow : WordExecution.Flow) : Option (Nat × Word × Word) := do
   match flow with
   | .returned .. => none
   | .continuing after =>
-    let frame ← P1.readFrame closureCodec frameLayout after
+    let frame ← TIsa.readFrame closureCodec frameLayout after
     pure (frame.1, frame.2.seed.points.headD 0, after.registers 8)
 
 private def run : Nat → Nat → Option (Nat × Word × Word)
   | pos, count =>
-    let installed := P1WordExecution.execute (state pos) (WordFrameTransfer.P1.program 4)
+    let installed := WordExecution.execute (state pos) (WordFrameTransfer.TIsa.program 4)
     observe ((List.replicate count ()).foldl (fun current _ =>
-      current.thenContinue fun next => P1WordExecution.execute next ConditionCursorProgram.program) installed)
+      current.thenContinue fun next => WordExecution.execute next ConditionCursorProgram.program) installed)
 
 theorem open_tries_the_first_candidate : run 0 1 = some (1, 42, 1) := by
   decide +kernel

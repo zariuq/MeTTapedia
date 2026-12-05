@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.PropositionalFormula
+module
+
+public import Mettapedia.GSLT.Logic.PropositionalFormula
 
 /-!
 # Propositional resolution as a GSLT
@@ -11,6 +13,8 @@ the inference calculus; refutation completeness is in
 
 No Foundation. No LanguageDef.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

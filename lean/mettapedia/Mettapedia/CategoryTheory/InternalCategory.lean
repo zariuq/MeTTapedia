@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
 
 /-!
 # Internal graphs, categories and their complete arrow maps
@@ -8,6 +10,8 @@ domain. Associativity is stated on arbitrary generalized elements with both
 matching equations; identities and composition keep both endpoint maps.
 This interface supplies no existence theorem for an arbitrary graph.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

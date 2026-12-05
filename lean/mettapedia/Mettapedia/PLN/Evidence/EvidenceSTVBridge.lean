@@ -1,6 +1,8 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.TruthValues.PLNDistributional
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.TruthValues.PLNDistributional
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Binary evidence read as a simple truth value
@@ -9,6 +11,8 @@ import Mettapedia.PLN.Evidence.BinaryEvidence
 read from binary evidence: strength `n⁺ / (n⁺ + n⁻)` and confidence
 `(n⁺ + n⁻) / (n⁺ + n⁻ + κ)`, as real numbers in `[0, 1]`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

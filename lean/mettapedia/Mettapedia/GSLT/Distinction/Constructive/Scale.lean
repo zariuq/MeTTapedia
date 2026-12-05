@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Order.Group.Abs
-import Mathlib.Algebra.Order.Group.MinMax
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Algebra.Order.Ring.Int
+module
+
+public import Mathlib.Algebra.Order.Group.Abs
+public import Mathlib.Algebra.Order.Group.MinMax
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Algebra.Order.Ring.Int
 
 /-!
 # Constructive value scales
@@ -32,6 +34,8 @@ generic ordered-group lemmas used below do not.  The few generic lemmas whose
 library proofs are classical (`abs_nonpos_iff`, `abs_min_sub_min_le_max`,
 `abs_max_sub_max_le_max`, `map_sub` for bundled maps) are reproved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

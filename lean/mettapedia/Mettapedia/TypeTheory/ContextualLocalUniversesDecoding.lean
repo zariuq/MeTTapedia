@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualLocalUniverses
-import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
+module
+
+public import Mettapedia.TypeTheory.ContextualLocalUniverses
+public import Mettapedia.GSLT.Core.ContextualStrictCwfMorphism
 
 /-!
 # Decoding local family presentations as a contextual morphism
@@ -14,6 +16,8 @@ is a size condition on external presentations, not an internal universe
 capability. The standard set-family and native presheaf models have this
 alignment.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

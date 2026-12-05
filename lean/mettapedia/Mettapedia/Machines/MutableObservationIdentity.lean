@@ -1,5 +1,7 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic
 
 /-!
 # Reference equality under future permitted writes
@@ -16,6 +18,8 @@ a representative already retained by a caller. This is a content/write
 observation model, not a native allocator, state-cell codec or pointer-identity
 semantics. The separate ResourceWeakInterning theory assumes immutable content.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

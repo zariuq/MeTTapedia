@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic
 
 /-!
 # Finite read sets summarized by globally issued epochs
@@ -15,6 +17,8 @@ Read-set topology and owner identity are separate dependencies. Machine-word
 comparison also requires the issuer not to wrap; encoding alone does not supply
 that condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

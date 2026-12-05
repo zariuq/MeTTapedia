@@ -129,9 +129,9 @@ theorem fires_iff (code : Presentation Context World) (env : WorldEnvironment Co
     apply (PureContinuationRules.step_exact _ (.returned (atom (continuationData frame))) (returnPort width) width here _).mpr
     refine ⟨.sym (HEWorkView.leafView body).1, fields (HEWorkView.leafView body).2, frameData front,
       (List.length_map _).trans size, offered, ?_⟩
-    change _ = {PureContinuationRules.outcome
+    change _ = {(PureContinuationRules.outcome
       (ambient code world scope stack parents emitted (answerField batch)) (.sym (HEWorkView.leafView body).1)
-      (fields (HEWorkView.leafView body).2) (frameData front)}
+      (fields (HEWorkView.leafView body).2) (frameData front))}
     rw [outcome_exact]
     cases body <;> rfl
 

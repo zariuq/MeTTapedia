@@ -20,11 +20,14 @@ that combines plausibilities/beliefs.
 - **Multiplicative**: P(A ∩ B) = P(A) · P(B|A)
 - **General**: x ⊕ y with associativity and monotonicity
 -/
+module
 
-import Mathlib.Order.Lattice
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Common
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContexts
-import Mettapedia.TypeTheory.JudgmentDerivation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementContexts
+public import Mettapedia.TypeTheory.JudgmentDerivation
 
 /-!
 # Generated propositions and comprehension judgments
@@ -23,6 +25,8 @@ contexts in which their predicates are authored.
 Sound interpretation and the classifying universal property of this larger
 grammar require the separate predicate and comprehension model constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.SpecialFunctions.Sigmoid
+module
+
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 
 /-!
 # Entropy turnover in arbitrary-depth linear predictive-coding readouts
@@ -17,6 +19,8 @@ The original two-node `3/4` fixture is retained as a concrete specialization.
 These linear results do not assert that the mechanism or entropy ordering
 persists for arbitrary nonlinear architectures or training objectives.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

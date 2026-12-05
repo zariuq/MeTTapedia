@@ -1,7 +1,7 @@
 import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicFiringCode
 import Mettapedia.Machines.TIsa.Derivation.Examples
 
-/-! # Symbolic p1 runs with and without the knowledge needed by a count -/
+/-! # Symbolic t-ISA runs with and without the knowledge needed by a count -/
 
 set_option autoImplicit false
 

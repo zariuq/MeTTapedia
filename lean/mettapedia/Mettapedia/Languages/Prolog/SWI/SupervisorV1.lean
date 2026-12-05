@@ -8,6 +8,9 @@ with born = G+1 becomes visible when that generation is published. This
 also abstracts the added clauses in reconsultFinalizePredicate(). No
 reader transition tests visibility or whether an object has been freed.
 -/
+module
+
+@[expose] public section
 
 set_option autoImplicit false
 

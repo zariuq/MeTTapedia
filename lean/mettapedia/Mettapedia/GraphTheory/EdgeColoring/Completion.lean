@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.EdgeColoring
+module
+
+public import Mettapedia.GraphTheory.EdgeColoring
 
 /-!
 # Two-coloured components, and completing an edge colouring across an empty edge
@@ -18,6 +20,8 @@ operations* when some colouring reachable from it by Kempe switches is completab
 (`EdgeColoring.KempeCompletableAcross`).  The restoration step itself is not formalized
 here; these are the definitions of the two notions.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

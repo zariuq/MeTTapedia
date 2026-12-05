@@ -357,9 +357,9 @@ def answerFamily : DisplayedFamily PaidInterventionalNativeEvidence.answerBase :
   PaidInterventionalNativeEvidence.answerReceipts Evidence initial (fun key => key.answer)
 
 def receiptBudgetArrow (first second : Nat) (included : first ≤ second) (key : Index) :=
-  CategoryOfElements.homMk
+  Functor.Elements.homMk
     (F := (Functor.const PaidInterventionalNativeEvidence.BudgetWorldᵒᵖ).obj Index)
-    ⟨Opposite.op first, key⟩ ⟨Opposite.op second, key⟩
+    (x := { obj := Opposite.op first, val := key }) (y := { obj := Opposite.op second, val := key })
     (homOfLE (X := PaidInterventionalNativeEvidence.BudgetWorld) included).op rfl
 
 theorem receipt_family_substitution (first second : Nat) (included : first ≤ second)
@@ -372,28 +372,28 @@ theorem receipt_family_substitution (first second : Nat) (included : first ≤ s
     Evidence initial first second included key evidence affordable
 
 def answerBudgetArrow (first second : Nat) (included : first ≤ second) (bit : Bool) :=
-  CategoryOfElements.homMk (F := PaidInterventionalNativeEvidence.answerBase)
-    ⟨Opposite.op first, bit⟩ ⟨Opposite.op second, bit⟩
+  Functor.Elements.homMk (F := PaidInterventionalNativeEvidence.answerBase)
+    (x := { obj := Opposite.op first, val := bit }) (y := { obj := Opposite.op second, val := bit })
     (homOfLE (X := PaidInterventionalNativeEvidence.BudgetWorld) included).op rfl
 
 def widenAnswer {first second : Nat} (included : first ≤ second) {bit : Bool}
-    (receipt : answerFamily.obj ⟨Opposite.op first, bit⟩) :
-    answerFamily.obj ⟨Opposite.op second, bit⟩ :=
+    (receipt : answerFamily.obj { obj := Opposite.op first, val := bit }) :
+    answerFamily.obj { obj := Opposite.op second, val := bit } :=
   answerFamily.map (answerBudgetArrow first second included bit) receipt
 
 theorem widenAnswer_retains_witness {first second : Nat} (included : first ≤ second) {bit : Bool}
-    (receipt : answerFamily.obj ⟨Opposite.op first, bit⟩) :
+    (receipt : answerFamily.obj { obj := Opposite.op first, val := bit }) :
     (widenAnswer included receipt).val.2.val.val = receipt.val.2.val.val := rfl
 
 theorem widenAnswer_identity {allowance : Nat} {bit : Bool}
-    (receipt : answerFamily.obj ⟨Opposite.op allowance, bit⟩) :
+    (receipt : answerFamily.obj { obj := Opposite.op allowance, val := bit }) :
     widenAnswer le_rfl receipt = receipt := by
   change answerFamily.map (𝟙 _) receipt = receipt
   exact answerFamily.map_id_apply _ receipt
 
 theorem widenAnswer_composition {first second third : Nat}
     (earlier : first ≤ second) (later : second ≤ third) {bit : Bool}
-    (receipt : answerFamily.obj ⟨Opposite.op first, bit⟩) :
+    (receipt : answerFamily.obj { obj := Opposite.op first, val := bit }) :
     widenAnswer later (widenAnswer earlier receipt) =
       widenAnswer (earlier.trans later) receipt := by
   change answerFamily.map (answerBudgetArrow second third later bit)
@@ -414,7 +414,7 @@ def completedEvidence : Evidence completedKey where
   identityLabel := rfl
 
 def answered (allowance : Nat) (affordable : 9 ≤ allowance) :
-    answerFamily.obj ⟨Opposite.op allowance, true⟩ :=
+    answerFamily.obj { obj := Opposite.op allowance, val := true } :=
   PaidInterventionalNativeEvidence.retainAnswer Evidence initial (fun key => key.answer)
     allowance completedKey completedEvidence affordable
 

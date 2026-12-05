@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchProjection
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchProjection
 
 /-!
 # Exact comparison checking with certified outer recipes
@@ -9,6 +11,8 @@ The existing comparison producer retains the complete returned certificate.
 Its Boolean validation can therefore be rewritten without decoding the two
 already certified outer recipes again. Neither executable function is changed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -82,6 +86,22 @@ theorem compare_eq_projected_middle_check (fuel : Nat) {n : Nat} (left right : T
         (.trans middle (.symm (produce decoder.decode findRoot fuel right).recipe))
       if middle.check headEq decoder.decode first second then some recipe else none) := by
   simpa only [produce_term] using compare_eq_middle_check headEq decoder findRoot fuel left right
+
+/-- Return the original complete recipe, validating only the middle code.
+The outer codes are certified at the endpoints supplied by the producer. -/
+def compareProjected (fuel : Nat) {n : Nat} (left right : Tm Head n) :
+    Option (Code Head decoder.Code n) := do
+  let first := termProjection decoder.decode findRoot fuel left
+  let second := termProjection decoder.decode findRoot fuel right
+  let middle ← compareShape first second
+  let recipe := Code.trans (produce decoder.decode findRoot fuel left).recipe
+    (.trans middle (.symm (produce decoder.decode findRoot fuel right).recipe))
+  if middle.check headEq decoder.decode first second then some recipe else none
+
+theorem compareProjected_eq (fuel : Nat) {n : Nat} (left right : Tm Head n) :
+    compareProjected headEq decoder findRoot fuel left right =
+      compare decoder findRoot (headEq := headEq) fuel left right :=
+  (compare_eq_projected_middle_check headEq decoder findRoot fuel left right).symm
 
 end StructuralConversionSearch
 

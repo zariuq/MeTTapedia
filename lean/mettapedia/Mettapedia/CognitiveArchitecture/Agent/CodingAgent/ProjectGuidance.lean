@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Repository guidance for a coding task
@@ -33,6 +36,8 @@ a filesystem observation is trustworthy, or that hashes prevent malicious edits.
 Native discovery traces can be checked against `selectProject` separately.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.CognitiveArchitecture.Agent.CodingAgent.ProjectGuidance
@@ -45,7 +50,8 @@ variable {α : Type u}
 structure Directory (α : Type u) where
   name : α
   marker : Bool
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.CodingAgent.ProjectGuidance.Directory
 
 /-- Find the nearest marked directory, returning root-to-workspace scope. -/
 def searchScope : List (Directory α) → Option (List α)
@@ -108,7 +114,8 @@ inductive Candidate (α : Type u) where
   | skip
   | regular (text : Option α)
   | failed (detail : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.CodingAgent.ProjectGuidance.Candidate
 
 abbrev Selection (α : Type u) := Except String (Option α)
 
@@ -149,7 +156,8 @@ inductive Message (α : Type u) where
   | guidance (text : α)
   | user (text : α)
   | evidence
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.CodingAgent.ProjectGuidance.Message
 
 def guidanceTexts : List (Message α) → List α
   | [] => []

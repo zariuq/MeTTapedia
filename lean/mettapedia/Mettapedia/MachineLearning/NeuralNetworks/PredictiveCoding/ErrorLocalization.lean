@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Predictive-coding error localization
@@ -7,6 +9,8 @@ This file contains the pure local backward-relaxation theorem: after `t`
 applied local relaxation steps, nodes farther than `t` from the output still
 have zero error, plus the tight depth-3 coupled-rule fixture.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

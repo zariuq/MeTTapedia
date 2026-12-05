@@ -41,7 +41,6 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.Match (Bindings matchPattern)
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchArgsRel matchPattern_sound matchRel_complete)
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic_of_no_presentations)
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern isObjectPatternList)
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (DerivedInstance CollectionCarrierRule AlgebraRule)
@@ -60,6 +59,8 @@ def aliasEquation : Equation :=
 /-- `B ⇒ C`. -/
 def fire : RewriteRule :=
   { name := "Fire", typeContext := [], premises := [], left := constant "B", right := constant "C" }
+
+theorem fire_leftByCapture : leftByCapture fire = true := leftByCapture_of_binderFree rfl rfl
 
 def aliased : LanguageDef :=
   { name := "Aliased", types := ["Term"], terms := [constantRule "A", constantRule "B", constantRule "C"],
@@ -402,7 +403,7 @@ theorem fires_only_at_b {redex : Pattern} {witness : Witness} {contractum : Patt
         exact found.symm
       | succ _ => simp [aliased] at found
     subst isFire
-    rw [matchPatternForRule, matchPatternForRule_eq_syntactic_of_no_presentations rfl] at matched
+    rw [matchRule_eq_matchPattern fire_leftByCapture] at matched
     exact matchRel_constant (matchPattern_sound matched)
 
 theorem alias_coherent (fuel : ℕ) : Coherent relEnv aliased fuel aliasCanon aliasDomain List.singleton :=
@@ -545,6 +546,8 @@ theorem progress_resumed_is_ask :
 /-- `A ⇒ C`: the rule fires at `A`, which the canonical forms replace. -/
 def fireA : RewriteRule := { fire with name := "FireA", left := constant "A" }
 
+theorem fireA_leftByCapture : leftByCapture fireA = true := leftByCapture_of_binderFree rfl rfl
+
 def aliasedWrong : LanguageDef := { aliased with name := "AliasedWrong", rewrites := [fireA] }
 
 theorem aliasedWrong_laws : AliasLaws aliasedWrong := ⟨rfl, rfl⟩
@@ -553,7 +556,7 @@ theorem aliasedWrong_laws : AliasLaws aliasedWrong := ⟨rfl, rfl⟩
 theorem a_fires : StepValid RelationEnv.empty aliasedWrong (constant "A") (.rule 0 [] []) (constant "C") :=
   .rule (rule := fireA) rfl
     (by
-      rw [matchPatternForRule, matchPatternForRule_eq_syntactic_of_no_presentations rfl]
+      rw [matchRule_eq_matchPattern fireA_leftByCapture]
       exact matchRel_complete (.apply .nil rfl))
     (PremisesValid.nil _) (by decide +kernel)
 

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Choosing a join leg once, or at every visit
@@ -26,6 +28,8 @@ This file proves:
   `n * n + 4 * n`, choosing per visit `6 * n` (and `12 * n` with two counts a
   visit).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

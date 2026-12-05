@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 
 /-!
 # Minimal enabling contexts as a universal property
@@ -14,6 +16,8 @@ proving that its computed context has the universal property.  Existence is
 intentionally not assumed for arbitrary GSLTs; it is a theorem or admitted
 capability of the particular operational theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

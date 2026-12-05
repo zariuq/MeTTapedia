@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseLevel.Offsets
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Offsets
 
 /-!
 # A level order followed by the natural numbers
@@ -21,6 +23,8 @@ Positive examples: every level of `L` is below `above 0` (`below_lt_above`); the
 no level (`above_zero_isLimit`), and no new level is below a level of `L`
 (`not_above_le_below`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

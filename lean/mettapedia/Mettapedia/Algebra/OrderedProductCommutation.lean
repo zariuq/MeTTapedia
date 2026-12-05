@@ -1,6 +1,8 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # Moving one factor across a block of an ordered product
@@ -29,6 +31,8 @@ a different one is (`free_monoid_tile_fails`); and a permutation that commutes w
 the identity product `s * s` does not commute with `s`
 (`product_commutes_factor_does_not`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

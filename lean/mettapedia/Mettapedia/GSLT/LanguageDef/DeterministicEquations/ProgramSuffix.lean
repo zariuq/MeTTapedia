@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
 
 /-!
 # Dispatching new equations in an extended program
@@ -7,6 +9,8 @@ The new component's equations are selected locally, while their bodies execute
 in the whole composed program. They may therefore call the preceding component.
 Disjointness protects the new heads from earlier definitions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -61,9 +65,9 @@ theorem apply_suffix_eq (preceding addition : Program) (host : Host)
 
 namespace ProgramSuffixControls
 
-private def base : Program := [⟨"old", "old", [], .sym "answer"⟩]
-private def addition : Program := [⟨"new", "new", [], .expr [.sym "old"]⟩]
-private def host : Host := ⟨fun _ _ => .unhandled⟩
+local notation "base" => ([Equation.mk "old" "old" [] (Term.sym "answer")] : Program)
+local notation "addition" => ([Equation.mk "new" "new" [] (Term.expr [Term.sym "old"])] : Program)
+local notation "host" => Host.mk (fun _ _ => PrimitiveResult.unhandled)
 
 theorem new_body_can_call_the_old_component :
     apply (base ++ addition) host 2 "new" [] = .value (.sym "answer") := rfl

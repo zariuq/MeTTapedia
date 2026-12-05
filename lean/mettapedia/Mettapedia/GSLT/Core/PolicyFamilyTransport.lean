@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.PolicyFamilySufficiency
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilySufficiency
 
 /-!
 # Transport of dependent policy families along state maps
@@ -13,6 +15,8 @@ This is the state-level counterpart of observation pullback.  It does not
 assert that the state map is an admitted language route or that a readout is
 faithful.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -15,6 +15,7 @@ set_option autoImplicit false
 namespace Mettapedia.Machines.CellHeapPackedCheckpoints
 
 open OrderedCellHeap CellHeapTrail CellHeapEnvironment CellHeapPacking CellHeapSnapshots
+open FiniteBindingEnvironment
 open CellHeapControlState CellHeapEnvironmentPacking CellHeapReachability
 
 universe u
@@ -65,7 +66,7 @@ theorem restored_alias_closure {heap : Heap Term} {retained : Finset Nat} {histo
   have prior : source < heap.top := Nat.lt_of_lt_of_le valid (Nat.min_le_right _ _)
   have oldCell : MarkedUndoLog.rollback history heap.cells source = .alias child := by
     have query : (restore heap mark history).read source = some (MarkedUndoLog.rollback history heap.cells source) :=
-      if_pos valid
+      ite_eq_left valid
     exact Option.some.inj (query.symm.trans edge)
   have targetKept : child ∈ retained := by
     rcases restored_cell_origin history heap.cells source with unchanged | ⟨record, member, _, comesFrom⟩
@@ -106,7 +107,7 @@ theorem restore_pack_live {heap : Heap Term} (retained : Finset Nat)
     have ⟨kept, originalLive⟩ := (throughMark_member _ _ _).mp member
     have rankLocal : rank restricted origin = packedAddress := rank_original_address restricted ⟨packedAddress, below⟩
     have rankGlobal : rank retained origin = packedAddress := (rank_through_mark originalLive).symm.trans rankLocal
-    have originalRead : old.read origin = some (old.cells origin) := if_pos originalLive
+    have originalRead : old.read origin = some (old.cells origin) := ite_eq_left originalLive
     have moved := restore_after_pack renameTerm heap history fits kept entries
     change left.read (rank retained origin) = (old.read origin).map (relocateCell renameTerm (rank retained)) at moved
     rw [rankGlobal, originalRead, Option.map_some] at moved
@@ -122,8 +123,8 @@ theorem restore_pack_live {heap : Heap Term} (retained : Finset Nat)
       have edge : Edge old origin child := originalRead.trans (congrArg some payload)
       have age := Nat.lt_trans (ordered origin child edge) originalLive
       rw [relocateCell, relocateCell, rank_through_mark age]
-  · have missingLeft : left.read packedAddress = none := if_neg fitsHere
-    have missingRight : right.read packedAddress = none := if_neg (by rwa [← sizes])
+  · have missingLeft : left.read packedAddress = none := ite_eq_right fitsHere
+    have missingRight : right.read packedAddress = none := ite_eq_right (by rwa [← sizes])
     exact missingLeft.trans missingRight.symm
 
 def restrict_checkpoint (env : FiniteEnv Term) (retained : Finset Nat)

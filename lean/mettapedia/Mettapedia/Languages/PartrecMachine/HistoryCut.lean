@@ -222,7 +222,10 @@ theorem historyRetyping_equationsRetypable : EquationsRetypable historyRetyping 
       rightMatchCorrect := rightCorrect
       baseWellSorted := ⟨_, checkHasType_sound baseLeft, checkHasType_sound baseRight⟩
       wrappedWellSorted :=
-        ⟨_, checkHasType_sound wrappedLeft, checkHasType_sound wrappedRight⟩ }
+        ⟨_, checkHasType_sound wrappedLeft, checkHasType_sound wrappedRight⟩
+      keepsPlace := List.all_eq_true.mp
+        (show historyMachine.equations.all Mettapedia.GSLT.LanguageDef.EquationSemantics.keepsPlace = true by
+          decide +kernel) equation membership }
 
 /-! ## The remaining declaration-level conditions -/
 

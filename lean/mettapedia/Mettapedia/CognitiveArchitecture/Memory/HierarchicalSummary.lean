@@ -1,8 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.List
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Data.Finset.Lattice.Union
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Data.Finset.Lattice.Union
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Hierarchical summaries: when consolidation is exact
@@ -35,6 +37,8 @@ Main results:
   after the summary's recorded latest time. One comparison against an exact
   aggregate decides it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

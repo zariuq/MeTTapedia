@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
 /-!
 # Executable codes for finite structural conversion
@@ -13,6 +15,8 @@ Exactness concerns existence of an accepted finite code for conversion. It is
 not a decision procedure for existence of such a code, a typing judgment, or
 an identification of conversion paths with their endpoints.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

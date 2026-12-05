@@ -182,6 +182,7 @@ theorem handler_add16 (state : State) (destination : Fin 16) (start immediate ne
   rw [X86Flags.putFlags_other _ _ .log_register_writes (by decide),diagnostic_put]
   exact quiet
 
+set_option maxRecDepth 4096 in
 theorem dispatch_add16 (other : OtherOpcodeHandlers) (destination : Fin 16) (start immediate : BitVec 48) :
     letI : OtherOpcodeHandlers := X86FrameIncrement.linkedHandlers other
     Functions.one_byte_opcode_execute .Mode_64bit start immediate (X86LegacyFetch.packet (0x81#8))

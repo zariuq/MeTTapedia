@@ -1,4 +1,4 @@
-import Mettapedia.Machines.TIsa.P1WordExecution
+import Mettapedia.Machines.TIsa.WordExecution
 import Mettapedia.Machines.TIsa.StoreInstructions.ConditionAnswerTape
 
 /-!
@@ -13,9 +13,9 @@ set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.StoreInstructions.ConditionCursorProgram
 
-open P1Source
-open P1WordExecution (Usable QwordAccess)
-abbrev WordState := P1WordExecution.State
+open SourceSyntax
+open WordExecution (Usable QwordAccess)
+abbrev WordState := WordExecution.State
 
 def headerRegion : Region := 0
 def tapeRegion : Region := 1
@@ -65,21 +65,21 @@ private def loaded (state : WordState) (words : List Word) (pos : Nat) : WordSta
     (state.regions tapeRegion).base
 
 private theorem load_header {words : List Word} {pos : Nat} {state : WordState}
-    (ready : Ready words pos state) : P1WordExecution.execute state loads = .continuing (loaded state words pos) := by
+    (ready : Ready words pos state) : WordExecution.execute state loads = .continuing (loaded state words pos) := by
   let a := state.write 1 (BitVec.ofNat 64 pos)
   let b := a.write 2 (BitVec.ofNat 64 words.length)
-  have first := P1WordExecution.load_base state headerRegion 24 0 ready.header (by decide) (by decide)
+  have first := WordExecution.load_base state headerRegion 24 0 ready.header (by decide) (by decide)
     1 0 0 (by decide) ready.pointer _ ready.position
-  have second := P1WordExecution.load_base a headerRegion 24 8 ready.header (by decide) (by decide)
-    2 0 8 (by decide) (by simpa [a, P1WordExecution.State.write] using ready.pointer) _ ready.length
-  have third := P1WordExecution.load_base b headerRegion 24 16 ready.header (by decide) (by decide)
-    3 0 16 (by decide) (by simpa [a, b, P1WordExecution.State.write] using ready.pointer) _ ready.base
-  simp only [loads, P1WordExecution.execute, first, P1WordExecution.Flow.thenContinue,
+  have second := WordExecution.load_base a headerRegion 24 8 ready.header (by decide) (by decide)
+    2 0 8 (by decide) (by simpa [a, WordExecution.State.write] using ready.pointer) _ ready.length
+  have third := WordExecution.load_base b headerRegion 24 16 ready.header (by decide) (by decide)
+    3 0 16 (by decide) (by simpa [a, b, WordExecution.State.write] using ready.pointer) _ ready.base
+  simp only [loads, WordExecution.execute, first, WordExecution.Flow.thenContinue,
     ← show a = state.write 1 (BitVec.ofNat 64 pos) from rfl, second, third, loaded, a, b]
 
-private theorem address_index (cap : P1WordExecution.Capability) (len pos : Nat)
+private theorem address_index (cap : WordExecution.Capability) (len pos : Nat)
     (usable : Usable cap (8 * len)) (inside : pos < len) :
-    P1Memory.address? ⟨cap.base.toNat, cap.length.toNat⟩ cap.base.toNat pos 3 0 =
+    MemoryInstructions.address? ⟨cap.base.toNat, cap.length.toNat⟩ cap.base.toNat pos 3 0 =
       some (cap.base.toNat + 8 * pos) := by
   let range : ByteRange := ⟨cap.base.toNat, cap.length.toNat⟩
   let target := cap.base.toNat + 8 * pos
@@ -88,7 +88,7 @@ private theorem address_index (cap : P1WordExecution.Capability) (len pos : Nat)
   have valid : range.valid64 = true := by
     change decide (cap.base.toNat < 2^64 ∧ cap.base.toNat + cap.length.toNat ≤ 2^64) = true
     exact decide_eq_true ⟨cap.base.isLt, by omega⟩
-  apply (P1Memory.address?_iff _ _ _ _ _ _).mpr
+  apply (MemoryInstructions.address?_iff _ _ _ _ _ _).mpr
   refine ⟨target, (checkedAddress?_iff _ _ _ _ _ _).mpr ⟨?_, ?_⟩,
     (checkedAddress?_iff _ _ _ _ _ _).mpr ⟨?_, ?_⟩⟩
   · simp [AddressAdmitted, addressTarget, addressSum, valid, range, ByteRange.stop]; omega
@@ -114,24 +114,24 @@ private theorem access_reply {words : List Word} {pos : Nat} {state : WordState}
   · rw [noWrap]; rfl
   · unfold atReply; omega
 
-open P1WordExecution (instruction scalarInstruction)
-open P1WordExecution.State (write store)
+open WordExecution (instruction scalarInstruction)
+open WordExecution.State (write store)
 
-private abbrev run := P1WordExecution.execute
+private abbrev run := WordExecution.execute
 
 private theorem inst_ok {s next : WordState} {i : Instr} (ran : instruction s i = .ok next) :
     run s (.instruction i) = .continuing next := by
-  simp only [run, P1WordExecution.execute, ran]
+  simp only [run, WordExecution.execute, ran]
 
 private theorem seq_ok {s next : WordState} {first : Stmt} (rest : Stmt)
     (ran : run s first = .continuing next) :
     run s (.seq first rest) = run next rest := by
-  simp only [run, P1WordExecution.execute, ran, P1WordExecution.Flow.thenContinue]
+  simp only [run, WordExecution.execute, ran, WordExecution.Flow.thenContinue]
 
 private theorem branch_ok (s : WordState) (reg : Reg) (flag : Bool) (yes no : Stmt)
     (found : s.registers reg = booleanWord flag) :
     run s (.branch reg yes no) = run s (if flag then yes else no) :=
-  P1WordExecution.branch_bool s reg flag yes no found
+  WordExecution.branch_bool s reg flag yes no found
 
 def Reached (words : List Word) (pos : Nat) (before after : WordState) : Prop :=
   after.budget = before.budget ∧ after.spent = before.spent ∧
@@ -162,7 +162,7 @@ theorem executes {words : List Word} {pos : Nat} {state : WordState} (ready : Re
     rw [BitVec.toNat_ofNat, BitVec.toNat_ofNat, Nat.mod_eq_of_lt posBound, Nat.mod_eq_of_lt lenBound]
   have cmp : instruction head available = .ok checked := by
     simp [head, checked, loaded, available, instruction, scalarInstruction, Instr.destination?, Instr.reads,
-      P1Scalar.evaluate, P1Scalar.compareWords, P1Scalar.narrow, write, Function.update, comparison]
+      ScalarInstructions.evaluate, ScalarInstructions.compareWords, ScalarInstructions.narrow, write, Function.update, comparison]
   have branch : run state program = run checked (if pos < words.length then availableProgram else writeTag 0) := by
     have flag : checked.registers 5 = booleanWord (decide (pos < words.length)) := by simp [checked, write]
     rw [program, seq_ok _ (load_header ready), seq_ok _ (inst_ok cmp)]
@@ -187,18 +187,18 @@ theorem executes {words : List Word} {pos : Nat} {state : WordState} (ready : Re
         show (3 : Fin 4).val = 3 from rfl, show (0 : BitVec 32).toInt = 0 from rfl, posNat, addrCall]
       rfl
     have load : instruction addr readReply = .ok read := by
-      have step := P1WordExecution.load_qword addr tapeRegion 7 4 0 (atReply state pos) word
+      have step := WordExecution.load_qword addr tapeRegion 7 4 0 (atReply state pos) word
         mode (access_reply (state := state) ready inside) (ready.replies pos inside)
       exact step
     have addOne : instruction read (.immediate .u64 6 1) = .ok one := rfl
     have bump : instruction one (.binary .add .u64 1 1 6) = .ok bumped := by
       simp [one, read, addr, checked, head, loaded, bumped, instruction, scalarInstruction, Instr.destination?,
-        Instr.reads, P1Scalar.evaluate, P1Scalar.boolInputs, P1Scalar.normalize, Binary.evaluate,
+        Instr.reads, ScalarInstructions.evaluate, ScalarInstructions.boolInputs, ScalarInstructions.normalize, Binary.evaluate,
         write, Function.update, ← BitVec.ofNat_add_ofNat]
     have keep : bumped.registers 0 = (bumped.regions headerRegion).base := by
       simpa [bumped, one, read, addr, checked, head, loaded, write, Function.update] using ready.pointer
     have savePosition : instruction bumped save = .ok saved := by
-      exact P1WordExecution.store_base bumped headerRegion 24 0 ready.header
+      exact WordExecution.store_base bumped headerRegion 24 0 ready.header
         (by decide) (by decide) 0 1 0 (by decide) keep
     have compare : Comparison.evaluate .notEqual word 0 = decide (word ≠ 0) := by
       apply Bool.eq_iff_iff.mpr

@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Discrete.Basic
-import Mathlib.CategoryTheory.Functor.Const
-import Mathlib.CategoryTheory.NatIso
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mathlib.CategoryTheory.Discrete.Basic
+public import Mathlib.CategoryTheory.Functor.Const
+public import Mathlib.CategoryTheory.NatIso
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # The contextual computational trinity
@@ -29,6 +31,8 @@ extensional observation may forget program occurrence or derivation evidence.
 substitution-stable fragments transport forward and backward without first
 settling an entire language, type theory, or model.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.ComputationalTrinity
 

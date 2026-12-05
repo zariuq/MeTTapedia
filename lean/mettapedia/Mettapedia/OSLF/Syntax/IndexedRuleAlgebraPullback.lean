@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraMorphisms
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraMorphisms
 
 /-!
 # Rule algebras along a cartesian presentation map
@@ -11,6 +13,8 @@ premise. Its unique fold is the relative interpretation of source firing
 histories. This construction is a component of, rather than a replacement
 for, the category combining authored syntax, equations, and rule actions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

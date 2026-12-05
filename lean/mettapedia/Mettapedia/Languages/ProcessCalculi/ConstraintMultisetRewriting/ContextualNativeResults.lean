@@ -258,16 +258,16 @@ theorem projection_physical (resources : Executable ContextualSourceSchedules.Sc
   · intro member
     obtain ⟨physical, visible, decoded⟩ := Finset.mem_biUnion.mp member
     obtain ⟨original, present, rfl⟩ := Finset.mem_image.mp visible
-    change occurrence ∈ {OccurrenceAllocationRenaming.erase
-      ((OccurrenceAllocationRenaming.finish OccurrenceAllocationRenaming.Cursor.initial body.selections).current original)} at decoded
+    change occurrence ∈ {(OccurrenceAllocationRenaming.erase
+      ((OccurrenceAllocationRenaming.finish OccurrenceAllocationRenaming.Cursor.initial body.selections).current original))} at decoded
     have same := Finset.mem_singleton.mp decoded
     rw [(OccurrenceAllocationRenaming.finish OccurrenceAllocationRenaming.Cursor.initial body.selections).projects] at same
     exact same.symm ▸ present
   · intro member
     apply Finset.mem_biUnion.mpr
     refine ⟨body.producerPhysical occurrence, Finset.mem_image_of_mem _ member, ?_⟩
-    change occurrence ∈ {OccurrenceAllocationRenaming.erase
-      ((OccurrenceAllocationRenaming.finish OccurrenceAllocationRenaming.Cursor.initial body.selections).current occurrence)}
+    change occurrence ∈ {(OccurrenceAllocationRenaming.erase
+      ((OccurrenceAllocationRenaming.finish OccurrenceAllocationRenaming.Cursor.initial body.selections).current occurrence))}
     rw [(OccurrenceAllocationRenaming.finish OccurrenceAllocationRenaming.Cursor.initial body.selections).projects]
     exact Finset.mem_singleton_self _
 

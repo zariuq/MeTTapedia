@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Callees that raise nothing
@@ -27,6 +29,8 @@ before the body.  So the check reads every pattern as well as every body
 (`equation_callee_not_mayRaise`); reading the bodies alone accepts a callee
 whose pattern raises (`bodies_only_unsound`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.RaiseFree
 

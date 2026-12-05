@@ -4,6 +4,7 @@ import Mettapedia.Machines.Cursor.Protocol
 import Mettapedia.Machines.SnapshotBatch
 import Mettapedia.GSLT.Core.LooseRelationEquipment
 import Mettapedia.GSLT.Distinction.OrderedAdministration
+import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
 
 /-!
 # Invocation of semantically qualified services

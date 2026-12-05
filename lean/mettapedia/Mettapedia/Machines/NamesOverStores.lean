@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ShapeCutComposition
+module
+
+public import Mettapedia.Machines.ShapeCutComposition
 
 /-!
 # Content names across storage representations
@@ -14,6 +16,8 @@ establish constant-time comparison, native pointer validity, concurrent
 publication, or rho-calculus quotation laws. Content names are distinct from
 the occurrence IDs of PersistentOccurrenceSegments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

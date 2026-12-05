@@ -384,48 +384,6 @@ private theorem constructorLabels_nodup :
     (language.terms.map (·.label)).Nodup := by
   decide +kernel
 
-private theorem rewrite00_checked :
-    RewriteValidationCertificate.check language rewrites[0] = true := by
-  certify_skolem_term_row
-private theorem rewrite01_checked :
-    RewriteValidationCertificate.check language rewrites[1] = true := by
-  certify_skolem_term_row
-private theorem rewrite02_checked :
-    RewriteValidationCertificate.check language rewrites[2] = true := by
-  certify_skolem_term_row
-private theorem rewrite03_checked :
-    RewriteValidationCertificate.check language rewrites[3] = true := by
-  certify_skolem_term_row
-private theorem rewrite04_checked :
-    RewriteValidationCertificate.check language rewrites[4] = true := by
-  certify_skolem_term_row
-private theorem rewrite05_checked :
-    RewriteValidationCertificate.check language rewrites[5] = true := by
-  certify_skolem_term_row
-private theorem rewrite06_checked :
-    RewriteValidationCertificate.check language rewrites[6] = true := by
-  certify_skolem_term_row
-private theorem rewrite07_checked :
-    RewriteValidationCertificate.check language rewrites[7] = true := by
-  certify_skolem_term_row
-private theorem rewrite08_checked :
-    RewriteValidationCertificate.check language rewrites[8] = true := by
-  certify_skolem_term_row
-private theorem rewrite09_checked :
-    RewriteValidationCertificate.check language rewrites[9] = true := by
-  certify_skolem_term_row
-private theorem rewrite10_checked :
-    RewriteValidationCertificate.check language rewrites[10] = true := by
-  certify_skolem_term_row
-private theorem rewrite11_checked :
-    RewriteValidationCertificate.check language rewrites[11] = true := by
-  certify_skolem_term_row
-private theorem rewrite12_checked :
-    RewriteValidationCertificate.check language rewrites[12] = true := by
-  certify_skolem_term_row
-private theorem rewrite13_checked :
-    RewriteValidationCertificate.check language rewrites[13] = true := by
-  certify_skolem_term_row
 private theorem rewrite14_checked :
     RewriteValidationCertificate.check language rewrites[14] = true := by
   rw [rewrite14_exact]
@@ -461,7 +419,7 @@ private theorem rewrite14_checked :
       LanguageDef.patternFvarNames, LanguageDef.premiseFvarNames,
       Pattern.freeFvarNames]
     rw [← labelsEq, language_constructorLabels]
-    decide +kernel
+    simp [TptpFofSkolemLanguageDef.constructorLabels_exact]
   have bindersAvoidConstructors :
       RewriteValidationCertificate.bindersAvoidConstructorsCheck language
           translateTermsConsRule = true := by
@@ -486,36 +444,27 @@ private theorem rewrite14_checked :
     premisesDeclared, allPatternsScoped, fvarsAvoidConstructors,
     bindersAvoidConstructors, contextAvoidsConstructors, rightBound⟩
 
+set_option maxHeartbeats 4000000 in
+private theorem rewrites_checked :
+    rewrites.all (RewriteValidationCertificate.check language) = true := by
+  simp only [rewrites, List.all_cons, List.all_nil, Bool.and_eq_true, and_true]
+  repeat' apply And.intro
+  rotate_left 14
+  · exact rewrite14_checked
+  all_goals certify_skolem_term_row
+
 private theorem every_rewrite_checked (rewrite : RewriteRule)
     (membership : rewrite ∈ rewrites) :
-    RewriteValidationCertificate.check language rewrite = true := by
-  simp only [rewrites, List.mem_cons, List.not_mem_nil, or_false] at membership
-  rcases membership with
-    (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-     rfl | rfl | rfl | rfl | rfl)
-  · simpa [rewrites] using rewrite00_checked
-  · simpa [rewrites] using rewrite01_checked
-  · simpa [rewrites] using rewrite02_checked
-  · simpa [rewrites] using rewrite03_checked
-  · simpa [rewrites] using rewrite04_checked
-  · simpa [rewrites] using rewrite05_checked
-  · simpa [rewrites] using rewrite06_checked
-  · simpa [rewrites] using rewrite07_checked
-  · simpa [rewrites] using rewrite08_checked
-  · simpa [rewrites] using rewrite09_checked
-  · simpa [rewrites] using rewrite10_checked
-  · simpa [rewrites] using rewrite11_checked
-  · simpa [rewrites] using rewrite12_checked
-  · simpa [rewrites] using rewrite13_checked
-  · simpa [rewrites] using rewrite14_checked
+    RewriteValidationCertificate.check language rewrite = true :=
+  List.all_eq_true.mp rewrites_checked rewrite membership
 
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  intro rewrite membership
-  apply RewriteValidationCertificate.validateRewrite_eq_nil_of_check
-    constructorLabels_nodup
-  exact every_rewrite_checked rewrite membership
+  case hrewriteValid =>
+    intro rewrite membership
+    exact RewriteValidationCertificate.validateRewrite_eq_nil_of_check
+      constructorLabels_nodup (every_rewrite_checked rewrite membership)
+  all_goals decide +kernel
 
 /-- Reusable structural certificate for every authored Skolem-term row.
 Signature extensions transport this evidence instead of re-running the

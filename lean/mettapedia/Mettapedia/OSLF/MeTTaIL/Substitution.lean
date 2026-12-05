@@ -92,6 +92,180 @@ shape are unaffected. -/
   | p :: ps => by
       simp only [liftBVarsList, List.map_cons, liftBVarsList_eq_map cutoff shift ps]
 
+mutual
+/-- **Lower the bound variables at or above `cutoff` by `shift`**: none when one of them falls among the `shift`
+indices just above the cutoff, which lowering would remove. It inverts `liftBVars cutoff shift`
+(`lowerBVars?_liftBVars`, `liftBVars_of_lowerBVars?`). -/
+def lowerBVars? (cutoff shift : Nat) : Pattern → Option Pattern
+  | .bvar index =>
+      if index < cutoff then some (.bvar index)
+      else if index < cutoff + shift then none
+      else some (.bvar (index - shift))
+  | .fvar name => some (.fvar name)
+  | .apply label arguments => (lowerBVarsList? cutoff shift arguments).map (.apply label)
+  | .lambda name body => (lowerBVars? (cutoff + 1) shift body).map (.lambda name)
+  | .multiLambda arity names body => (lowerBVars? (cutoff + arity) shift body).map (.multiLambda arity names)
+  | .subst body replacement =>
+      (lowerBVars? (cutoff + 1) shift body).bind fun body' =>
+        (lowerBVars? cutoff shift replacement).map (.subst body')
+  | .collection kind elements rest => (lowerBVarsList? cutoff shift elements).map (.collection kind · rest)
+termination_by structural pattern => pattern
+
+/-- Lower every pattern of a list. -/
+def lowerBVarsList? (cutoff shift : Nat) : List Pattern → Option (List Pattern)
+  | [] => some []
+  | pattern :: patterns =>
+      (lowerBVars? cutoff shift pattern).bind fun first =>
+        (lowerBVarsList? cutoff shift patterns).map (first :: ·)
+termination_by structural patterns => patterns
+end
+
+mutual
+/-- **Lowering undoes lifting.** -/
+theorem lowerBVars?_liftBVars : ∀ (cutoff shift : Nat) (pattern : Pattern),
+    lowerBVars? cutoff shift (liftBVars cutoff shift pattern) = some pattern
+  | cutoff, shift, .bvar index => by
+      by_cases above : index ≥ cutoff
+      · simp only [liftBVars, above, ↓reduceIte, lowerBVars?]
+        rw [ite_eq_right (by omega), ite_eq_right (by omega), Nat.add_sub_cancel]
+      · simp only [liftBVars, above, ↓reduceIte, lowerBVars?]
+        rw [ite_eq_left (by omega)]
+  | _, _, .fvar _ => rfl
+  | cutoff, shift, .apply _ arguments => by
+      simp only [liftBVars, lowerBVars?, lowerBVarsList?_liftBVarsList cutoff shift arguments, Option.map_some]
+  | cutoff, shift, .lambda _ body => by
+      simp only [liftBVars, lowerBVars?, lowerBVars?_liftBVars (cutoff + 1) shift body, Option.map_some]
+  | cutoff, shift, .multiLambda arity _ body => by
+      simp only [liftBVars, lowerBVars?, lowerBVars?_liftBVars (cutoff + arity) shift body, Option.map_some]
+  | cutoff, shift, .subst body replacement => by
+      simp only [liftBVars, lowerBVars?, lowerBVars?_liftBVars (cutoff + 1) shift body,
+        lowerBVars?_liftBVars cutoff shift replacement, Option.bind_some, Option.map_some]
+  | cutoff, shift, .collection _ elements _ => by
+      simp only [liftBVars, lowerBVars?, lowerBVarsList?_liftBVarsList cutoff shift elements, Option.map_some]
+
+theorem lowerBVarsList?_liftBVarsList : ∀ (cutoff shift : Nat) (patterns : List Pattern),
+    lowerBVarsList? cutoff shift (liftBVarsList cutoff shift patterns) = some patterns
+  | _, _, [] => rfl
+  | cutoff, shift, pattern :: patterns => by
+      simp only [liftBVarsList, lowerBVarsList?, lowerBVars?_liftBVars cutoff shift pattern, Option.bind_some,
+        lowerBVarsList?_liftBVarsList cutoff shift patterns, Option.map_some]
+end
+
+mutual
+/-- **A lowered pattern lifts back.** -/
+theorem liftBVars_of_lowerBVars? : ∀ {cutoff shift : Nat} {pattern lowered : Pattern},
+    lowerBVars? cutoff shift pattern = some lowered → liftBVars cutoff shift lowered = pattern
+  | cutoff, shift, .bvar index, lowered, found => by
+      simp only [lowerBVars?] at found
+      by_cases below : index < cutoff
+      · rw [ite_eq_left below] at found
+        cases found
+        simp only [liftBVars, ge_iff_le, ite_eq_right (Nat.not_le.mpr below)]
+      · rw [ite_eq_right below] at found
+        by_cases between : index < cutoff + shift
+        · rw [ite_eq_left between] at found
+          cases found
+        · rw [ite_eq_right between] at found
+          cases found
+          simp only [liftBVars, ge_iff_le, ite_eq_left (show cutoff ≤ index - shift by omega)]
+          congr 1
+          omega
+  | _, _, .fvar _, lowered, found => by
+      simp only [lowerBVars?, Option.some.injEq] at found
+      subst found
+      rfl
+  | cutoff, shift, .apply _ arguments, lowered, found => by
+      simp only [lowerBVars?, Option.map_eq_some_iff] at found
+      obtain ⟨loweredArguments, listFound, rfl⟩ := found
+      simp only [liftBVars, liftBVarsList_of_lowerBVarsList? listFound]
+  | cutoff, shift, .lambda _ body, lowered, found => by
+      simp only [lowerBVars?, Option.map_eq_some_iff] at found
+      obtain ⟨loweredBody, bodyFound, rfl⟩ := found
+      simp only [liftBVars, liftBVars_of_lowerBVars? bodyFound]
+  | cutoff, shift, .multiLambda _ _ body, lowered, found => by
+      simp only [lowerBVars?, Option.map_eq_some_iff] at found
+      obtain ⟨loweredBody, bodyFound, rfl⟩ := found
+      simp only [liftBVars, liftBVars_of_lowerBVars? bodyFound]
+  | cutoff, shift, .subst body replacement, lowered, found => by
+      simp only [lowerBVars?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+      obtain ⟨loweredBody, bodyFound, loweredReplacement, replacementFound, rfl⟩ := found
+      simp only [liftBVars, liftBVars_of_lowerBVars? bodyFound, liftBVars_of_lowerBVars? replacementFound]
+  | cutoff, shift, .collection _ elements _, lowered, found => by
+      simp only [lowerBVars?, Option.map_eq_some_iff] at found
+      obtain ⟨loweredElements, listFound, rfl⟩ := found
+      simp only [liftBVars, liftBVarsList_of_lowerBVarsList? listFound]
+
+theorem liftBVarsList_of_lowerBVarsList? : ∀ {cutoff shift : Nat} {patterns lowered : List Pattern},
+    lowerBVarsList? cutoff shift patterns = some lowered → liftBVarsList cutoff shift lowered = patterns
+  | _, _, [], lowered, found => by
+      simp only [lowerBVarsList?, Option.some.injEq] at found
+      subst found
+      rfl
+  | cutoff, shift, pattern :: patterns, lowered, found => by
+      simp only [lowerBVarsList?, Option.bind_eq_some_iff, Option.map_eq_some_iff] at found
+      obtain ⟨first, firstFound, rest, restFound, rfl⟩ := found
+      simp only [liftBVarsList, liftBVars_of_lowerBVars? firstFound, liftBVarsList_of_lowerBVarsList? restFound]
+end
+
+/-- **Lowering is lifting's partial inverse**: a pattern lowers to `lowered` exactly when it is `lowered` lifted. -/
+theorem lowerBVars?_eq_some_iff {cutoff shift : Nat} {pattern lowered : Pattern} :
+    lowerBVars? cutoff shift pattern = some lowered ↔ liftBVars cutoff shift lowered = pattern :=
+  ⟨liftBVars_of_lowerBVars?, fun lifted => lifted ▸ lowerBVars?_liftBVars cutoff shift lowered⟩
+
+mutual
+/-- **Lowering commutes with lifting further out**: lifting at or above the lowered indices, then lowering, is lowering
+then lifting at the cutoff moved down past them. -/
+theorem lowerBVars?_liftBVars_above : ∀ (cutoff shift outer amount : Nat) (pattern : Pattern),
+    lowerBVars? cutoff shift (liftBVars (cutoff + shift + outer) amount pattern) =
+      (lowerBVars? cutoff shift pattern).map (liftBVars (cutoff + outer) amount)
+  | cutoff, shift, outer, amount, .bvar index => by
+      by_cases high : cutoff + shift + outer ≤ index
+      · simp only [liftBVars, ge_iff_le, high, ↓reduceIte, lowerBVars?,
+          show ¬ index + amount < cutoff by omega, show ¬ index + amount < cutoff + shift by omega,
+          show ¬ index < cutoff by omega, show ¬ index < cutoff + shift by omega, Option.map_some,
+          show cutoff + outer ≤ index - shift by omega]
+        congr 2
+        omega
+      · simp only [liftBVars, ge_iff_le, high, ↓reduceIte, lowerBVars?]
+        split_ifs <;> simp_all [liftBVars] <;> omega
+  | _, _, _, _, .fvar _ => rfl
+  | cutoff, shift, outer, amount, .apply _ arguments => by
+      simp only [liftBVars, lowerBVars?, lowerBVarsList?_liftBVarsList_above cutoff shift outer amount arguments,
+        Option.map_map]
+      rfl
+  | cutoff, shift, outer, amount, .lambda _ body => by
+      have inner := lowerBVars?_liftBVars_above (cutoff + 1) shift outer amount body
+      rw [show cutoff + 1 + shift + outer = cutoff + shift + outer + 1 by omega,
+        show cutoff + 1 + outer = cutoff + outer + 1 by omega] at inner
+      simp only [liftBVars, lowerBVars?, inner, Option.map_map]
+      rfl
+  | cutoff, shift, outer, amount, .multiLambda arity _ body => by
+      have inner := lowerBVars?_liftBVars_above (cutoff + arity) shift outer amount body
+      rw [show cutoff + arity + shift + outer = cutoff + shift + outer + arity by omega,
+        show cutoff + arity + outer = cutoff + outer + arity by omega] at inner
+      simp only [liftBVars, lowerBVars?, inner, Option.map_map]
+      rfl
+  | cutoff, shift, outer, amount, .subst body replacement => by
+      have inner := lowerBVars?_liftBVars_above (cutoff + 1) shift outer amount body
+      rw [show cutoff + 1 + shift + outer = cutoff + shift + outer + 1 by omega,
+        show cutoff + 1 + outer = cutoff + outer + 1 by omega] at inner
+      simp only [liftBVars, lowerBVars?, inner, lowerBVars?_liftBVars_above cutoff shift outer amount replacement]
+      cases lowerBVars? (cutoff + 1) shift body <;> cases lowerBVars? cutoff shift replacement <;> rfl
+  | cutoff, shift, outer, amount, .collection _ elements _ => by
+      simp only [liftBVars, lowerBVars?, lowerBVarsList?_liftBVarsList_above cutoff shift outer amount elements,
+        Option.map_map]
+      rfl
+
+theorem lowerBVarsList?_liftBVarsList_above : ∀ (cutoff shift outer amount : Nat) (patterns : List Pattern),
+    lowerBVarsList? cutoff shift (liftBVarsList (cutoff + shift + outer) amount patterns) =
+      (lowerBVarsList? cutoff shift patterns).map (liftBVarsList (cutoff + outer) amount)
+  | _, _, _, _, [] => rfl
+  | cutoff, shift, outer, amount, pattern :: patterns => by
+      simp only [liftBVarsList, lowerBVarsList?, lowerBVars?_liftBVars_above cutoff shift outer amount pattern,
+        lowerBVarsList?_liftBVarsList_above cutoff shift outer amount patterns]
+      cases lowerBVars? cutoff shift pattern <;> cases lowerBVarsList? cutoff shift patterns <;> rfl
+end
+
 /-! `openBVar` is the standard locally nameless opening operation: it replaces
 one index but does not remove an ambient de Bruijn level.  Executing an explicit
 `Pattern.subst`, by contrast, eliminates its bound level and therefore needs

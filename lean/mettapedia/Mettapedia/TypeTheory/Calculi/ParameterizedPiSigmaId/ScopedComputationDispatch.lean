@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationSemantics
-import Mettapedia.TypeTheory.BindingDispatch
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationInterpretation
+public import Mettapedia.TypeTheory.BindingDispatch
+
+@[expose] public section
 
 /-!
 # Callable-head specialization in scoped dependent computations

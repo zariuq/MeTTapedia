@@ -16,8 +16,8 @@ namespace Mettapedia.Machines.TIsa.X86MemoryFailure
 open _root_.X86Registers X86RegisterRefinement X86Execution X86MemoryView
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-def recipe (write : Bool) (width : P1Source.Width) (layout : X86Bounds.Layout) (pointer : Fin 12) : CellEffects.Recipe Key :=
-  P1Memory.boundsFailureRecipe write width layout.region.val pointer
+def recipe (write : Bool) (width : SourceSyntax.Width) (layout : X86Bounds.Layout) (pointer : Fin 12) : CellEffects.Recipe Key :=
+  MemoryInstructions.boundsFailureRecipe write width layout.region.val pointer
     (X86PositiveImmediate.immediate32 layout.offset).toInt
 
 def count (layout : X86Bounds.Layout) (pointer : Fin 12) (values : Key → Word) : Nat :=
@@ -44,7 +44,7 @@ structure Entry (layout : X86Bounds.Layout) (pointer : Fin 12) (keys : Finset Ke
     (values (.capabilityLength layout.region.val)).toNat < 2 ^ 64
 
 theorem source_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (write : Bool) (width : P1Source.Width) (layout : X86Bounds.Layout) (pointer : Fin 12)
+    (write : Bool) (width : SourceSyntax.Width) (layout : X86Bounds.Layout) (pointer : Fin 12)
     (sized : width.bytes = layout.count.val) (keys : Finset Key) (modes : Fin 9 → Word)
     (values : Key → Word) (native : State) (entry : Entry layout pointer keys modes values native)
     (following : World)
@@ -64,17 +64,17 @@ theorem source_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨included,_mode,access,endpoint⟩ :=
-    (P1Memory.bounds_failure_rewrite_iff write width layout.region.val pointer
+    (MemoryInstructions.bounds_failure_rewrite_iff write width layout.region.val pointer
       (X86PositiveImmediate.immediate32 layout.offset).toInt keys values following).mp source
   have present (key : Key) (member : key ∈ (recipe write width layout pointer).inputs) : key ∈ keys := by
     apply included
     exact Finset.mem_union_right _ (by simpa only [recipe,List.mem_toFinset] using member)
   have basePresent : Memory.Key.capabilityBase layout.region.val ∈ keys :=
-    present _ (by simp [recipe,P1Memory.boundsFailureRecipe,Memory.capabilityKeys])
+    present _ (by simp [recipe,MemoryInstructions.boundsFailureRecipe,Memory.capabilityKeys])
   have lengthPresent : Memory.Key.capabilityLength layout.region.val ∈ keys :=
-    present _ (by simp [recipe,P1Memory.boundsFailureRecipe,Memory.capabilityKeys])
+    present _ (by simp [recipe,MemoryInstructions.boundsFailureRecipe,Memory.capabilityKeys])
   have pointerPresent : Memory.Key.register pointer ∈ keys :=
-    present _ (by simp [recipe,P1Memory.boundsFailureRecipe])
+    present _ (by simp [recipe,MemoryInstructions.boundsFailureRecipe])
   let facts := X86MemoryBounds.facts_observed modes values native layout pointer entry.profile entry.flags entry.mapped
     entry.frameKnown (entry.known _ pointerPresent) (entry.known _ basePresent) (entry.known _ lengthPresent)
     entry.frameArea entry.frameAligned entry.holds entry.flagsKnown entry.quiet

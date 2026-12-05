@@ -1,8 +1,10 @@
-import Mettapedia.UniversalAI.ReflectiveOracles.Basic
-import Mettapedia.Topology.BrouwerCube
-import Mathlib.Topology.MetricSpace.HausdorffDistance
-import Mathlib.Topology.MetricSpace.Pseudo.Pi
-import Mathlib.Topology.Order.ProjIcc
+module
+
+public import Mettapedia.UniversalAI.ReflectiveOracles.Basic
+public import Mettapedia.Topology.BrouwerCube
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
+public import Mathlib.Topology.Order.ProjIcc
 
 /-!
 # Reflective oracles exist
@@ -32,6 +34,8 @@ infinite-dimensional cube; the single-valued map here needs neither.
 
 Both need the output probabilities to be lower semicontinuous in the oracle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

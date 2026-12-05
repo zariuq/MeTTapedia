@@ -1,5 +1,7 @@
-import Mettapedia.SetTheory.ValuesAndLocations.Reuse
-import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
+module
+
+public import Mettapedia.SetTheory.ValuesAndLocations.Reuse
+public import Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Commits
 
 /-!
 # A step that takes the atom holding a value may reuse its cell; a step that keeps it may not
@@ -27,6 +29,8 @@ the old value. A heap over the roots `O ⊕ K` **implements** a store and an env
 
 The controls (`Controls`) replay these on the store `{0}` whose occurrence holds `{1 2}`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRelations
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRelations
 
 /-!
 # Reconstructive regularity of relative closed judgments
@@ -9,6 +11,8 @@ reconstructs these judgments from the individual local rules, including
 complete annotated abstraction and equalizer lifts. No interpretation or
 global regularity premise is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

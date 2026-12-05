@@ -51,7 +51,7 @@ def Closing {A : Type*} (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
 
 theorem fetchedTo {A : Type*} (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {image : NativeImage.View} {base : BitVec 48} {start done invalid : ℕ}
-    (knowledge : SymbolicExecution.Equations σ) (machine : P1WordExecution.State)
+    (knowledge : SymbolicExecution.Equations σ) (machine : WordExecution.State)
     (plan : Plan shared size root uses) {link : ℕ → ℕ} (installed : PlacedTo link image invalid plan start done)
     {finishRegs : Finset Register} {finishBytes : Finset ℕ} (finishData : finishRegs ⊆ dataRegisters)
     (space : SpaceWith finishBytes image base plan) (untouched : shared.Apart (plan.writesWith finishBytes))
@@ -204,7 +204,7 @@ theorem fetchedTo {A : Type*} (other : OtherOpcodeHandlers) (extra : OtherTwoByt
     direct-return use of the same linked machine. -/
 theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {image : NativeImage.View} {base : BitVec 48} {start done invalid : ℕ}
-    (knowledge : SymbolicExecution.Equations σ) (machine : P1WordExecution.State)
+    (knowledge : SymbolicExecution.Equations σ) (machine : WordExecution.State)
     (plan : Plan shared size root uses) (installed : Placed image invalid plan start done)
     (space : Space image base plan) (untouched : shared.Apart plan.writes)
     {arena : Arena} {parent : Word} {entry : Entry σ} {before : Native}

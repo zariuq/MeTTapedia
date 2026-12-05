@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Sort
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Tactic
 
 /-!
 # Finite scope maps separate support from parameter order
@@ -13,6 +15,8 @@ an order-preserving inclusion with different punctuation.
 These are laws of finite scope maps. Typed dependent contexts additionally
 require preservation of their declarations and dependencies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -273,7 +273,7 @@ theorem quoteDrop_instance {lang : LanguageDef} (equations : lang.equations = [q
   obtain ⟨fuel, authored⟩ := authored
   cases authored with
   | forward member _ matched premises applied =>
-      rename_i equation initial final _
+      rename_i equation initial final _ _
       rw [equations] at member
       obtain rfl : equation = quoteDropEquation := List.mem_singleton.mp member
       have same : final = initial := by
@@ -286,7 +286,7 @@ theorem quoteDrop_instance {lang : LanguageDef} (equations : lang.equations = [q
       rw [← rebuilt, ← applied]
       simp [quoteDropEquation, applyBindings, quoted, dropped]
   | reverse member _ matched premises applied =>
-      rename_i equation initial final _
+      rename_i equation initial final _ _
       rw [equations] at member
       obtain rfl : equation = quoteDropEquation := List.mem_singleton.mp member
       have same : final = initial := by
@@ -305,6 +305,10 @@ theorem quoteDrop_instance {lang : LanguageDef} (equations : lang.equations = [q
       obtain rfl : equation = quoteDropEquation := List.mem_singleton.mp member
       rw [readsRaw_of_none rfl] at notRaw
       cases notRaw
+  | moving member notPlain =>
+      rw [equations] at member
+      rw [List.mem_singleton.mp member] at notPlain
+      exact absurd notPlain (by decide +kernel)
 
 /-- **The contraction of a pattern, with the members of its bags in one
 order.** -/

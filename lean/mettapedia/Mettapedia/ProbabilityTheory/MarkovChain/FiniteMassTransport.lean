@@ -1,9 +1,11 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.FinCases
-import Mathlib.LinearAlgebra.Matrix.Stochastic
-import Mettapedia.ProbabilityTheory.MarkovChain.Restart
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.FinCases
+public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mettapedia.ProbabilityTheory.MarkovChain.Restart
 
 /-!
 # Finite conservative transport over nonnegative kernels
@@ -17,6 +19,8 @@ identify attention with probability, evidential confidence or proof validity.
 Conservation does not imply immunity to duplicate-edge bias: a canary below
 exhibits two conservative kernels with different routing.
 -/
+
+@[expose] public section
 
 noncomputable section
 

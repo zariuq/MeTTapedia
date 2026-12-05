@@ -1781,7 +1781,7 @@ theorem eliminationStep_nonvar_preserves_classValues
   · simp [Bindings.assign, hbound]
   · constructor
     · intro heKey heValue hmem
-      simp only [Bindings.assign, hbound, Bool.false_eq_true, if_false,
+      simp only [Bindings.assign, hbound, Bool.false_eq_true, ite_false,
         List.mem_append, List.mem_singleton, Prod.mk.injEq] at hmem
       rcases hmem with hold | hnew
       · obtain ⟨leaKey, stored, hstored, hstoredNonVar,
@@ -2562,7 +2562,7 @@ theorem LeaEliminationTraceAssignmentsSound.assign_of_classRelative
     simpa [Bindings.eqClass, Bindings.assign, hbound] using hstored
   intro outKey outValue hmem
   unfold Bindings.assign at hmem
-  simp only [hbound, Bool.false_eq_true, if_false] at hmem
+  simp only [hbound, Bool.false_eq_true, ite_false] at hmem
   rcases List.mem_append.mp hmem with hold | hnew
   · obtain ⟨storedKey, storedValue, hstored, hstoredNonvar,
         hstoredClass, hstoredAtom⟩ := h outKey outValue hold
@@ -2756,7 +2756,7 @@ theorem LeaEliminationTraceAssignmentsSound.assign_of_lookup_none
     simp [Bindings.isBound, hlookup]
   intro outKey outValue hmem
   unfold Bindings.assign at hmem
-  simp only [hbound, Bool.false_eq_true, if_false] at hmem
+  simp only [hbound, Bool.false_eq_true, ite_false] at hmem
   rcases List.mem_append.mp hmem with hold | hnew
   · obtain ⟨leaKey, stored, hstored, hstoredNonvar,
         hclass, hstoredAtom⟩ := h outKey outValue hold
@@ -4796,7 +4796,9 @@ noncomputable def reflexiveMatchListAccCertified
         equalities_refl := htail.equalities_refl
       }
 termination_by 2 * sizeOf atoms + 1
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 end
 
@@ -5747,7 +5749,7 @@ theorem exists_completeCertifiedMatcherMergeChain_of_local_progress
               HEEqualityClosureBound out allowed := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound hbound
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -5819,7 +5821,7 @@ theorem exists_completeSatisfiedCertifiedMatcherMergeChain_of_local_progress
                 HEBindingSatisfied valuation out := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound hbound hsatisfied
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -5882,7 +5884,7 @@ theorem exists_completeMatcherMergeChain_of_local_progress
             LeaEliminationTraceStructuralRel out trace := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -5942,7 +5944,7 @@ theorem exists_completeMatcherMergeChain_of_satisfied_local_progress
               HEBindingSatisfied valuation out := by
     intro deficit
     induction deficit using Nat.strong_induction_on with
-    | h deficit ih =>
+    | ind deficit ih =>
         intro before hcard hnonvar hsound hsatisfied
         by_cases hempty : pendingEliminationTraceEntries before trace = ∅
         · exact ⟨before, .nil before, hnonvar,
@@ -7075,7 +7077,9 @@ theorem decomposeList_toLeaTTa_self (atoms : List Atom) :
       rw [decomposeEq_toLeaTTa_self, decomposeList_toLeaTTa_self]
       rfl
 termination_by 2 * sizeOf atoms + 1
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 end
 
@@ -7920,7 +7924,7 @@ theorem LeaEliminationTraceReplay.assignmentsNonVariable
   obtain ⟨leaKey, leaValue, _htrace, hnonvar, _hclass, hatom⟩ :=
     h.structural.classValues.1 key (.var target) hmem
   cases hatom
-  all_goals simp_all
+  simp_all
 
 /-- Replay composes with an existing trace certificate.  This is the full
 trace-lifting theorem used by the paired induction: each non-variable step
@@ -7955,7 +7959,7 @@ theorem LeaEliminationTraceReplay.assignmentKey_mem
   | @valueStep trace b traceKey heValue leaValue h hlookup hatom hnonvar ih =>
       have hbound : b.isBound traceKey = false := by
         simp [Bindings.isBound, hlookup]
-      simp only [Bindings.assign, hbound, Bool.false_eq_true, if_false,
+      simp only [Bindings.assign, hbound, Bool.false_eq_true, ite_false,
         List.mem_append, List.mem_singleton, Prod.mk.injEq] at hmem
       simp only [List.map_cons, List.mem_cons]
       rcases hmem with hold | hnew
@@ -7981,7 +7985,7 @@ theorem LeaEliminationTraceReplay.assignment_mem_trace_nonvar
   | @valueStep trace b traceKey heValue leaValue h hlookup hatom hnonvar ih =>
       have hbound : b.isBound traceKey = false := by
         simp [Bindings.isBound, hlookup]
-      simp only [Bindings.assign, hbound, Bool.false_eq_true, if_false,
+      simp only [Bindings.assign, hbound, Bool.false_eq_true, ite_false,
         List.mem_append, List.mem_singleton, Prod.mk.injEq] at hmem
       rcases hmem with hold | hnew
       · obtain ⟨stored, htrace, hstoredNonvar⟩ := ih hold
@@ -8189,10 +8193,10 @@ private theorem insertEqVar_nodup
   unfold insertEqVar
   by_cases hmem : name ∈ names
   · have hcontains : names.contains name = true := by simpa
-    rw [if_pos hcontains]
+    rw [ite_eq_left hcontains]
     exact hnames
   · have hcontains : ¬ names.contains name = true := by simpa
-    rw [if_neg hcontains, List.nodup_append]
+    rw [ite_eq_right hcontains, List.nodup_append]
     refine ⟨hnames, by simp, ?_⟩
     intro stored hstored appended happended heq
     simp only [List.mem_singleton] at happended
@@ -12672,7 +12676,7 @@ theorem LeaEliminationTraceExecutableReplay.exists_matchListRel_reverse
         cases value with
         | var target =>
             cases hatom
-            all_goals simp_all
+            simp_all
         | symbol name | grounded name | expression name => rfl
       have hmerge : b.assign key value ∈
           mergeBindings b (Bindings.empty.assign key value) 2 := by
@@ -12770,7 +12774,7 @@ theorem LeaEliminationTraceExecutableReplay.exists_matchListRelTraceSound_revers
         cases value with
         | var target =>
             cases hatom
-            all_goals simp_all
+            simp_all
         | symbol name | grounded name | expression name => rfl
       have hclass : b.classValues key = [] :=
         h.replay.classValues_eq_nil_of_not_mem_constraintVars hkeyFresh
@@ -13236,7 +13240,9 @@ private theorem encodeModelAtoms_substituteHEAtoms
         (encodeModelAtom_substituteHEAtom key replacement atom)
         (encodeModelAtoms_substituteHEAtoms key replacement atoms)
 termination_by 2 * sizeOf atoms + 1
-decreasing_by all_goals simp_wf <;> omega
+decreasing_by
+  all_goals simp_wf
+  all_goals omega
 
 end
 
@@ -13723,46 +13729,6 @@ theorem UnifyRoundsPrefixSplit.continuation_solution_iff_exact
       dsimp only at hround
       exact htailTheory.trans (hmap ▸ hround)
 
-/-- Live-accumulator form of the continuation invariant.  Any HE binding
-record congruent to the prefix substitution may replace that substitution in
-the residual state.  This is the seam required by original list matching:
-the tail is interpreted under the actual accumulated matcher output, while
-the right side still denotes the untouched original equation state. -/
-theorem UnifyRoundsPrefixSplit.heContinuation_solution_iff
-    {fuel : Nat} {front suffix : List (Metta.Atom × Metta.Atom)}
-    {subst : Metta.Subst} {remainingFuel : Nat}
-    {suffixWork : List (Metta.Atom × Metta.Atom)}
-    {prefixSubst result : Metta.Subst} {seed : Bindings}
-    (h : UnifyRoundsPrefixSplit fuel front suffix subst
-      remainingFuel suffixWork prefixSubst)
-    (hfrontImage : LeaEquationsInHEImage front)
-    (hsuffixImage : LeaEquationsInHEImage suffix)
-    (hsubstImage : LeaSubstInHEImage subst)
-    (hfresh : UnifyStateFresh (front ++ suffix) subst)
-    (hcontinue : Metta.Unify.unifyRounds remainingFuel suffixWork
-      prefixSubst = some result)
-    (hseed : LeaBindingCongruence seed
-      (Metta.Bindings.ofSubst prefixSubst))
-    (valuation : String → Metta.Atom) :
-    (MettaEquationsSatisfied valuation suffixWork ∧
-        HEBindingSatisfied valuation seed) ↔
-      (MettaEquationsSatisfied valuation (front ++ suffix) ∧
-        MettaConstraintsSatisfied valuation subst) := by
-  calc
-    (MettaEquationsSatisfied valuation suffixWork ∧
-        HEBindingSatisfied valuation seed) ↔
-      (MettaEquationsSatisfied valuation suffixWork ∧
-        LeaBindingSatisfied valuation
-          (Metta.Bindings.ofSubst prefixSubst)) :=
-      and_congr Iff.rfl (hseed.semantic.solutions valuation)
-    _ ↔ (MettaEquationsSatisfied valuation suffixWork ∧
-        MettaConstraintsSatisfied valuation prefixSubst) :=
-      and_congr Iff.rfl (leaOfSubst_solution_iff valuation prefixSubst)
-    _ ↔ (MettaEquationsSatisfied valuation (front ++ suffix) ∧
-        MettaConstraintsSatisfied valuation subst) :=
-      h.continuation_solution_iff hfrontImage hsuffixImage hsubstImage
-        hfresh hcontinue valuation
-
 /-- Solution-theory-only form of the live continuation seam.  Residual
 execution never inspects equality representatives or raw class values, so
 full binding congruence is intentionally not required here. -/
@@ -13801,71 +13767,33 @@ theorem UnifyRoundsPrefixSplit.heContinuation_solution_iff_of_solutions
       h.continuation_solution_iff hfrontImage hsuffixImage hsubstImage
         hfresh hcontinue valuation
 
-/-- Run-independent live-seed suffix theory.  This is the preferred form for
-projected residual suffixes: the prefix split itself, rather than a second
-successful run, justifies the transformation. -/
-theorem UnifyRoundsPrefixSplit.heSuffix_solution_iff_exact
+/-- Live-accumulator form of the continuation invariant.  Any HE binding
+record congruent to the prefix substitution may replace that substitution in
+the residual state.  This is the seam required by original list matching:
+the tail is interpreted under the actual accumulated matcher output, while
+the right side still denotes the untouched original equation state. -/
+theorem UnifyRoundsPrefixSplit.heContinuation_solution_iff
     {fuel : Nat} {front suffix : List (Metta.Atom × Metta.Atom)}
     {subst : Metta.Subst} {remainingFuel : Nat}
     {suffixWork : List (Metta.Atom × Metta.Atom)}
-    {prefixSubst : Metta.Subst} {seed : Bindings}
+    {prefixSubst result : Metta.Subst} {seed : Bindings}
     (h : UnifyRoundsPrefixSplit fuel front suffix subst
       remainingFuel suffixWork prefixSubst)
     (hfrontImage : LeaEquationsInHEImage front)
     (hsuffixImage : LeaEquationsInHEImage suffix)
     (hsubstImage : LeaSubstInHEImage subst)
     (hfresh : UnifyStateFresh (front ++ suffix) subst)
+    (hcontinue : Metta.Unify.unifyRounds remainingFuel suffixWork
+      prefixSubst = some result)
     (hseed : LeaBindingCongruence seed
       (Metta.Bindings.ofSubst prefixSubst))
     (valuation : String → Metta.Atom) :
     (MettaEquationsSatisfied valuation suffixWork ∧
         HEBindingSatisfied valuation seed) ↔
-      (HEBindingSatisfied valuation seed ∧
-        MettaEquationsSatisfied valuation suffix) := by
-  have hbase := h.continuation_solution_iff_exact hfrontImage
-    hsuffixImage hsubstImage hfresh valuation
-  have hfrontFresh : UnifyStateFresh front subst := by
-    intro key hkey hmem
-    exact hfresh key hkey (by
-      simp only [mettaEquationVars, List.flatMap_append,
-        List.mem_append]
-      exact Or.inl hmem)
-  have hseedFront : HEBindingSatisfied valuation seed ↔
-      (MettaEquationsSatisfied valuation front ∧
-        MettaConstraintsSatisfied valuation subst) := by
-    calc
-      HEBindingSatisfied valuation seed ↔
-          LeaBindingSatisfied valuation
-            (Metta.Bindings.ofSubst prefixSubst) :=
-        hseed.semantic.solutions valuation
-      _ ↔ MettaConstraintsSatisfied valuation prefixSubst :=
-        leaOfSubst_solution_iff valuation prefixSubst
-      _ ↔ (MettaEquationsSatisfied valuation front ∧
-          MettaConstraintsSatisfied valuation subst) :=
-        unifyRounds_solution_iff valuation hfrontImage.noFloat
-          hfrontFresh h.front_run
-  constructor
-  · intro hstate
-    have hfull := hbase.mp (by
-      exact ⟨hstate.1,
-        (leaOfSubst_solution_iff valuation prefixSubst).mp
-          ((hseed.semantic.solutions valuation).mp hstate.2)⟩)
-    have hfrontSat : MettaEquationsSatisfied valuation front := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_left suffix hmem)
-    have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_right front hmem)
-    exact ⟨hseedFront.mpr ⟨hfrontSat, hfull.2⟩, hsuffixSat⟩
-  · rintro ⟨hseedSat, hsuffixSat⟩
-    have hfrontState := hseedFront.mp hseedSat
-    have hfull : MettaEquationsSatisfied valuation (front ++ suffix) := by
-      intro equation hmem
-      rcases List.mem_append.mp hmem with hmem | hmem
-      · exact hfrontState.1 equation hmem
-      · exact hsuffixSat equation hmem
-    have hresidual := hbase.mpr ⟨hfull, hfrontState.2⟩
-    exact ⟨hresidual.1, hseedSat⟩
+      (MettaEquationsSatisfied valuation (front ++ suffix) ∧
+        MettaConstraintsSatisfied valuation subst) :=
+  h.heContinuation_solution_iff_of_solutions hfrontImage hsuffixImage hsubstImage
+    hfresh hcontinue hseed.semantic.solutions valuation
 
 /-- Solution-theory-only suffix factorization.  This is the preferred
 interface for the inner matcher/merge kernel: structural trace and equality
@@ -13933,6 +13861,32 @@ theorem UnifyRoundsPrefixSplit.heSuffix_solution_iff_exact_of_solutions
     have hresidual := hbase.mpr ⟨hfull, hfrontState.2⟩
     exact ⟨hresidual.1, hseedSat⟩
 
+/-- Run-independent live-seed suffix theory.  This is the preferred form for
+projected residual suffixes: the prefix split itself, rather than a second
+successful run, justifies the transformation. -/
+theorem UnifyRoundsPrefixSplit.heSuffix_solution_iff_exact
+    {fuel : Nat} {front suffix : List (Metta.Atom × Metta.Atom)}
+    {subst : Metta.Subst} {remainingFuel : Nat}
+    {suffixWork : List (Metta.Atom × Metta.Atom)}
+    {prefixSubst : Metta.Subst} {seed : Bindings}
+    (h : UnifyRoundsPrefixSplit fuel front suffix subst
+      remainingFuel suffixWork prefixSubst)
+    (hfrontImage : LeaEquationsInHEImage front)
+    (hsuffixImage : LeaEquationsInHEImage suffix)
+    (hsubstImage : LeaSubstInHEImage subst)
+    (hfresh : UnifyStateFresh (front ++ suffix) subst)
+    (hseed : LeaBindingCongruence seed
+      (Metta.Bindings.ofSubst prefixSubst))
+    (valuation : String → Metta.Atom) :
+    (MettaEquationsSatisfied valuation suffixWork ∧
+        HEBindingSatisfied valuation seed) ↔
+      (HEBindingSatisfied valuation seed ∧
+        MettaEquationsSatisfied valuation suffix) :=
+  h.heSuffix_solution_iff_exact_of_solutions hfrontImage hsuffixImage hsubstImage
+    hfresh hseed.semantic.solutions valuation
+
+-- This entry point retains its named successful-run premise.
+set_option linter.unusedVariables false in
 /-- Suffix-only live-accumulator form of prefix factorization.  Once the live
 seed represents the exact substitution obtained by solving `front`, the
 transformed suffix has precisely the theory of the untouched original suffix
@@ -13957,47 +13911,8 @@ theorem UnifyRoundsPrefixSplit.heSuffix_solution_iff
     (MettaEquationsSatisfied valuation suffixWork ∧
         HEBindingSatisfied valuation seed) ↔
       (HEBindingSatisfied valuation seed ∧
-        MettaEquationsSatisfied valuation suffix) := by
-  have hbase := h.heContinuation_solution_iff hfrontImage hsuffixImage
-    hsubstImage hfresh hcontinue hseed valuation
-  have hfrontFresh : UnifyStateFresh front subst := by
-    intro key hkey hmem
-    exact hfresh key hkey (by
-      simp only [mettaEquationVars, List.flatMap_append,
-        List.mem_append]
-      exact Or.inl hmem)
-  have hseedFront : HEBindingSatisfied valuation seed ↔
-      (MettaEquationsSatisfied valuation front ∧
-        MettaConstraintsSatisfied valuation subst) := by
-    calc
-      HEBindingSatisfied valuation seed ↔
-          LeaBindingSatisfied valuation
-            (Metta.Bindings.ofSubst prefixSubst) :=
-        hseed.semantic.solutions valuation
-      _ ↔ MettaConstraintsSatisfied valuation prefixSubst :=
-        leaOfSubst_solution_iff valuation prefixSubst
-      _ ↔ (MettaEquationsSatisfied valuation front ∧
-          MettaConstraintsSatisfied valuation subst) :=
-        unifyRounds_solution_iff valuation hfrontImage.noFloat
-          hfrontFresh h.front_run
-  constructor
-  · intro hstate
-    have hfull := hbase.mp hstate
-    have hfrontSat : MettaEquationsSatisfied valuation front := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_left suffix hmem)
-    have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_right front hmem)
-    exact ⟨hseedFront.mpr ⟨hfrontSat, hfull.2⟩, hsuffixSat⟩
-  · rintro ⟨hseedSat, hsuffixSat⟩
-    have hfrontState := hseedFront.mp hseedSat
-    apply hbase.mpr
-    refine ⟨?_, hfrontState.2⟩
-    intro equation hmem
-    rcases List.mem_append.mp hmem with hmem | hmem
-    · exact hfrontState.1 equation hmem
-    · exact hsuffixSat equation hmem
+        MettaEquationsSatisfied valuation suffix) :=
+  h.heSuffix_solution_iff_exact hfrontImage hsuffixImage hsubstImage hfresh hseed valuation
 
 /-- A successful unequal expression-head split exposes the complete smaller
 operational state needed by the original matcher induction.  Besides strict
@@ -20300,84 +20215,6 @@ theorem HEExpressionResidualFrontier.heContinuation_solution_iff
   exact hbase.trans (by
     simpa [encodeModelAtoms, MettaConstraintsSatisfied] using hzip)
 
-/-- Tail-facing form of the continuation invariant.  The prefix accumulator
-already embodies the first divergent equation, so the residual worklist is
-equivalent to preserving that accumulator's solution together with
-pointwise satisfaction of the untouched original tail.  This is the exact
-semantic premise required by `MatchListAccRel` recursion. -/
-theorem HEExpressionResidualFrontier.tailContinuation_solution_iff
-    {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
-    (h : HEExpressionResidualFrontier fuel left right result)
-    {seed : Bindings}
-    (hseed : LeaBindingCongruence seed
-      (Metta.Bindings.ofSubst h.childSubst))
-    (valuation : String → Metta.Atom) :
-    (MettaEquationsSatisfied valuation h.tailWork ∧
-        HEBindingSatisfied valuation seed) ↔
-      (HEBindingSatisfied valuation seed ∧
-        MettaAtomListsSatisfied valuation
-          (encodeModelAtoms h.leftTail)
-          (encodeModelAtoms h.rightTail)) := by
-  let front := [(encodeModelAtom h.leftHead,
-    encodeModelAtom h.rightHead)]
-  let suffix := List.zip (encodeModelAtoms h.leftTail)
-    (encodeModelAtoms h.rightTail)
-  have hfrontImage : LeaEquationsInHEImage front := by
-    intro equation hmem
-    simp only [front, List.mem_singleton] at hmem
-    subst equation
-    exact ⟨LeaAtomInHEImage.translation h.leftHead,
-      LeaAtomInHEImage.translation h.rightHead⟩
-  have hsuffixImage : LeaEquationsInHEImage suffix := by
-    simpa only [suffix] using
-      leaEquationsInHEImage_zip_translations h.leftTail h.rightTail
-  have hbase := h.residualSplit.heContinuation_solution_iff
-    hfrontImage hsuffixImage
-    (by intro key term hmem; simp at hmem)
-    (by simp [UnifyStateFresh, mettaSubstKeys])
-    h.continue_run hseed valuation
-  have hseedFront : HEBindingSatisfied valuation seed ↔
-      MettaEquationsSatisfied valuation front := by
-    calc
-      HEBindingSatisfied valuation seed ↔
-          LeaBindingSatisfied valuation
-            (Metta.Bindings.ofSubst h.childSubst) :=
-        hseed.semantic.solutions valuation
-      _ ↔ MettaConstraintsSatisfied valuation h.childSubst :=
-        leaOfSubst_solution_iff valuation h.childSubst
-      _ ↔ MettaEquationsSatisfied valuation front ∧
-          MettaConstraintsSatisfied valuation [] := by
-        simpa only [front] using
-          (unifyRounds_solution_iff valuation hfrontImage.noFloat
-            (by simp [UnifyStateFresh, mettaSubstKeys])
-            h.residualSplit.front_run)
-      _ ↔ MettaEquationsSatisfied valuation front := by
-        simp [MettaConstraintsSatisfied]
-  have hlength : (encodeModelAtoms h.leftTail).length =
-      (encodeModelAtoms h.rightTail).length := by
-    simpa [length_encodeModelAtoms] using h.tail_length
-  have hzip := mettaEquationsSatisfied_zip_iff valuation hlength
-  constructor
-  · intro hstate
-    have hfull := hbase.mp hstate
-    have hfrontSat : MettaEquationsSatisfied valuation front := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_left suffix hmem)
-    have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_right front hmem)
-    exact ⟨hseedFront.mpr hfrontSat,
-      hzip.mp (by simpa only [suffix] using hsuffixSat)⟩
-  · rintro ⟨hseedSat, htailSat⟩
-    apply hbase.mpr
-    refine ⟨?_, by simp [MettaConstraintsSatisfied]⟩
-    intro equation hmem
-    rcases List.mem_append.mp hmem with hmem | hmem
-    · exact (hseedFront.mp hseedSat) equation hmem
-    · have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-        simpa only [suffix] using hzip.mpr htailSat
-      exact hsuffixSat equation hmem
-
 /-- Weakest-invariant form of the expression-tail continuation theorem.
 Only equality of valuation theories is used; no class representative or raw
 binding presentation is inspected. -/
@@ -20407,51 +20244,34 @@ theorem HEExpressionResidualFrontier.tailContinuation_solution_iff_of_solutions
   have hsuffixImage : LeaEquationsInHEImage suffix := by
     simpa only [suffix] using
       leaEquationsInHEImage_zip_translations h.leftTail h.rightTail
-  have hbase := h.residualSplit.heContinuation_solution_iff_of_solutions
-    hfrontImage hsuffixImage
-    (by intro key term hmem; simp at hmem)
-    (by simp [UnifyStateFresh, mettaSubstKeys])
-    h.continue_run hseed valuation
-  have hseedFront : HEBindingSatisfied valuation seed ↔
-      MettaEquationsSatisfied valuation front := by
-    calc
-      HEBindingSatisfied valuation seed ↔
-          LeaBindingSatisfied valuation
-            (Metta.Bindings.ofSubst h.childSubst) := hseed valuation
-      _ ↔ MettaConstraintsSatisfied valuation h.childSubst :=
-        leaOfSubst_solution_iff valuation h.childSubst
-      _ ↔ MettaEquationsSatisfied valuation front ∧
-          MettaConstraintsSatisfied valuation [] := by
-        simpa only [front] using
-          (unifyRounds_solution_iff valuation hfrontImage.noFloat
-            (by simp [UnifyStateFresh, mettaSubstKeys])
-            h.residualSplit.front_run)
-      _ ↔ MettaEquationsSatisfied valuation front := by
-        simp [MettaConstraintsSatisfied]
+  have split := h.residualSplit.heSuffix_solution_iff_exact_of_solutions
+    hfrontImage hsuffixImage (by intro key term member; simp at member)
+    (by simp [UnifyStateFresh, mettaSubstKeys]) hseed valuation
   have hlength : (encodeModelAtoms h.leftTail).length =
       (encodeModelAtoms h.rightTail).length := by
     simpa [length_encodeModelAtoms] using h.tail_length
   have hzip := mettaEquationsSatisfied_zip_iff valuation hlength
-  constructor
-  · intro hstate
-    have hfull := hbase.mp hstate
-    have hfrontSat : MettaEquationsSatisfied valuation front := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_left suffix hmem)
-    have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-      intro equation hmem
-      exact hfull.1 equation (List.mem_append_right front hmem)
-    exact ⟨hseedFront.mpr hfrontSat,
-      hzip.mp (by simpa only [suffix] using hsuffixSat)⟩
-  · rintro ⟨hseedSat, htailSat⟩
-    apply hbase.mpr
-    refine ⟨?_, by simp [MettaConstraintsSatisfied]⟩
-    intro equation hmem
-    rcases List.mem_append.mp hmem with hmem | hmem
-    · exact (hseedFront.mp hseedSat) equation hmem
-    · have hsuffixSat : MettaEquationsSatisfied valuation suffix := by
-        simpa only [suffix] using hzip.mpr htailSat
-      exact hsuffixSat equation hmem
+  exact split.trans (and_congr Iff.rfl hzip)
+
+/-- Tail-facing form of the continuation invariant.  The prefix accumulator
+already embodies the first divergent equation, so the residual worklist is
+equivalent to preserving that accumulator's solution together with
+pointwise satisfaction of the untouched original tail.  This is the exact
+semantic premise required by `MatchListAccRel` recursion. -/
+theorem HEExpressionResidualFrontier.tailContinuation_solution_iff
+    {fuel : Nat} {left right : List Atom} {result : Metta.Subst}
+    (h : HEExpressionResidualFrontier fuel left right result)
+    {seed : Bindings}
+    (hseed : LeaBindingCongruence seed
+      (Metta.Bindings.ofSubst h.childSubst))
+    (valuation : String → Metta.Atom) :
+    (MettaEquationsSatisfied valuation h.tailWork ∧
+        HEBindingSatisfied valuation seed) ↔
+      (HEBindingSatisfied valuation seed ∧
+        MettaAtomListsSatisfied valuation
+          (encodeModelAtoms h.leftTail)
+          (encodeModelAtoms h.rightTail)) :=
+  h.tailContinuation_solution_iff_of_solutions hseed.semantic.solutions valuation
 
 /-- A prefix split with no suffix equations cannot manufacture residual
 work.  Eliminations transform the empty suffix to itself at every recursive

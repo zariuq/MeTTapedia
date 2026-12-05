@@ -17,8 +17,8 @@ lift: when it does not use the bound name, π's side condition `x ∉ fn(Q)`.
 
 * **The theory, on a small presentation.** `Extrusion` has the processes `0`, soups, restrictions and `out n`. At the
   place of the body of a restriction `x`, the inward instance relates `{ν y. 0, out x}` to `ν y. {0, out x}`, where
-  `out x` is `out #0` outside `ν y` and `out #1` under it (`inward_lifts_rest`). The plain applier would leave it
-  `out #0`, the name `ν y` binds (`plain_applier_captures`).
+  `out x` is `out #0` outside `ν y` and `out #1` under it (`inward_lifts_rest`). The unsorted instance lifts it alike
+  (`unsorted_lifts_rest`): none leaves it `out #0`, the name `ν y` binds (`unsorted_never_captures`).
 * **The compiler.** The compiled relation at that place relates the two terms both ways: the inward triple lifts `rest`
   (`extrusion_lifts`), and the outward direction is the triple's converse, which lowers it (`extrusion_lowers`).
 * **The negative.** In `ν x. {0, out x}` the soup's `out x` uses the bound name. No sorted instance relates it either
@@ -29,7 +29,8 @@ lift: when it does not use the bound name, π's side condition `x ∉ fn(Q)`.
 * **The authored presentations.** π's `ScopeExtrusion` is typed inward only (`pi_orientations`), lifts `rest`
   (`pi_inward_lifts`), and moves out no `rest` that uses the bound name (`pi_outward_needs_freshness`). Mobile ambients'
   `AmbientBoundary` lifts the ambient's name `m` under the restriction (`ambient_boundary_lifts`), and Rholang's
-  `NewReplCalc`, under its freshness premise, lifts `Q` (`newRepl_lifts`).
+  `NewReplCalc` lifts `Q`, which its condition `x # Q` allows to use every variable but `x` (`newRepl_lifts`). The
+  reference relation reads each extrusion inward and never outward (`extrusions_read_inward`).
 * **π's restriction exchange.** Elaborated π carries the swap of the exchange's binders, its core row's declaration
   (`piExchange_erased_sides`, `piExchange_coreDeclaration`), and a row of the capture convention carries none
   (`piExtrusion_undeclared`); the kernel evaluates π's core (`piCore_reduced`), the core reads the declared exchange
@@ -39,8 +40,7 @@ lift: when it does not use the bound name, π's side condition `x ∉ fn(Q)`.
   (`piLanguage_coreDeclarations`), and the reference step of its canonical presentation exchanges the binders
   (`piCanonical_step_exchanges`).
 * **π's sorted instances are reference instances.** π's canonical presentation and its core read the declared exchange
-  as the sorted theory does: an admitted declaration and linear sides in both orientations
-  (`piCanonical_declaredEquationsRead`). Its orientations read by the ordinary matcher are aligned rules, so its sorted
+  as the sorted theory does: an admitted declaration in both orientations (`piCanonical_declaredEquationsRead`). Its orientations read by the ordinary matcher are aligned rules, so its sorted
   instances are reference instances, the inward extrusion among them (`pi_inward_reference`).
 -/
 
@@ -85,7 +85,7 @@ open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution (applyBindingsForRule applyB
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.SortedRewriting
 open Mettapedia.GSLT.LanguageDef.EquationSemantics (BinderScope SortedEquationInstance SortedEquationContextStep
-  SortedDerivedInstance EquationInstance representationCompatible_of_not_binder)
+  SortedDerivedInstance EquationInstance EquationInstanceAt representationCompatible_of_not_binder)
 open Mettapedia.GSLT.LanguageDef.EquationSortInference (orientationScope)
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.NamesOnTheStep (Expr)
 open Mettapedia.GSLT.Compilation.RootRewritesOnTheStep (encode)
@@ -207,13 +207,15 @@ theorem inward_lifts_rest :
     (ruleTyping_of_check (by decide +kernel)) (sortedBindings_of_check (by decide +kernel))
     (restsSpliced_of_check (by decide +kernel)) (by decide +kernel)⟩
 
-/-- **Negative, a fact of the permissive theory: the plain applier captures.** It instantiates `rest` unlifted under
-the restriction, so the name `x` of `out x` becomes the name `ν y` binds. -/
-theorem plain_applier_captures :
+/-- **Positive: the unsorted instance lifts `rest` alike.** Scope extrusion declares nothing and moves `rest` under the
+restriction, so its inward instance lifts the value: `out x` is `out #1` under `ν y`. -/
+theorem unsorted_lifts_rest :
     EquationInstance base extrusionLanguage (soupTerm [nuTerm nilTerm, outTerm 0])
-      (nuTerm (soupTerm [nilTerm, outTerm 0])) :=
-  ⟨0, .forward (equation := extrusionEquation) (initialBindings := [("rest", soupTerm [outTerm 0]), ("P", nilTerm)])
-    (List.head_mem _) rfl (by decide +kernel) (.nil _) (by decide +kernel)⟩
+      (nuTerm (soupTerm [nilTerm, outTerm 1])) :=
+  ⟨0, .moving (equation := extrusionEquation) (orientation := .forward)
+    (initialBindings := [("rest", soupTerm [outTerm 0]), ("P", nilTerm)])
+    (finalBindings := [("rest", soupTerm [outTerm 0]), ("P", nilTerm)])
+    (List.head_mem _) (by decide +kernel) (by decide +kernel) (by decide +kernel) (.nil _) (by decide +kernel)⟩
 
 /-- `ν x. {0, out x}`: a restriction whose soup holds, beside `0`, a process using the bound name. -/
 def boundSoup : Pattern := nuTerm (soupTerm [nilTerm, outTerm 0])
@@ -225,6 +227,39 @@ theorem extrusion_member {equation : Equation} (member : List.Mem equation extru
     equation = extrusionEquation := by
   have inside : equation ∈ extrusionLanguage.equations := member
   simpa [extrusionEquation, extrusionLanguage] using inside
+
+/-- **Negative: no unsorted instance leaves `rest` unlifted.** `ν y. {0, out #0}` would give `out x` the name `ν y`
+binds. -/
+theorem unsorted_never_captures (fuel : ℕ) :
+    ¬ EquationInstanceAt base extrusionLanguage fuel (soupTerm [nuTerm nilTerm, outTerm 0])
+      (nuTerm (soupTerm [nilTerm, outTerm 0])) := by
+  intro step
+  cases step with
+  | forward member _ _ _ _ plain =>
+      rw [extrusion_member member] at plain
+      exact absurd plain (by decide +kernel)
+  | reverse member _ _ _ _ plain =>
+      rw [extrusion_member member] at plain
+      exact absurd plain (by decide +kernel)
+  | declared member notRaw _ =>
+      rw [extrusion_member member] at notRaw
+      exact absurd notRaw (by decide +kernel)
+  | @moving equation orientation _ _ initial final member _ read matched premises applied =>
+      obtain rfl := extrusion_member member
+      cases orientation with
+      | reverse => exact absurd read (by decide +kernel)
+      | forward =>
+          have never : ∀ bindings ∈ matchPattern (orientedRule extrusionEquation .forward).left
+                (soupTerm [nuTerm nilTerm, outTerm 0]),
+              applyBindingsScoped
+                  (Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSitesOf (orientedRule extrusionEquation .forward).left
+                    extrusionEquation.premises) bindings 0 (orientedRule extrusionEquation .forward).right ≠
+                nuTerm (soupTerm [nilTerm, outTerm 0]) := by
+            decide +kernel
+          have none : extrusionEquation.premises = [] := by decide +kernel
+          rw [none] at premises
+          cases premises
+          exact never initial matched applied
 
 /-- **Negative: nothing is moved out of `ν x. {0, out x}`.** Matching outside a restriction finds nothing in it, and
 the outward orientation has no typing. -/
@@ -474,7 +509,7 @@ theorem piLanguage_coreDeclarations :
   obtain ⟨core, cored, same⟩ := piCore_core
   rw [← same]
   exact Mettapedia.GSLT.LanguageDef.ModuleSource.ElaboratedRows.withCoreDeclarations_elaborate
-    piLanguage_elaborated cored
+    piLanguage_elaborated cored (by decide_cbv)
 
 /-- **Negative: a row of the capture convention carries no declaration.** π's scope extrusion gives `P` its binder on
 both sides and `rest` none: its core row's declaration is the capture convention, so its canonical form, and the
@@ -644,7 +679,7 @@ theorem pi_outward_needs_freshness :
     cases member
 
 /-- **Positive: π reads its declared exchange as the sorted theory does**, in its canonical presentation and in its
-core: each orientation has an admitted declaration and a linear matched side. -/
+core: each orientation has an admitted declaration. -/
 theorem piCanonical_declaredEquationsRead : DeclaredEquationsRead piCanonical ∧ DeclaredEquationsRead piCore :=
   ⟨by decide +kernel, by decide +kernel⟩
 
@@ -689,15 +724,16 @@ theorem ambient_boundary_lifts :
 /-- `NewReplCalc`'s scope extrusion: `if x # Q then {new x. P, Q} = new x. {P, Q}`. -/
 def newRepl : Equation := rholangCanonical.equations[3]'(by decide)
 
-theorem newRepl_shape : newRepl.name = "NewReplCalc:equation:0@6" ∧
-    newRepl.premises = [.freshness ⟨"x", .fvar "Q"⟩] := by decide_cbv
+/-- **The condition `x # Q` is not a premise of the canonical presentation**: it named the binder `x`, and `Q` stands
+outside it on the matched side, so it depends on no binder. -/
+theorem newRepl_shape : newRepl.name = "NewReplCalc:equation:0@6" ∧ newRepl.premises = [] := by decide_cbv
 
 /-- **`NewReplCalc` is typed inward, and outward nowhere.** -/
 theorem newRepl_orientations :
     EquationSorts.orientationSorts rholangCanonical newRepl .forward = [procSort] ∧
       EquationSorts.orientationSorts rholangCanonical newRepl .reverse = [] := by decide_cbv
 
-/-- **Positive: `NewReplCalc` lifts `Q` under its freshness premise.** At the place of the body of a restriction `x`,
+/-- **Positive: `NewReplCalc` lifts `Q`.** At the place of the body of a restriction `x`,
 `{new y. 0, *x} = new y. {0, *x}`: the drop of `x` is `*#0` outside `new y` and `*#1` under it. -/
 theorem newRepl_lifts :
     SortedEquationInstance base rholangCanonical [nameSort] procSort
@@ -708,9 +744,15 @@ theorem newRepl_lifts :
     (initialBindings := [("Q", .apply "PDrop" [.bvar 0]), ("P", .apply "PZero" [])])
     (finalBindings := [("Q", .apply "PDrop" [.bvar 0]), ("P", .apply "PZero" [])]) (List.getElem_mem _)
     (by decide_cbv) (checkOpenPatternWellSorted_sound (by decide_cbv)) (by decide_cbv)
-    (by rw [newRepl_shape.2]; exact .cons (.freshness (by decide_cbv)) (.nil _))
+    (by rw [newRepl_shape.2]; exact .nil _)
     (ruleTyping_of_check (by decide_cbv)) (sortedBindings_of_check (by decide_cbv))
     (restsSpliced_of_check (by decide_cbv)) (by decide_cbv)⟩
+
+/-- **The reference relation reads each extrusion inward and never outward**: π's scope extrusion, the ambients'
+boundary and Rholang's `NewReplCalc`. Outward, each would take a value out from under its binder. -/
+theorem extrusions_read_inward : ∀ extrusion ∈ [piExtrusion, ambientBoundary, newRepl],
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsOriented extrusion .forward = true ∧
+      Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsOriented extrusion .reverse = false := by decide_cbv
 
 end Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls
 
@@ -719,7 +761,8 @@ end Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls
 #print axioms Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls.extrusion_orientations
 #print axioms Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls.extrusion_outward_untyped
 #print axioms Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls.inward_lifts_rest
-#print axioms Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls.plain_applier_captures
+#print axioms Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls.unsorted_lifts_rest
+#print axioms Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls.unsorted_never_captures
 #print axioms Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls.no_instance_from_bound
 #print axioms Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls.no_instance_to_bound
 #print axioms Mettapedia.GSLT.Compilation.Uniform.ScopeExtrusionControls.extrusion_lifts

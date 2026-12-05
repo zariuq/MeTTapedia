@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Honest intersections of finite quorums
@@ -9,6 +11,8 @@ signers. This threshold works also when `n` is larger than `3f + 1`.
 Intersection is a safety fact; availability of enough honest validators
 does not imply agreement on a proposal or delivery of their messages.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -23,9 +23,10 @@ private theorem rewrites_checked :
 
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
-  all_goals try decide +kernel
-  exact RewriteValidationCertificate.validateRewrite_eq_nil_of_all
-    constructorLabels_nodup rewrites_checked
+  case hrewriteValid =>
+    exact RewriteValidationCertificate.validateRewrite_eq_nil_of_all
+      constructorLabels_nodup rewrites_checked
+  all_goals decide +kernel
 
 theorem source_types_are_prefix :
     TptpNamedFofLanguageDef.language.types.IsPrefix language.types := by

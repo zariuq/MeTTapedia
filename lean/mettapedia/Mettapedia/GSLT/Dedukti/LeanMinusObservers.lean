@@ -263,7 +263,7 @@ theorem observer_distance_cases {V W : Type} (report : V → W) (first second : 
   · exact Or.inl ⟨(observer_indistinguishable report first second).mpr same, same⟩
   · refine Or.inr ⟨?_, same⟩
     change (1 : ℚ) - (if report first = report second then 1 else 0) = 1
-    rw [if_neg same, sub_zero]
+    rw [ite_eq_right same, sub_zero]
 
 /-- **A map between crisp observers adds no distance exactly when it carries
 points with one report to points with one report.** -/
@@ -697,7 +697,7 @@ theorem normalSet_factors_semanticReport : Factors semanticReport normalSet := b
   have realized : ∃ other, semanticReport other = semanticReport level := ⟨level, rfl⟩
   change (if realized : ∃ other, semanticReport other = semanticReport level
     then normalSet (Classical.choose realized) else []) = normalSet level
-  rw [dif_pos realized]
+  rw [dite_eq_left realized]
   exact normalSet_eq_of_equiv (semanticReport_eq_iff.mp (Classical.choose_spec realized))
 
 /-- **(c) equals the semantic observer**, for all levels, with any number of
@@ -893,7 +893,7 @@ exactly when the levels have one value at every valuation that is positive
 everywhere, with any number of level variables. -/
 theorem unguardedObserver_eq_positive : unguardedObserver = valuationObserver positiveValuations :=
   observer_eq_of_kernel fun _ _ =>
-    codeReport_eq_iff.trans (conv_paperCode_explicit_iff_positive.trans valuationReport_eq_iff.symm)
+    codeReport_eq_iff.trans (conv_paperCode_explicit_iff_positive.trans (valuationReport_eq_iff (tests := positiveValuations)).symm)
 
 /-- The empty guard alone is strictly coarser than the semantic observer. -/
 theorem unguarded_strictly_coarser_than_semantic :

@@ -1,4 +1,6 @@
-import Mathlib.Computability.Halting
+module
+
+public import Mathlib.Computability.Halting
 
 /-!
 # Elementary formal systems
@@ -16,6 +18,8 @@ when some certificate is accepted for it. The checker is primitive
 recursive (`accepts_primrec`), so the derivable strings form a recursively
 enumerable set (`derivable_re`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

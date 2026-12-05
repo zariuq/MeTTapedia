@@ -111,11 +111,12 @@ theorem equationEquiv_invariant {α : Type*} (measure : Pattern → α)
   | symm left right _ recurse => exact recurse.symm
   | trans left middle right _ _ first second => exact first.trans second
 
-/-- The authored equations carry no premise, are matched exactly, and are read by the ordinary matcher. -/
+/-- The authored equations carry no premise, are matched exactly, and are read by plain substitution: each keeps its
+places (`keepsPlace`). -/
 def PlainEquations (language : LanguageDef) : Prop :=
   ∀ equation : Equation, List.Mem equation language.equations →
     equation.premises = [] ∧ Pattern.isMatchCorrect equation.left = true ∧
-      Pattern.isMatchCorrect equation.right = true ∧ readsRaw equation = true
+      Pattern.isMatchCorrect equation.right = true ∧ keepsPlace equation = true
 
 /-- An instance of a plain equation is its two sides under one substitution,
 read in one of the two directions. -/
@@ -143,7 +144,9 @@ theorem equationInstance_sides (plain : PlainEquations language)
       exact ⟨equation, membership, initial,
         Or.inr ⟨(matchPattern_correct matched rightCorrect).symm, applied.symm⟩⟩
   | @declared equation _ _ _ _ membership notRaw _ =>
-      exact absurd (plain equation membership).2.2.2 (by simp [notRaw])
+      exact absurd (readsRaw_of_keepsPlace (plain equation membership).2.2.2) (by simp [notRaw])
+  | @moving equation _ _ _ _ _ membership notPlain _ _ _ _ =>
+      exact absurd (plain equation membership).2.2.2 (by simp [notPlain])
 
 /-- A presentation-derived law preserves a weight when the presentation has
 no set collection and its declared units weigh nothing. -/

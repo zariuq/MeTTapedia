@@ -36,7 +36,6 @@ namespace Mettapedia.OSLF.NativeTypes.GeneratedLogic.Controls
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match (matchPattern Bindings)
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule_eq_syntactic)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
@@ -126,7 +125,8 @@ theorem no_stepValid_of_unmatched {source target : Pattern} {witness : Witness}
   intro valid
   cases valid with
   | rule found matched _ =>
-    rw [matchPatternForRule_eq_syntactic, unmatched _ (List.mem_of_getElem? found)] at matched
+    rw [matchRule_eq_matchPattern_of_mem (by decide +kernel : tiny.rewrites.all leftByCapture = true)
+      (List.mem_of_getElem? found), unmatched _ (List.mem_of_getElem? found)] at matched
     cases matched
 
 theorem nil_stuck {target : Pattern} {witness : Witness} :
@@ -142,7 +142,7 @@ theorem not_fire {source target : Pattern} {initial : Bindings} {witnesses : Lis
   | rule found matched _ =>
     simp only [tiny, List.getElem?_cons_zero, Option.some.injEq] at found
     subst found
-    rw [matchPatternForRule_eq_syntactic, unmatched] at matched
+    rw [matchRule_eq_matchPattern (by decide +kernel), unmatched] at matched
     cases matched
 
 /-- `tiny` has two rules. -/
@@ -159,7 +159,7 @@ theorem out_no_congruence {target : Pattern} {initial : Bindings} {witnesses : L
   | rule found matched _ =>
     simp only [tiny, List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq] at found
     subst found
-    rw [matchPatternForRule_eq_syntactic,
+    rw [matchRule_eq_matchPattern (by decide +kernel),
       show matchPattern parLeft.left (out nilTerm) = [] by decide +kernel] at matched
     cases matched
 
@@ -172,7 +172,7 @@ theorem parLeft_premise {first second target : Pattern} {initial : Bindings} {wi
   | rule found matched premises =>
     simp only [tiny, List.getElem?_cons_succ, List.getElem?_cons_zero, Option.some.injEq] at found
     subst found
-    rw [matchPatternForRule_eq_syntactic] at matched
+    rw [matchRule_eq_matchPattern (by decide +kernel)] at matched
     have bindings : matchPattern parLeft.left (par first second) = [[("q", second), ("p", first)]] := by
       simp [parLeft, par, matchPattern, Mettapedia.OSLF.MeTTaIL.Match.matchArgs,
         Mettapedia.OSLF.MeTTaIL.Match.mergeBindings]
@@ -431,7 +431,8 @@ theorem mayFire_of_step {source target : Pattern} {label : StepLabel} (own : lab
   obtain ⟨-, -, witness, valid, -⟩ := (tiny_step own).mp step
   cases valid with
   | @rule _ _ index rule _ _ _ found matched _ _ =>
-    rw [matchPatternForRule_eq_syntactic] at matched
+    rw [matchRule_eq_matchPattern_of_mem (by decide +kernel : tiny.rewrites.all leftByCapture = true)
+      (List.mem_of_getElem? found)] at matched
     match index, found with
     | 0, found =>
       simp only [tiny, List.getElem?_cons_zero, Option.some.injEq] at found

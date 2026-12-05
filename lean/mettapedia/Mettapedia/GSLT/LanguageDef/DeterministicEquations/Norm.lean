@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Program
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Program
 
 /-!
 # The norm of values and the overhead of patterns
@@ -16,6 +18,8 @@ pattern fixes the kind of every value it matches, so the norm of a matched
 value is the pattern's *overhead*, its norm with variables counted 0, plus the
 norms of the values of its variables (`norm_of_matchTerm`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

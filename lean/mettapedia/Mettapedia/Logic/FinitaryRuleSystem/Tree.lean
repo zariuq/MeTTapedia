@@ -1,7 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.Basic
-import Mettapedia.Logic.Derivation
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.Basic
+public import Mettapedia.Logic.Derivation
 
 /-!
 # Finite derivation-tree measurements
@@ -9,6 +11,8 @@ import Mettapedia.Logic.Derivation
 Structural measurements of generic finitary replay trees, independent of any
 rule predicate or object logic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

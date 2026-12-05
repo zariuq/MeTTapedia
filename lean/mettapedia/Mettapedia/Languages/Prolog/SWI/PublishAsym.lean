@@ -16,8 +16,11 @@ compare, and S_DYNAMIC drop its full barrier.  Without the process-wide
 barrier this is `Publish.noReaderFence`, which is unsafe
 (`Publish.no_reader_fence_unsafe`).
 -/
+module
 
-import Mettapedia.Languages.Prolog.SWI.Publish
+public import Mettapedia.Languages.Prolog.SWI.Publish
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

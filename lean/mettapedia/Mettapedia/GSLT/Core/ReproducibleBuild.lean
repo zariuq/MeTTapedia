@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LooseRelationEquipment
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mettapedia.GSLT.Core.LooseRelationEquipment
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # Relational reproducible builds
@@ -29,6 +31,8 @@ Functional builds, exact artifact identity, finite manifests, and tolerance
 tests are recovered as explicit specializations.  Proof-relevant execution
 identity is retained even when the selected artifact observation erases it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

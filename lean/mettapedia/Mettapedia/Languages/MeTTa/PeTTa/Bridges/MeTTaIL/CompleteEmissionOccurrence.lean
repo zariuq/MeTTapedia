@@ -248,7 +248,7 @@ theorem admittedProfile_occurrence
     (recognized : CollectionOccurrenceAdmission.admit? spec.plan = some certificate) :
     admittedProfile spec = .collectionOccurrence certificate canonical := by
   unfold admittedProfile
-  simp only [dif_pos canonical]
+  simp only [dite_eq_left canonical]
   split
   · rename_i closed
     rw [noRoot closed, recognized]

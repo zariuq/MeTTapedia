@@ -1,4 +1,6 @@
-import Mettapedia.Machines.MachineSubstrate
+module
+
+public import Mettapedia.Machines.MachineSubstrate
 
 /-!
 # Observable deterministic machines and evaluator adequacy
@@ -19,6 +21,8 @@ two evaluation strategies is claimed.
 
 No project-specific axioms or proof placeholders are introduced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines
 

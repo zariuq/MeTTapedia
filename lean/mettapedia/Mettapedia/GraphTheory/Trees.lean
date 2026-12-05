@@ -2,9 +2,11 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Copy
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Copy
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!
 # Trees in graphs of large minimum degree
@@ -18,6 +20,8 @@ because that vertex has at least `|T| - 1` neighbours.
 
 * `SimpleGraph.IsTree.isContained_of_card_le_minDegree_add_one`: `T ⊑ G`.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

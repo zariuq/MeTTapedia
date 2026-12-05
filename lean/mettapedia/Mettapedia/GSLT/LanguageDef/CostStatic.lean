@@ -475,6 +475,8 @@ structure EquationRetypable {theory : IGSLT}
   wrappedWellSorted :
     EquationWellSorted plan.generatedLanguage
       (costWrappedEquation theory equation)
+  /-- It keeps its places, so plain substitution reads it, in both fibres. -/
+  keepsPlace : EquationSemantics.keepsPlace equation = true
 
 /-- Every equation of the sole authored source presentation survives the
 same deterministic Cost transport. -/

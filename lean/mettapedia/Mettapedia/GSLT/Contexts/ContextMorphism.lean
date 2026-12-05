@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Contexts.ContextTheory
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.GSLT.Contexts.ContextTheory
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # Morphisms of theories
@@ -23,6 +25,8 @@ faithfulness alone does not establish operational correspondence.  A map is exha
 context of the target between images of interfaces acts on images as the
 image of a source context does.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

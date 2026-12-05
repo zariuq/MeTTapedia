@@ -1,4 +1,4 @@
-import Mettapedia.GSLT.LanguageDef.DerivationWordMachineSimulation
+import Mettapedia.GSLT.LanguageDef.DerivationWordMachineDispatch
 
 /-!
 # Finish exclusion for decoded word records
@@ -12,6 +12,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DerivationWordMachineFinishGuards
 
+open Mettapedia.OSLF.MeTTaIL
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
@@ -39,6 +40,30 @@ theorem applyRuleUsing_eq_nil_of_no_left_match
   rw [noMatch]
   simp only [List.flatMap_nil]
 
+/-- Every finish transition first decodes the captured head record. Its other
+shape tests can restrict which matches succeed, but each successful match
+binds that same record. Thus one mismatch excludes all five transitions. -/
+theorem finish_rules_reject_other_instruction
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState) (rule : RewriteRule)
+    (record rest nodes nextId root serviceState actual : Pattern)
+    (member : rule ∈ [DerivationCheckMachineLanguageDef.finishTrailingTransition,
+      DerivationCheckMachineLanguageDef.finishMissingRootTransition,
+      DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition,
+      DerivationCheckMachineLanguageDef.finishRootFaultTransition,
+      DerivationCheckMachineLanguageDef.finishVerifiedTransition])
+    (read : decodeDecision host record = decoded actual)
+    (apart : matchPattern (DerivationCheckMachineLanguageDef.a "dcm:finish") actual = [])
+    (unannotated : rule.bindings = none := by first | rfl | assumption) :
+    applyRuleUsing (engineBasePremises (relationEnv host)) language (fun _ => [])
+      (liftRewrite rule unannotated) (run (recordsCons record rest) nodes nextId root serviceState) = [] := by
+  have consumes : ∃ tail nodesSchema indexSchema rootSchema stateSchema, rule.left =
+      DerivationCheckMachineLanguageDef.run (DerivationCheckMachineLanguageDef.instructionsCons
+        (DerivationCheckMachineLanguageDef.a "dcm:finish") tail) nodesSchema indexSchema rootSchema stateSchema := by
+    simp only [List.mem_cons, List.mem_nil_iff, or_false] at member
+    rcases member with rfl | rfl | rfl | rfl | rfl <;> exact ⟨_, _, _, _, _, rfl⟩
+  obtain ⟨_, _, _, _, _, left⟩ := consumes
+  exact DerivationWordMachineDispatch.consuming_rule_rejects_mismatched_record host rule left unannotated _ read apart
+
 theorem finish_shape_rules_reject_nonfinish_root_none
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
     (sourceRule : RewriteRule)
@@ -59,71 +84,10 @@ theorem finish_shape_rules_reject_nonfinish_root_none
       (run (recordsCons (wordsPattern record) (recordsPattern remainingRecords))
         nodes nextId DerivationCheckMachineLanguageDef.rootNone serviceState) =
       [] := by
-  change matchPattern (.apply "dcm:finish" []) actualInstruction = [] at notFinish
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl
-  · cases remainingRecords with
-    | nil =>
-        simp [applyRuleUsing, liftRewrite, sourceInstruction?, liftLeft,
-          liftPattern,
-          DerivationCheckMachineLanguageDef.finishTrailingTransition,
-          DerivationCheckMachineLanguageDef.run,
-          DerivationCheckMachineLanguageDef.instructionsCons,
-          DerivationCheckMachineLanguageDef.a,
-          DerivationCheckMachineLanguageDef.v,
-          run, recordsCons, recordsPattern,
-          DerivationWordMachineLanguageDef.a,
-          DerivationWordMachineRelationEnv.a, matchPattern, matchArgs,
-          mergeBindings]
-    | cons nextRecord trailingRecords =>
-        simp [applyRuleUsing, premisesUsing, premiseStepUsing,
-          engineBasePremises, liftRewrite, sourceInstruction?, liftLeft,
-          liftPattern,
-          DerivationCheckMachineLanguageDef.finishTrailingTransition,
-          DerivationCheckMachineLanguageDef.run,
-          DerivationCheckMachineLanguageDef.instructionsCons,
-          DerivationCheckMachineLanguageDef.a,
-          DerivationCheckMachineLanguageDef.v,
-          query, v, run, recordsCons, recordsPattern, decoded,
-          DerivationWordMachineLanguageDef.a,
-          DerivationWordMachineRelationEnv.a, relationEnv, relationTuples,
-          recordDecoded, premiseStepWithEnv, relationQueryStep,
-          builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-          matchPattern, matchArgs, mergeBindings, applyBindings,
-          Bindings.lookup, notFinish]
-  · cases remainingRecords with
-    | nil =>
-        simp [applyRuleUsing, premisesUsing, premiseStepUsing,
-          engineBasePremises, liftRewrite, sourceInstruction?, liftLeft,
-          liftPattern,
-          DerivationCheckMachineLanguageDef.finishMissingRootTransition,
-          DerivationCheckMachineLanguageDef.run,
-          DerivationCheckMachineLanguageDef.instructionsCons,
-          DerivationCheckMachineLanguageDef.instructionsNil,
-          DerivationCheckMachineLanguageDef.rootNone,
-          DerivationCheckMachineLanguageDef.a,
-          DerivationCheckMachineLanguageDef.v,
-          query, v, run, recordsCons, recordsNil, recordsPattern, decoded,
-          DerivationWordMachineLanguageDef.a,
-          DerivationWordMachineRelationEnv.a, relationEnv, relationTuples,
-          recordDecoded, premiseStepWithEnv, relationQueryStep,
-          builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-          matchPattern, matchArgs, mergeBindings, applyBindings,
-          Bindings.lookup, notFinish]
-    | cons nextRecord trailingRecords =>
-        simp [applyRuleUsing, liftRewrite, sourceInstruction?, liftLeft,
-          liftPattern,
-          DerivationCheckMachineLanguageDef.finishMissingRootTransition,
-          DerivationCheckMachineLanguageDef.run,
-          DerivationCheckMachineLanguageDef.instructionsCons,
-          DerivationCheckMachineLanguageDef.instructionsNil,
-          DerivationCheckMachineLanguageDef.rootNone,
-          DerivationCheckMachineLanguageDef.a,
-          DerivationCheckMachineLanguageDef.v,
-          run, recordsCons, recordsNil, recordsPattern,
-          DerivationWordMachineLanguageDef.a,
-          DerivationWordMachineRelationEnv.a, matchPattern, matchArgs,
-          mergeBindings]
+  apply finish_rules_reject_other_instruction host sourceRule _ _ _ _ _ _ actualInstruction
+    _ recordDecoded notFinish (unannotated := unannotated)
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership ⊢
+  exact membership.elim Or.inl (Or.inr ∘ Or.inl)
 
 theorem finish_shape_rules_reject_nonfinish_root_some
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
@@ -148,71 +112,10 @@ theorem finish_shape_rules_reject_nonfinish_root_some
         (DerivationCheckMachineLanguageDef.rootSome priorId priorFormula
           priorObligation)
         serviceState) = [] := by
-  change matchPattern (.apply "dcm:finish" []) actualInstruction = [] at notFinish
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl
-  · cases remainingRecords with
-    | nil =>
-        simp [applyRuleUsing, liftRewrite, sourceInstruction?, liftLeft,
-          liftPattern,
-          DerivationCheckMachineLanguageDef.finishTrailingTransition,
-          DerivationCheckMachineLanguageDef.run,
-          DerivationCheckMachineLanguageDef.instructionsCons,
-          DerivationCheckMachineLanguageDef.rootSome,
-          DerivationCheckMachineLanguageDef.a,
-          DerivationCheckMachineLanguageDef.v,
-          run, recordsCons, recordsPattern,
-          DerivationWordMachineLanguageDef.a,
-          DerivationWordMachineRelationEnv.a, matchPattern, matchArgs,
-          mergeBindings]
-    | cons nextRecord trailingRecords =>
-        simp [applyRuleUsing, premisesUsing, premiseStepUsing,
-          engineBasePremises, liftRewrite, sourceInstruction?, liftLeft,
-          liftPattern,
-          DerivationCheckMachineLanguageDef.finishTrailingTransition,
-          DerivationCheckMachineLanguageDef.run,
-          DerivationCheckMachineLanguageDef.instructionsCons,
-          DerivationCheckMachineLanguageDef.rootSome,
-          DerivationCheckMachineLanguageDef.a,
-          DerivationCheckMachineLanguageDef.v,
-          query, v, run, recordsCons, recordsPattern, decoded,
-          DerivationWordMachineLanguageDef.a,
-          DerivationWordMachineRelationEnv.a, relationEnv, relationTuples,
-          recordDecoded, premiseStepWithEnv, relationQueryStep,
-          builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-          matchPattern, matchArgs, mergeBindings, applyBindings,
-          Bindings.lookup, notFinish]
-  · cases remainingRecords with
-    | nil =>
-        simp [applyRuleUsing, liftRewrite, sourceInstruction?, liftLeft,
-          liftPattern,
-          DerivationCheckMachineLanguageDef.finishMissingRootTransition,
-          DerivationCheckMachineLanguageDef.run,
-          DerivationCheckMachineLanguageDef.instructionsCons,
-          DerivationCheckMachineLanguageDef.instructionsNil,
-          DerivationCheckMachineLanguageDef.rootNone,
-          DerivationCheckMachineLanguageDef.rootSome,
-          DerivationCheckMachineLanguageDef.a,
-          DerivationCheckMachineLanguageDef.v,
-          run, recordsCons, recordsNil, recordsPattern,
-          DerivationWordMachineLanguageDef.a,
-          DerivationWordMachineRelationEnv.a, matchPattern, matchArgs,
-          mergeBindings]
-    | cons nextRecord trailingRecords =>
-        simp [applyRuleUsing, liftRewrite, sourceInstruction?, liftLeft,
-          liftPattern,
-          DerivationCheckMachineLanguageDef.finishMissingRootTransition,
-          DerivationCheckMachineLanguageDef.run,
-          DerivationCheckMachineLanguageDef.instructionsCons,
-          DerivationCheckMachineLanguageDef.instructionsNil,
-          DerivationCheckMachineLanguageDef.rootNone,
-          DerivationCheckMachineLanguageDef.rootSome,
-          DerivationCheckMachineLanguageDef.a,
-          DerivationCheckMachineLanguageDef.v,
-          run, recordsCons, recordsNil, recordsPattern,
-          DerivationWordMachineLanguageDef.a,
-          DerivationWordMachineRelationEnv.a, matchPattern, matchArgs,
-          mergeBindings]
+  apply finish_rules_reject_other_instruction host sourceRule _ _ _ _ _ _ actualInstruction
+    _ recordDecoded notFinish (unannotated := unannotated)
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership ⊢
+  exact membership.elim Or.inl (Or.inr ∘ Or.inl)
 
 theorem finish_root_some_rules_reject_nonfinish_root_some
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
@@ -238,49 +141,10 @@ theorem finish_root_some_rules_reject_nonfinish_root_some
         (DerivationCheckMachineLanguageDef.rootSome priorId priorFormula
           priorObligation)
         serviceState) = [] := by
-  change matchPattern (.apply "dcm:finish" []) actualInstruction = [] at notFinish
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl
-  all_goals
-    cases remainingRecords with
-    | nil =>
-        simp [applyRuleUsing, premisesUsing, premiseStepUsing,
-          engineBasePremises, liftRewrite, sourceInstruction?, liftLeft,
-          liftPattern, liftPremise,
-          DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition,
-          DerivationCheckMachineLanguageDef.finishRootFaultTransition,
-          DerivationCheckMachineLanguageDef.finishVerifiedTransition,
-          DerivationCheckMachineLanguageDef.run,
-          DerivationCheckMachineLanguageDef.instructionsCons,
-          DerivationCheckMachineLanguageDef.instructionsNil,
-          DerivationCheckMachineLanguageDef.rootSome,
-          DerivationCheckMachineLanguageDef.a,
-          DerivationCheckMachineLanguageDef.v,
-          DerivationCheckMachineLanguageDef.query,
-          query, v, run, recordsCons, recordsNil, recordsPattern, decoded,
-          DerivationWordMachineLanguageDef.a,
-          DerivationWordMachineRelationEnv.a, relationEnv, relationTuples,
-          recordDecoded, premiseStepWithEnv, relationQueryStep,
-          builtinRelationTuples, matchRelationArgs, matchRelationArgument,
-          matchPattern, matchArgs, mergeBindings, applyBindings,
-          Bindings.lookup, notFinish]
-    | cons nextRecord trailingRecords =>
-        apply applyRuleUsing_eq_nil_of_no_left_match
-        rw [Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule_eq_syntactic]
-        simp [liftRewrite, sourceInstruction?, liftLeft, liftPattern,
-          DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition,
-          DerivationCheckMachineLanguageDef.finishRootFaultTransition,
-          DerivationCheckMachineLanguageDef.finishVerifiedTransition,
-          DerivationCheckMachineLanguageDef.run,
-          DerivationCheckMachineLanguageDef.instructionsCons,
-          DerivationCheckMachineLanguageDef.instructionsNil,
-          DerivationCheckMachineLanguageDef.rootSome,
-          DerivationCheckMachineLanguageDef.a,
-          DerivationCheckMachineLanguageDef.v,
-          run, recordsCons, recordsNil, recordsPattern,
-          DerivationWordMachineLanguageDef.a,
-          DerivationWordMachineRelationEnv.a, v, matchPattern, matchArgs,
-          mergeBindings]
+  apply finish_rules_reject_other_instruction host sourceRule _ _ _ _ _ _ actualInstruction
+    _ recordDecoded notFinish (unannotated := unannotated)
+  simp only [List.mem_cons, List.mem_nil_iff, or_false] at membership ⊢
+  exact Or.inr (Or.inr membership)
 
 /-- The finish matcher accepts its own instruction, so the exclusion
 hypothesis is essential to the nonfinish specializations. -/

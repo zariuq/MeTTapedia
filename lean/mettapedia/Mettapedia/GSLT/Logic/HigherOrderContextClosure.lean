@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.HigherOrderBisimulation
-import Mettapedia.Logic.DerivationClosure
+module
+
+public import Mettapedia.GSLT.Logic.HigherOrderBisimulation
+public import Mettapedia.Logic.DerivationClosure
 
 /-!
 # Finite contextual evidence for higher-order bisimulation
@@ -13,6 +15,8 @@ Contextual closure and checked coinductive certificates are sound after the
 local constructor-replay obligation is proved. That obligation is not supplied
 by positivity, a signature declaration, or a presumed congruence theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

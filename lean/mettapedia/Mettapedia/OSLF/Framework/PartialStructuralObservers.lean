@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentMonotonicity
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentMonotonicity
 
 /-!
 # Independent structural tests and their partial-observer characterization
@@ -15,6 +17,8 @@ constructor congruence. Checking those generators earns, and is necessary
 for, descent of the view and every admitted structural test. Binding and
 interactive observation remain separate admission questions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

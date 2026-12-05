@@ -1,4 +1,6 @@
-import Mathlib.Order.Hom.CompleteLattice
+module
+
+public import Mathlib.Order.Hom.CompleteLattice
 
 /-!
 # Θ-Completions and Credal / Interval Semantics
@@ -16,6 +18,8 @@ In the K&S story, `Θ : α → ℝ` is the representation into an additive scale
 `Θ` uniquely (up to the expected normalizations), one gets point-valued probability; when they do
 not, one naturally gets an *interval envelope* (“imprecise probability” / a credal set).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 

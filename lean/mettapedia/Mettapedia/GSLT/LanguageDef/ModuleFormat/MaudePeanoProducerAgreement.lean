@@ -48,7 +48,7 @@ theorem free_exact (context : Maude.VariableContext) : (environment context).fre
         simp [freeContext, List.lookup]
       · have skip : (key == name) = false := beq_eq_false_iff_ne.mpr same
         have skipReverse : (name == key) = false := beq_eq_false_iff_ne.mpr (Ne.symm same)
-        simpa only [List.map_cons, List.find?_cons, skip, Bool.false_eq_true, if_false,
+        simpa only [List.map_cons, List.find?_cons, skip, Bool.false_eq_true, ite_false,
           freeContext, List.lookup_cons, skipReverse] using ih
 
 theorem source_typed (context : Maude.VariableContext) (source : Maude.Term)
@@ -71,6 +71,8 @@ theorem roots_iff_reference {context : Maude.VariableContext} {source : Maude.Te
     (ReadsProvider.empty _) (by simp) (source_typed context source typed)).trans
     (reference_step_same_core_iff (same_core context)
       ((uniform_profile context).forward (type := .base "Nat") (by simp)).byCapture aligned.byCapture
+      ((uniform_profile context).forward (type := .base "Nat") (by simp)).leftByCapture
+      (fun rule member => ReferenceStep.ruleAligned_leftByCapture (aligned rule member))
       Engine.RelationEnv.empty)
 
 theorem roots_iff_source {context : Maude.VariableContext} {source target : Maude.Term}

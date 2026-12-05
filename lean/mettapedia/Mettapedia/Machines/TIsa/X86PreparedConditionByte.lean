@@ -2,7 +2,7 @@ import Mettapedia.Machines.TIsa.X86ConditionByte
 import Mettapedia.Machines.TIsa.X86NativeJcc
 
 /-!
-# Materializing a p1 comparison with SETcc and MOVZX
+# Materializing a t-ISA comparison with SETcc and MOVZX
 
 Both emitter instructions force a REX prefix, so every destination
 uses its own low byte. The generated Sail handlers first write that

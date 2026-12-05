@@ -1,4 +1,8 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import Lean.Syntax
+meta import Lean.Meta.Match.MatcherInfo
+public import Mathlib.Data.List.Basic
 
 /-!
 # Deterministic equation programs and their evaluator
@@ -28,6 +32,8 @@ outcome, distinct from failure.  Fuel is monotone: an evaluation that ends
 with some fuel ends the same way with more (`eval_mono`).
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations
@@ -40,7 +46,43 @@ inductive Term where
   | var (name : String)
   | expr (items : List Term)
   | list (items : List Term)
-  deriving Repr, Inhabited
+  deriving Inhabited
+
+-- Lean's generated matcher gives its discriminant an inaccessible binder name.
+local macro "retainTermMatcher " declaration:command : command => do
+  let subject ← Lean.Macro.addMacroScope `x
+  let result ← declaration.raw.replaceM fun node =>
+    pure (if node.isIdent && node.getId == `x then
+      some (Lean.mkIdentFrom node subject).raw else none)
+  return ⟨result⟩
+
+set_option linter.auxLemma false in
+retainTermMatcher
+/-- The constructor cases historically exported by the generated `Repr` matcher. -/
+@[instance_reducible]
+def instReprTerm.repr.match_1.{u_1} (motive : Term → Sort u_1) (x : Term)
+    (h_1 : (a : String) → motive (.sym a))
+    (h_2 : (a : String) → motive (.lit a))
+    (h_3 : (a : String) → motive (.var a))
+    (h_4 : (a : List Term) → motive (.expr a))
+    (h_5 : (a : List Term) → motive (.list a)) : motive x :=
+  Term.casesOn x h_1 h_2 h_3 h_4 h_5
+
+deriving instance Repr for Term
+
+-- Preserve the matcher information consulted by clients of the public eliminator.
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let publicMatcher := `Mettapedia.GSLT.LanguageDef.DeterministicEquations.instReprTerm.repr.match_1
+  let mut found := #[]
+  for (name, _) in env.constants.map₂ do
+    if let some original := privateToUserName? name then
+      if original.getPrefix == publicMatcher.getPrefix then
+        if let some info := Meta.getMatcherInfoCore? env name then
+          found := found.push info
+  let #[info] := found | throwError "expected one internal Term representation matcher"
+  Meta.Match.addMatcherInfo publicMatcher info
 
 /-- Bindings of variables to values, the newest first. -/
 abbrev Env := List (String × Term)

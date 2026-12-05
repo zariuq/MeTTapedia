@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Truncating tool output
@@ -28,6 +30,8 @@ Proved, for a middle cut:
 
 Elements stand for characters, bytes or tokens alike.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,14 @@
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.CategoryTheory.Whiskering
-import Mathlib.Tactic.Ring
-import Mathlib.Topology.Instances.AddCircle.Real
-import Mathlib.Topology.Covering.AddCircle
-import Mathlib.Topology.Homotopy.Lifting
-import Mathlib.Topology.Sheaves.LocalPredicate
-import Mathlib.Topology.Sheaves.LocallySurjective
-import Mettapedia.GSLT.Core.NonFactorization
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.CategoryTheory.Whiskering
+public import Mathlib.Tactic.Ring
+public import Mathlib.Topology.Instances.AddCircle.Real
+public import Mathlib.Topology.Covering.AddCircle
+public import Mathlib.Topology.Homotopy.Lifting
+public import Mathlib.Topology.Sheaves.LocalPredicate
+public import Mathlib.Topology.Sheaves.LocallySurjective
+public import Mettapedia.GSLT.Core.NonFactorization
 
 /-!
 # The exponential covering: an epimorphism of sheaves that is not surjective on sections
@@ -28,6 +30,8 @@ continuous circle-valued functions. Postcomposition with the quotient map is a m
   sheaves". The zero map `ℝ → UnitAddCircle` fails the first reading for the same reason the
   exponential does, and it is not an epimorphism. That pair is a `NonTrivialFiber`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

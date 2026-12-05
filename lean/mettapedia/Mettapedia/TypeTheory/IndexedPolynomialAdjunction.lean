@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialCoalgebra
-import Mathlib.CategoryTheory.Monad.Adjunction
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialCoalgebra
+public import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
 # The indexed free-algebra adjunction
@@ -12,6 +14,8 @@ tree datatype or independently supplied monad laws.
 This is the free-algebra adjunction for indexed polynomial plans. It is not
 the language-extension adjunction in Finding Mind Proposition 19.1.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

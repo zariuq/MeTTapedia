@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.ZeroCons
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Multiset.ZeroCons
+public import Mathlib.Tactic
 
 /-!
 # Persistent spaces and linear channels are different protocols
@@ -15,6 +17,8 @@ The distinction is occurrence-sensitive.  It therefore uses finite
 multisets rather than support sets.  Positive and negative controls show both
 how the protocols are related and why they cannot be identified.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.SpaceChannelBoundary
 

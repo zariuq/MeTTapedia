@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # Concrete cost-accounted rho steps
@@ -9,6 +11,8 @@ cost-profile reducer: a single signed parallel redex and two separately signed
 endpoints.  A step consumes exactly one head from each selected temporal stack,
 and the selected heads must cover the communication signature as a multiset.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

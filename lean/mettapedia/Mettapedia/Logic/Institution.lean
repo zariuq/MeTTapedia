@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.Whiskering
-import Mathlib.Order.Closure
+module
+
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.Whiskering
+public import Mathlib.Order.Closure
 
 /-!
 # Institutions
@@ -18,6 +20,8 @@ different logics to be compared without identifying their syntax, proof
 objects, or model representations.  The semantic consequence operator below
 is derived from models rather than supplied as independent data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

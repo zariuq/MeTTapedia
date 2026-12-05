@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.Names
-import Mathlib.CategoryTheory.Products.Basic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogicSoundness
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.Names
+public import Mathlib.CategoryTheory.Products.Basic
 
 /-!
 # The product site: contexts times regions of a frame
@@ -42,6 +44,8 @@ region is below the value (`siteForce_shrink_iff`), and
 
 So the frame reading keeps the connectives, and implication keeps the arrows of `D`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

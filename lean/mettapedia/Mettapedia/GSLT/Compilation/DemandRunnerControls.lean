@@ -69,7 +69,7 @@ def delayed : AnswerSource (fun _ _ value => value = .sym 11) where
     intro name args value member
     split at member
     · rename_i old
-      simpa [if_pos (old.trans le)] using member
+      simpa [ite_eq_left (old.trans le)] using member
     · simp at member
   exhaustion_sound budget _ _ done value same := by
     simpa [same] using done

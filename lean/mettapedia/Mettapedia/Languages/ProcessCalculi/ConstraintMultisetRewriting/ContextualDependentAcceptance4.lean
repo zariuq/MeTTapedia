@@ -72,17 +72,8 @@ theorem dead_decided_of_sn
       cumulativeRound facts roots heads algebra rigid complete declared choices reducer root normalizes certifyNormal
         headTypingUnique rootComplete fuel problem)
     {Θ : Context S.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run ((deadFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete strengthening).solver larger) problem larger =
-        run ((deadFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete strengthening).solver budget) problem budget ∧
-      ((∃ state finished, run ((deadFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete strengthening).solver larger) problem larger =
-              .solved state finished ∧ (frames S.levels).Principal problem state.answer) ∨
-        (∃ absent, run ((deadFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete strengthening).solver larger) problem larger =
-              .refuted absent)) :=
+    (deadFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
+      certifyNormal headTypingUnique rootComplete strengthening).DecidesAtJointBudget problem :=
   dead_decided_of_cumulative facts roots heads algebra rigid complete declared choices reducer root normalizes
     certifyNormal headTypingUnique rootComplete strengthening stable
     (fun held nonempty => firing held.1 nonempty)
@@ -127,11 +118,7 @@ theorem tower_dead_decided
     (closure : ∀ fuel, RoundKeeps (fun problem => PermutedMiller setting.levels problem) fun problem =>
       cumulativeTower.round fuel problem)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (deadTower.solver larger) problem larger = run (deadTower.solver budget) problem budget ∧
-      ((∃ state finished, run (deadTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (deadTower.solver larger) problem larger = .refuted absent)) :=
+    deadTower.DecidesAtJointBudget problem :=
   dead_decided_of_sn (S := setting) TowerModel.facts TowerModel.roots TowerModel.heads TowerModel.algebra
     ContextualDependentPiSpine.Controls.rigid TowerModel.complete
     ContextualDependentInversion.Controls.declarations_formed ExecutableTowerChoices.choices

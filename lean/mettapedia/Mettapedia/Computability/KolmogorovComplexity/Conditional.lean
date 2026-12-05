@@ -1,4 +1,6 @@
-import Mettapedia.Computability.KolmogorovComplexity.Prefix
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Prefix
 
 /-!
 # Conditional prefix-free complexity
@@ -19,6 +21,8 @@ prefix-complexity development: its infimum is represented by `0`.  Consequently
 all comparison theorems carry `HasProgram` premises, and the final canary shows
 why those premises are logically necessary.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.PolicyFamilyTransport
-import Mathlib.Data.Setoid.Basic
+module
+
+public import Mettapedia.GSLT.Core.PolicyFamilyTransport
+public import Mathlib.Data.Setoid.Basic
 
 /-!
 # Operation-stable policy families
@@ -25,6 +27,8 @@ These are semantic laws for supplied state operations.  They neither choose
 a global observer nor certify object-language binding, substitution, identity
 reflection, or a compact implementation of an infinite policy vector.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

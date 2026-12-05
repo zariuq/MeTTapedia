@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.LambdaTheory
-import Mettapedia.CategoryTheory.PLNInstance
+module
+
+public import Mettapedia.CategoryTheory.LambdaTheory
+public import Mettapedia.CategoryTheory.PLNInstance
 
 /-!
 # PLN Term Syntax and Reduction Relation
@@ -28,6 +30,8 @@ generates the modal types ⟨Cj⟩_{xk::Ak} B in Phase 5C.
 - Stay & Wells, "Generating Hypercubes of Type Systems" (hypercube.pdf)
 - Meredith & Stay, "Operational Semantics in Logical Form" (oslf.pdf)
 -/
+
+@[expose] public section
 
 
 namespace Mettapedia.CategoryTheory.PLNTerms

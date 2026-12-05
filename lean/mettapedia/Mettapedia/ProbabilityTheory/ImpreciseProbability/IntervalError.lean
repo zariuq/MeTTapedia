@@ -1,6 +1,8 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Absolute error under interval uncertainty
@@ -10,6 +12,8 @@ queries, frequencies, and other scalar observations without identifying their
 interpretations. The midpoint is optimal for worst-case absolute error;
 no distribution on the unknown value is presumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.ImpreciseProbability.IntervalError
 

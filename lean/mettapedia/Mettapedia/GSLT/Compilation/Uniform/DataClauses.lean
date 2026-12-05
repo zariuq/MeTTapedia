@@ -163,9 +163,7 @@ theorem numeral_sound (data : DataProgram supply program) :
       have inData := data.onlyData c member (.inr (.inr isNumeral))
       simp only [dataClauses, List.mem_cons, List.not_mem_nil, or_false] at inData
       rcases inData with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-          | exact absurd isNumeral (by decide)
-          | skip
+        try exact absurd isNumeral (by decide)
       · exact ⟨0, output.symm⟩
       · obtain ⟨n, rowIs⟩ := numeral_sound data depth (goals _ List.mem_cons_self)
         refine ⟨n + 1, ?_⟩
@@ -216,9 +214,7 @@ theorem data_sound (data : DataProgram supply program) : ∀ depth : ℕ,
         have inData := data.onlyData c member (.inl isDatum)
         simp only [dataClauses, List.mem_cons, List.not_mem_nil, or_false] at inData
         rcases inData with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-            | exact absurd isDatum (by decide)
-            | skip
+          try exact absurd isDatum (by decide)
         · obtain ⟨n, rowIs⟩ := numeralAt (goals _ List.mem_cons_self)
           refine ⟨.bvar n, ?_, rfl, fun label inside => by simp [labelsOf] at inside⟩
           rw [← output]
@@ -268,9 +264,7 @@ theorem data_sound (data : DataProgram supply program) : ∀ depth : ℕ,
         have inData := data.onlyData c member (.inr (.inl isList))
         simp only [dataClauses, List.mem_cons, List.not_mem_nil, or_false] at inData
         rcases inData with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-          first
-            | exact absurd isList (by decide)
-            | skip
+          try exact absurd isList (by decide)
         · exact ⟨[], output.symm, rfl, fun label inside => by simp [labelsOfList] at inside⟩
         · obtain ⟨head, headIs, headData, headSupplied⟩ := single (goals _ List.mem_cons_self)
           obtain ⟨tail, tailIs, tailData, tailSupplied⟩ := many (goals _ (List.mem_cons_of_mem _ List.mem_cons_self))

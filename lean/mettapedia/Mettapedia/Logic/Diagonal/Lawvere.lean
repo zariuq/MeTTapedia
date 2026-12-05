@@ -1,6 +1,8 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Data.Set.Defs
-import Mettapedia.Computability.ReflectiveCode
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Data.Set.Defs
+public import Mettapedia.Computability.ReflectiveCode
 
 /-!
 # Lawvere's diagonal argument, relative to a relation and a class of maps
@@ -44,6 +46,8 @@ that is not surjective coexists with a fixed-point-free endomap
 is represented but not closed under the diagonal composite gives no fixed
 point (`constantMaps_pointSurjective`, `not_diagonal_mem_constantMaps`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

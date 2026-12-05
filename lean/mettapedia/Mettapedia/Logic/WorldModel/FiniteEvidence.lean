@@ -1,5 +1,7 @@
-import Mettapedia.Logic.AnytimeEvidence
-import Mettapedia.Logic.WorldModel.OpenEnded
+module
+
+public import Mettapedia.Logic.AnytimeEvidence
+public import Mettapedia.Logic.WorldModel.OpenEnded
 
 /-!
 # Finite evidence for open-ended world properties
@@ -21,6 +23,8 @@ supplies the sharp control: “some bit is true” is finitely confirmable and h
 a complete positive certificate, but it is neither finitely refutable nor
 determined by any fixed prefix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

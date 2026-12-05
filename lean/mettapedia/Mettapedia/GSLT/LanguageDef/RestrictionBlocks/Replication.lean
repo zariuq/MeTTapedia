@@ -119,6 +119,18 @@ theorem replicationLaws_raw (block : ReplicationBlock) :
   simp only [replicationLaws, List.mem_cons, List.not_mem_nil, or_false] at member
   rcases member with rfl | rfl | rfl | rfl | rfl <;> rfl
 
+/-- The replication laws have no binder on either side: each keeps its places. -/
+theorem replicationLaws_keepPlace (block : ReplicationBlock) :
+    ∀ law ∈ replicationLaws block, EquationSemantics.keepsPlace law = true := by
+  intro law member
+  simp only [replicationLaws, List.mem_cons, List.not_mem_nil, or_false] at member
+  rcases member with rfl | rfl | rfl | rfl | rfl <;>
+    exact EquationSemantics.keepsPlace_of_binderFree
+      (by simp [replicationUnfoldOf, replicationNilOf, replicationTwiceOf, replicationParOf, replicationIdempotentOf, Mettapedia.OSLF.MeTTaIL.Match.binderFree,
+        Mettapedia.OSLF.MeTTaIL.Match.binderFreeList])
+      (by simp [replicationUnfoldOf, replicationNilOf, replicationTwiceOf, replicationParOf, replicationIdempotentOf, Mettapedia.OSLF.MeTTaIL.Match.binderFree,
+        Mettapedia.OSLF.MeTTaIL.Match.binderFreeList])
+
 /-- A law of a calculus with restriction and replication is a law of its blocks or of replication. -/
 theorem mem_replicationBlockLaws {block : ReplicationBlock} {law : Equation} :
     law ∈ replicationBlockLaws block ↔ law ∈ blockLaws block.toBlock ∨ law ∈ replicationLaws block := by

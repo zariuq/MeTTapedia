@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 The finite K6 doily potential criterion.
@@ -9,6 +11,8 @@ Double-counting a matching's three edges gives the identity below.
 It turns P-kills supported on a nonzero-mean potential into a direct
 contradiction with monochromatic normalization.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Combinatorics.Matching.SixVertexPotential
 

@@ -5,7 +5,7 @@ import Mettapedia.Machines.TIsa.X86LibrarySum
 /-!
 # U64, U32Z and I32S shifts in the common native block compiler
 
-The source action is the existing p1 finite-resource recipe. Concrete template
+The source action is the existing t-ISA finite-resource recipe. Concrete template
 proofs supply exact fetched counts, readiness, register results and prefix
 frames. The common compiler then supplies code layout, sequencing and WP.
 -/
@@ -23,26 +23,26 @@ abbrev physical := X86WordPrimitive.physical
 theorem physical_copy (register : Fin 12) : physical register = X86CopyBlock.physical register :=
   X86WordPrimitive.physical_copy register
 
-def p1 : Instruction → P1Source.Instr
-  | .inl instruction => X86ShiftBlock.p1 instruction
-  | .inr instruction => X86TypedShiftBlock.p1 instruction
+def tisa : Instruction → SourceSyntax.Instr
+  | .inl instruction => X86ShiftBlock.tisa instruction
+  | .inr instruction => X86TypedShiftBlock.tisa instruction
 
-def lower? (source : P1Source.Instr) : Option Instruction :=
+def lower? (source : SourceSyntax.Instr) : Option Instruction :=
   match X86ShiftBlock.lower? source with
   | some instruction => some (.inl instruction)
   | none => (X86TypedShiftBlock.lower? source).map Sum.inr
 
-theorem lower?_roundtrip (instruction : Instruction) : lower? (p1 instruction) = some instruction := by
+theorem lower?_roundtrip (instruction : Instruction) : lower? (tisa instruction) = some instruction := by
   cases instruction with
   | inl instruction =>
-    simp only [p1,lower?,X86ShiftBlock.lower?_roundtrip]
+    simp only [tisa,lower?,X86ShiftBlock.lower?_roundtrip]
   | inr instruction =>
-    have narrow : X86ShiftBlock.lower? (X86TypedShiftBlock.p1 instruction) = none := by
-      cases selected : instruction.signed <;> simp [X86ShiftBlock.lower?,X86TypedShiftBlock.p1,selected]
-    simp only [p1,lower?,narrow,X86TypedShiftBlock.lower?_roundtrip,Option.map_some]
+    have narrow : X86ShiftBlock.lower? (X86TypedShiftBlock.tisa instruction) = none := by
+      cases selected : instruction.signed <;> simp [X86ShiftBlock.lower?,X86TypedShiftBlock.tisa,selected]
+    simp only [tisa,lower?,narrow,X86TypedShiftBlock.lower?_roundtrip,Option.map_some]
 
-theorem lower?_source {source : P1Source.Instr} {instruction : Instruction}
-    (accepted : lower? source = some instruction) : p1 instruction = source := by
+theorem lower?_source {source : SourceSyntax.Instr} {instruction : Instruction}
+    (accepted : lower? source = some instruction) : tisa instruction = source := by
   cases wide : X86ShiftBlock.lower? source with
   | some actual =>
     simp only [lower?,wide,Option.some.injEq] at accepted
@@ -89,7 +89,7 @@ def writes : Instruction → Finset Register
   | .inr instruction => X86TypedShiftBlock.writes instruction
 
 def effect (instruction : Instruction) : CellEffects.Recipe (Fin 12) :=
-  P1Scalar.recipe (p1 instruction) (destination instruction)
+  ScalarInstructions.recipe (tisa instruction) (destination instruction)
 
 def action (instruction : Instruction) : Mettapedia.GSLT.Logic.AbstractSeparationLogic.Action World Unit where
   Safe world := ∃ invocation : CellEffects.Invocation (effect instruction),
@@ -101,19 +101,19 @@ theorem progress (instruction : Instruction) : (action instruction).Progress := 
   exact ⟨(),CellEffects.system.fire world invocation,ULift.up (0 : Fin 1),invocation,enabled,rfl⟩
 
 theorem computes (instruction : Instruction) (values : Fin 12 → Word) :
-    P1Scalar.evaluate (p1 instruction) ((p1 instruction).reads.map values) = some (evaluate instruction values) := by
+    ScalarInstructions.evaluate (tisa instruction) ((tisa instruction).reads.map values) = some (evaluate instruction values) := by
   cases instruction with
   | inl instruction =>
-    rw [p1,←X86ShiftBlock.source_evaluate_p1,evaluate]
+    rw [tisa,←X86ShiftBlock.source_evaluate_tisa,evaluate]
     exact X86ShiftBlock.computes instruction values
   | inr instruction => exact X86TypedShiftBlock.computes instruction values
 
 theorem source_step_iff (instruction : Instruction) (values : Fin 12 → Word) (following : World) :
     (action instruction).Step (Cells.encode Finset.univ values) () following ↔
       following = Cells.encode Finset.univ (Function.update values (destination instruction) (evaluate instruction values)) := by
-  change (CellEffects.profile [P1Scalar.recipe (p1 instruction) (destination instruction)]).theory.rewrites
+  change (CellEffects.profile [ScalarInstructions.recipe (tisa instruction) (destination instruction)]).theory.rewrites
     (Cells.encode Finset.univ values) following ↔ _
-  rw [P1Scalar.rewrite_iff]
+  rw [ScalarInstructions.rewrite_iff]
   simp only [computes,Option.some.injEq,Finset.subset_univ,true_and]
   constructor
   · rintro ⟨result,same,endpoint⟩
@@ -209,7 +209,7 @@ theorem source_wp_step (instruction : Instruction) (values : Fin 12 → Word)
   let after := Function.update values (destination instruction) (evaluate instruction values)
   have guarded : (effect instruction).guard ((effect instruction).inputs.map values)
       ((effect instruction).outputs.map after) = true := by
-    apply (P1Scalar.guard_iff _ _ _ _).mpr
+    apply (ScalarInstructions.guard_iff _ _ _ _).mpr
     simpa only [after,Function.update_self] using computes instruction values
   obtain ⟨invocation,enabled,_⟩ := CellEffects.effect_realized (effect instruction) Finset.univ values after
     (Finset.subset_univ _) guarded

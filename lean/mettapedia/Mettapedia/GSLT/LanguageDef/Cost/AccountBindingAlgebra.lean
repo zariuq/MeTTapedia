@@ -151,7 +151,7 @@ def fibreAction (A : Model Q accountSort) (Γ : Ctx S) (sort : S.Srt) :
     Action (Type u) (SourceAccountSubstitution.Account Q accountSort Γ) where
   V := A.observed.left.substitution.Carrier Γ sort
   ρ :=
-    { toFun := fun account => TypeCat.ofHom (A.act account)
+    { toFun := fun account => End.of (TypeCat.ofHom (A.act account))
       map_one' := by
         apply End.ext
         apply ConcreteCategory.ext_apply

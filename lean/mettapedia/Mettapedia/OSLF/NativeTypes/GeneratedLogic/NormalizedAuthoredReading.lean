@@ -207,7 +207,7 @@ theorem stepValid_cases {redex contractum : Pattern} {witness : Witness}
         exact ⟨rfl, rfl, rfl, rfl⟩
       · simp at found
     obtain ⟨left, right, premiseFree, undeclared⟩ := shape
-    rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic, left] at matched
+    rw [matchRule_eq_matchPattern (leftByCapture_of_binderFree undeclared (by rw [left]; rfl)), left] at matched
     refine ⟨matchPattern_atom matched, ?_⟩
     rw [ruleReduct?_of_undeclared undeclared, right, Option.some.injEq] at reduced
     rw [← reduced]

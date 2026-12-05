@@ -62,7 +62,7 @@ theorem id_map {X : Type u} (shape : OffDiagonal X) : map id shape = shape := by
   | diagonal => rfl
   | pair x y distinct =>
       simp only [map, id_eq]
-      rw [dif_neg distinct]
+      rw [dite_eq_right distinct]
 
 theorem comp_map {X Y Z : Type u} (f : X → Y) (g : Y → Z) (shape : OffDiagonal X) :
     map (g ∘ f) shape = map g (map f shape) := by
@@ -72,8 +72,8 @@ theorem comp_map {X Y Z : Type u} (f : X → Y) (g : Y → Z) (shape : OffDiagon
       simp only [map, Function.comp_apply]
       by_cases hxy : f x = f y
       · have hgf : g (f x) = g (f y) := congrArg g hxy
-        rw [dif_pos hxy, dif_pos hgf]
-      · rw [dif_neg hxy]
+        rw [dite_eq_left hxy, dite_eq_left hgf]
+      · rw [dite_eq_right hxy]
 
 theorem map_diagonal {X Y : Type u} (f : X → Y) :
     map f diagonal = diagonal := by
@@ -83,12 +83,12 @@ theorem map_diagonal {X Y : Type u} (f : X → Y) :
 theorem map_pair_collapse {X Y : Type u} (f : X → Y) (x y : X) (hxy : x ≠ y)
     (himg : f x = f y) :
     map f (pair x y hxy) = diagonal := by
-  simp only [map, dif_pos himg]
+  simp only [map, dite_eq_left himg]
 
 theorem map_pair_keep {X Y : Type u} (f : X → Y) (x y : X) (hxy : x ≠ y)
     (himg : f x ≠ f y) :
     map f (pair x y hxy) = pair (f x) (f y) himg := by
-  simp only [map, dif_neg himg]
+  simp only [map, dite_eq_right himg]
 
 end OffDiagonal
 
@@ -164,7 +164,7 @@ theorem twoPoint_empty_inductive : Inductive twoPoint ∅ := by
   | diagonal =>
       have hbad : OffDiagonal.diagonal =
           OffDiagonal.pair Bit.ff Bit.tt Bit.ff_ne_tt := by
-        have hmap := offDiagonal_map_apply (Subtype.val : Subtype (∅ : Set Bit) → Bit)
+        have hmap := offDiagonal_map_apply (Subtype.val : Subtype (· ∈ (∅ : Set Bit)) → Bit)
           OffDiagonal.diagonal
         have hstep := ht
         rw (config := { transparency := .default }) [inclusion, hmap] at hstep

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCode
 
 /-!
 # Checked conversion of formed dependent judgments
@@ -8,6 +10,8 @@ A finite conversion certificate changes the displayed type only after its
 target formation has been checked. The construction is independent of any
 concrete root decoder, universe profile or language adapter.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.FormationSensitive
 

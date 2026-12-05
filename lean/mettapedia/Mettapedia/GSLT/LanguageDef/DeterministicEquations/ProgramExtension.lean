@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
 # Reusing computations under disjoint equation extensions
@@ -12,6 +14,8 @@ The transport compares the actual dispatcher and evaluator at every fuel.
 It preserves values, failure and exhaustion, for arbitrary environments and
 direct-call arguments. Reading a bound value does not execute that value.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -311,22 +315,22 @@ theorem Applies.prepend_iff (source leading : Program) (host : Host)
 
 namespace ProgramExtensionControls
 
-private def copyProgram : Program :=
-  [⟨"copy", "copy", [.var "x"], .expr [.sym "Some", .var "x"]⟩]
+local notation "copyProgram" =>
+  ([Equation.mk "copy" "copy" [Term.var "x"] (Term.expr [Term.sym "Some", Term.var "x"])] : Program)
 
-private def unrelated : Program := [⟨"other", "other", [.var "x"], .var "x"⟩]
+local notation "unrelated" => ([Equation.mk "other" "other" [Term.var "x"] (Term.var "x")] : Program)
 
-private def constructorOverride : Program :=
-  [⟨"override", "Some", [.var "x"], .sym "Invented"⟩]
+local notation "constructorOverride" =>
+  ([Equation.mk "override" "Some" [Term.var "x"] (Term.sym "Invented")] : Program)
 
-private def unhandledHost : Host := ⟨fun _ _ => .unhandled⟩
+local notation "unhandledHost" => Host.mk (fun _ _ => PrimitiveResult.unhandled)
 
 theorem unrelated_definition_preserves_every_call (host : Host) (fuel : Nat) (argument : Term) :
     apply (copyProgram ++ unrelated) host fuel "copy" [argument] =
       apply copyProgram host fuel "copy" [argument] := by
   apply apply_append_eq
-  · simp [copyProgram, unrelated, Program.calledHeads, calledHeads, calledHeadsList]
-  · simp [copyProgram, Program.calledHeads, calledHeads, calledHeadsList]
+  · simp [Program.calledHeads, calledHeads, calledHeadsList]
+  · simp [Program.calledHeads, calledHeads, calledHeadsList]
 
 theorem constructor_definition_changes_old_result :
     apply copyProgram unhandledHost 2 "copy" [.lit "3"] =
@@ -336,16 +340,16 @@ theorem constructor_definition_changes_old_result :
   constructor <;> rfl
 
 theorem constructor_definition_is_not_disjoint :
-    ¬ (∀ equation ∈ constructorOverride, equation.head ∉ copyProgram.calledHeads) := by
-  simp [copyProgram, constructorOverride, Program.calledHeads, calledHeads, calledHeadsList]
+    ¬ (∀ equation ∈ constructorOverride, equation.head ∉ (Program.calledHeads copyProgram)) := by
+  simp [Program.calledHeads, calledHeads, calledHeadsList]
 
 theorem unrelated_prefix_and_suffix_preserve_every_call (host : Host) (fuel : Nat) (argument : Term) :
     apply (unrelated ++ copyProgram ++ unrelated) host fuel "copy" [argument] =
       apply copyProgram host fuel "copy" [argument] := by
   apply apply_frame_eq
-  · simp [copyProgram, unrelated, Program.calledHeads, calledHeads, calledHeadsList]
-  · simp [copyProgram, unrelated, Program.calledHeads, calledHeads, calledHeadsList]
-  · simp [copyProgram, Program.calledHeads, calledHeads, calledHeadsList]
+  · simp [Program.calledHeads, calledHeads, calledHeadsList]
+  · simp [Program.calledHeads, calledHeads, calledHeadsList]
+  · simp [Program.calledHeads, calledHeads, calledHeadsList]
 
 theorem prefix_constructor_capture_changes_old_result :
     apply (constructorOverride ++ copyProgram) unhandledHost 2 "copy" [.lit "3"] =

@@ -1,5 +1,8 @@
-import Mathlib.Data.Fin.Basic
-import Mathlib.Logic.Function.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Lambda terms with sealed names, lift and drop
@@ -18,6 +21,8 @@ left unchanged. A closed term embeds into every scope by `ofClosed`, and every
 renaming and substitution fixes it.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.TypeTheory.Calculi.SealedCode
@@ -31,7 +36,8 @@ inductive Term : Nat → Type where
   | quote {n : Nat} : Term 0 → Term n
   | lift {n : Nat} : Term n → Term n
   | drop {n : Nat} : Term n → Term n
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.SealedCode.Term
 
 namespace Term
 

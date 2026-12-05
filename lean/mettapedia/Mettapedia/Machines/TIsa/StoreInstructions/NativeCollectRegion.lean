@@ -63,7 +63,7 @@ abbrev clobbers := NativeCollectLoop.clobbers
 universe u p
 variable {σ : LPSignature.{u,u,p,u}} [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
 
-def applyResult (state : SymbolicExecution.Frame σ) (level : ℕ) (destination : P1Source.Reg) :
+def applyResult (state : SymbolicExecution.Frame σ) (level : ℕ) (destination : SourceSyntax.Reg) :
     Option (Finset ℕ) → SymbolicExecution.Frame σ
   | none => state.write destination 0
   | some witnessed =>
@@ -71,17 +71,17 @@ def applyResult (state : SymbolicExecution.Frame σ) (level : ℕ) (destination 
     (state.setLevel level {entry with seen := entry.seen ++ [witnessed]}).write destination 1
 
 theorem source_test (state : SymbolicExecution.Frame σ) (base : SymbolicExecution.Equations σ)
-    (level : ℕ) (destination : P1Source.Reg) (answer : Subst σ) (pattern : Term σ)
+    (level : ℕ) (destination : SourceSyntax.Reg) (answer : Subst σ) (pattern : Term σ)
     (resolved : (state.levels level).bindings.answer = some answer) :
     executeInstructionWith (SymbolicExecution.profile base).step state
         (.transform (.test (.perform (.collect pattern)) level destination)) =
       .ok (applyResult state level destination (SymbolicExecution.collect answer state.store.occurrences pattern)) := by
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, SymbolicExecution.profile,
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, SymbolicExecution.profile,
     SymbolicExecution.test, resolved]
   cases SymbolicExecution.collect answer state.store.occurrences pattern <;> rfl
 
 omit [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols] in
-theorem store_unchanged (state : SymbolicExecution.Frame σ) (level : ℕ) (destination : P1Source.Reg)
+theorem store_unchanged (state : SymbolicExecution.Frame σ) (level : ℕ) (destination : SourceSyntax.Reg)
     (result : Option (Finset ℕ)) : (applyResult state level destination result).store = state.store := by
   cases result <;> rfl
 
@@ -138,7 +138,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (space : Geometry term map frame agenda trail table output pointer image base) (room : 0 < ac)
     (symbols : UnifierHeaders.Symbols σ) (source : PackedTerms.Arena) (needle : Word) (handles : Array Word)
     (state : SymbolicExecution.Frame σ) (program : SymbolicExecution.Equations σ)
-    (level : ℕ) (destination : P1Source.Reg) (pattern : Term σ) (answer : Subst σ)
+    (level : ℕ) (destination : SourceSyntax.Reg) (pattern : Term σ) (answer : Subst σ)
     (resolved : (state.levels level).bindings.answer = some answer)
     (width : handles.size = state.store.occurrences.length) (capacity : handles.size ≤ cap)
     (ready : Stable term map frame agenda trail table source needle handles before)

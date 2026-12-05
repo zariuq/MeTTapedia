@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # The core list contract
@@ -7,6 +9,8 @@ A manifestation embeds the free list into the terms of a language. Its
 own selectors must agree with the list observations. Two manifestations
 then agree on those observations after translating their elements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

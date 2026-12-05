@@ -358,10 +358,19 @@ theorem flex_prune_kept : ∀ larger, 16 ≤ larger → pruned larger flexFlexSt
     ContextualDependentNormalCheckingTower.head_typing_unique stable flexFlexStore
     (Option.some_get flex_newest_read).symm (Option.some_get flex_inner_read).symm prune_search_kept
 
-theorem flex_prune_fires : (pruned 16 flexFlexStore).isSome := by decide +kernel
+private def solvedAndEmpty : Found (S := setting) flexFlexStore → Bool
+  | .solved update _ => update.remaining.isEmpty
+  | .refuted _ => false
 
-/-- **The first rule that fires on the store is the prune rule's answer, kept from budget 16.** -/
-theorem flex_first_kept : ∀ larger, 16 ≤ larger → first larger flexFlexStore = first 16 flexFlexStore := by
+private theorem flex_prune_finishes : (pruned 16 flexFlexStore).any solvedAndEmpty = true := by
+  decide +kernel
+
+theorem flex_prune_fires : (pruned 16 flexFlexStore).isSome :=
+  Option.isSome_of_any flex_prune_finishes
+
+/-- Every admitted budget chooses the same checked prune answer. -/
+private theorem flex_first_is_prune : ∀ larger, 16 ≤ larger →
+    first larger flexFlexStore = pruned 16 flexFlexStore := by
   have kept := firstRule_kept_of_prune ContextualDependentPiSpine.Controls.rigid TowerModel.facts TowerModel.complete
     TowerModel.roots TowerModel.heads TowerModel.algebra ContextualDependentInversion.Controls.declarations_formed
     ExecutableTowerChoices.choices ContextualDependentInversion.Controls.reducer (fun _ => none)
@@ -369,15 +378,28 @@ theorem flex_first_kept : ∀ larger, 16 ≤ larger → first larger flexFlexSto
     ContextualDependentNormalCheckingTower.head_typing_unique flexFlexStore flex_pattern_kept flex_pattern_none
     flex_prune_kept (Option.some_get flex_prune_fires).symm
   intro larger enough
-  exact (kept larger enough).trans (kept 16 le_rfl).symm
+  exact (kept larger enough).trans (Option.some_get flex_prune_fires)
 
-theorem flex_first_fires : (first 16 flexFlexStore).isSome := by decide +kernel
+/-- **The first rule that fires on the store is the prune rule's answer, kept from budget 16.** -/
+theorem flex_first_kept : ∀ larger, 16 ≤ larger → first larger flexFlexStore = first 16 flexFlexStore :=
+  fun larger enough => (flex_first_is_prune larger enough).trans (flex_first_is_prune 16 le_rfl).symm
+
+theorem flex_first_fires : (first 16 flexFlexStore).isSome := by
+  rw [flex_first_is_prune 16 le_rfl]
+  exact flex_prune_fires
 
 /-- At budget 16 the first rule solves the store and leaves nothing. -/
 theorem flex_first_finishes :
     (match first 16 flexFlexStore with
       | some (.solved update _) => update.remaining.isEmpty
-      | _ => false) = true := by decide +kernel
+      | _ => false) = true := by
+  rw [flex_first_is_prune 16 le_rfl]
+  have finished := flex_prune_finishes
+  cases fired : pruned 16 flexFlexStore with
+  | none => simp [fired] at finished
+  | some found =>
+    cases found <;> simp [fired, solvedAndEmpty] at finished ⊢
+    exact finished
 
 /-! ## The class, the criterion, and decisiveness -/
 
@@ -415,11 +437,7 @@ metavariables, whose solution needs pruning: from one budget on, used both for t
 for the rounds, the rigid solver reaches the same outcome, a principal answer or a certified
 refutation. -/
 theorem flex_decided :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (family.solver larger) flexFlexStore larger = run (family.solver budget) flexFlexStore budget ∧
-      ((∃ state finished, run (family.solver larger) flexFlexStore larger = .solved state finished ∧
-          (frames setting.levels).Principal flexFlexStore state.answer) ∨
-        (∃ absent, run (family.solver larger) flexFlexStore larger = .refuted absent)) :=
+    family.DecidesAtJointBudget flexFlexStore :=
   flexSettled.decided (Or.inr rfl)
 
 /-- The store is solvable, so the decided outcome is the principal answer. -/

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Displayed algebras for indexed polynomial families
@@ -12,6 +14,8 @@ fibres preserving the methods.
 These laws concern semantic dependent elimination. They do not select an
 object language's judgmental equality, universe policy, or runtime encoding.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

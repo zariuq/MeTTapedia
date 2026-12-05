@@ -2,9 +2,11 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Bipartite
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Bipartite
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Constructions
 
 /-!
 # Bipartite graphs and odd cycles
@@ -19,6 +21,8 @@ closed walk contains an odd cycle.
 * `SimpleGraph.Walk.exists_odd_isCycle_of_odd_length`: an odd closed walk contains an odd cycle.
 * `SimpleGraph.isBipartite_iff_forall_isCycle_even`: bipartite iff every cycle has even length.
 -/
+
+@[expose] public section
 
 open SimpleGraph Walk
 

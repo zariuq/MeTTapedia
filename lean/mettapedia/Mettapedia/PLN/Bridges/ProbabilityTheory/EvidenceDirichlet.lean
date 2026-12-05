@@ -41,9 +41,12 @@ The key observation: **Conjugate prior update = additive aggregation of sufficie
 - EvidenceBeta.lean (the k=2 special case)
 
 -/
+module
 
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
-import Mathlib.Data.Fintype.BigOperators
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+public import Mathlib.Data.Fintype.BigOperators
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
 

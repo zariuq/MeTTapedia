@@ -23,22 +23,22 @@ open ElaboratedOperationalCorrespondence (from_views)
 
 theorem ccs_authored : RunsAsSortedGSLT RelationEnv.empty Corpus.ccs Corpus.ccsCanonical procSort [] :=
   from_views (library := Corpus.CCS.library) (module := Corpus.CCS.module)
-    Corpus.ccs_loaded TypedEquationsProcessCalculi.ccsCore_reduced
+    Corpus.ccs_loaded TypedEquationsProcessCalculi.ccsCore_reduced (by decide_cbv)
     TypedEquationsProcessCalculi.ccs_coreDeclarations_canonical Corpus.ccs_canonical TypedEquationsProcessCalculi.ccs_compiledGSLT
 
 theorem ccsRep_authored : RunsAsSortedGSLT RelationEnv.empty Corpus.ccsRep Corpus.ccsRepCanonical procSort [] :=
   from_views (library := Corpus.CCSRep.library) (module := Corpus.CCSRep.module)
-    Corpus.ccsRep_loaded TypedEquationsReplicatedCCS.ccsRepCore_reduced
+    Corpus.ccsRep_loaded TypedEquationsReplicatedCCS.ccsRepCore_reduced (by decide_cbv)
     TypedEquationsReplicatedCCS.ccsRep_coreDeclarations_canonical Corpus.ccsRep_canonical TypedEquationsReplicatedCCS.ccsRep_compiledGSLT
 
 theorem ambientComm_authored : RunsAsSortedGSLT RelationEnv.empty Corpus.ambientComm Corpus.ambientCommCanonical procSort [] :=
   from_views (library := Corpus.MobileAmbientsComm.library) (module := Corpus.MobileAmbientsComm.module)
-    Corpus.ambientComm_loaded TypedEquationsAmbients.ambientCommCore_reduced
+    Corpus.ambientComm_loaded TypedEquationsAmbients.ambientCommCore_reduced (by decide_cbv)
     TypedEquationsAmbients.ambientComm_coreDeclarations_canonical Corpus.ambientComm_canonical TypedEquationsAmbients.ambientComm_compiledGSLT
 
 theorem ambientNu_authored : RunsAsSortedGSLT RelationEnv.empty Corpus.ambientNu Corpus.ambientNuCanonical procSort [] :=
   from_views (library := Corpus.MobileAmbientsNu.library) (module := Corpus.MobileAmbientsNu.module)
-    Corpus.ambientNu_loaded TypedEquationsAmbients.ambientNuCore_reduced
+    Corpus.ambientNu_loaded TypedEquationsAmbients.ambientNuCore_reduced (by decide_cbv)
     TypedEquationsAmbients.ambientNu_coreDeclarations_canonical Corpus.ambientNu_canonical TypedEquationsAmbients.ambientNu_compiledGSLT
 
 theorem ccsRec_authored (env : RelationEnv)
@@ -48,7 +48,7 @@ theorem ccsRec_authored (env : RelationEnv)
     (dataRows : DataRows env Corpus.ccsRec) :
     RunsAsSortedGSLT env Corpus.ccsRec Corpus.ccsRecCanonical procSort [] :=
   from_views (library := Corpus.CCSRec.library) (module := Corpus.CCSRec.module)
-    Corpus.ccsRec_loaded TypedEquationsRecursiveCCS.ccsRecCore_reduced
+    Corpus.ccsRec_loaded TypedEquationsRecursiveCCS.ccsRecCore_reduced (by decide_cbv)
     TypedEquationsRecursiveCCS.ccsRec_coreDeclarations_canonical Corpus.ccsRec_canonical
     (TypedEquationsRecursiveCCS.ccsRec_compiledGSLT env envRows dataRows)
 

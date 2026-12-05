@@ -6,7 +6,7 @@ import Mettapedia.Machines.TIsa.StoreInstructions.PlannedPremise
 
 The selected identity and its term come from the packed store.
 The native test sequence works on that term's path projection,
-then writes the p1 boolean. On success its private binding bank
+then writes the t-ISA boolean. On success its private binding bank
 represents the new abstract level. Installing that level as the
 caller's current continuation is a separate publication.
 -/
@@ -33,16 +33,16 @@ structure Return (image : NativeImage.View) (success refused : ℕ) (result : Fi
   yes : Code image success (X86Immediate32.code result 1)
   no : Code image refused (X86Immediate32.code result 0)
 
-def clobbers (dst : P1Source.Reg) : Finset Register :=
+def clobbers (dst : SourceSyntax.Reg) : Finset Register :=
   insert (key (X86BoundedLoad.physical dst)) MemoryBinding.registerWrites
 
-theorem clobbers_data (dst : P1Source.Reg) : clobbers dst ⊆ dataRegisters := by
+theorem clobbers_data (dst : SourceSyntax.Reg) : clobbers dst ⊆ dataRegisters := by
   intro r member
   rcases Finset.mem_insert.mp member with rfl | registers
   · exact data_key _
   · exact (by decide : MemoryBinding.registerWrites ⊆ dataRegisters) registers
 
-private theorem return_clobbers (dst : P1Source.Reg) :
+private theorem return_clobbers (dst : SourceSyntax.Reg) :
     MemoryBinding.registerWrites ∪ X86Immediate32.writes (X86BoundedLoad.physical dst) ⊆ clobbers dst := by
   intro r member
   rcases Finset.mem_union.mp member with prior | returned
@@ -59,7 +59,7 @@ occurrence, followed by the exact word register result of MATCH. -/
 theorem fetched_match (codes : PackedOccurrences.Codes (GroundTerm σ))
     (st : StoreInstructions.State (GroundTerm σ) (Bindings σ))
     {memory : PackedOccurrences.Layout} (packed : PackedOccurrences.pack codes st.store = some memory)
-    (role : Role) (pattern : Term σ) (identity level : ℕ) (index dst : P1Source.Reg) (term : GroundTerm σ)
+    (role : Role) (pattern : Term σ) (identity level : ℕ) (index dst : SourceSyntax.Reg) (term : GroundTerm σ)
     (row : PackedOccurrences.at? codes memory (st.machine.registers index).toNat = some (identity, term))
     (eligible : role.allows (st.levels level) identity = true)
     (table : BindingSlots.Table σ) (tableView : BindingSlots.Represents table (st.levels level).bindings)
@@ -102,7 +102,7 @@ theorem fetched_match (codes : PackedOccurrences.Codes (GroundTerm σ))
     refine ⟨after, cost + 1, result, X86FuelPrefix.fetches_then cost 1 before native after ranNative fired,
       (preparation.trans (X86StateFrame.registerOnly frame)).mono (return_clobbers dst) (by simp),
       ranAbstract, ?_, refined, reached⟩
-    simpa [refined, StoreInstructions.State.write, P1WordExecution.State.write] using bit
+    simpa [refined, StoreInstructions.State.write, WordExecution.State.write] using bit
   | some following =>
     rw [verdict] at refined outcome
     obtain ⟨bindings, executed, represented⟩ := refined
@@ -117,6 +117,6 @@ theorem fetched_match (codes : PackedOccurrences.Codes (GroundTerm σ))
     refine ⟨after, cost + 1, result, X86FuelPrefix.fetches_then cost 1 before native after ranNative fired,
       (preparation.trans unchanged).mono (return_clobbers dst) (by simp),
       ranAbstract, ?_, bindings, executed, represented, surviving, reached⟩
-    simpa [executed, StoreInstructions.State.setLevel, StoreInstructions.State.write, P1WordExecution.State.write] using bit
+    simpa [executed, StoreInstructions.State.setLevel, StoreInstructions.State.write, WordExecution.State.write] using bit
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativePremise

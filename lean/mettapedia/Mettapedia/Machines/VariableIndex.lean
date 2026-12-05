@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Nodup
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Nodup
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # A variable index whose proposals the list confirms
@@ -23,6 +25,8 @@ variable as it is appended keeps a table complete (`complete_append`).  A
 list filled by appending only the variables a lookup did not find holds
 each variable once (`nodup_of_fill`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

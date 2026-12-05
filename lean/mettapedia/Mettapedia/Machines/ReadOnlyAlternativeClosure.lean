@@ -1,9 +1,13 @@
-import Mettapedia.Machines.ReadOnlyAlternatives
+module
+
+public import Mettapedia.Machines.ReadOnlyAlternatives
 
 /-! A finite table can close a recursive read layer even when depth coverage
 would keep unfolding its cycles. Sample only witnessed answers, then check
 every read stays in the table and every generated answer is already stored.
 The closure check certifies absence; repeated empty polls alone do not. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

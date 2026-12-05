@@ -1,4 +1,6 @@
-import Mathlib.Data.Bool.Basic
+module
+
+public import Mathlib.Data.Bool.Basic
 
 /-!
 # Trail-Free Protocol Dynamics Counterexample
@@ -9,6 +11,8 @@ an inference protocol can be perfectly deterministic and still fail to stabilize
 We model a protocol on a two-state TV space (`Bool`) by a single update step
 that flips the state each iteration.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDynamicsCounterexample
 

@@ -1,4 +1,8 @@
-import Std
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+meta import MeTTailCore.Tools.EnumIndex
+public import Std
 
 /-!
 # Effect receipts and completion claims
@@ -17,29 +21,35 @@ effect implementation.  It belongs in the replaceable world-state projection,
 not in the replace-or-stutter process kernel.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection
 
 inductive Disposition where
   | returned
   | withheld
   | deferred
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection.Disposition
+derive_enum_index _root_.Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection.Disposition
 
 inductive ResultEvidence where
   | success
   | failure
   | unknown
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection.ResultEvidence
+derive_enum_index _root_.Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection.ResultEvidence
 
 structure Receipt where
   disposition : Disposition
   evidence : ResultEvidence
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection.Receipt
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection.Receipt
 
 structure History where
   proposal : Nat
   receipt : Option Receipt
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection.History
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.EffectReceiptProjection.History
 
 /-- A completion claim requires both a returned command and affirmative
 result evidence.  Returned-with-failure and returned-with-unknown are not

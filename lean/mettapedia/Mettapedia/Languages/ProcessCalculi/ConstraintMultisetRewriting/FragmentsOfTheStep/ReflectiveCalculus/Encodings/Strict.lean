@@ -593,12 +593,12 @@ theorem characteristic_succeeds {S : System}
     (succeeds : (stepParallelSolvable ByInstantiation.nameZero).Succeeds S) :
     characteristic S = outputNil := by
   unfold characteristic
-  exact if_pos succeeds
+  exact ite_eq_left succeeds
 
 theorem characteristic_fails {S : System}
     (fails : ¬ (stepParallelSolvable ByInstantiation.nameZero).Succeeds S) : characteristic S = nil := by
   unfold characteristic
-  exact if_neg fails
+  exact ite_eq_right fails
 
 /-- **Control: with a relation that does not respect success, the characteristic function of success
 is a uniform translation.** It meets every condition of the criterion except respect of success by

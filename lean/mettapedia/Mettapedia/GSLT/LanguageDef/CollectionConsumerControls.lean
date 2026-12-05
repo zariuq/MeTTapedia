@@ -2913,6 +2913,7 @@ theorem canonical_transitive_primitive_reference_with_bindings (relEnv : Engine.
     (declared : language.rewrites[index]? = some authored)
     (left : authored.left = actualRule.left) (right : authored.right = actualRule.right)
     (empty : authored.premises = []) (byCapture : ReferenceStep.readsByCapture authored = true)
+    (plain : ReferenceStep.leftByCapture authored = true)
     (matched : RecursiveCollectionHandoff.canonicalMatchingInterpretation.Matches
       ⟨actualRule, actualSpec, 0, .left, [], 0, [], actualRule.left, source⟩ trace captured)
     (roots : RootValues 0 captured)
@@ -2939,7 +2940,8 @@ theorem canonical_transitive_primitive_reference_with_bindings (relEnv : Engine.
   refine ⟨presented, bindings, presentedSame, ?_, agreement⟩
   rw [← scopedRead]
   apply ReferenceStep.StepValid.rule declared
-  · simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, left] using rawMatched
+  · rw [ReferenceStep.matchRule_eq_matchPattern plain, left]
+    exact rawMatched
   · rw [empty]
     exact .nil bindings
   · exact ReferenceStep.ruleReduct?_of_readsByCapture byCapture bindings
@@ -2952,6 +2954,7 @@ theorem canonical_transitive_primitive_reference (relEnv : Engine.RelationEnv) (
     (declared : language.rewrites[index]? = some authored)
     (left : authored.left = actualRule.left) (right : authored.right = actualRule.right)
     (empty : authored.premises = []) (byCapture : ReferenceStep.readsByCapture authored = true)
+    (plain : ReferenceStep.leftByCapture authored = true)
     (matched : RecursiveCollectionHandoff.canonicalMatchingInterpretation.Matches
       ⟨actualRule, actualSpec, 0, .left, [], 0, [], actualRule.left, source⟩ trace captured)
     (roots : RootValues 0 captured)
@@ -2961,7 +2964,7 @@ theorem canonical_transitive_primitive_reference (relEnv : Engine.RelationEnv) (
       ReferenceStep.StepValid relEnv language presented (.rule index bindings []) target := by
   obtain ⟨presented, bindings, same, step, _⟩ :=
     canonical_transitive_primitive_reference_with_bindings relEnv language operation
-      declared left right empty byCapture matched roots reduced
+      declared left right empty byCapture plain matched roots reduced
   exact ⟨presented, bindings, same, step⟩
 
 /-- The original source declaration, including its authored metadata. -/
@@ -2975,6 +2978,7 @@ private theorem two_route_reference_metadata :
       transitiveAuthoredRule.right = actualRule.right ∧
       transitiveAuthoredRule.premises = [] ∧
       ReferenceStep.readsByCapture transitiveAuthoredRule = true ∧
+      ReferenceStep.leftByCapture transitiveAuthoredRule = true ∧
       checkZeroDependencies actualSpec = true := by cbv
 
 /-- Actual canonical interpreted root firings of the finite graph consumer
@@ -2987,8 +2991,8 @@ theorem canonical_two_route_root_source_modulo (relEnv : Engine.RelationEnv)
       (GeneralPlanEnvironment.environment twoRoutePlan) [] (.base "Graph") source index trace
       captured completed history target) :
     ReferenceStep.StepModulo relEnv twoRouteLanguage source target := by
-  obtain ⟨rows, actualSpecified, sourceDeclared, sourceLeft, sourceRight, sourceEmpty, sourceByCapture, zero⟩ :=
-    two_route_reference_metadata
+  obtain ⟨rows, actualSpecified, sourceDeclared, sourceLeft, sourceRight, sourceEmpty, sourceByCapture, sourcePlain,
+    zero⟩ := two_route_reference_metadata
   cases fired with
   | @fire _ _ _ _ index rule spec trace captured completed history declared specified
       admitted sorted matched captureTyped premises reduced targetTyped =>
@@ -3004,7 +3008,7 @@ theorem canonical_two_route_root_source_modulo (relEnv : Engine.RelationEnv)
       rw [transitive_premises_nil] at premises
       cases premises
       obtain ⟨presented, bindings, same, step⟩ := canonical_transitive_primitive_reference
-        relEnv twoRouteLanguage _ sourceDeclared sourceLeft sourceRight sourceEmpty sourceByCapture matched
+        relEnv twoRouteLanguage _ sourceDeclared sourceLeft sourceRight sourceEmpty sourceByCapture sourcePlain matched
         (captureTyped.rootValues zero) reduced
       have typed : OpenPatternWellSorted twoRouteLanguage FreeTypeContext.empty [] (.base "Graph") source := by
         exact (GeneralPlanEnvironment.typing_iff twoRoutePlan [] (.base "Graph") source).mp sorted

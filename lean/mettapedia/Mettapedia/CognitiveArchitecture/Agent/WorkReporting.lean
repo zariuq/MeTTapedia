@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Std
 
 /-!
 # Public work reporting
@@ -21,12 +24,15 @@ JSON parser, filesystem or LLM.  In particular, a plain-text prefix is not an
 authenticated source tag, and no theorem here certifies commentary as true.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.CognitiveArchitecture.Agent.WorkReporting
 
 structure Activity where
   tool : String
   status : String
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.WorkReporting.Activity
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.WorkReporting.Activity
 
 /-- Only the admitted metadata is public; the payload may contain arguments,
 results or other material that this reporting channel does not consume. -/
@@ -45,14 +51,16 @@ theorem observation_ignores_payload {Payload : Type} (tool status : String)
 inductive Entry where
   | activity (observation : Activity)
   | commentary (text : String)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.WorkReporting.Entry
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.WorkReporting.Entry
 
 /-- Structured input to an arbitrary public-summary writer.  Source identity
 comes from the constructors, not from interpreting the text of a note. -/
 structure SummaryInput where
   activities : List Activity
   commentary : List String
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.WorkReporting.SummaryInput
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.WorkReporting.SummaryInput
 
 def prepare : List Entry → SummaryInput
   | [] => ⟨[], []⟩
@@ -92,7 +100,8 @@ structure Display where
   enabled : Bool
   epoch : Nat
   retained : List Entry
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.WorkReporting.Display
+deriving instance DecidableEq for _root_.Mettapedia.CognitiveArchitecture.Agent.WorkReporting.Display
 
 /-- Every switch operation advances the epoch, even if the value is unchanged. -/
 def toggle (display : Display) (enabled : Bool) : Display :=

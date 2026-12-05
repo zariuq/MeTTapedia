@@ -34,19 +34,22 @@ numerical value.
 - Rosenthal, "Quantales and their Applications"
 - Ellerman, "Logical Entropy"
 -/
+module
 
-import Mathlib.Algebra.Order.Quantale
-import Mathlib.Order.Hom.CompleteLattice
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Order.CompleteBooleanAlgebra
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.Order.Quantale
+public import Mathlib.Order.Hom.CompleteLattice
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+@[expose] public section
 namespace Mettapedia.Algebra.QuantaleWeakness
 
 open scoped ENNReal

@@ -96,40 +96,18 @@ reader the families lack (`ContextualDependentSweep.Witnesses.narrow_exact_gap_o
 exact (`stuck_keeps_solutions`, `UnificationWithLevels.DependentFibre.outcome_exact`). -/
 theorem tower_within_decided_of_uncovered_exact
     (uncovered : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)},
-      ExactReached problem → problem ≠ [] → ∀ threshold,
-        (∀ larger, threshold ≤ larger → towerPrepare larger problem = towerPrepare threshold problem) →
-        ∀ equation ∈ (towerPrepare threshold problem).remaining,
-          ContextualDependentNormalizing.NormalEquation (fun _ => (0 : Nat)) equation → ClassifiedHead equation →
-          ContextualDependentShortClosure.FragmentSidesMiller equation →
-          Kind (openedFlexible (piCount equation.1.1.code))
-            (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
-              (expandTo (piCount equation.1.1.code) equation.1.2.code))
-            (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
-              (expandTo (piCount equation.1.1.code) equation.2.2.code)) →
-          ¬ MixedCoveredHead equation → ∃ bound, ∀ larger, bound ≤ larger → TowerWithinReads larger problem)
+      ExactReached problem → problem ≠ [] →
+        TowerUncoveredHeadReads problem @MixedCoveredHead (fun larger => TowerWithinReads larger problem))
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem)
     (exact : storeExact problem = true) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (withinTower.solver larger) problem larger = run (withinTower.solver budget) problem budget ∧
-      ((∃ state finished, run (withinTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (withinTower.solver larger) problem larger = .refuted absent)) :=
+    withinTower.DecidesAtJointBudget problem :=
   (Settled.ofConst withinTower (fun problem => tower_withinRound_const problem)
     (fun problem => ExactReached problem)
     (fun {_} {problem} held nonempty => by
       have permuted := held.permuted
-      have reads : ∃ bound, ∀ larger, bound ≤ larger → TowerWithinReads larger problem := by
-        obtain ⟨threshold, constant, equation, member, normal, head⟩ := tower_stable_classified_head permuted nonempty
-        by_cases covered : MixedCoveredHead equation
-        · obtain ⟨bound, mixed⟩ := tower_mixedReads_of_covered constant member normal head.1 covered
-          exact ⟨bound, fun larger enough => .inl (.inl (.inl (.inl (.inl (mixed larger enough)))))⟩
-        · have prepared := ContextualDependentCumulativeClosure.prepare_keeps (S := setting) (fun _ => none)
-            (ContextualDependentNormalizing.tower_rootComplete (fun _ => (0 : Nat))) TowerModel.facts
-            TowerModel.roots TowerModel.heads ContextualDependentPiSpine.Controls.rigid tower_stronglyNormalizing
-            threshold problem permuted
-          have sides := PermutedMiller.sides_of_mem prepared member
-          exact uncovered held nonempty threshold constant equation member normal head sides
-            (eta_kind sides normal.2.1 normal.2.2.2) covered
+      have reads : ∃ bound, ∀ larger, bound ≤ larger → TowerWithinReads larger problem :=
+        tower_eventually_reads_of_mixed permuted nonempty
+          (fun read => .inl (.inl (.inl (.inl (.inl (read)))))) (uncovered held nonempty)
       obtain ⟨bound, read⟩ := reads
       refine ⟨bound, fun larger enough => ⟨?_, fun {update} {smaller} fired => .step larger held fired⟩⟩
       rcases read larger enough with below | lowered

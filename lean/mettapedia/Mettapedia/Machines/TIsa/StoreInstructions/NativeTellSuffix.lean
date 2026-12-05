@@ -219,7 +219,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (context : Context σ cap) (prototype first : Cursor σ slot) (suffix : List (Encoded context))
     (protoFits : prototype.arena.size + suffix.length ≤ cap) (room : first.arena.size + suffix.length ≤ cap)
     (same : prototype.arena.size = first.arena.size) (sameRoot : prototype.rootCell = first.rootCell)
-    (knowledge : SymbolicExecution.Equations σ) (machine : P1WordExecution.State)
+    (knowledge : SymbolicExecution.Equations σ) (machine : WordExecution.State)
     {image : NativeImage.View} {base : BitVec 48} {start : ℕ} {before : Native}
     (point : At image before base start) (controls : Controls before)
     (extent : start + (emit context prototype suffix protoFits).length ≤ image.size)

@@ -1,5 +1,7 @@
-import Mathlib.Logic.Function.Basic
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Factorization through an observation
@@ -18,6 +20,8 @@ explicit computational data.
 Factorization composes. Its obstructions transport along coarsenings and
 changes of coordinates, independently of the particular language or policy.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.NonFactorization
 

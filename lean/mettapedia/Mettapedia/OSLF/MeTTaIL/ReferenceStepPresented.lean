@@ -77,7 +77,7 @@ def presentedStepsAt : ℕ → Pattern → List (Witness × Pattern)
         match language.rewrites[index]? with
         | none => []
         | some rule =>
-            (matchPatternForRule language rule source).flatMap fun initial =>
+            (matchRule rule source).flatMap fun initial =>
               (presentedPremisesAt relEnv language present (presentedStepsAt fuel) (captureSites rule) initial
                 rule.premises).filterMap fun entry =>
                   (ruleReduct? rule entry.2).map fun target => (.rule index initial entry.1, target)
@@ -314,9 +314,9 @@ def presentedPremisesEnough (recursive : Pattern → List (Witness × Pattern)) 
 /-- **The fuel is enough for a term through a presentation**: every derivation of a step from it fits in the
 fuel. -/
 def presentedEnough : ℕ → Pattern → Bool
-  | 0, source => language.rewrites.all fun rule => (matchPatternForRule language rule source).isEmpty
+  | 0, source => language.rewrites.all fun rule => (matchRule rule source).isEmpty
   | fuel + 1, source => language.rewrites.all fun rule =>
-      (matchPatternForRule language rule source).all fun initial =>
+      (matchRule rule source).all fun initial =>
         presentedPremisesEnough relEnv language present (presentedStepsAt relEnv language present fuel)
           (presentedEnough fuel) (captureSites rule) initial rule.premises
 
@@ -583,7 +583,7 @@ def checkPresentedStep (source : Pattern) : Witness → Option Pattern
       match language.rewrites[index]? with
       | none => none
       | some rule =>
-          if initial ∈ matchPatternForRule language rule source then
+          if initial ∈ matchRule rule source then
             (checkPresentedPremises (captureSites rule) initial rule.premises witnesses).bind (ruleReduct? rule)
           else none
   | _ => none

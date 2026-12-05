@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationTyping
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationTyping
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationInterpretation
+
+@[expose] public section
 
 /-!
 # Result preservation for independently typed scoped computations
@@ -44,6 +48,11 @@ def PrimitivePreserves (R : Rules Head) (signature : OperationSignature Head Ope
     output ∈ primitive operation argument state branch →
     FormationSensitive.Typing R Δ output.answer (signature.result operation argument)
 
+/-- The singleton-membership equation retained by `Typing.worlds_preserve`. -/
+theorem Typing.worlds_preserve._simp_1_1.{u_1} {α : Type u_1} {a b : α} :
+    (a ∈ [b]) = (a = b) :=
+  propext List.mem_singleton
+
 /-- Every direct result of independently admitted source code has its
 substituted native type. Both source binders extend the typed environment
 with the actual answer of the first computation. -/
@@ -61,7 +70,7 @@ theorem Typing.worlds_preserve {code : Code Head Operation n} {A : Tm Head n}
   induction typing with
   | returnValue admitted =>
       intro m Δ primitive environment state branch output typed sound returned
-      simp only [Code.worlds, List.mem_singleton] at returned
+      simp only [Code.worlds, Typing.worlds_preserve._simp_1_1] at returned
       subst output
       exact admitted.substitute typed
   | sequence _ _ _ _ _ _ ihFirst ihBody =>

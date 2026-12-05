@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Two-timescale adaptation: state/weight reachability
@@ -17,6 +19,8 @@ The central distinction is between two independently checkable images:
 
 The concrete two-dimensional fixtures make both failures non-vacuous.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 

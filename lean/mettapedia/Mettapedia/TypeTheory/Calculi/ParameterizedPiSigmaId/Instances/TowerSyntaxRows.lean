@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerRawSyntax
-import Lean.Elab.Command
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.TowerRawSyntax
+public import Lean.Elab.Command
 
 /-!
 # Declarations for scoped tower syntax
@@ -9,6 +11,8 @@ annotation is the context length of a term. `Head` and `Level` declare the
 other two sorts of syntax. A row with a parameter declares a private term
 that works in any context extending its stated minimum length.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

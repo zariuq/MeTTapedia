@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Keys that identify stored terms up to the names of their variables
@@ -27,6 +29,8 @@ renaming the variables injectively:
 Terms are binary trees over atoms and variables; an expression of several
 elements is the spine of its pairs.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.InformationTheory.RelationStoreVariantKeys
 

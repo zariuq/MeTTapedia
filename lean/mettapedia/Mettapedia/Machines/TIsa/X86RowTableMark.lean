@@ -60,7 +60,7 @@ theorem mark_frame (layout : RowTableView.Layout) (before after : State)
   omega
 
 theorem source_marks (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (program : P1Capture.Program) (span : P1Capture.Span) (instruction : X86BoundedStore.Instruction)
+    (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : X86BoundedStore.Instruction)
     (native : State) (call : StoreCall program span instruction native)
     (layout : RowTableView.Layout) (index capacity : Nat) (count : Word)
     (wide : instruction.wide = true) (oneWord : layout.width = 1)
@@ -85,7 +85,7 @@ theorem source_marks (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers
           RowTableView.word (logicalBytes native) (layout.address selected 0)) ∧
       after.regs.get? .rip = some ((address call.entry.base (span.offset + span.length)).signExtend 64) ∧
       after.regs.get? .rflags = some nextFlags ∧ call.entry.profile.Holds after ∧
-      X86P1LoadCapture.Loaded program after call.entry.base ∧
+      X86LoadCapture.Loaded program after call.entry.base ∧
       ∀ prefixCount < X86BoundedStore.count instruction, ∀ seen,
         (X86FuelPrefix.fetches prefixCount).run native = .ok () seen →
           RowTableView.observe layout (logicalBytes seen) = RowTableView.observe layout (logicalBytes native) := by

@@ -257,12 +257,12 @@ theorem normalize_u32z (value : BitVec 32) :
 
 theorem source_u32z (operation : Shift) (value : Word) (destination : Fin 12)
     (count : BitVec 8) (admitted : count.toNat < 32) :
-    P1Scalar.evaluate (.shift operation .u32z destination destination count.toNat) [value] =
+    ScalarInstructions.evaluate (.shift operation .u32z destination destination count.toNat) [value] =
       some (evaluate operation value count) := by
   unfold evaluate
   rw [admitted_count count admitted]
-  simp only [P1Scalar.evaluate,P1Scalar.shiftWord,P1Scalar.narrow,ite_true,if_pos admitted,
-    P1Scalar.normalize,normalize_u32z]
+  simp only [ScalarInstructions.evaluate,ScalarInstructions.shiftWord,ScalarInstructions.narrow,ite_true,if_pos admitted,
+    ScalarInstructions.normalize,normalize_u32z]
 
 #print axioms encoded_result
 #print axioms handler

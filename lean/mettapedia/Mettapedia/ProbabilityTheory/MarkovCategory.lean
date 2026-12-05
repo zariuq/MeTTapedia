@@ -1,4 +1,6 @@
-import Mathlib.MeasureTheory.Category.MeasCat
+module
+
+public import Mathlib.MeasureTheory.Category.MeasCat
 
 /-!
 # Markov Category Core Interface
@@ -7,6 +9,8 @@ Minimal categorical interface for stochastic morphisms with copy/discard.
 This is intentionally lightweight: it packages the operations and composition
 laws needed by the current de Finetti bridge files.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

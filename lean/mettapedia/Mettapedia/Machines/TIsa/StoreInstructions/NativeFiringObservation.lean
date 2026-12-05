@@ -36,7 +36,7 @@ local instance : MemoryPrimitives := X86Memory.ordinary
 universe u p
 variable {σ : LPSignature.{u,u,p,u}} {rules : Rules σ} {world : LiveWorld σ}
 
-def source (trial : Attempt rules world) (machine : P1WordExecution.State) (answer : Subst σ) :
+def source (trial : Attempt rules world) (machine : WordExecution.State) (answer : Subst σ) :
     NativeObserverStep.Source σ where
   frame := (enter machine world).setLevel (SymbolicPrepared.level trial) (SymbolicFiringCode.checked trial answer)
   equations := world.state.knowledge
@@ -68,7 +68,7 @@ needed by the funded publication. Claim support is still
 resident at this point. -/
 theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {accepted refused exhausted malformed start : ℕ} {before : Native}
-    (trial : Attempt rules world) (machine : P1WordExecution.State) (answer : Subst σ)
+    (trial : Attempt rules world) (machine : WordExecution.State) (answer : Subst σ)
     (principal : unifyTotal (problem trial.seed) = some answer)
     (symbols : UnifierHeaders.Symbols σ) (banks : Banks (bankCount trial) (storeOf world).occurrences.length)
     (size : words.size = (compile trial).roots.length + (storeOf world).occurrences.length)

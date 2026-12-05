@@ -1,5 +1,7 @@
-import Mathlib.Logic.Function.Iterate
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Logic.Function.Iterate
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Induction does not by itself license recursive equations
@@ -16,6 +18,8 @@ The positive control constructs and uniquely characterizes an actual fold on
 the natural numbers. These are mathematical admission boundaries, not a claim
 about the behavior of any implementation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

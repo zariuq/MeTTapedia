@@ -28,8 +28,8 @@ structure Inputs where
   marker : HOL.ClosedTerm Symbol number.toHOL
   branches : HOL.ClosedTerm Symbol (number.toHOL ⇒ space.toHOL)
 
-def fields (given : Inputs) := [[given.number.toHOL,given.element.toHOL,given.number.toHOL]]
-def payload (given : Inputs) := AdmittedSourcePayloads.payload (fields given)
+def fields (supplied : Inputs) := [[supplied.number.toHOL,supplied.element.toHOL,supplied.number.toHOL]]
+def payload (supplied : Inputs) := AdmittedSourcePayloads.payload (fields supplied)
 
 private def castSelection {first second : HOL.Ty AtomicTy} (same : first = second)
     (operation : HOL.ClosedTerm Symbol (SelectionProofs.Selection first)) :
@@ -41,96 +41,96 @@ private theorem castSelection_principle {first second : HOL.Ty AtomicTy} (same :
   cases same
   rfl
 
-def selectPayload (given : Inputs) : HOL.ClosedTerm Symbol (SelectionProofs.Selection (Payload given.number.toHOL given.element.toHOL)) :=
-  castSelection (AdmittedSourcePayloads.payload_toHOL (fields given)) (SourceSelectionProfile.selection (payload given))
-def selectField (given : Inputs) := SourceSelectionProfile.selection given.element
-def encode (given : Inputs) := embedding given.raw given.marker given.branches
-def decode (given : Inputs) := decoder given.raw (selectPayload given) (selectField given)
+def selectPayload (supplied : Inputs) : HOL.ClosedTerm Symbol (SelectionProofs.Selection (Payload supplied.number.toHOL supplied.element.toHOL)) :=
+  castSelection (AdmittedSourcePayloads.payload_toHOL (fields supplied)) (SourceSelectionProfile.selection (payload supplied))
+def selectField (supplied : Inputs) := SourceSelectionProfile.selection supplied.element
+def encode (supplied : Inputs) := embedding supplied.raw supplied.marker supplied.branches
+def decode (supplied : Inputs) := decoder supplied.raw (selectPayload supplied) (selectField supplied)
 
-theorem payload_selection_statement (given : Inputs) :
-    SelectionProofs.principle (selectPayload given) = SourceSelectionProfile.native (payload given) :=
+theorem payload_selection_statement (supplied : Inputs) :
+    SelectionProofs.principle (selectPayload supplied) = SourceSelectionProfile.native (payload supplied) :=
   (castSelection_principle _ _).trans (SourceSelectionProfile.native_is_principle _).symm
 
-def premises (given : Inputs) : List (HOL.ClosedFormula Symbol) := [
-  SourceSelectionProfile.native (payload given),SourceSelectionProfile.native given.element,
-  ConstructorInjectivity.statement given.raw]
+def premises (supplied : Inputs) : List (HOL.ClosedFormula Symbol) := [
+  SourceSelectionProfile.native (payload supplied),SourceSelectionProfile.native supplied.element,
+  ConstructorInjectivity.statement supplied.raw]
 
-def payloadProof (given : Inputs) : HOL.ProofSyntax Symbol (premises given) (SelectionProofs.principle (selectPayload given)) :=
-  .castIndices rfl (payload_selection_statement given).symm (.hyp ⟨0,by simp [premises]⟩)
-def fieldProof (given : Inputs) : HOL.ProofSyntax Symbol (premises given) (SelectionProofs.principle (selectField given)) :=
-  .castIndices rfl (SourceSelectionProfile.native_is_principle given.element) (.hyp ⟨1,by simp [premises]⟩)
-def constructorProof (given : Inputs) : HOL.ProofSyntax Symbol (premises given) (ConstructorProjections.fieldInjective given.raw) :=
-  .impE (ConstructorInjectivity.fields given.raw) (.hyp ⟨2,by simp [premises]⟩)
+def payloadProof (supplied : Inputs) : HOL.ProofSyntax Symbol (premises supplied) (SelectionProofs.principle (selectPayload supplied)) :=
+  .castIndices rfl (payload_selection_statement supplied).symm (.hyp ⟨0,by simp [premises]⟩)
+def fieldProof (supplied : Inputs) : HOL.ProofSyntax Symbol (premises supplied) (SelectionProofs.principle (selectField supplied)) :=
+  .castIndices rfl (SourceSelectionProfile.native_is_principle supplied.element) (.hyp ⟨1,by simp [premises]⟩)
+def constructorProof (supplied : Inputs) : HOL.ProofSyntax Symbol (premises supplied) (ConstructorProjections.fieldInjective supplied.raw) :=
+  .impE (ConstructorInjectivity.fields supplied.raw) (.hyp ⟨2,by simp [premises]⟩)
 
-theorem payloadProof_free (given : Inputs) : (payloadProof given).FunctionExtensionalityFree :=
+theorem payloadProof_free (supplied : Inputs) : (payloadProof supplied).FunctionExtensionalityFree :=
   (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr True.intro
-theorem fieldProof_free (given : Inputs) : (fieldProof given).FunctionExtensionalityFree :=
+theorem fieldProof_free (supplied : Inputs) : (fieldProof supplied).FunctionExtensionalityFree :=
   (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr True.intro
-theorem constructorProof_free (given : Inputs) : (constructorProof given).FunctionExtensionalityFree :=
+theorem constructorProof_free (supplied : Inputs) : (constructorProof supplied).FunctionExtensionalityFree :=
   ⟨ConstructorInjectivity.fields_free _,True.intro⟩
 
-def roundtripProof (given : Inputs) : HOL.ProofSyntax Symbol (premises given) (leftInverse (encode given) (decode given)) :=
-  roundtrip_law given.raw given.marker given.branches (selectPayload given) (selectField given)
-    (payloadProof given) (fieldProof given) (constructorProof given)
-theorem roundtripProof_free (given : Inputs) : (roundtripProof given).FunctionExtensionalityFree :=
-  roundtrip_law_free _ _ _ _ _ _ _ _ (payloadProof_free given) (fieldProof_free given) (constructorProof_free given)
+def roundtripProof (supplied : Inputs) : HOL.ProofSyntax Symbol (premises supplied) (leftInverse (encode supplied) (decode supplied)) :=
+  roundtrip_law supplied.raw supplied.marker supplied.branches (selectPayload supplied) (selectField supplied)
+    (payloadProof supplied) (fieldProof supplied) (constructorProof supplied)
+theorem roundtripProof_free (supplied : Inputs) : (roundtripProof supplied).FunctionExtensionalityFree :=
+  roundtrip_law_free _ _ _ _ _ _ _ _ (payloadProof_free supplied) (fieldProof_free supplied) (constructorProof_free supplied)
 
-def retractionProof (given : Inputs) : HOL.ProofSyntax Symbol (premises given)
-    (GuardedRetraction.law (decode given) (encode given) (image (encode given))) :=
-  RepresentedConstructorReflection.fieldLaw given.raw given.marker given.branches (selectPayload given) (selectField given)
-    (payloadProof given) (fieldProof given) (constructorProof given)
-theorem retractionProof_free (given : Inputs) : (retractionProof given).FunctionExtensionalityFree :=
+def retractionProof (supplied : Inputs) : HOL.ProofSyntax Symbol (premises supplied)
+    (GuardedRetraction.law (decode supplied) (encode supplied) (image (encode supplied))) :=
+  RepresentedConstructorReflection.fieldLaw supplied.raw supplied.marker supplied.branches (selectPayload supplied) (selectField supplied)
+    (payloadProof supplied) (fieldProof supplied) (constructorProof supplied)
+theorem retractionProof_free (supplied : Inputs) : (retractionProof supplied).FunctionExtensionalityFree :=
   RepresentedConstructorReflection.fieldLaw_free _ _ _ _ _ _ _ _
-    (payloadProof_free given) (fieldProof_free given) (constructorProof_free given)
+    (payloadProof_free supplied) (fieldProof_free supplied) (constructorProof_free supplied)
 
 local instance : DecidablePred emptyAxiomPolicy := fun _ => isFalse id
-@[irreducible,noinline] def compileRoundtrip (given : Inputs) :=
-  RetainedCompilation.compileWithoutFunctionExtensionality emptyAxiomPolicy (roundtripProof given)
-    (roundtripProof_free given) ReverseTranslation.Naming.empty ("source-field-roundtrip",0)
-@[irreducible,noinline] def compileRetraction (given : Inputs) :=
-  RetainedCompilation.compileWithoutFunctionExtensionality emptyAxiomPolicy (retractionProof given)
-    (retractionProof_free given) ReverseTranslation.Naming.empty ("source-field-retraction",0)
+@[irreducible,noinline] def compileRoundtrip (supplied : Inputs) :=
+  RetainedCompilation.compileWithoutFunctionExtensionality emptyAxiomPolicy (roundtripProof supplied)
+    (roundtripProof_free supplied) ReverseTranslation.Naming.empty ("source-field-roundtrip",0)
+@[irreducible,noinline] def compileRetraction (supplied : Inputs) :=
+  RetainedCompilation.compileWithoutFunctionExtensionality emptyAxiomPolicy (retractionProof supplied)
+    (retractionProof_free supplied) ReverseTranslation.Naming.empty ("source-field-retraction",0)
 
-theorem compileRoundtrip_accepted (given : Inputs) :
-    (ProofSystem.checker emptyAxiomPolicy).check (compileRoundtrip given).proof.result
-      (compileRoundtrip given).proof.certificate = true := (compileRoundtrip given).proof.accepted
-theorem compileRetraction_accepted (given : Inputs) :
-    (ProofSystem.checker emptyAxiomPolicy).check (compileRetraction given).proof.result
-      (compileRetraction given).proof.certificate = true := (compileRetraction given).proof.accepted
+theorem compileRoundtrip_accepted (supplied : Inputs) :
+    (ProofSystem.checker emptyAxiomPolicy).check (compileRoundtrip supplied).proof.result
+      (compileRoundtrip supplied).proof.certificate = true := (compileRoundtrip supplied).proof.accepted
+theorem compileRetraction_accepted (supplied : Inputs) :
+    (ProofSystem.checker emptyAxiomPolicy).check (compileRetraction supplied).proof.result
+      (compileRetraction supplied).proof.certificate = true := (compileRetraction supplied).proof.accepted
 
 /-- Transport the caller's predicate together with its field values. -/
-def representedPredicate (given : Inputs)
-    (predicate : HOL.ClosedTerm Symbol (given.element.toHOL ⇒ .prop)) :=
-  ConstructorPredicateRepresentation.lift (encode given) predicate
+def representedPredicate (supplied : Inputs)
+    (predicate : HOL.ClosedTerm Symbol (supplied.element.toHOL ⇒ .prop)) :=
+  ConstructorPredicateRepresentation.lift (encode supplied) predicate
 
-def predicateAt (given : Inputs) (predicate : HOL.ClosedTerm Symbol (given.element.toHOL ⇒ .prop))
-    (field : HOL.ClosedTerm Symbol given.element.toHOL) :
-    HOL.ProofSyntax Symbol (premises given)
-      (.eq (.app (representedPredicate given predicate) (.app (encode given) field)) (.app predicate field)) :=
-  ConstructorPredicateRepresentation.atEncoded (encode given) (decode given) predicate field (roundtripProof given)
+def predicateAt (supplied : Inputs) (predicate : HOL.ClosedTerm Symbol (supplied.element.toHOL ⇒ .prop))
+    (field : HOL.ClosedTerm Symbol supplied.element.toHOL) :
+    HOL.ProofSyntax Symbol (premises supplied)
+      (.eq (.app (representedPredicate supplied predicate) (.app (encode supplied) field)) (.app predicate field)) :=
+  ConstructorPredicateRepresentation.atEncoded (encode supplied) (decode supplied) predicate field (roundtripProof supplied)
 
-theorem predicateAt_free (given : Inputs) (predicate : HOL.ClosedTerm Symbol (given.element.toHOL ⇒ .prop))
-    (field : HOL.ClosedTerm Symbol given.element.toHOL) : (predicateAt given predicate field).FunctionExtensionalityFree :=
-  ConstructorPredicateRepresentation.atEncoded_free _ _ _ _ _ (roundtripProof_free given)
+theorem predicateAt_free (supplied : Inputs) (predicate : HOL.ClosedTerm Symbol (supplied.element.toHOL ⇒ .prop))
+    (field : HOL.ClosedTerm Symbol supplied.element.toHOL) : (predicateAt supplied predicate field).FunctionExtensionalityFree :=
+  ConstructorPredicateRepresentation.atEncoded_free _ _ _ _ _ (roundtripProof_free supplied)
 
-def representedRetraction (given : Inputs) (predicate : HOL.ClosedTerm Symbol (given.element.toHOL ⇒ .prop)) :
-    HOL.ProofSyntax Symbol (premises given)
-      (GuardedRetraction.law (decode given) (encode given) (representedPredicate given predicate)) :=
-  ConstructorPredicateRepresentation.retraction (encode given) (decode given) predicate (roundtripProof given)
+def representedRetraction (supplied : Inputs) (predicate : HOL.ClosedTerm Symbol (supplied.element.toHOL ⇒ .prop)) :
+    HOL.ProofSyntax Symbol (premises supplied)
+      (GuardedRetraction.law (decode supplied) (encode supplied) (representedPredicate supplied predicate)) :=
+  ConstructorPredicateRepresentation.retraction (encode supplied) (decode supplied) predicate (roundtripProof supplied)
 
-theorem representedRetraction_free (given : Inputs) (predicate : HOL.ClosedTerm Symbol (given.element.toHOL ⇒ .prop)) :
-    (representedRetraction given predicate).FunctionExtensionalityFree :=
-  ConstructorPredicateRepresentation.retraction_free _ _ _ _ (roundtripProof_free given)
+theorem representedRetraction_free (supplied : Inputs) (predicate : HOL.ClosedTerm Symbol (supplied.element.toHOL ⇒ .prop)) :
+    (representedRetraction supplied predicate).FunctionExtensionalityFree :=
+  ConstructorPredicateRepresentation.retraction_free _ _ _ _ (roundtripProof_free supplied)
 
-@[irreducible,noinline] def compilePredicateAt (given : Inputs)
-    (predicate : HOL.ClosedTerm Symbol (given.element.toHOL ⇒ .prop)) (field : HOL.ClosedTerm Symbol given.element.toHOL) :=
-  RetainedCompilation.compileWithoutFunctionExtensionality emptyAxiomPolicy (predicateAt given predicate field)
-    (predicateAt_free given predicate field) ReverseTranslation.Naming.empty ("source-predicate-at-encoded",0)
+@[irreducible,noinline] def compilePredicateAt (supplied : Inputs)
+    (predicate : HOL.ClosedTerm Symbol (supplied.element.toHOL ⇒ .prop)) (field : HOL.ClosedTerm Symbol supplied.element.toHOL) :=
+  RetainedCompilation.compileWithoutFunctionExtensionality emptyAxiomPolicy (predicateAt supplied predicate field)
+    (predicateAt_free supplied predicate field) ReverseTranslation.Naming.empty ("source-predicate-at-encoded",0)
 
-@[irreducible,noinline] def compileRepresentedRetraction (given : Inputs)
-    (predicate : HOL.ClosedTerm Symbol (given.element.toHOL ⇒ .prop)) :=
-  RetainedCompilation.compileWithoutFunctionExtensionality emptyAxiomPolicy (representedRetraction given predicate)
-    (representedRetraction_free given predicate) ReverseTranslation.Naming.empty ("source-represented-predicate-retraction",0)
+@[irreducible,noinline] def compileRepresentedRetraction (supplied : Inputs)
+    (predicate : HOL.ClosedTerm Symbol (supplied.element.toHOL ⇒ .prop)) :=
+  RetainedCompilation.compileWithoutFunctionExtensionality emptyAxiomPolicy (representedRetraction supplied predicate)
+    (representedRetraction_free supplied predicate) ReverseTranslation.Naming.empty ("source-represented-predicate-retraction",0)
 
 private def castNumber {first second payload space : HOL.Ty AtomicTy} (same : first = second)
     (raw : HOL.ClosedTerm Symbol (first ⇒ payload ⇒ (first ⇒ space) ⇒ space)) :

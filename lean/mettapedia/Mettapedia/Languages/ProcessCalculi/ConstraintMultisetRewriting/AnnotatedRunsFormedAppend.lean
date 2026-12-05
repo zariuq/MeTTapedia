@@ -564,7 +564,7 @@ def program : Pattern := evaluate compiledTerm (.var resultVar)
 
 /-- The cons rule's instance for the run. -/
 def appendConsInstance (A M N H T Ys R K R' : Nat) : RuleInstance Pattern where
-  take := [evaluate (appendP (.var A) (succP (.var M)) (.var N) (vconsP (.var A) (.var M) (.var H) (.var T))
+  «take» := [evaluate (appendP (.var A) (succP (.var M)) (.var N) (vconsP (.var A) (.var M) (.var H) (.var T))
     (.var Ys)) (.var R)]
   read := []
   tell := [(.var R, vconsP (.var A) (.var K) (.var H) (.var R'))]
@@ -574,7 +574,7 @@ def appendConsInstance (A M N H T Ys R K R' : Nat) : RuleInstance Pattern where
 
 /-- The nil rule's instance for the run. -/
 def appendNilInstance (A N Ys R : Nat) : RuleInstance Pattern where
-  take := [evaluate (appendP (.var A) zeroP (.var N) (vnilP (.var A)) (.var Ys)) (.var R)]
+  «take» := [evaluate (appendP (.var A) zeroP (.var N) (vnilP (.var A)) (.var Ys)) (.var R)]
   read := []
   tell := [(.var R, .var Ys)]
   checks := []
@@ -582,7 +582,7 @@ def appendNilInstance (A N Ys R : Nat) : RuleInstance Pattern where
 
 /-- The zero row's instance for the run. -/
 def addZeroInstance (N R : Nat) : RuleInstance Pattern where
-  take := [evaluate (addP zeroP (.var N)) (.var R)]
+  «take» := [evaluate (addP zeroP (.var N)) (.var R)]
   read := []
   tell := [(.var R, .var N)]
   checks := []

@@ -166,7 +166,8 @@ theorem dispatch_store (other : OtherOpcodeHandlers) (wide : Bool) (source base 
       (loadRex wide source base) (0x89#8) (loadModRM source base) (0#8) =
       Functions.x86_mov_op_en_mr .Mode_64bit start next (X86LegacyFetch.packet (0x89#8))
         (loadRex wide source base) (0x89#8) (loadModRM source base) (0#8) := by
-  rfl
+  letI : OtherOpcodeHandlers := other
+  exact X86InstructionFetch.dispatch_mov .Mode_64bit start next _ _ _
 
 theorem fetched64_checked (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     (state : State) (source base : Fin 16) (noSib : base.val % 8 ≠ 4) (noStack : base.val % 8 ≠ 5)

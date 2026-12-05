@@ -1,5 +1,7 @@
-import Mathlib.Order.Closure
-import Mathlib.Data.Set.Image
+module
+
+public import Mathlib.Order.Closure
+public import Mathlib.Data.Set.Image
 
 /-!
 # Dolev–Yao knowledge
@@ -31,6 +33,8 @@ as the least fixpoint over user-chosen attacker functions is DyLean's (Wallez, C
 *Bob DyLean: A Framework for the Symbolic Analysis of Cryptographic Protocols in Lean*,
 IACR ePrint 2026/1493, §2.4). Both are instances of `Deducible`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic
 

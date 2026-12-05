@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Comma.Over.Basic
+module
+
+public import Mathlib.CategoryTheory.Comma.Over.Basic
 
 /-!
 # Complete dependent-sum comparisons of a functor
@@ -8,6 +10,8 @@ The comparison is an isomorphism because a functor preserves composition;
 it retains the entire mapped domain and every mapped domain morphism.
 No dependent-product or classifier preservation is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

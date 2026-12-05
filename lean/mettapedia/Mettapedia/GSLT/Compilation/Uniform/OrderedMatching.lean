@@ -1,4 +1,5 @@
-import Mettapedia.OSLF.Framework.RuleInstanceSteps
+import Mettapedia.OSLF.Framework.PredFiniteSufficient
+import Mettapedia.OSLF.MeTTaIL.RuleInstances
 
 /-!
 # Exact matching of ordered vectors, a rest included

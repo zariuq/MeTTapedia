@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Termination
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Termination
 
 /-!
 # Constructor data in deterministic equation programs
@@ -13,6 +15,8 @@ Values obtained from a variable binding are already values: reading a binding
 does not evaluate its contents. This also explains why the direct application
 interface can receive kernel syntax containing arbitrary guest names.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

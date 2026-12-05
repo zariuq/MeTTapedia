@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
 
 /-!
 # Declared application spines for the raw typing judgment
@@ -9,6 +11,8 @@ Pi conversion boundary recover the dependent arguments and retain the
 observed conversion/cumulativity tail. No context-formation premise or
 raw-to-formation-sensitive upgrade is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

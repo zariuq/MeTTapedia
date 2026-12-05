@@ -1,11 +1,13 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Insert
-import Mathlib.Data.Finset.Lattice.Basic
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Data.Finite.Defs
-import Mathlib.Order.ScottContinuity
-import Mettapedia.GSLT.Core.LambdaTheoryCategory
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Insert
+public import Mathlib.Data.Finset.Lattice.Basic
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Data.Finite.Defs
+public import Mathlib.Order.ScottContinuity
+public import Mettapedia.GSLT.Core.LambdaTheoryCategory
 
 /-!
 # Webs and Coding Functions
@@ -37,6 +39,8 @@ including the sensible theories.
 - Engeler, "Algebras and combinators" (1981)
 - Plotkin, "Set-theoretical and other elementary models of the λ-calculus" (1993)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core
 

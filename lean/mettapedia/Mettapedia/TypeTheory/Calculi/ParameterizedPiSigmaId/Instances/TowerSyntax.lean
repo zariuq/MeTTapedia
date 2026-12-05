@@ -639,20 +639,8 @@ theorem shape : RootShape (rules lv) roles where
       computations_deterministic step step').symm
 
 /-- The tower's level model, for this rule package. -/
-def levels (valuation : Nat → Nat) : LevelModel (rules lv) ℕ where
-  level := (TowerModel.levels valuation).level
-  successor := (TowerModel.levels valuation).successor
-  universe_typing := (TowerModel.levels valuation).universe_typing
-  ground_typing := (TowerModel.levels valuation).ground_typing
-  cumulative_universe := (TowerModel.levels valuation).cumulative_universe
-  headEq_level := (TowerModel.levels valuation).headEq_level
-  join_level := (TowerModel.levels valuation).join_level
-  join_exists := (TowerModel.levels valuation).join_exists
-  join_upper := (TowerModel.levels valuation).join_upper
-  cumulative_refl := (TowerModel.levels valuation).cumulative_refl
-  headEq_symm := (TowerModel.levels valuation).headEq_symm
-  headEq_trans := (TowerModel.levels valuation).headEq_trans
-  universe_decided := (TowerModel.levels valuation).universe_decided
+def levels (valuation : Nat → Nat) : LevelModel (rules lv) ℕ :=
+  { TowerModel.levels (L := Nat) valuation with }
 
 /-- The normalization setting, at a generic equality. -/
 def settingAt (valuation : Nat → Nat) (E : GenericEquality Tower.Head) : Setting Tower.Head ℕ where

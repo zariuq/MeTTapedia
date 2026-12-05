@@ -6,12 +6,14 @@ LLM primer:
 - `categoricalProductPMF_eq_power` is the key: ∏ᵢ θ(xsᵢ) = ∏ₐ θ(a)^countVector(a)
 - Permutation invariance of countVector gives exchangeability for free
 -/
-import Mathlib.Analysis.Convex.StdSimplex
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Set
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mathlib.Analysis.Convex.StdSimplex
+public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Categorical Mixture Distributions (Generalized de Finetti)
@@ -51,6 +53,8 @@ k-ary categorical (`Fin k`) observations.
 * Diaconis & Freedman (1980). "Finite Exchangeable Sequences"
 * EvidenceDirichlet.lean (the k-ary Bayesian update side)
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

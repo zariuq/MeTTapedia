@@ -1,8 +1,10 @@
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Prod.Lex
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Prod.Lex
+public import Mathlib.Tactic
 
 /-!
 # Fair runs: weak and strong fairness, and why fairness never changes a safety result
@@ -70,6 +72,8 @@ step; it adds no reachable state (`withIdle_reachable_iff`) and is never part of
   never incremented") makes a false invariant hold on all admitted runs. Machine closure is the
   hypothesis that matters.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ElementaryToposImages
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposImages
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
 
 /-!
 # Supplied elementary topoi
@@ -9,6 +11,8 @@ an actual subobject classifier. Images and strong epimorphisms are derived
 from these data. No completeness, cocompleteness, or extra logical fibration
 is included in the definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

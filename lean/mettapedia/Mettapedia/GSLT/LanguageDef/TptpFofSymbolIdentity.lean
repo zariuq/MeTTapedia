@@ -1,3 +1,6 @@
+module
+
+meta import Mettapedia.Tools.ExposedRepr
 /-!
 # Semantic symbol identities for TPTP first-order formulae
 
@@ -12,6 +15,8 @@ spelling remains the responsibility of the official abstract syntax; a later
 serializer may choose a canonical spelling for the same semantic head.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity
@@ -25,7 +30,8 @@ inductive FunctionKind where
   | rational
   | real
   | distinctObject
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity.FunctionKind
 
 /-- Semantic classes of FOF predicate heads.  Equality remains a dedicated
 formula constructor and is intentionally absent. -/
@@ -33,17 +39,20 @@ inductive PredicateKind where
   | plain
   | defined
   | system
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity.PredicateKind
 
 structure FunctionHead where
   kind : FunctionKind
   lexeme : String
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity.FunctionHead
 
 structure PredicateHead where
   kind : PredicateKind
   lexeme : String
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.TptpFofSymbolIdentity.PredicateHead
 
 /-- Only ordinary functors belong to TSTP's `principal_symbol` inventory.
 Defined, system, numeric, and distinct-object heads remain semantically real,

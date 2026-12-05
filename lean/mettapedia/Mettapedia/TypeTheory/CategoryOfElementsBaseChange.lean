@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.Equivalence
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.Equivalence
 
 /-!
 # Categories of elements under change of base
@@ -9,6 +11,8 @@ between its categories of elements. If the base functor is an equivalence,
 this induced functor is an equivalence as well. Evidence values are carried
 by the original family and are never reconstructed by search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

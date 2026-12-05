@@ -4,7 +4,7 @@ import Mettapedia.Machines.TIsa.PreparedFrameAccess
 /-!
 # Loads from a prepared contextual declaration frame
 
-An operand is a slot of a particular compiled row. In a prepared p1 frame
+An operand is a slot of a particular compiled row. In a prepared t-ISA frame
 that operand selects a constant displacement. The word representation of
 slot images and custody of the frame are inputs to the load theorem.
 -/
@@ -13,7 +13,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.ContextualRowAccess
 
-open P1Source P1WordExecution PreparedFrameAccess
+open SourceSyntax WordExecution PreparedFrameAccess
 open Mettapedia.OSLF.Binding
 open Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.ContextualStoredRowCompilation (Code)
 

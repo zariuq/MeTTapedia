@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.MembershipEvidence
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.MembershipEvidence
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Hyperset
 
 /-!
 # Set operations on hypersets
@@ -33,6 +35,8 @@ family of hypersets has an image, necessarily unique, exactly when some hyperset
 values (`existsUnique_image_iff_exists_bound`), and a family presented by graphs is collected
 (`exists_bound_of_presented`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

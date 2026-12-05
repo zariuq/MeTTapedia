@@ -1,4 +1,7 @@
+import MeTTailCore.ArtifactText
 namespace MeTTailCore.MeTTaIL.LookupPlan
+
+open MeTTailCore.ArtifactText (jsonStr jsonNat jsonBool jsonOptStr)
 
 inductive UsageKind where
   | enumerate
@@ -106,32 +109,6 @@ private def normalizeArtifact (a : LookupPlanArtifact) : LookupPlanArtifact :=
   { a with
     families := sortListByKey (a.families.map normalizeFamily)
       (fun f => s!"{f.logicalRelationId}:{f.family}") }
-
-private def jsonEscape (s : String) : String :=
-  s.foldl
-    (fun acc c =>
-      acc ++
-      match c with
-      | '"' => "\\\""
-      | '\\' => "\\\\"
-      | '\n' => "\\n"
-      | '\r' => "\\r"
-      | '\t' => "\\t"
-      | _ => String.singleton c)
-    ""
-
-private def jsonStr (s : String) : String :=
-  "\"" ++ jsonEscape s ++ "\""
-
-private def jsonBool (b : Bool) : String :=
-  if b then "true" else "false"
-
-private def jsonNat (n : Nat) : String :=
-  toString n
-
-private def jsonOptStr : Option String → String
-  | some s => jsonStr s
-  | none => "null"
 
 private def renderBindingMode : BindingMode → String
   | .bound => "bound"
@@ -242,13 +219,7 @@ def LookupPlanArtifact.lintErrors (a : LookupPlanArtifact) : List String :=
 def LookupPlanArtifact.isLintClean (a : LookupPlanArtifact) : Bool :=
   a.lintErrors.isEmpty
 
-private def fnv64Offset : UInt64 := 14695981039346656037
-private def fnv64Prime : UInt64 := 1099511628211
-
-def checksumText (text : String) : UInt64 :=
-  text.toList.foldl
-    (fun h c => (h ^^^ (UInt64.ofNat c.toNat)) * fnv64Prime)
-    fnv64Offset
+def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
 
 def LookupPlanArtifact.checksum (a : LookupPlanArtifact) : UInt64 :=
   checksumText a.renderJson

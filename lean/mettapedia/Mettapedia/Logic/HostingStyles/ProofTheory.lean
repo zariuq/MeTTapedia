@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.IndexedPolynomialFree
-import Mettapedia.GSLT.Contexts.ContextMorphism
-import Mettapedia.Logic.Derivation
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialFree
+public import Mettapedia.GSLT.Contexts.ContextMorphism
+public import Mettapedia.Logic.Derivation
 
 /-!
 # Proof systems as theories presented through their contexts
@@ -38,6 +40,8 @@ is derivability in the existing finitary rule closure `Mettapedia.Logic.Derives`
 (`nonempty_proof_iff_derives`), and the number of rule nodes of a derivation
 is a fold (`size`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

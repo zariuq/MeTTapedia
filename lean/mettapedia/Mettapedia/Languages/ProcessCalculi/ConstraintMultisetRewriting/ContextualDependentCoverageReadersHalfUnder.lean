@@ -194,11 +194,7 @@ theorem tower_under_decided_of_underReads
     (reads : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)}, PermutedMiller setting.levels problem →
       problem ≠ [] → ∃ bound, ∀ larger, bound ≤ larger → TowerUnderReads larger problem)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (underTower.solver larger) problem larger = run (underTower.solver budget) problem budget ∧
-      ((∃ state finished, run (underTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (underTower.solver larger) problem larger = .refuted absent)) :=
+    underTower.DecidesAtJointBudget problem :=
   tower_under_decided_of_firing
     (fun permuted nonempty => firing_of_underReads (S := setting) TowerModel.facts TowerModel.roots TowerModel.heads
       TowerModel.algebra ContextualDependentPiSpine.Controls.rigid TowerModel.complete

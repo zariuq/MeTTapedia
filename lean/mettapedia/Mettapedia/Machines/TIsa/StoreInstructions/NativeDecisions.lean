@@ -103,12 +103,10 @@ theorem placed_of_emitted (image : NativeImage.View) (destination : Fin 16) (exi
     omega
   | test condition left right yes no iy ino =>
     let alternate := start + 9 + yes.width
-    obtain ⟨compare, children⟩ := NativeWords.code_append (show Code image start
-      (compareBytes condition left right start alternate ++ (emit destination exit yes (start + 9) ++
-        emit destination exit no alternate)) from installed)
-    rw [compare_size] at children
-    obtain ⟨passed, failed⟩ := NativeWords.code_append children
-    rw [size] at failed
+    obtain ⟨compare, passed, failed⟩ := (NativeImage.encodedAt_blocks image (BitVec.ofNat 8) start
+      [compareBytes condition left right start alternate, emit destination exit yes (start + 9)]
+      (emit destination exit no alternate)).mp installed
+    simp only [compare_size, size] at passed failed
     simp only [Tree.width] at room
     have checked := compare_placed image condition left right start alternate (by omega)
       (by dsimp only [alternate]; omega) short compare

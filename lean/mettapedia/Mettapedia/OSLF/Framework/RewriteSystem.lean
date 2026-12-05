@@ -1,4 +1,6 @@
-import Mathlib.Order.CompleteBooleanAlgebra
+module
+
+public import Mathlib.Order.CompleteBooleanAlgebra
 
 /-!
 # OSLF Framework: Rewrite Systems and Generated Type Systems
@@ -28,6 +30,8 @@ as input and produces a spatial-behavioral type system as output.
 - Williams & Stay, "Native Type Theory" (ACT 2021)
 - Stay & Wells, "Generating Hypercubes of Type Systems"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework
 

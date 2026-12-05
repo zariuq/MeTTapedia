@@ -15,7 +15,7 @@ open Lean Elab Command
 private def tisaMathematics (name : Name) : Bool :=
   (`Mettapedia.Machines.TIsa).isPrefixOf name &&
     name != `Mettapedia.Machines.TIsa.JsonImport &&
-    name != `Mettapedia.Machines.TIsa.P1JsonImport &&
+    name != `Mettapedia.Machines.TIsa.BundleJsonImport &&
     name != `Mettapedia.Machines.TIsa.ModelImport &&
     name != `Mettapedia.Machines.TIsa.FoundationAudit
 

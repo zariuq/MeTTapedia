@@ -32,15 +32,18 @@ Every Bayesian network induces a factor graph where:
 - Kschischang, Frey, Loeliger, "Factor Graphs and the Sum-Product Algorithm" (2001)
 - Koller & Friedman, "Probabilistic Graphical Models" (2009), Chapter 4
 -/
+module
 
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
-import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.DirectedGraph
+public import Mettapedia.ProbabilityTheory.BayesianNetworks.BayesianNetwork
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

@@ -1,7 +1,9 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Machines.OrderedDependencyIds
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Machines.OrderedDependencyIds
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Finite ordered dependency stores
@@ -14,6 +16,8 @@ view. These operations are executable and maintain the reverse-index invariant.
 
 This is a generic store algorithm, independent of any concrete evaluator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

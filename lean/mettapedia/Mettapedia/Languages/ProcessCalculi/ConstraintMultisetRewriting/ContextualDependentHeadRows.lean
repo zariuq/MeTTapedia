@@ -258,11 +258,7 @@ theorem tower_base_decided_of_rows
               SpineRow (piCount equation.1.1.code) left right) →
             ¬ ClassifiedCoveredHead equation → ∃ bound, ∀ larger, bound ≤ larger → TowerBaseReads larger problem)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (baseTower.solver larger) problem larger = run (baseTower.solver budget) problem budget ∧
-      ((∃ state finished, run (baseTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (baseTower.solver larger) problem larger = .refuted absent)) :=
+    baseTower.DecidesAtJointBudget problem :=
   tower_base_decided_of_uncovered
     (fun permuted nonempty threshold constant equation member normal head sides _ uncovered => by
       obtain ⟨left, right, foundLeft, foundRight⟩ := classification_views equation normal head.1

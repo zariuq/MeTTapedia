@@ -41,4 +41,12 @@ theorem byteRecords_signatures : ByteRecords.relations.toOption = some byteRecor
 /-- **`byteRecords` is its own canonical presentation**: its binders carry no display names. -/
 theorem byteRecords_canonical : byteRecords.eraseBinderMetadata = byteRecords := by decide_cbv
 
+/-- The full data argument is a nominal instance of the reader and schema
+interfaces. All ancestors come from one application to the scalar library. -/
+theorem byteRecord_interfaces :
+    (Mettapedia.GSLT.LanguageDef.ModuleSource.applyTheory ByteRecords.library ByteRecords.module ["Data"]
+      [.apply ["scalars","Values"] []]).toOption.any (fun result =>
+        ["ByteRecords.ReaderInterface","ByteRecords.Carrier","ByteRecords.SchemaData","ByteScalars.Values","ByteScalars.Carrier"].all
+          (fun t => result.2.instanceOf.contains t)) = true := by decide +kernel
+
 end Mettapedia.GSLT.Corpus

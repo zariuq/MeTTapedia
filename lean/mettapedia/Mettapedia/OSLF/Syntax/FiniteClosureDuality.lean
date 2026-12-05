@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.ObjectProperty.ColimitsClosure
-import Mathlib.CategoryTheory.ObjectProperty.ColimitsOfShape
+module
+
+public import Mathlib.CategoryTheory.ObjectProperty.ColimitsClosure
+public import Mathlib.CategoryTheory.ObjectProperty.ColimitsOfShape
 
 /-!
 # Duality of generated object closures
@@ -8,6 +10,8 @@ Closing objects under a family of colimit shapes and then taking opposites
 agrees with closing opposite objects under the opposite limit shapes. This
 comparison keeps the index categories and their variance explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

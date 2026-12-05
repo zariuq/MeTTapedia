@@ -2,9 +2,11 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
-import Mathlib.Combinatorics.SimpleGraph.Maps
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Subgraph
+public import Mathlib.Combinatorics.SimpleGraph.Maps
 
 /-!
 # Minors and topological minors
@@ -23,6 +25,8 @@ Graph minors through branch sets, and topological minors through subdivision pat
 * `SimpleGraph.IsTopMinor.isMinor`: every topological minor is a minor (Diestel,
   Proposition 1.7.2 (i)).
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 
@@ -154,8 +158,8 @@ omit [Fintype V] in
 /-- **Proposition 1.7.2 (i)**: every topological minor is a minor.
 
     Proof: given a TopMinorModel, construct branch sets B(x) =
-    {vertexMap x} ∪ {non-branch internal vertices on edge paths from x
-    in canonical direction}. A linear order on W (from Fintype via Fin)
+    {vertexMap x} ∪ {(non-branch internal vertices on edge paths from x
+    in canonical direction)}. A linear order on W (from Fintype via Fin)
     provides canonical edge direction: for edge {x,y}, assign internal
     vertices to B(min(x,y)) only. This ensures disjointness (the
     bidirectional overlap case gives x < y ∧ y < x, contradiction).

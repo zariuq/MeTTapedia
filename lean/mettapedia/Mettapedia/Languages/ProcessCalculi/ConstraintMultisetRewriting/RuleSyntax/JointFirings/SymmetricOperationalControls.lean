@@ -114,7 +114,7 @@ theorem admitted_key (f : Firing Nat E program state.frame) (admitted : f.Admits
   · exact False.elim (different rfl)
 
 theorem symmetric_every_unique :
-    (Bag.single (pairFiring 0 1 10)).AdmitsUniqueBy X state identity Set.univ := by
+    (Bag.single (pairFiring 0 1 10)).AdmitsUniqueBy X state identity (· ∈ (Set.univ : Set _)) := by
   refine ⟨⟨(Bag.admitsOwn_single X state _).mpr (forward_admitted 10 (by decide)),
     fun key _ => Set.mem_univ key, ?_, ?_⟩, rfl⟩
   · exact List.nodup_singleton _

@@ -1,7 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.List.Sort
-import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.List.Sort
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 /-!
 # k-NN Premise Selection (features + IDF + MaSh instance)
@@ -18,6 +20,8 @@ definitions, with IDF weights and the MaSh relevance formula.
 
 We keep the definitions finite and structural to make later PLN bridges precise.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 

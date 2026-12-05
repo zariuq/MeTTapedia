@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
 
 /-!
 # Algebraic characterization of recursive spaces
@@ -11,6 +13,8 @@ not determine that value.
 The statements are algebraic laws; interpreting the retained HOL Light proofs
 in a selected model remains a separate connection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.RecursiveSpace

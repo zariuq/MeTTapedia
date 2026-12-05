@@ -20,13 +20,13 @@ local instance : MemoryPrimitives := X86Memory.ordinary
 abbrev Location := Control.Location Key
 abbrev ControlledWorld := Multiset (Cell Location)
 
-def loadEdge (activation : Nat) (span : P1Capture.Span) (instruction : X86BoundedLoad.Instruction) (address : Nat) : Edge Key :=
+def loadEdge (activation : Nat) (span : ProgramCapture.Span) (instruction : X86BoundedLoad.Instruction) (address : Nat) : Edge Key :=
   ⟨activation,BitVec.ofNat 64 span.offset,BitVec.ofNat 64 (span.offset + span.length),X86BoundedLoadSource.recipe instruction address⟩
-def storeEdge (activation : Nat) (span : P1Capture.Span) (instruction : X86BoundedStore.Instruction) (address : Nat) : Edge Key :=
+def storeEdge (activation : Nat) (span : ProgramCapture.Span) (instruction : X86BoundedStore.Instruction) (address : Nat) : Edge Key :=
   ⟨activation,BitVec.ofNat 64 span.offset,BitVec.ofNat 64 (span.offset + span.length),X86BoundedStoreSource.recipe instruction address⟩
 
 theorem load_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (activation : Nat) (program : P1Capture.Program) (span : P1Capture.Span) (instruction : X86BoundedLoad.Instruction)
+    (activation : Nat) (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : X86BoundedLoad.Instruction)
     (member : (program,span) ∈ X86BoundedLoadCapture.sites)
     (decoded : X86BoundedLoadCapture.decode? program span = some instruction)
     (view : View) (before : Location → Word) (native : State)
@@ -47,7 +47,7 @@ theorem load_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
         represents view (encode view.keys (dataValues afterValues)) after ∧
         after.regs.get? .rip = some ((X86Execution.address entry.base (span.offset + span.length)).signExtend 64) ∧
         after.regs.get? .rflags = some nextFlags ∧ entry.profile.Holds after ∧
-        X86P1LoadCapture.Loaded program after entry.base ∧
+        X86LoadCapture.Loaded program after entry.base ∧
         ∀ prefixCount ≤ X86BoundedLoad.count instruction, ∀ observed,
           (X86FuelPrefix.fetches prefixCount).run native = .ok () observed →
             RegisterFrame (X86BoundedLoad.writes instruction) native observed := by
@@ -61,7 +61,7 @@ theorem load_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
   exact ⟨point,afterValues,endpoint,next,after,nextFlags,run,frame,represented,rip,flagsRead,holds,image,prefixes⟩
 
 theorem store_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (activation : Nat) (program : P1Capture.Program) (span : P1Capture.Span) (instruction : X86BoundedStore.Instruction)
+    (activation : Nat) (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : X86BoundedStore.Instruction)
     (member : (program,span) ∈ X86BoundedStoreCapture.sites)
     (decoded : X86BoundedStoreCapture.decode? program span = some instruction)
     (view : View) (before : Location → Word) (native : State)
@@ -88,7 +88,7 @@ theorem store_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
             some ((dataValues before (.register instruction.source)).extractLsb' (8 * index) 8)) ∧
         after.regs.get? .rip = some ((X86Execution.address entry.base (span.offset + span.length)).signExtend 64) ∧
         after.regs.get? .rflags = some nextFlags ∧ entry.profile.Holds after ∧
-        X86P1LoadCapture.Loaded program after entry.base ∧
+        X86LoadCapture.Loaded program after entry.base ∧
         ∀ prefixCount ≤ X86BoundedStore.count instruction, ∀ observed,
           (X86FuelPrefix.fetches prefixCount).run native = .ok () observed →
             X86StateFrame.Frame X86Bounds.writes (X86DataStore.writes instruction.wide (X86MemoryStore.target address)) native observed := by
@@ -110,7 +110,7 @@ theorem wrong_control_refused (edge : Edge Key) (keys : Finset Key) (before : Lo
 
 namespace Controls
 private noncomputable abbrev fixture := X86MemoryFieldLoad.entryFixture
-private noncomputable def fieldSite : P1Capture.Program × P1Capture.Span :=
+private noncomputable def fieldSite : ProgramCapture.Program × ProgramCapture.Span :=
   X86BoundedLoadCapture.sites[8]'(by rw [X86BoundedLoadCapture.site_count];decide)
 private def instruction : X86BoundedLoad.Instruction := ⟨true,6,1,0,⟨8,by decide⟩,330,by decide,by decide,by decide⟩
 private noncomputable def beforeValues : Location → Word

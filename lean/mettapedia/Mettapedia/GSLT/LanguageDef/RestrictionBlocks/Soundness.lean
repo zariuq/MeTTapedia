@@ -392,7 +392,7 @@ theorem restriction_nil_equivalent {free : FreeTypeContext} {bound : List TypeEx
   SortedEquiv.ofInstance ⟨0, .forward (initialBindings := []) (finalBindings := []) laws.nil_mem
     (readsRaw_of_none rfl) (by simp [restrictionNilOf, Mettapedia.OSLF.MeTTaIL.Match.matchPattern,
       Mettapedia.OSLF.MeTTaIL.Match.matchArgs, Mettapedia.OSLF.MeTTaIL.Match.mergeBindings]) (.nil _)
-    (by simp [restrictionNilOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings])⟩
+    (by simp [restrictionNilOf, Mettapedia.OSLF.MeTTaIL.Match.applyBindings]) (nil_keepsPlace block)⟩
     (restrict_typed laws.unit_typed) laws.unit_typed
 
 /-- `m{} = 0`, for a named multiset whose empty instance is the unit: its law, then `(νx) 0 = 0`. -/

@@ -1,5 +1,7 @@
-import Mathlib.Data.Set.Countable
-import Mathlib.Data.String.Basic
+module
+
+public import Mathlib.Data.Set.Countable
+public import Mathlib.Data.String.Basic
 
 /-!
 # Countability of Unicode characters and strings
@@ -8,6 +10,8 @@ Characters inject into their Unicode scalar numbers. Strings inject into
 their ordered character lists. These elementary constructions are available
 independently from any language, evaluator or observation profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

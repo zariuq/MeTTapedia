@@ -1,26 +1,16 @@
 /-
 # Distributional Inference Dominance
 
-Proves that PLN *distributional inference* — carrying full Beta posteriors
-through deduction chain steps (Goertzel et al., "Probabilistic Logic Networks",
-Springer 2008, Chapter 6) — dominates the scalar heuristic c_AC = c_AB · c_BC
-in variance tracking.
+For a single deduction with independent Beta inputs and fixed term strengths,
+the exact variance of the real-valued deduction formula uses both input variances.
+Projecting each input to an STV preserves the output mean. Multiplying the
+confidences gives a variance estimate whose error can have either sign.
+Interpreting every draw as a conditional probability also requires compatibility
+with the fixed marginals.
 
-The PLN book defines distributional inference as propagating the full posterior
-distribution rather than collapsing to scalar (strength, confidence) pairs.
-This file formalizes the dominance result: distributional inference has zero
-approximation error at each step, while scalar inference accumulates errors
-that can be anti-conservative (underestimating true uncertainty).
-
-## Key results
-
-1. `same_strength_one_step`: both methods yield the same point estimate.
-2. `heuristic_variance_ne_exact`: the heuristic variance differs from the true variance.
-3. `heuristic_not_conservative`: the heuristic can *underestimate* true variance (anti-conservative).
-4. `heuristic_can_overestimate`: the heuristic can also overestimate.
-5. `scalar_error_accumulates`: over n steps the heuristic error grows ≥ n·δ.
-6. `distributional_dominates_scalar`: distributional inference has zero approximation error
-   while scalar inference has positive accumulated error.
+Two Beta(2,2) examples exhibit opposite error signs. The Calibration module
+gives their common threshold. For a list of steps the readout sums their
+individual absolute errors.
 
 ## Empirical motivation
 
@@ -34,8 +24,11 @@ vs scalar PLN chaining 0.02478; fork paths show 5× improvement.
   inference steps rather than collapsing to scalar truth values.
 - PLNDistributional.lean (this project): Beta–STV bridge, variance audit
 -/
+module
 
-import Mettapedia.PLN.TruthValues.PLNDistributional
+public import Mettapedia.PLN.TruthValues.PLNDistributional
+
+@[expose] public section
 
 noncomputable section
 
@@ -151,34 +144,22 @@ def symmetricEvidence : BetaParams where
   alpha_pos := by norm_num
   beta_pos := by norm_num
 
-/-- A concrete distributional chain step using symmetric evidence with sB=sC=1/2. -/
-def demoStep : DistributionalChainStep where
+/-- Vary the intermediate term strength while holding both input posteriors and
+the consequent term strength fixed. -/
+def symmetricStep (b : ℝ) (hb : b ∈ Ioo 0 1) : DistributionalChainStep where
   evidence_AB := symmetricEvidence
   evidence_BC := symmetricEvidence
-  sB := 1 / 2
+  sB := b
   sC := 1 / 2
-  sB_pos := by norm_num
-  sB_lt_one := by norm_num
+  sB_pos := hb.1
+  sB_lt_one := hb.2
   sC_nonneg := by norm_num
   sC_le_one := by norm_num
 
-/-- The heuristic variance differs from the exact variance:
-the confidence-product heuristic is not an exact variance tracker. -/
-theorem heuristic_variance_ne_exact :
-    ∃ step : DistributionalChainStep,
-      step.toScalar.impliedVariance ≠ step.exactVariance := by
-  use demoStep
-  simp only [DistributionalChainStep.toScalar, ScalarChainStep.impliedVariance,
-             ScalarChainStep.heuristicConfidence, ScalarChainStep.outputStrength,
-             DistributionalChainStep.exactVariance,
-             demoStep, symmetricEvidence,
-             trueFullDeductionVariance, plnDeductionCoeffs,
-             varianceAffineProductIndep, varianceProductIndep,
-             BetaParams.toSTV, BetaParams.expectedValue, BetaParams.n,
-             BetaParams.variance, BetaParams.expectedValue]
-  norm_num
+def demoStep : DistributionalChainStep := symmetricStep (1 / 2) (by constructor <;> norm_num)
 
-/-- The heuristic can OVERESTIMATE variance (it is not tight). -/
+def amplifiedStep : DistributionalChainStep := symmetricStep (4 / 5) (by constructor <;> norm_num)
+
 theorem heuristic_can_overestimate :
     ∃ step : DistributionalChainStep,
       step.exactVariance < step.toScalar.impliedVariance := by
@@ -186,32 +167,19 @@ theorem heuristic_can_overestimate :
   simp only [DistributionalChainStep.toScalar, ScalarChainStep.impliedVariance,
              ScalarChainStep.heuristicConfidence, ScalarChainStep.outputStrength,
              DistributionalChainStep.exactVariance,
-             demoStep, symmetricEvidence,
+             demoStep, symmetricStep, symmetricEvidence,
              trueFullDeductionVariance, plnDeductionCoeffs,
              varianceAffineProductIndep, varianceProductIndep,
              BetaParams.toSTV, BetaParams.expectedValue, BetaParams.n,
-             BetaParams.variance, BetaParams.expectedValue]
+             BetaParams.variance]
   norm_num
 
-/-- A step with large sB (close to 1), which amplifies the deduction coefficients
-and makes the exact variance much larger than the heuristic. -/
-def amplifiedStep : DistributionalChainStep where
-  evidence_AB := symmetricEvidence
-  evidence_BC := symmetricEvidence
-  sB := 4 / 5
-  sC := 1 / 2
-  sB_pos := by norm_num
-  sB_lt_one := by norm_num
-  sC_nonneg := by norm_num
-  sC_le_one := by norm_num
+theorem heuristic_variance_ne_exact :
+    ∃ step : DistributionalChainStep,
+      step.toScalar.impliedVariance ≠ step.exactVariance := by
+  obtain ⟨step, h⟩ := heuristic_can_overestimate
+  exact ⟨step, h.ne'⟩
 
-/-- The heuristic can UNDERESTIMATE variance (anti-conservative).
-This is the critical safety result: scalar chaining can report
-less uncertainty than actually exists.
-
-When sB is large, k = 1/(1-sB) amplifies the deduction coefficients,
-making the exact cross-term variance much larger than what the heuristic
-(which knows nothing about the deduction formula structure) predicts. -/
 theorem heuristic_not_conservative :
     ∃ step : DistributionalChainStep,
       step.toScalar.impliedVariance < step.exactVariance := by
@@ -219,11 +187,11 @@ theorem heuristic_not_conservative :
   simp only [DistributionalChainStep.toScalar, ScalarChainStep.impliedVariance,
              ScalarChainStep.heuristicConfidence, ScalarChainStep.outputStrength,
              DistributionalChainStep.exactVariance,
-             amplifiedStep, symmetricEvidence,
+             amplifiedStep, symmetricStep, symmetricEvidence,
              trueFullDeductionVariance, plnDeductionCoeffs,
              varianceAffineProductIndep, varianceProductIndep,
              BetaParams.toSTV, BetaParams.expectedValue, BetaParams.n,
-             BetaParams.variance, BetaParams.expectedValue]
+             BetaParams.variance]
   norm_num
 
 /-- There exist steps where the heuristic approximation error is nonzero. -/
@@ -242,10 +210,8 @@ def scalarChainVarianceError : List DistributionalChainStep → ℝ
 theorem scalarChainVarianceError_nonneg (steps : List DistributionalChainStep) :
     0 ≤ scalarChainVarianceError steps := by
   induction steps with
-  | nil => simp [scalarChainVarianceError]
-  | cons step rest ih =>
-    simp only [scalarChainVarianceError]
-    linarith [abs_nonneg (varianceApproximationError step)]
+  | nil => exact le_rfl
+  | cons step _ ih => exact add_nonneg (abs_nonneg _) ih
 
 /-- If every step has absolute approximation error at least δ,
 the total accumulated error is at least n · δ. -/
@@ -257,36 +223,18 @@ theorem scalar_error_accumulates
   induction steps with
   | nil => simp [scalarChainVarianceError]
   | cons step rest ih =>
-    simp only [scalarChainVarianceError, List.length_cons]
-    have hstep : δ ≤ |varianceApproximationError step| :=
-      hfloor step List.mem_cons_self
-    have hrest : ∀ s ∈ rest, δ ≤ |varianceApproximationError s| :=
-      fun s hs => hfloor s (List.mem_cons_of_mem _ hs)
-    have ih' := ih hrest
-    push_cast
-    linarith
+    rw [List.forall_mem_cons] at hfloor
+    simp only [List.length_cons, Nat.cast_add_one, add_mul, one_mul, scalarChainVarianceError]
+    rw [add_comm _ δ]
+    exact add_le_add hfloor.1 (ih hfloor.2)
 
-/-- Distributional inference's approximation error is zero by definition
-(it uses the exact variance formula), while scalar inference's is positive.
-This is the main dominance theorem. -/
+/-- A nonempty list of steps can have a strictly positive sum of absolute variance errors. -/
 theorem distributional_dominates_scalar :
     ∃ (steps : List DistributionalChainStep),
       steps.length > 0 ∧
       0 < scalarChainVarianceError steps := by
-  use [demoStep]
-  constructor
-  · simp
-  · simp only [scalarChainVarianceError, varianceApproximationError]
-    -- Directly prove the concrete counterexample inequality
-    simp only [DistributionalChainStep.toScalar, ScalarChainStep.impliedVariance,
-               ScalarChainStep.heuristicConfidence, ScalarChainStep.outputStrength,
-               DistributionalChainStep.exactVariance,
-               demoStep, symmetricEvidence,
-               trueFullDeductionVariance, plnDeductionCoeffs,
-               varianceAffineProductIndep, varianceProductIndep,
-               BetaParams.toSTV, BetaParams.expectedValue, BetaParams.n,
-               BetaParams.variance, BetaParams.expectedValue]
-    norm_num
+  obtain ⟨step, h⟩ := scalar_approximation_error_nonzero
+  exact ⟨[step], by simp, by simpa [scalarChainVarianceError] using abs_pos.mpr h⟩
 
 /-! ## Phase 4: Heuristic Impossibility -/
 

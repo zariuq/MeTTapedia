@@ -3,7 +3,7 @@ import Mettapedia.Machines.TIsa.X86DataStore
 /-!
 # Fetched R12-based dword stores
 
-The p1 adapter emits an explicit SIB byte for R12-based stores. The original
+The t-ISA adapter emits an explicit SIB byte for R12-based stores. The original
 Sail fetch reads that byte, the effective-address routine selects R12 with no
 index, and MOV writes exactly the low four source bytes. The contracts cover
 arbitrary source registers and signed disp32 values, retaining alignment as
@@ -229,7 +229,9 @@ theorem dispatch_store (other : OtherOpcodeHandlers) (source : Fin 16)
     Functions.one_byte_opcode_execute .Mode_64bit start next (X86LegacyFetch.packet (0x89#8))
       (loadRex false source 12) (0x89#8) (loadModRM source 12) (0x24#8) =
       Functions.x86_mov_op_en_mr .Mode_64bit start next (X86LegacyFetch.packet (0x89#8))
-        (loadRex false source 12) (0x89#8) (loadModRM source 12) (0x24#8) := by rfl
+        (loadRex false source 12) (0x89#8) (loadModRM source 12) (0x24#8) := by
+  letI : OtherOpcodeHandlers := other
+  exact X86InstructionFetch.dispatch_mov .Mode_64bit start next _ _ _
 
 theorem fetched32 (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
     (state : State) (source : Fin 16) (origin : X86LegacyFetch.Basis state)

@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Nodup
+module
+
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Admitting waits on a shared mail service
@@ -39,6 +41,8 @@ so a waiter that nobody reads any more still holds its slot.
   waiter's wait ends the older one's (`older_replaced`).
 - A message for a key wakes at most one wait (`key_wakes_at_most_one`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Mail.WaitAdmission
 

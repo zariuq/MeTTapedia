@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mathlib.Data.ENNReal.Basic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mathlib.Data.ENNReal.Basic
 
 /-!
 # PLN Deduction as BinaryEvidence Composition
@@ -30,6 +32,8 @@ This is the "pragmatic" approach - prove it works first, abstract later!
 - BinaryEvidence.lean - BinaryEvidence type and tensor product
 - PLNDeduction.lean - Deduction formula
 -/
+
+@[expose] public section
 
 
 namespace Mettapedia.PLN.Evidence.BinaryEvidence

@@ -1,4 +1,6 @@
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # One-to-one correspondences
@@ -20,6 +22,8 @@ compares it with equivalences:
   (`relEquivGraph`).  Equality of the two relations would need univalence of
   the ambient universe, which Lean does not have.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

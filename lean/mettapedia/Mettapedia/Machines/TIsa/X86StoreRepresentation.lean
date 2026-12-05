@@ -96,9 +96,9 @@ theorem registerReads_no_bounds (observed : Key) :
   | capabilityLength _ => simp only [registerReads];split <;> simp [X86Bounds.writes]
 
 theorem represents_after_store (wide : Bool) (view : View) (values : Key → Word) (before after : State)
-    (region : Nat) (pointer source : P1Source.Reg) (displacement : Int) (address : Nat) (following : World)
+    (region : Nat) (pointer source : SourceSyntax.Reg) (displacement : Int) (address : Nat) (following : World)
     (known : ∀ location ∈ view.keys, readback view.modes before location = some (values location))
-    (firing : (profile [P1Memory.storeRecipe (width wide) region pointer source displacement address]).theory.rewrites
+    (firing : (profile [MemoryInstructions.storeRecipe (width wide) region pointer source displacement address]).theory.rewrites
       (encode view.keys values) following)
     (frame : X86StateFrame.Frame X86Bounds.writes (X86DataStore.writes wide (target address)) before after)
     (stored : ∀ index < X86DataStore.byteCount wide,
@@ -112,8 +112,8 @@ theorem represents_after_store (wide : Bool) (view : View) (values : Key → Wor
     intro offset within
     apply included
     apply Finset.mem_union_left
-    simp [Recipe.writes,P1Memory.storeRecipe,P1Memory.storeSpec,Memory.Store.recipe,
-      Memory.byteKeys,P1Memory.memoryWidth,width,X86BoundedLoadSource.width,Memory.Width.bytes,X86DataStore.byteCount] at within ⊢
+    simp [Recipe.writes,MemoryInstructions.storeRecipe,MemoryInstructions.storeSpec,Memory.Store.recipe,
+      Memory.byteKeys,MemoryInstructions.memoryWidth,width,X86BoundedLoadSource.width,Memory.Width.bytes,X86DataStore.byteCount] at within ⊢
     cases wide <;> simpa using within
   have area := X86MemoryStore.represented_byte_area view values before address _ (by cases wide <;> decide) known bytesIncluded
   have addressBound : address < 2 ^ 64 := by
@@ -121,7 +121,7 @@ theorem represents_after_store (wide : Bool) (view : View) (values : Key → Wor
     rw [width_bytes] at noWrap
     have positive : 0 < X86DataStore.byteCount wide := by cases wide <;> decide
     omega
-  let written := (P1Memory.storeRecipe (width wide) region pointer source displacement address).writes
+  let written := (MemoryInstructions.storeRecipe (width wide) region pointer source displacement address).writes
   have writtenEq : written = (Memory.byteKeys address (X86DataStore.byteCount wide)).toFinset := by cases wide <;> rfl
   have outputExact : (Memory.byteKeys address (X86DataStore.byteCount wide)).map produced =
       Memory.byteWords (unpackBytes (X86DataStore.byteCount wide) (values (.register source))) := by

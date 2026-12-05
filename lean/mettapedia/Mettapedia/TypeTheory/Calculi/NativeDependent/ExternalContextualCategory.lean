@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSubstitution
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalContextualSubstitution
 
 /-!
 # Admitted external telescopes and raw comprehension
@@ -9,6 +11,8 @@ judgments. Families are generated external types, with no universe code.
 Pairing and its inverse are defined by simultaneous syntax substitution and
 the newest variable, before the generated equation quotient is imposed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

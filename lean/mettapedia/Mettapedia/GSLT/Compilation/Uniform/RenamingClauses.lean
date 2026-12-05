@@ -418,9 +418,7 @@ theorem renamedIndex_sound (renames : RenamingProgram program) : ∀ (depth : �
       have inside := renameClause_of renames member isR (by decide) (le_refl _)
       simp only [renameClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [renamedIndexHere, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input output
         obtain ⟨rowIs, indexIs⟩ := input
@@ -520,9 +518,7 @@ mutual
         simp only [renameClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [renameHere, triple, bvarTerm, RootRewritesOnTheStep.inst_appTerm,
             RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨cutoffIs, ρIs⟩, pIs⟩ := input
@@ -625,9 +621,7 @@ mutual
         simp only [renameClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [renameNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨-, psIs⟩ := input
@@ -813,9 +807,7 @@ theorem preimageIndex_sound (renames : RenamingProgram program) : ∀ (depth : �
       have inside := preimageClause_of renames member isR (by decide) (le_refl _)
       simp only [preimageClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [preimageIndexHere, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input output
         obtain ⟨rowIs, imageIs⟩ := input
@@ -920,9 +912,7 @@ mutual
         simp only [preimageClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [preimageHere, triple, bvarTerm, RootRewritesOnTheStep.inst_appTerm,
             RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨⟨cutoffIs, ρIs⟩, imageIs⟩ := input
@@ -1031,9 +1021,7 @@ mutual
         simp only [preimageClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
         rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
           rfl <;>
-          first
-          | exact absurd isR (by decide)
-          | skip
+          try exact absurd isR (by decide)
         · simp only [preimageNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
             DemandTransformation.inst_unknown, Expr.app.injEq] at input output
           obtain ⟨-, imagesIs⟩ := input

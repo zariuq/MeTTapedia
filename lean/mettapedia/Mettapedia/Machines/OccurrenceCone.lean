@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ConeDuality
-import Mettapedia.Machines.OccurrenceMachine
+module
+
+public import Mettapedia.Machines.ConeDuality
+public import Mettapedia.Machines.OccurrenceMachine
 
 /-!
 # Occurrence traces and reachability cones
@@ -10,6 +12,8 @@ identity from an executable trace gives exactly the ordinary reflexive-
 transitive reachability relation, and conversely that every reachable state has
 at least one executable occurrence trace.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines
 

@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # One-way binary input
@@ -7,6 +9,8 @@ A computation chooses between returning a value, an internal step, and
 requesting the next input bit. It cannot inspect the remaining tape or catch
 exhaustion of that tape. Successful runs retain their exact unread suffix.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.StreamingInput
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.IndexedOperationalModelsOver
-import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationTransport
-import Mathlib.CategoryTheory.Equivalence
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedOperationalModelsOver
+public import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationTransport
+public import Mathlib.CategoryTheory.Equivalence
 
 /-!
 # Reindexing proof-relevant operational models
@@ -11,6 +13,8 @@ rule algebra and its firing witnesses. Fullness and faithfulness of the
 base change lift to the operational model categories without imposing
 coverage or reflection on individual events.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.checkUnivs false

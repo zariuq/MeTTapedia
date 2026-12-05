@@ -1,3 +1,5 @@
+module
+
 /-!
 # Handles of a compiled rule module in CeTTa
 
@@ -47,6 +49,8 @@ What the model leaves out.
   `lookupSort` are the checks they make.  Statistics, captures and relation rows are left out.
 * Ids and epochs are naturals; the C's `size_t` and `uint64_t` never wrap in practice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

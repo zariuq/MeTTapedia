@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Reads of one stored term share its variables
@@ -26,6 +28,8 @@ proves:
   cells, the first unified with `(g 1)`: the second still holds an unbound
   cell, where the shared reading answers `(g 1)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

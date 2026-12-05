@@ -662,7 +662,6 @@ section Flat
 
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchArgsRel MatchBagRel matchPattern_iff_matchRel)
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon canon_idempotent)
 
 /-- Extra copies of a list's terms: each written between none and `width` more times. -/
@@ -698,13 +697,15 @@ def copiesPresentations (width : ℕ) : Pattern → List Pattern
   | other => [other]
 
 /-- **A flat set language**: a hereditary set language whose rules rewrite a set at the root, matching at most
-`width` members by metavariables or closed canonical terms, with no premises, read by the capture convention. -/
+`width` members by metavariables or closed canonical terms, with no premises, both sides read by the capture
+convention. -/
 structure FlatSetLanguage (language : LanguageDef) (carrier : GrammarRule) (width : ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, ∃ patterns rest, rule.left = .collection .hashSet patterns rest ∧
     patterns.length ≤ width ∧ (∀ pattern ∈ patterns, FlatElement language carrier.category rest pattern) ∧
     rule.premises = []
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
+  leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
 variable {width : ℕ}
 
@@ -722,11 +723,12 @@ theorem flat_coherent (lang : FlatSetLanguage language carrier width) (fuel : �
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     obtain ⟨patterns, rest, leftIs, short, flat, noPremises⟩ := lang.rules rule (List.mem_of_getElem? found)
     have reads := lang.byCapture rule (List.mem_of_getElem? found)
+    have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
     rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
     subst reduced
     rw [noPremises] at premises
     cases premises
-    rw [matchPatternForRule_eq_syntactic, leftIs] at matched
+    rw [matchRule_eq_matchPattern plain, leftIs] at matched
     have related := matchPattern_iff_matchRel.mp matched
     cases related with
     | collection _ bag =>
@@ -779,8 +781,8 @@ theorem flat_coherent (lang : FlatSetLanguage language carrier width) (fuel : �
           exact ⟨fun _ => trivial, fun impossible => absurd impossible (Nat.not_lt_zero _)⟩
       obtain ⟨bindings', bag', sameBindings, -⟩ := flat_transfer patterns rest terms (values ++ copies) initial flat
         termsHold othersCanonical covers bag
-      have matched' : bindings' ∈ matchPatternForRule language rule (.collection .hashSet (values ++ copies) none) := by
-        rw [matchPatternForRule_eq_syntactic, leftIs]
+      have matched' : bindings' ∈ matchRule rule (.collection .hashSet (values ++ copies) none) := by
+        rw [matchRule_eq_matchPattern plain, leftIs]
         exact matchPattern_iff_matchRel.mpr (.collection (by decide) bag')
       have fired := StepValid.rule (relEnv := relEnv) found matched' (by rw [noPremises]; exact .nil _)
         (ruleReduct?_of_readsByCapture reads _)

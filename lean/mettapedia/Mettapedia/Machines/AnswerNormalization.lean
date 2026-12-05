@@ -213,7 +213,7 @@ theorem eager_tagFree (view : ViewGraph vocabulary) (root : Nat)
     (free : (view.source root).TagFree) :
     DemandSummary.eager view.graph algebra root = view.source root := by
   induction root using Nat.strong_induction_on with
-  | h root ih =>
+  | ind root ih =>
       have reconstructed := expose_reassembles vocabulary (view.source root)
       rw [shallow_tagFree vocabulary free] at reconstructed
       rw [DemandSummary.eager]

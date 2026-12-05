@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.EquivariantLinearKernel
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.EquivariantLinearKernel
 
 /-!
 # Exact automorphisms of a rectangular coordinate grid
@@ -13,6 +15,8 @@ This is the finite-coordinate combinatorial core needed to distinguish neuron
 permutations from arbitrary entrywise permutations of a weight matrix.  The
 theorem itself does not require finiteness.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

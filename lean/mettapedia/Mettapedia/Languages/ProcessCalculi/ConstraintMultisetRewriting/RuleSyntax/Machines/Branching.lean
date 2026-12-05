@@ -793,7 +793,7 @@ theorem potentialOf_spec {c : Code} {n k : ℕ} {M : Multiset Expr} (phase : Pha
     PhaseIn c n (potentialOf c n M) M ∧ potentialOf c n M ≤ k := by
   classical
   unfold potentialOf
-  rw [dif_pos ⟨k, phase⟩]
+  rw [dite_eq_left ⟨k, phase⟩]
   exact ⟨Nat.find_spec (⟨k, phase⟩ : ∃ k, PhaseIn c n k M),
     Nat.find_min' (⟨k, phase⟩ : ∃ k, PhaseIn c n k M) phase⟩
 
@@ -855,7 +855,7 @@ noncomputable def bagOf (s : SState ℕ) : Multiset Expr := by
 theorem bagOf_eq {s : SState ℕ} {M : Multiset Expr} (reads : ReadsBag s M) : bagOf s = M := by
   classical
   unfold bagOf
-  rw [dif_pos ⟨M, reads⟩]
+  rw [dite_eq_left ⟨M, reads⟩]
   have chosen := Classical.choose_spec (⟨M, reads⟩ : ∃ M, ReadsBag s M)
   exact readsAs_unique (ReadsBag.readsAs chosen).1 (ReadsBag.readsAs chosen).2 (ReadsBag.readsAs reads).2
 

@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # A constructed small contextual witness cover
@@ -14,6 +16,8 @@ natural maps with witness data at the generators. Pointwise nonemptiness
 alone does not select these data in this module, and the diagonal local
 inhabitants of the cover are not asserted to form a compatible section.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

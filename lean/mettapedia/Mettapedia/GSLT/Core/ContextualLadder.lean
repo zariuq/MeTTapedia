@@ -1,3 +1,5 @@
+module
+
 /-!
 # The contextual ladder: unityped to simply typed to dependent
 
@@ -26,6 +28,8 @@ face of `Scwf.toCwf` is `Logic/HOL/Embedding/SimpleSliceOfDependent`
 
 Terminology follows Castellan–Clairambault–Dybjer (ucwf/scwf/cwf).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Data.Option.Basic
+module
+
+public import Mathlib.Data.Option.Basic
 
 /-!
 # Evaluating calls inside constructors with a context stack
@@ -20,6 +22,8 @@ no contexts the direct value itself (`withContexts_nil`).  The order matters:
 applying the contexts outermost first builds a different value
 (`plug_order_matters`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ContextStackEvaluation
 

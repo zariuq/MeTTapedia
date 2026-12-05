@@ -49,7 +49,7 @@ namespace Mettapedia.OSLF.NativeTypes.Product
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (readsByCapture leftByCapture)
 open Mettapedia.OSLF.NativeTypes.GeneratedLogic
 
 /-! ## S-expressions -/
@@ -488,9 +488,9 @@ def bagFormsIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv)
   if hasBags language then
     if noEquations : language.equations = [] then
       if noAlgebra : language.hasAlgebraDeclarations = false then
-        if guarded : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true then
+        if guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true then
           some (BagForms.forms noEquations noAlgebra guarded fuel)
-        else if judged : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
+        else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
           some (BagForms.formsJudgments noEquations noAlgebra respects tuplesFree judged fuel)
         else none
       else none
@@ -584,7 +584,7 @@ def askKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term :
     if hasBags language then
       if noEquations : language.equations = [] then
         if noAlgebra : language.hasAlgebraDeclarations = false then
-          if guarded : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true then
+          if guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true then
             thenDecide
               (modalDecider (bagSuccessors fuel noEquations noAlgebra guarded)
                 (((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
@@ -594,7 +594,7 @@ def askKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (term :
               formula term
               (askFound RelationEnv.empty language fuel formula term hintBound budget
                 (some (BagForms.forms noEquations noAlgebra guarded fuel)))
-          else if judged : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
+          else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
             thenDecide
               ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
                 (BagForms.coherentJudgments noEquations noAlgebra BagForms.respectsCanon_empty BagForms.tuplesSetFree_empty judged fuel)
@@ -842,7 +842,7 @@ def settleKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (ter
     if hasBags language then
       if noEquations : language.equations = [] then
         if noAlgebra : language.hasAlgebraDeclarations = false then
-          if guarded : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true then
+          if guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true then
             thenDecide
               (modalDecider (bagSuccessors fuel noEquations noAlgebra guarded)
                 (((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
@@ -850,7 +850,7 @@ def settleKnown (language : LanguageDef) (fuel : ℕ) (formula : Formula 0) (ter
                   budget).orElse (namedDecider _ _ (BagForms.canonical noEquations noAlgebra))).orElse
                   (sortsOf language fuel budget (some (BagForms.forms noEquations noAlgebra guarded fuel)) rfl)))
               formula term
-          else if judged : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
+          else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
             thenDecide
               ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
                 (BagForms.coherentJudgments noEquations noAlgebra BagForms.respectsCanon_empty BagForms.tuplesSetFree_empty judged fuel)
@@ -959,7 +959,7 @@ def askIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv) (tup
   if hasBags language then
     if noEquations : language.equations = [] then
       if noAlgebra : language.hasAlgebraDeclarations = false then
-        if guarded : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.guard) = true then
+        if guarded : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.guard) = true then
           thenDecide
             (modalDecider (bagSuccessors fuel noEquations noAlgebra guarded)
               ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
@@ -969,7 +969,7 @@ def askIn (relEnv : RelationEnv) (respects : BagForms.RespectsCanon relEnv) (tup
             formula term
             (askFound relEnv language fuel formula term hintBound budget
               (some (BagForms.forms noEquations noAlgebra guarded fuel)))
-        else if judged : language.rewrites.all (fun rule => readsByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
+        else if judged : language.rewrites.all (fun rule => readsByCapture rule && leftByCapture rule && rule.premises.all BagForms.judgmentPremise) = true then
           thenDecide
             ((partsDecider (fuel := fuel) (presentations := List.singleton) (BagForms.canonical noEquations noAlgebra)
               (BagForms.coherentJudgments noEquations noAlgebra respects tuplesFree judged fuel)

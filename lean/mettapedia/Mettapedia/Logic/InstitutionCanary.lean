@@ -1,4 +1,6 @@
-import Mettapedia.Logic.PredicateInstitution
+module
+
+public import Mettapedia.Logic.PredicateInstitution
 
 /-!
 # A membership institution and a reduct falsifier
@@ -12,6 +14,8 @@ The final theorem checks that replacing inverse image by direct image breaks
 the satisfaction condition, even for a two-element type.  Thus the variance
 in `Institution.model` is semantic content rather than bookkeeping.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

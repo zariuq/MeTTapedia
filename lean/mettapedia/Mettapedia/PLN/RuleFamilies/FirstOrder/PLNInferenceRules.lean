@@ -1,6 +1,8 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
 
 /-!
 # PLN Inference Rules: First-Order Extensional Inference
@@ -40,6 +42,8 @@ All rules derive from:
 - Goertzel, Ikle, et al. "Probabilistic Logic Networks" (2008), Chapter 5
 - Wang, "Non-Axiomatic Reasoning System" (for NARS comparison)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
 

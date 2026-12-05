@@ -294,7 +294,8 @@ theorem WellLocated.uses_place {isLoc : Pattern → Prop} {outer count : Nat} {c
     obtain ⟨isVar, apart⟩ := well.names c hc n hn
     cases n with
     | bvar _ => cases f; exact apart placeInside
-    | _ => simp [isVariable] at isVar <;> cases f
+    | fvar _ => cases f
+    | _ => simp [isVariable] at isVar
   have notMsg : ∀ c ∈ components, ∀ msg, messageOf c = some msg → ¬ FreeIn (outer + count) msg := fun c hc m hm f => by
     obtain ⟨isMsg, apart⟩ := well.messages c hc m hm
     exact apart _ (freeIn_messageVariables isMsg f) placeInside

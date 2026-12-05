@@ -93,7 +93,7 @@ theorem complete_control_surface_is_load_bearing :
       (appendCompiledPlanDelta, 0) ∈ undefinedResultBody.constructorRefs ∧
       (resultIsCheckedQuery, 0) ∈ checkedResultBody.constructorRefs ∧
       (resultIsOpenQuery, 0) ∈ openResultBody.constructorRefs := by
-  decide +kernel
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
 /-- These two source rows deliberately share a matched body because their
 different literal patterns are the responsibility of the generated matcher.

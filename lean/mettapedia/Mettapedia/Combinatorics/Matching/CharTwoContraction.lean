@@ -1,6 +1,8 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Sum
-import Mettapedia.Combinatorics.Matching.BlockRank
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Sum
+public import Mettapedia.Combinatorics.Matching.BlockRank
 
 /-!
 # Contracting a pair of sites in characteristic two
@@ -28,6 +30,8 @@ Credit: the contraction with the all-ones cap over `ZMod 2` is due to KitaKen1
 (monochromatic-quantum-graphs-lean, Apache-2.0).  This file proves the general rank-one
 version over any commutative ring in which `2 = 0`, by a different induction.
 -/
+
+@[expose] public section
 
 namespace MatchingCharTwo
 

@@ -6,7 +6,7 @@ import Mettapedia.Machines.TIsa.X86BinBlock
 # Captured MOV/ADD/SUB templates in the common native block compiler
 
 Source operations are guarded cell-resource firings. Their interpretation
-agrees with the existing p1 U64 scalar recipes. Complete captured inventories
+agrees with the existing t-ISA U64 scalar recipes. Complete captured inventories
 supply MOV and all 3456 ADD/SUB operand tuples, with proved-present lookups.
 
 The library constructs local certificates for X86BlockCompiler. Copies reuse
@@ -277,23 +277,23 @@ theorem source_step_iff (instruction : Instruction) (values : Fin 12 → Word) (
       (Finset.subset_univ _) computed
     exact ⟨invocation, enabled, resource.trans endpoint.symm⟩
 
-def p1 : Instruction → P1Source.Instr
+def tisa : Instruction → SourceSyntax.Instr
   | .copy instruction => .move .u64 instruction.destination instruction.source
   | .binary operation destination left right _ =>
       .binary (X86ResourceBinary.binary (X86BinCapture.decodeOperation operation.val)) .u64 destination left right
 
-theorem source_evaluate_p1 (instruction : Instruction) (values : Fin 12 → Word) :
+theorem source_evaluate_tisa (instruction : Instruction) (values : Fin 12 → Word) :
     (effect instruction).scalar.evaluate ((effect instruction).inputs.map values) =
-      P1Scalar.evaluate (p1 instruction) ((p1 instruction).reads.map values) := by
+      ScalarInstructions.evaluate (tisa instruction) ((tisa instruction).reads.map values) := by
   cases instruction with
   | copy instruction => rfl
   | binary operation destination left right unlocked => fin_cases operation <;> rfl
 
-theorem p1_iff (instruction : Instruction) (values : Fin 12 → Word) (following : World) :
+theorem tisa_iff (instruction : Instruction) (values : Fin 12 → Word) (following : World) :
     (action instruction).Step (Cells.encode Finset.univ values) () following ↔
-      (CellEffects.profile [P1Scalar.recipe (p1 instruction) (effect instruction).destination]).theory.rewrites
+      (CellEffects.profile [ScalarInstructions.recipe (tisa instruction) (effect instruction).destination]).theory.rewrites
         (Cells.encode Finset.univ values) following := by
-  rw [source_step_iff, P1Scalar.rewrite_iff, source_evaluate_p1]
+  rw [source_step_iff, ScalarInstructions.rewrite_iff, source_evaluate_tisa]
   simp only [Finset.subset_univ, true_and]
 
 theorem source_wp_step (instruction : Instruction) (values : Fin 12 → Word) (result : Word)

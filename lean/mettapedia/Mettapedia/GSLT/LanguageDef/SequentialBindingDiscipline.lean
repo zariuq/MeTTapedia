@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Perm.Basic
-import Mettapedia.Machines.ConeDuality
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Perm.Basic
+public import Mettapedia.Machines.ConeDuality
 
 /-!
 # Sequential binding discipline: the algebra that decides repeated-variable
@@ -51,6 +53,8 @@ The laws:
   single-assignment, monotone); λ-binders are alpha-classes (shadowing
   harmless because spelling is meaningless there).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.SequentialBindingDiscipline
 

@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Monad.Adjunction
+module
+
+public import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
 # Algebraic forgetting and literal stripping
@@ -10,6 +12,8 @@ forgetting instead retains the free object's enlarged underlying carrier.
 The results here apply to arbitrary categories.  They do not supply a monad
 structure for a language transformation.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Category CategoryTheory.Functor
 

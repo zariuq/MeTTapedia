@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
-import Mettapedia.GSLT.Logic.HigherOrderHML
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+public import Mettapedia.GSLT.Logic.HigherOrderHML
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Hennessy--Milner formulas as generated OSLF native types
@@ -19,6 +21,8 @@ every predicate on equation classes.  The latter family separates precisely
 the equation classes and is therefore generally finer than bisimilarity.
 The final canary below proves this boundary instead of hiding it in prose.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

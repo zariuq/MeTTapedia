@@ -1,7 +1,9 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Weighted contextual observations
@@ -13,6 +15,8 @@ weights. Exact test transport preserves distance when it preserves weights
 and covers every target test. This does not identify contextual budgets with
 communication costs or with a modal bisimulation metric.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

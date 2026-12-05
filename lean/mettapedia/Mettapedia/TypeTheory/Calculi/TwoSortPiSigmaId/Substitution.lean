@@ -1,4 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Renaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Renaming
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Substitution
 

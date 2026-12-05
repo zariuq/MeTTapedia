@@ -1,13 +1,15 @@
-import Mettapedia.GSLT.OpenEnded.SufficientBubbles
-import Mathlib.Order.Closure
-import Mathlib.Order.FixedPoints
-import Mathlib.CategoryTheory.Monad.Algebra
-import Mathlib.CategoryTheory.Category.Preorder
-import Mathlib.CategoryTheory.Category.GaloisConnection
-import Mathlib.CategoryTheory.Endofunctor.Algebra
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
-import Mathlib.Data.Set.Finite.Lattice
-import Mathlib.Tactic.TFAE
+module
+
+public import Mettapedia.GSLT.OpenEnded.SufficientBubbles
+public import Mathlib.Order.Closure
+public import Mathlib.Order.FixedPoints
+public import Mathlib.CategoryTheory.Monad.Algebra
+public import Mathlib.CategoryTheory.Category.Preorder
+public import Mathlib.CategoryTheory.Category.GaloisConnection
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+public import Mathlib.Data.Set.Finite.Lattice
+public import Mathlib.Tactic.TFAE
 
 /-!
 # Closure systems: one structure, several presentations
@@ -61,6 +63,8 @@ For bubbles (sets of generators):
 The closure system is determined by any one of these presentations, and none
 of them mentions an order of evaluation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

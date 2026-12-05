@@ -1,6 +1,8 @@
-import Mathlib.Order.Basic
-import Mathlib.Logic.Relation
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Order.Basic
+public import Mathlib.Logic.Relation
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Store reachability, collection, and deployment-stable garbage
@@ -31,6 +33,8 @@ The step/collect naturality law and the tracing/refcount duality live in the
 executable reference model and the native differential gates; this module
 seals the reachability core those gates rely on.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.StoreReachability
 

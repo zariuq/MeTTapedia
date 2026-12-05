@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Monad.Basic
+module
+
+public import Mathlib.CategoryTheory.Monad.Basic
 
 /-!
 # Degeneracy of the displayed U3 re-reification signature
@@ -12,6 +14,8 @@ The result is exactly those three equations, checked against Mathlib monads.
 It does not apply to a different Frobenius law, and it does not construct
 GE's operational reflection monad.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.ElementaryTopos
-import Mathlib.CategoryTheory.Adjunction.Limits
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mathlib.CategoryTheory.Bicategory.Strict.Basic
+module
+
+public import Mettapedia.CategoryTheory.ElementaryTopos
+public import Mathlib.CategoryTheory.Adjunction.Limits
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mathlib.CategoryTheory.Bicategory.Strict.Basic
 
 /-!
 # The strict 2-category of elementary topoi and inverse-image maps
@@ -14,6 +16,8 @@ holds for the underlying functors and natural transformations.
 
 Closed-functor and classifier preservation are not required of one-cells.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

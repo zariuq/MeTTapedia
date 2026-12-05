@@ -626,7 +626,10 @@ theorem RawCostSig.append_valid_left {left right : RawCostSig}
   have append_nonempty : left ++ right ≠ [] := by
     intro empty
     exact left_nonempty (List.append_eq_nil_iff.mp empty).1
-  simpa [RawCostSig.valid] using append_nonempty
+  unfold RawCostSig.valid
+  cases empty : (left ++ right).isEmpty
+  · rfl
+  · exact absurd (List.isEmpty_iff.mp empty) append_nonempty
 
 private theorem wholeCandidates_wellWrapped
     {config : RawCostConfig}

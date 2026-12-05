@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.DependentReplacement
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.DependentReplacement
 
 /-!
 # The set of dependent pairs and the dependent sum of member types
@@ -23,6 +25,8 @@ Without propositional membership the set of pairs forgets which witness was
 paired (`pairMember_fst_not_injective`); `Instances.TwoWitness` shows that the
 comparison then fails altogether.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

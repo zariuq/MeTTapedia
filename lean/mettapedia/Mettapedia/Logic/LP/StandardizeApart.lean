@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Core
+module
+
+public import Mettapedia.Logic.LP.Core
 
 /-!
 # Standardizing Logic-Program Clauses Apart
@@ -17,6 +19,8 @@ it operates directly on the shared `Logic.LP` terms, atoms, and clauses.
 - Apt, *From Logic Programming to Prolog*, 1997
 - ISO/IEC 13211-1:1995, *Information technology — Programming languages — Prolog*
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

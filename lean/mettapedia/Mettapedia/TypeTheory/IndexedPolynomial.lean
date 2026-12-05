@@ -1,4 +1,6 @@
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Indexed polynomial families
@@ -22,6 +24,8 @@ type theory can use indexed polynomials as semantic descriptions, then prove
 that its declarations, constructors, eliminators, and computation rules
 realize those descriptions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory
 

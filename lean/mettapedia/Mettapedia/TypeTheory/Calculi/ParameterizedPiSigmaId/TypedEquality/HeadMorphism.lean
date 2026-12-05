@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Judgment
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Judgment
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
 
 /-!
 # The typed judgments along morphisms of rule packages
@@ -15,6 +17,8 @@ typed equality.
 With the identity head map a morphism is an inclusion of packages, and the
 statements are unchanged (`Typed.of_morphism`, `Equal.of_morphism`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

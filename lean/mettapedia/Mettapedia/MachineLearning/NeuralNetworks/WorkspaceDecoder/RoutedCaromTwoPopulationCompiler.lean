@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Routed CAROM: a two-population graph compiler
@@ -23,6 +25,8 @@ does not prove existence, robustness, attraction, dwell time, or excitation
 thresholds for a heteroclinic or excitable network.  Those analytic
 obligations remain separate from this exact finite wiring theorem.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

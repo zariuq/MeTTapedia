@@ -1,7 +1,11 @@
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+module
+
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 /-! Geometric tail bounds for finite weighted sums in the extended nonnegative reals. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

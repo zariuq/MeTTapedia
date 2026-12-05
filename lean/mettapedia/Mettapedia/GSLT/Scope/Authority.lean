@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.Order.Nat
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.Order.Nat
 
 /-!
 # Authority separation and programs over scopes
@@ -31,6 +33,8 @@ representation detail changes under a guarantee-preserving change
 (`Representation.not_invariant`), and it does not factor through the
 guarantees (`Representation.not_factors`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

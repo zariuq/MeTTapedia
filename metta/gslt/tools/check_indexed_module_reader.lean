@@ -29,7 +29,7 @@ def checkPacket (packet : Atom) : IO Unit := do
     let .ok source := decoded
       | throw (IO.userError s!"{label}: no unique decoded source: {repr decoded}")
     if label == "valid" then
-      unless reprStr source == reprStr IndexedNatVecSourceControls.IndexedNatVec.module do
+      unless source == IndexedNatVecSourceControls.IndexedNatVec.module do
         throw (IO.userError "grammar-driven source differs from Lean source")
     unless IndexedNatVecSource.check IndexedNatVecSourceControls.names source == expected do
       throw (IO.userError s!"{label}: wrong frontend verdict")

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ModalCwF
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mettapedia.TypeTheory.ModalCwF
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Independent formation capabilities of a modal CwF
@@ -23,6 +25,8 @@ choose different universe codes.  Hence the common contextual structure does
 not determine a universe, just as beta computation does not determine
 function extensionality.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

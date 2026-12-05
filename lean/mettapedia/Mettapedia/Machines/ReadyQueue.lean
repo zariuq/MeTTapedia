@@ -1,6 +1,10 @@
-import Mettapedia.Machines.EventPump
-import Mettapedia.GSLT.Contracts.RunAccounts
-import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.Order.Group.Nat
+public import Mettapedia.Machines.EventPump
+public import Mettapedia.GSLT.Contracts.RunAccounts
+public import Mathlib.Algebra.Order.Monoid.Unbundled.Pow
 
 /-!
 # Bounded native ready order
@@ -24,23 +28,31 @@ count alone. The executable contract originates at godelclaw/MeTTapedia commit
 262e6f38993617ba8a438432299e658d3988fe21.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Machines.ReadyQueue
 
 structure State where
   capacity : Nat
   tasks : List Nat := []
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.ReadyQueue.State
 
 inductive Action where
   | admit (task : Nat)
   | remove (task : Nat)
   | visit
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.ReadyQueue.Action
 
 structure Observation where
   status : Nat := 0
   visited : Option Nat := none
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.ReadyQueue.Observation
 
 def step (state : State) (action : Action) : Observation × State :=
   match action with
@@ -305,7 +317,9 @@ structure SlotCharge (Cost : Type*) where
   handling : Cost
   arrivals : Cost
   bookkeeping : Cost
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.ReadyQueue.SlotCharge
 
 def SlotCharge.total {Cost : Type*} [AddMonoid Cost] (charge : SlotCharge Cost) : Cost :=
   charge.handling + charge.arrivals + charge.bookkeeping
@@ -720,9 +734,10 @@ theorem admissions_alone_can_leave_the_head_waiting (n : Nat) :
 charge, one unit per offered arrival and one plus queue length for maintenance.
 It is not a measurement model of a particular native implementation. -/
 
-private def controlMeter (native : Nat → Nat) : ServiceMeter Nat :=
-  fun state _ offered =>
-    ⟨(state.tasks.head?.map native).getD 0, offered.length, state.tasks.length + 1⟩
+local notation "controlMeter" =>
+  (fun (native : Nat → Nat) (state : State) (_ : Bool) (offered : List Nat) =>
+    SlotCharge.mk (Option.getD (Option.map native (List.head? (State.tasks state))) 0)
+      (List.length offered) (List.length (State.tasks state) + 1))
 
 theorem zero_service_slots_have_no_cost {Cost : Type*} [AddMonoid Cost]
     (meter : ServiceMeter Cost) (keep : Nat → Bool) (offered : Nat → List Nat) (state : State) :
@@ -785,7 +800,7 @@ theorem rejected_arrivals_have_arbitrarily_large_cost (offers : Nat) :
       (fun _ => List.replicate offers 1) ⟨1, [1]⟩).2 := by
   constructor
   · rfl
-  · simp only [costedServiceRun, controlMeter, SlotCharge.total,
+  · simp only [costedServiceRun, SlotCharge.total,
       List.head?_cons, Option.map_some, Option.getD_some, List.length_replicate,
       List.length_cons, List.length_nil, zero_add, add_zero]
     omega
@@ -828,7 +843,9 @@ store supplies its documented revision/position order; it does not prove SQL. -/
 structure Position where
   revision : Nat
   position : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Machines.ReadyQueue.Position
 
 def before (a b : Position) : Bool :=
   decide (a.revision < b.revision ∨

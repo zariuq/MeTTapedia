@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Morphisms of indexed rule algebras
@@ -7,6 +9,8 @@ Rule-algebra maps preserve every constructor action, including all of its
 recursive premise positions. These maps form a category over each fixed
 indexed rule polynomial.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

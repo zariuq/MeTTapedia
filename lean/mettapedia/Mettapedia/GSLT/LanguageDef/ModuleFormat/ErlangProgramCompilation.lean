@@ -218,9 +218,11 @@ structure Prepared where
   compiled : LanguageDef
   deriving Repr
 
-def prepare (program : Erlang.Program) (initialDepth : Nat := 0) : Except String Prepared := do
+/-- Compile the arena with a selected instruction dispatcher. Allocation of function and
+clause rows and both source checks are shared by all dispatchers. -/
+def prepareWith (dispatchAt : Nat → Erlang.Instruction → RewriteRule) (program : Erlang.Program) (initialDepth : Nat := 0) : Except String Prepared := do
   unless program.checkScope initialDepth do throw "Erlang indexed code has invalid scope, guard effects or opcode arity"
-  let dispatch := program.code.toList.zipIdx.map fun (instruction, reference) => compileInstruction reference instruction
+  let dispatch := program.code.toList.zipIdx.map fun (instruction, reference) => dispatchAt reference instruction
   let functions := program.code.toList.zipIdx.flatMap fun (instruction, reference) => functionRules reference instruction
   let matchingRules := program.code.toList.zipIdx.flatMap fun (instruction, reference) => patterns reference instruction
   let language : LanguageDef := {baseLanguage with
@@ -228,6 +230,10 @@ def prepare (program : Erlang.Program) (initialDepth : Nat := 0) : Except String
     rewrites := baseLanguage.rewrites ++ dispatch ++ functions ++ matchingRules ++ nonFunctionRules}
   unless language.validate.isEmpty do throw s!"invalid compiled Erlang declarations: {reprStr language.validate}"
   pure ⟨program, initialDepth, language⟩
+
+/-- Ordinary instruction dispatch of the indexed Core Erlang presentation. -/
+abbrev prepare (program : Erlang.Program) (initialDepth : Nat := 0) : Except String Prepared :=
+  prepareWith compileInstruction program initialDepth
 
 def provider : GeneralPremise.ProviderSnapshot where
   signatures := [

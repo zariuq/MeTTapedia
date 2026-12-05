@@ -356,6 +356,20 @@ theorem mem_blockLaws {block : Block} {equation : Equation} :
     · exact .inr (.inr (.inl rfl))
     · exact .inr (.inr (.inr ⟨label, listed, rfl⟩))
 
+/-- Restriction of inaction binds no metavariable, so it keeps its places. -/
+theorem nil_keepsPlace (block : Block) : EquationSemantics.keepsPlace (restrictionNilOf block) = true :=
+  EquationSemantics.keepsPlace_of_closed rfl (by simp [restrictionNilOf, Pattern.freeFvarNames])
+    (by simp [restrictionNilOf, Pattern.freeFvarNames])
+
+/-- **A law of the blocks read raw keeps its places**: the others declare their bindings. -/
+theorem keepsPlace_of_blockLaw {block : Block} {equation : Equation} (law : equation ∈ blockLaws block)
+    (raw : readsRaw equation = true) : EquationSemantics.keepsPlace equation = true := by
+  rcases mem_blockLaws.mp law with rfl | rfl | rfl | ⟨label, listed, rfl⟩
+  · exact nil_keepsPlace block
+  · exact absurd raw (by rw [exchange_raw]; decide)
+  · exact absurd raw (by rw [extrusion_raw]; decide)
+  · exact absurd raw (by rw [emptyUnit_raw]; decide)
+
 namespace BlockLanguage
 
 variable {language : LanguageDef} {block : Block}

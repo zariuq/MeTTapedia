@@ -2,6 +2,7 @@ import Mettapedia.GSLT.LanguageDef.RegexSelectionEquationExecution
 import Mettapedia.GSLT.LanguageDef.RegexAccumulatorEquationExecution
 import Mettapedia.GSLT.LanguageDef.RegexRepetitionLowering
 import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
 
 /-!+# Executing authored source normalization and counted repetition
 
@@ -117,27 +118,6 @@ theorem lowered_groups_declared {input : Term} {target : Pattern} (lowered : Low
   | atLeast n greedy _ ih => exact ih (atLeast_no_new_group _ n group greedy member)
   | bounded lower extra greedy _ ih => exact ih (bounded_no_new_group _ lower extra group greedy member)
 
-private theorem call {environment : Env} {head : String} {arguments values : List Term} {result : Term}
-    (ordinary : ¬ Special head arguments)
-    (children : List.Forall₂ (Evaluates program host environment) arguments values)
-    (operation : Applies program host head values result) :
-    Evaluates program host environment (.expr (.sym head :: arguments)) result :=
-  Evaluates.call ordinary children operation
-
-private theorem node1 {environment : Env} {head : String} {first firstValue : Term}
-    (undefined : program.defines head = false) (ordinary : ¬ Special head [first])
-    (one : Evaluates program host environment first firstValue) :
-    Evaluates program host environment (.expr [.sym head, first]) (.expr [.sym head, firstValue]) :=
-  call ordinary (.cons one .nil) (.constructor undefined rfl)
-
-private theorem node2 {environment : Env} {head : String} {first second firstValue secondValue : Term}
-    (undefined : program.defines head = false) (ordinary : ¬ Special head [first, second])
-    (one : Evaluates program host environment first firstValue)
-    (two : Evaluates program host environment second secondValue) :
-    Evaluates program host environment (.expr [.sym head, first, second])
-      (.expr [.sym head, firstValue, secondValue]) :=
-  call ordinary (.cons one (.cons two .nil)) (.constructor undefined rfl)
-
 theorem prefix_computes (body tail : Pattern) (n : Nat) :
     Applies program host "re:repeat-prefix" [source body, count n, source tail]
       (source (prependCopies body n tail)) := by
@@ -149,8 +129,8 @@ theorem prefix_computes (body tail : Pattern) (n : Nat) :
   | succ n ih =>
       refine Applies.equation (equation := program[19])
         (environment := [("p", source body), ("n", count n), ("tail", source tail)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special]) (.variable (by rfl))
-        (call (by simp [Special]) (.cons (.variable (by rfl))
+      exact Evaluates.node2 (by rfl) (by simp [Special]) (.variable (by rfl))
+        (DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl))
           (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))) ih)
 
 theorem options_computes (body : Pattern) (n : Nat) (greedy : Bool) :
@@ -164,9 +144,9 @@ theorem options_computes (body : Pattern) (n : Nat) (greedy : Bool) :
   | succ n ih =>
       refine Applies.equation (equation := program[21])
         (environment := [("p", source body), ("n", count n), ("g", preference greedy)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special])
-        (node2 (by rfl) (by simp [Special]) (.variable (by rfl))
-          (call (by simp [Special]) (.cons (.variable (by rfl))
+      exact Evaluates.node2 (by rfl) (by simp [Special])
+        (Evaluates.node2 (by rfl) (by simp [Special]) (.variable (by rfl))
+          (DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl))
             (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))) ih))
         (.variable (by rfl))
 
@@ -174,7 +154,7 @@ theorem exact_computes (body : Pattern) (n : Nat) :
     Applies program host "re:repeat-exact" [source body, count n] (source (RepetitionLowering.exact body n)) := by
   refine Applies.equation (equation := program[22])
     (environment := [("p", source body), ("n", count n)]) (by rfl) (by rfl) ?_
-  exact call (by simp [Special]) (.cons (.variable (by rfl))
+  exact DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl))
     (.cons (.variable (by rfl)) (.cons (.symbol program host _ _) .nil))) (prefix_computes body .epsilon n)
 
 theorem atLeast_computes (body : Pattern) (n : Nat) (greedy : Bool) :
@@ -184,13 +164,13 @@ theorem atLeast_computes (body : Pattern) (n : Nat) (greedy : Bool) :
   | zero =>
       refine Applies.equation (equation := program[23])
         (environment := [("p", source body), ("g", preference greedy)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl))
+      exact Evaluates.node2 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl))
   | succ n =>
       refine Applies.equation (equation := program[24])
         (environment := [("p", source body), ("n", count n), ("g", preference greedy)]) (by rfl) (by rfl) ?_
-      exact call (by simp [Special]) (.cons (.variable (by rfl))
+      exact DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl))
         (.cons (.variable (by rfl)) (.cons
-          (node2 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl))) .nil)))
+          (Evaluates.node2 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl))) .nil)))
         (prefix_computes body (.plus body greedy) n)
 
 theorem bounded_computes (body : Pattern) (lower extra : Nat) (greedy : Bool) :
@@ -199,8 +179,8 @@ theorem bounded_computes (body : Pattern) (lower extra : Nat) (greedy : Bool) :
   refine Applies.equation (equation := program[25])
     (environment := [("p", source body), ("low", count lower), ("extra", count extra),
       ("g", preference greedy)]) (by rfl) (by rfl) ?_
-  exact call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
-    (.cons (call (by simp [Special]) (.cons (.variable (by rfl))
+  exact DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
+    (.cons (DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl))
       (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))) (options_computes body extra greedy)) .nil)))
     (prefix_computes body (options body extra greedy) lower)
 
@@ -208,7 +188,7 @@ private theorem lower_variable {environment : Env} {variableName : String} {inpu
     (found : environment.lookup variableName = some input)
     (lowered : Applies program host "re:lower" [input] (source target)) :
     Evaluates program host environment (.expr [.sym "re:lower", .var variableName]) (source target) :=
-  call (by simp [Special]) (.cons (.variable found) .nil) lowered
+  DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable found) .nil) lowered
 
 /-- Every structurally interpreted source, including nested counts, actually
 normalizes through the extracted authored equations to that interpretation. -/
@@ -223,57 +203,57 @@ theorem lower_computes {input : Term} {target : Pattern} (lowered : Lowers input
       exact .symbol program host [] _
   | literal value =>
       refine Applies.equation (equation := program[28]) (environment := [("a", natural value)]) (by rfl) (by rfl) ?_
-      exact node1 (by rfl) (by simp [Special]) (.variable (by rfl))
+      exact Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))
   | any =>
       refine Applies.equation (equation := program[29]) (environment := []) (by rfl) (by rfl) ?_
       exact .symbol program host [] _
   | class_ values =>
       refine Applies.equation (equation := program[30]) (environment := [("ranges", ranges values)]) (by rfl) (by rfl) ?_
-      exact node1 (by rfl) (by simp [Special]) (.variable (by rfl))
+      exact Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))
   | assertion name =>
       refine Applies.equation (equation := program[31]) (environment := [("which", .lit name)]) (by rfl) (by rfl) ?_
-      exact node1 (by rfl) (by simp [Special]) (.variable (by rfl))
+      exact Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))
   | @seq first second left right _ _ one two =>
       refine Applies.equation (equation := program[32])
         (environment := [("p", first), ("q", second)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special])
+      exact Evaluates.node2 (by rfl) (by simp [Special])
         (lower_variable (by rfl) one) (lower_variable (by rfl) two)
   | @alt first second left right _ _ one two =>
       refine Applies.equation (equation := program[33])
         (environment := [("p", first), ("q", second)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special])
+      exact Evaluates.node2 (by rfl) (by simp [Special])
         (lower_variable (by rfl) one) (lower_variable (by rfl) two)
   | @optional input body greedy _ ih =>
       refine Applies.equation (equation := program[34])
         (environment := [("p", input), ("g", preference greedy)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special]) (lower_variable (by rfl) ih) (.variable (by rfl))
+      exact Evaluates.node2 (by rfl) (by simp [Special]) (lower_variable (by rfl) ih) (.variable (by rfl))
   | @star input body greedy _ ih =>
       refine Applies.equation (equation := program[35])
         (environment := [("p", input), ("g", preference greedy)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special]) (lower_variable (by rfl) ih) (.variable (by rfl))
+      exact Evaluates.node2 (by rfl) (by simp [Special]) (lower_variable (by rfl) ih) (.variable (by rfl))
   | @plus input body greedy _ ih =>
       refine Applies.equation (equation := program[36])
         (environment := [("p", input), ("g", preference greedy)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special]) (lower_variable (by rfl) ih) (.variable (by rfl))
+      exact Evaluates.node2 (by rfl) (by simp [Special]) (lower_variable (by rfl) ih) (.variable (by rfl))
   | @capture input body group _ ih =>
       refine Applies.equation (equation := program[37])
         (environment := [("g", natural group), ("p", input)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special]) (.variable (by rfl)) (lower_variable (by rfl) ih)
+      exact Evaluates.node2 (by rfl) (by simp [Special]) (.variable (by rfl)) (lower_variable (by rfl) ih)
   | @exact input body n _ ih =>
       refine Applies.equation (equation := program[38])
         (environment := [("p", input), ("n", count n)]) (by rfl) (by rfl) ?_
-      exact call (by simp [Special]) (.cons (lower_variable (by rfl) ih)
+      exact DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (lower_variable (by rfl) ih)
         (.cons (.variable (by rfl)) .nil)) (exact_computes body n)
   | @atLeast input body n greedy _ ih =>
       refine Applies.equation (equation := program[39])
         (environment := [("p", input), ("n", count n), ("g", preference greedy)]) (by rfl) (by rfl) ?_
-      exact call (by simp [Special]) (.cons (lower_variable (by rfl) ih)
+      exact DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (lower_variable (by rfl) ih)
         (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))) (atLeast_computes body n greedy)
   | @bounded input body lower extra greedy _ ih =>
       refine Applies.equation (equation := program[40])
         (environment := [("p", input), ("low", count lower), ("extra", count extra),
           ("g", preference greedy)]) (by rfl) (by rfl) ?_
-      exact call (by simp [Special]) (.cons (lower_variable (by rfl) ih)
+      exact DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (lower_variable (by rfl) ih)
         (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil))))
         (bounded_computes body lower extra greedy)
 
@@ -286,7 +266,7 @@ theorem lower_result_exact {input : Term} {target : Pattern} (lowered : Lowers i
 theorem compile_authored_computes {input : Term} {target : Pattern} (lowered : Lowers input target) :
     Applies program host "re:compile-authored" [input] (code (compile target)) := by
   refine Applies.equation (equation := program[41]) (environment := [("p", input)]) (by rfl) (by rfl) ?_
-  exact call (by simp [Special]) (.cons (lower_variable (by rfl) (lower_computes lowered)) .nil)
+  exact DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (lower_variable (by rfl) (lower_computes lowered)) .nil)
     (AccumulatorExecution.compileAcc_computes target)
 
 theorem compile_authored_result_exact {input : Term} {target : Pattern} (lowered : Lowers input target)
@@ -354,7 +334,7 @@ theorem literal_payload_remains_inert (payload : Term) :
     Applies program host "re:lower" [.expr [.sym "re:literal", payload]]
       (.expr [.sym "re:literal", payload]) := by
   refine Applies.equation (equation := program[28]) (environment := [("a", payload)]) (by rfl) (by rfl) ?_
-  exact node1 (by rfl) (by simp [Special]) (.variable (by rfl))
+  exact Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))
 
 theorem authored_nullable_one_or_more_is_plus :
     Applies program host "re:compile-authored"

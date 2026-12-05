@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Dynamics.PriorityFairness
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mettapedia.GSLT.Dynamics.PriorityFairness
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Bounded overtaking: the fairness certificate of a priority scheduler
@@ -24,6 +26,8 @@ Strict priority places no bound on overtaking, and an item can starve
   stream of urgent work starves an older item.  Epochs are the case of
   deadlines rounded to a period.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

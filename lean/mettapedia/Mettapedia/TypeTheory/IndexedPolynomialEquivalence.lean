@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomial
 
 /-!
 # Equivalence of indexed-polynomial signatures
@@ -15,6 +17,8 @@ folding commutes with both directions under the corresponding constructor
 methods. These are semantic laws, independent of an object calculus's
 judgmental conversion policy and of an executable representation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -857,8 +857,8 @@ theorem decodedSelectedAvailable_components :
         exact located candidate (by simp [member])
       rw [show valid = (List.forall_cons RawIndexedPurse.WellFormed purse rest).mpr
         valid' by rfl]
-      change ({CostTerm.purse (decodeCostName location)
-            (.cons (decodeCostSig purse.head) (decodeCostStack purse.tail))} :
+      change ({(CostTerm.purse (decodeCostName location)
+            (.cons (decodeCostSig purse.head) (decodeCostStack purse.tail)))} :
           Multiset (CostTerm String)) +
           LocatedPurse.configComponents
             (decodedSelectedAvailable location rest valid'.2) =
@@ -889,8 +889,8 @@ theorem decodedSelectedResidual_components :
         exact located candidate (by simp [member])
       rw [show valid = (List.forall_cons RawIndexedPurse.WellFormed purse rest).mpr
         valid' by rfl]
-      change ({CostTerm.purse (decodeCostName location)
-            (decodeCostStack purse.tail)} : Multiset (CostTerm String)) +
+      change ({(CostTerm.purse (decodeCostName location)
+            (decodeCostStack purse.tail))} : Multiset (CostTerm String)) +
           LocatedPurse.configComponents
             (decodedSelectedResidual location rest valid'.2) =
         {decodeCostTerm purse.toTailTerm} +

@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
 
 /-!
 # Endpoint naturality of adjunction mates
@@ -8,6 +10,8 @@ its actual mate. Consequently the compatibility cube for right adjoints
 determines the compatibility cube for left adjoints, including the unit
 and counit used by the chosen adjunctions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

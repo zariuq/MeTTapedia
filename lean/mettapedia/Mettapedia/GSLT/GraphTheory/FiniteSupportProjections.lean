@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Sum
+module
+
+public import Mathlib.Data.Finset.Sum
 
 /-!
 # Finite supports in a disjoint union
@@ -10,6 +12,8 @@ outside the selected component.
 They coincide with Mathlib's `Finset.toLeft` and `Finset.toRight`
 (`PartialPair.projectLeft_eq_toLeft`, `PartialPair.projectRight_eq_toRight`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.GraphTheory
 

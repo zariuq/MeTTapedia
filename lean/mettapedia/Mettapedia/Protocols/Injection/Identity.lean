@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Names, keys and the addresses shown for them
@@ -22,6 +24,8 @@ The encoder is abstract. The client's is the npub of the key or, when nak cannot
 encode it, the key's hex, never a mix of the two: a function of the key alone
 either way, which is all `shownDerived` asks of it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.SeparationAlgebra
-import Mettapedia.GSLT.Dynamics.ResumptionAlgebra
+module
+
+public import Mettapedia.GSLT.Logic.SeparationAlgebra
+public import Mettapedia.GSLT.Dynamics.ResumptionAlgebra
 
 /-!
 # Abstract separation logic: local actions and the frame rule
@@ -53,6 +55,8 @@ conjunction `bigSep`, which does not depend on the order of its list
   specification claims a result that no execution produces
   (`Controls.probe_frame_fails`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

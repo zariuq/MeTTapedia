@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Classical propositional formulas as a GSLT
@@ -11,6 +13,8 @@ CNF is a translation, not a morphism.
 
 No Foundation. No LanguageDef.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

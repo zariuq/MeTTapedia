@@ -1,10 +1,14 @@
-import Std
+module
+
+public import Std
 
 /-!
 Independent, finite generation model for the proposed empty-predicate
 shortcut. This proves the guard's needed timestamp condition. It does not
 verify SWI-Prolog's C implementation or its memory ordering.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.Prolog.SWI.EmptyCutoff

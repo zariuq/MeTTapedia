@@ -1,4 +1,4 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterDispatchP1
+import Mettapedia.Machines.TIsa.StoreInstructions.RegisterDispatchTIsa
 
 /-!
 # A finite prepared register program

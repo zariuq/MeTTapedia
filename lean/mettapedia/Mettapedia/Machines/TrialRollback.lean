@@ -1,4 +1,6 @@
-import Mettapedia.Machines.MarkedUndoLog
+module
+
+public import Mettapedia.Machines.MarkedUndoLog
 
 /-!
 # Trial writes and rollback of activation slots
@@ -11,6 +13,8 @@ insufficient, as the final counterexample demonstrates.
 
 This is a transition-level law. It does not verify native code or allocation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

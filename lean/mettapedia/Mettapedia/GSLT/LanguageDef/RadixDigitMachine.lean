@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Radix-digit buffer operational machine
@@ -14,6 +17,8 @@ records its program counter and authored origin, so later compilation theorems
 can retain source-rule provenance without making rule names operational.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.RadixDigitMachine
 
 /-- Static limits and the digit radix advertised by a radix-digit realization. -/
@@ -23,13 +28,14 @@ structure Schema where
   bufferLimit : Nat
   registerLimit : Nat
   outputLimit : Nat
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Schema
 
 inductive LanguageFault where
   | invalidDigit (digit : Nat)
   | sparseWrite (buffer index : Nat)
   | missingTableRow (inputs : List Nat)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.LanguageFault
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.LanguageFault
 
 inductive EngineFault where
   | missingProgramCounter (pc : Nat)
@@ -37,19 +43,22 @@ inductive EngineFault where
   | missingRegister (register : Nat)
   | inconsistentBufferWrite (buffer index : Nat)
   | malformedTableRow
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.EngineFault
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.EngineFault
 
 inductive ResourceFault where
   | outputLimit (buffer : Nat)
   | fuelExhausted
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.ResourceFault
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.ResourceFault
 
 inductive Outcome where
   | value (digits : List Nat)
   | languageFault (detail : LanguageFault)
   | engineFault (detail : EngineFault)
   | resourceFault (detail : ResourceFault)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Outcome
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Outcome
 
 /-- RadixDigit instructions are intentionally presentation-neutral.  A compiler may
 attach any source-rule identity to a `Cell`; the identity is recorded but never
@@ -58,7 +67,8 @@ structure TableRow where
   inputs : List Nat
   outputs : List Nat
   origins : List String
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.TableRow
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.TableRow
 
 abbrev FiniteTable := List TableRow
 
@@ -78,12 +88,14 @@ inductive Instruction where
   | failLanguage (detail : LanguageFault)
   | failEngine (detail : EngineFault)
   | failResource (detail : ResourceFault)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Instruction
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Instruction
 
 structure Cell where
   origin : String
   instruction : Instruction
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Cell
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Cell
 
 abbrev Program := List Cell
 abbrev Buffers := List (List Nat)
@@ -95,7 +107,8 @@ inductive Event where
   | languageFault (pc : Nat) (detail : LanguageFault)
   | engineFault (pc : Nat) (detail : EngineFault)
   | resourceFault (pc : Nat) (detail : ResourceFault)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Event
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Event
 
 abbrev Receipt := List Event
 
@@ -108,7 +121,8 @@ inductive Config where
       (fuel : Nat)
       (receipt : Receipt)
   | halted (outcome : Outcome) (receipt : Receipt)
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Config
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.RadixDigitMachine.Config
 
 def at? : List alpha -> Nat -> Option alpha
   | [], _ => none

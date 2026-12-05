@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Unification
+module
+
+public import Mettapedia.Logic.LP.Unification
 
 /-!
 # Logic Programming Kernel: Most General Unifier Property
@@ -20,6 +22,8 @@ if `δ v = δ.applyTerm t`, then `δ ∘ₛ single v t = δ`.
 - Ribeiro et al., "A Mechanized Textbook Proof of a Unification Algorithm" (SBMF 2015)
 - Lloyd, *Foundations of Logic Programming*, Theorem 2.1
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

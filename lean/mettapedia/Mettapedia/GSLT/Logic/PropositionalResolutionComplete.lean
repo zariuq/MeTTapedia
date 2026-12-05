@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mettapedia.GSLT.Logic.PropositionalResolution
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mettapedia.GSLT.Logic.PropositionalResolution
 
 /-!
 # Refutation completeness of propositional resolution
@@ -10,6 +12,8 @@ lifts to a refutation of `Γ`.
 
 No Foundation. No LanguageDef.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

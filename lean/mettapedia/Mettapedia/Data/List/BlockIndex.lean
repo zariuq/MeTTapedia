@@ -1,7 +1,11 @@
-import Mathlib.Data.Nat.Basic
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Data.List.Basic
 
 /-! A read-only list index built from shared suffixes at a fixed stride. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

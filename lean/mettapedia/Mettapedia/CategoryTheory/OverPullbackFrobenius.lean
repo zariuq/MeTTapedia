@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Over
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Pasting
 
 /-!
 # Frobenius reciprocity for actual slice pullback
@@ -10,6 +12,8 @@ pullback-pasting isomorphism. Its two projection readouts are retained.
 Consequently actual slice pullback preserves exponentials whenever the
 source and target slices have cartesian closed structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

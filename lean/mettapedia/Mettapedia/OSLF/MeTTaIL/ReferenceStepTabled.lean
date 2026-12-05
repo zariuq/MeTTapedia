@@ -52,7 +52,7 @@ def tableStepsAt (table : List Entry) (redex : Pattern) : List (Witness × Patte
     match language.rewrites[index]? with
     | none => []
     | some rule =>
-        (matchPatternForRule language rule redex).flatMap fun initial =>
+        (matchRule rule redex).flatMap fun initial =>
           (presentedPremisesAt relEnv language present (tableStepper table) (captureSites rule) initial
             rule.premises).filterMap fun entry =>
               (ruleReduct? rule entry.2).map fun target => (.rule index initial entry.1, target)
@@ -83,7 +83,7 @@ def premisesRequests (table : List Entry) (sites : Pattern) : Bindings → List 
 /-- **The children a presentation's steps ask about.** -/
 def stepRequests (table : List Entry) (redex : Pattern) : List Pattern :=
   language.rewrites.flatMap fun rule =>
-    (matchPatternForRule language rule redex).flatMap fun initial =>
+    (matchRule rule redex).flatMap fun initial =>
       premisesRequests relEnv language present table (captureSites rule) initial rule.premises
 
 /-- **One round** over the presentations to visit. -/

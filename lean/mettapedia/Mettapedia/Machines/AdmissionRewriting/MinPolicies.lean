@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # `min` on numbers: ties, signed zeros, NaN, and which `if` spellings are sound
@@ -44,6 +46,8 @@ and on doubles the rule is not the dialect's `min` at a NaN first operand or at 
 and a double equal only as doubles (`MinMaxSelection.Controls.le_test_differs`); CeTTa runs
 `min` as an intrinsic.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

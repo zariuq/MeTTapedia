@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
-import Mathlib.CategoryTheory.Category.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
+public import Mathlib.CategoryTheory.Category.Basic
 
 /-!
 # Category of indexed rule presentations over a context base
@@ -10,6 +12,8 @@ bijectively transporting each constructor's recursive premises. Thus this
 category describes cartesian rule translations; a translation that erases or
 duplicates premise evidence requires a different morphism class.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Computability.TuringMachine.Config
+module
+
+public import Mathlib.Computability.TuringMachine.Config
 
 /-!
 # Chapter 7: Step-counting semantics (extracted)
@@ -11,6 +13,8 @@ This module contains the fuel-based evaluator used in the Chapter 7 development:
 It is factored out so other modules (e.g. the core-generic `CoreToPartrec`) can depend on
 step-counting without importing the full Chapter 7 development file.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.TimeBoundedAIXI
 

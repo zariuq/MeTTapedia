@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
+module
+
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
 
 /-!
 # CD (Constructible Duality) Logic Operations
@@ -18,6 +20,8 @@ Concept Learning" (arXiv:2012.14474).
 - Goertzel et al., "Paraconsistent Foundations..." (arXiv:2012.14474)
 - Girard, "Linear Logic" (1987)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
 

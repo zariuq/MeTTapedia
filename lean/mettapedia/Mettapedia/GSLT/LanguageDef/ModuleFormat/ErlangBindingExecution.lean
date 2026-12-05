@@ -326,7 +326,7 @@ theorem source_let_path (base : BasePremiseEvaluator) (captured arguments : List
 theorem prepared_rules (program : Erlang.Program) (depth : Nat) (prepared : Prepared)
     (admitted : prepare program depth = .ok prepared) :
     ∀ rule, rule ∈ baseLanguage.rewrites → rule ∈ prepared.compiled.rewrites := by
-  unfold prepare at admitted
+  unfold prepare prepareWith at admitted
   dsimp at admitted
   split at admitted
   · split at admitted

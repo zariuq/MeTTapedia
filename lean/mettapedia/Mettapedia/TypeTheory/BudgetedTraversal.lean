@@ -1,5 +1,7 @@
-import Mathlib.Data.Option.Basic
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.Option.Basic
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Evidence-retaining traversal with one allowance
@@ -13,6 +15,8 @@ The generic composition laws require the individual checker to conserve its
 allowance. They do not assert soundness of an arbitrary checker, interpret
 failure as refutation, or identify checking work with execution cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

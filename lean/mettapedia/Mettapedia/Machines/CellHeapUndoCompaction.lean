@@ -10,6 +10,7 @@ set_option autoImplicit false
 namespace Mettapedia.Machines.CellHeapUndoCompaction
 
 open OrderedCellHeap CellHeapTrail CellHeapControlState CellHeapSnapshots
+open FiniteBindingEnvironment (EnvironmentMachine)
 open CellHeapCollection (TermNode)
 
 variable {Term Label : Type}

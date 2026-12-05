@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalBinderSubstitution
-import Mettapedia.TypeTheory.JudgmentDerivation
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalBinderSubstitution
+public import Mettapedia.TypeTheory.JudgmentDerivation
 
 /-!
 # Generated external dependent judgments
@@ -18,6 +20,8 @@ The shared generated-tree construction supplies a rule-algebra interpreter.
 A coherent interpretation into arbitrary dependent models and classifying CwF
 initiality require additional semantic and quotient constructions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

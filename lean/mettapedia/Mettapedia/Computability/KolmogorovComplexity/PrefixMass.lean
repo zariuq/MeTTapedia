@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.Prefix
-import Mathlib.Topology.Instances.ENNReal.Lemmas
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Prefix
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
 
 /-!
 # Program weight and observable output mass
@@ -8,6 +10,8 @@ Each program contributes once. An output observer pools the weights of all
 programs whose outputs it identifies. Only the total-mass bound requires
 prefix-freeness; observation laws hold for every partial output map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

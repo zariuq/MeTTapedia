@@ -35,6 +35,7 @@ Module Spell {
       "Sum" . gs:HashBag(Guard) |- "[" gs sep("+") "]" : Proc ![wrapped];
       "Inp" . x:Name, ^body:[Name -> Proc] |- x "(" ")" "." body : Proc;
       "Nu" . ^body:[Name -> Proc] |- "ν" body : Proc;
+      "Out" . x:Name, z:Name |- x "<" z ">" : Proc;
     }
     Equations {
       "Drop" .  |- "Nu"(^."Nil") = "Nil";
@@ -81,7 +82,7 @@ def spell : LanguageDef :=
 /-! ## Representation: declared, or protected -/
 
 -- `Par` is declared bare, so it stays bare beside the wrapped `Sum`, which shares its collection kind.
-#guard (spell.terms.map (·.collectionRepresentation)) == [.bare, .bare, .wrapped, .bare, .bare]
+#guard (spell.terms.map (·.collectionRepresentation)) == [.bare, .bare, .wrapped, .bare, .bare, .bare]
 #guard (Spell.module.theories.head?.map fun declared => match declared.body with
   | .extend _ (_ :: .terms _ bare :: _) => bare
   | _ => []) == some ["Par"]

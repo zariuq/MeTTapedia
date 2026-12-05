@@ -1,5 +1,6 @@
 import Mettapedia.Logic.ASP.Kernel
 import Mathlib.Data.List.Sublists
+import Mettapedia.Logic.StableIteration
 
 /-!
 # The executable stable-model checker and enumerator
@@ -43,42 +44,8 @@ theorem iterate_fixed_of_measure {α : Type*} [PartialOrder α] {f : α → α} 
     {p : α} (start : p ≤ f p) (μ : α → ℕ) (B : ℕ)
     (grows : ∀ k, f^[k] p < f^[k + 1] p → μ (f^[k] p) < μ (f^[k + 1] p))
     (bound : ∀ k, μ (f^[k] p) ≤ B) : f (f^[B] p) = f^[B] p := by
-  have chain : ∀ k, f^[k] p ≤ f^[k + 1] p := by
-    intro k
-    induction k with
-    | zero => exact start
-    | succ k ih =>
-      rw [Function.iterate_succ_apply', Function.iterate_succ_apply' f (k + 1)]
-      exact mono ih
-  have next : ∀ k, f^[k + 1] p = f (f^[k] p) := fun k => Function.iterate_succ_apply' f k p
-  have climbs : ∀ k, f (f^[k] p) = f^[k] p ∨ k + 1 ≤ μ (f^[k + 1] p) := by
-    intro k
-    induction k with
-    | zero =>
-      by_cases fixed : f (f^[0] p) = f^[0] p
-      · exact Or.inl fixed
-      · right
-        have strict : f^[0] p < f^[0 + 1] p :=
-          lt_of_le_of_ne (chain 0) fun same => fixed (by rw [← next, same])
-        have := grows 0 strict
-        omega
-    | succ k ih =>
-      by_cases fixed : f (f^[k + 1] p) = f^[k + 1] p
-      · exact Or.inl fixed
-      · right
-        rcases ih with before | count
-        · exfalso
-          apply fixed
-          rw [next, before, before]
-        · have strict : f^[k + 1] p < f^[k + 1 + 1] p :=
-            lt_of_le_of_ne (chain (k + 1)) fun same => fixed (by rw [← next, same])
-          have := grows (k + 1) strict
-          omega
-  rcases climbs B with fixed | count
-  · exact fixed
-  · exfalso
-    have := bound (B + 1)
-    omega
+  exact Mettapedia.Logic.StableIteration.fixed_of_boundedAscent
+    (Mettapedia.Logic.StableIteration.ascends_of_monotone mono start) μ B grows bound
 
 /-- A monotone operator on finite sets with all values inside `H` is fixed after `|H|` steps
 from `∅`. -/

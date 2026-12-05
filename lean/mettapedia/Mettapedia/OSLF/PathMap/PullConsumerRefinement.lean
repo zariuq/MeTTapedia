@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Defs
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Defs
 
 /-!
 # Pull-consumer refinement for counted PathMap rows
@@ -20,6 +23,8 @@ counterparts first build a visible list with `List.filterMap`; the equalities
 are therefore refinement proofs between distinct execution shapes, not
 definitional aliases.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.PullConsumerRefinement
 
@@ -120,13 +125,15 @@ inductive ProducerRow (Error Value : Type) where
   | empty
   | error (error : Error)
   | value (value : Value)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.PathMap.PullConsumerRefinement.ProducerRow
 
 /-- The externally observed branch result. -/
 inductive Observation (Error Result : Type) where
   | error (error : Error)
   | value (result : Result)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.PathMap.PullConsumerRefinement.Observation
 
 def sourceErrors : List (ProducerRow Error Value) → List Error
   | [] => []

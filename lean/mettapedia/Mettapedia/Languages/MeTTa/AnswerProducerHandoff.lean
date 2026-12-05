@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Answer producers handed to equation search
@@ -26,6 +28,8 @@ occurrences their calls read (`validated_producer_exact`).  Without the
 comparison, a later call would miss equations added in between
 (`unvalidated_producer_misses_new_equation`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.AnswerProducerHandoff
 

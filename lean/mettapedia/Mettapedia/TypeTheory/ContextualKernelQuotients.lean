@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.ContextualWitnessCover
-import Mathlib.Data.Quot
+module
+
+public import Mettapedia.TypeTheory.ContextualWitnessCover
+public import Mathlib.Data.Quot
 
 /-!
 # Constructed contextual kernel quotients
@@ -10,6 +12,8 @@ identified by a declared natural map. Restrictions map actual quotient
 classes, and every compatible natural operation descends by quotient
 elimination. No representative or inverse of a surjection is selected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

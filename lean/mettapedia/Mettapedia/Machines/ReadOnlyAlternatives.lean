@@ -1,9 +1,13 @@
-import Mettapedia.Machines.ReadOnlyQuery
-import Mettapedia.Algorithms.ExhaustiveSearch
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
+public import Mettapedia.Algorithms.ExhaustiveSearch
 
 /-! Finite nondeterministic layers lower to read-only queries on lists of
 replies. A bounded run can exhibit a positive witness without exhausting
 the other alternatives. Only a covered run certifies absence. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

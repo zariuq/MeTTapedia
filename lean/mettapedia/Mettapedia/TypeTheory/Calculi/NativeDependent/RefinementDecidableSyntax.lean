@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
 /-!
 # Computational equality for the full native dependent syntax
 
@@ -8,6 +10,8 @@ Pi/Sigma domains, comprehension, mixed assumption contexts and annotated motives
 Judgment comparison first checks the context lengths before comparing scoped
 payloads. Only equality of independently supplied primitive symbol types is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 universe u

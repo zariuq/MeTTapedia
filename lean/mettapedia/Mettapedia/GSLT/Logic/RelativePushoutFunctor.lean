@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.RelativePushout
-import Mathlib.CategoryTheory.Equivalence
+module
+
+public import Mettapedia.GSLT.Logic.RelativePushout
+public import Mathlib.CategoryTheory.Equivalence
 
 /-!
 # Transport of complete relative pushouts through a based equivalence
@@ -8,6 +10,8 @@ All three mediator equations and mediator uniqueness are transported through
 the actual full and faithful hom action. Object surjectivity is required for
 existence and preservation, since competitors may have arbitrary apices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

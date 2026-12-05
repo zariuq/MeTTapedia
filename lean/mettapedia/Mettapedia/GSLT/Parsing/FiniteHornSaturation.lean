@@ -1,4 +1,5 @@
 import Mettapedia.Logic.LP.PropositionalChainer
+import Mettapedia.Logic.StableIteration
 
 /-!
 # Finite-support Horn saturation for parser charts
@@ -59,27 +60,12 @@ theorem exists_fixedpoint_le_support_card
     (program : PropProgram α) (facts : Finset α) :
     ∃ fuel ≤ (support program facts).card,
       iterate program facts fuel = iterate program facts (fuel + 1) := by
-  by_contra noFixedPoint
-  have unequal : ∀ fuel ≤ (support program facts).card,
-      iterate program facts fuel ≠ iterate program facts (fuel + 1) := by
-    intro fuel fuelBound equality
-    exact noFixedPoint ⟨fuel, fuelBound, equality⟩
-  have strict : ∀ fuel < (support program facts).card + 1,
-      (iterate program facts fuel).card <
-        (iterate program facts (fuel + 1)).card := by
-    intro fuel fuelBound
-    exact iterate_card_lt_of_ne program facts fuel
-      (unequal fuel (Nat.le_of_lt_succ fuelBound))
-  have lower : (support program facts).card + 1 ≤
-      (iterate program facts ((support program facts).card + 1)).card :=
-    index_le_card_of_strict program facts
-      ((support program facts).card + 1) strict
-  have upper :
-      (iterate program facts ((support program facts).card + 1)).card ≤
-        (support program facts).card :=
-    Finset.card_le_card (iterate_subset_support program facts _)
-  exact (Nat.not_succ_le_self (support program facts).card)
-    (Nat.le_trans lower upper)
+  have fixed := Mettapedia.Logic.StableIteration.finset_fixed
+    (Mettapedia.Logic.StableIteration.ascends_of_inflationary (step_inflationary program) facts)
+    (support program facts) (fun n => by
+      rw [← iterate_eq_function_iterate]
+      exact iterate_subset_support program facts n)
+  exact ⟨_, le_rfl, by simpa only [iterate_eq_function_iterate, Function.iterate_succ_apply'] using fixed.symm⟩
 
 /-- An executable saturation bound depending only on serialized finite data. -/
 def maxSteps (program : PropProgram α) (facts : Finset α) : Nat :=
@@ -153,25 +139,11 @@ theorem saturateFast_eq_saturate
 
 theorem saturate_fixed (program : PropProgram α) (facts : Finset α) :
     step program (saturate program facts) = saturate program facts := by
-  obtain ⟨fuel, fuelBound, fixed⟩ :=
-    exists_fixedpoint_le_support_card program facts
-  let supportSize := (support program facts).card
-  have shifted :
-      iterate program facts (supportSize + 1) =
-        iterate program facts (supportSize + 2) := by
-    have stable := fixedpoint_shift program facts fixed (supportSize + 1 - fuel)
-    have fuelLe : fuel ≤ supportSize + 1 :=
-      Nat.le_trans fuelBound (Nat.le_succ supportSize)
-    have leftIndex : fuel + (supportSize + 1 - fuel) = supportSize + 1 :=
-      Nat.add_sub_of_le fuelLe
-    have rightIndex : fuel + (supportSize + 1 - fuel) + 1 =
-        supportSize + 2 := by
-      simp [leftIndex, Nat.add_assoc]
-    simpa [leftIndex, rightIndex] using stable
-  unfold saturate maxSteps
-  change iterate program facts ((support program facts).card + 2) =
-    iterate program facts ((support program facts).card + 1)
-  simpa [supportSize, Nat.add_assoc] using shifted.symm
+  obtain ⟨k, before, fixed⟩ := exists_fixedpoint_le_support_card program facts
+  have leFuel : k ≤ maxSteps program facts := before.trans (Nat.le_succ _)
+  have shifted := fixedpoint_shift program facts fixed (maxSteps program facts - k)
+  rw [Nat.add_sub_of_le leFuel] at shifted
+  exact shifted.symm
 
 theorem saturate_contains_facts
     (program : PropProgram α) (facts : Finset α) :

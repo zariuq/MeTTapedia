@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Guarded representations of indexed polynomial families
@@ -13,6 +15,8 @@ Direct positions and finite-to-natural slots instantiate the same construction.
 These are semantic representations; executable storage and native recursive-
 space comparison retain their separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.IndexedPolynomial

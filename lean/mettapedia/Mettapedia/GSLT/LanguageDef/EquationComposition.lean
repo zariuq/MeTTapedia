@@ -27,21 +27,27 @@ private theorem instance_transport {base₁ base₂ : BasePremiseEvaluator} {sou
     (inert : ∀ e ∈ source.equations, e.premises = [] ∧ e.bindings = none) :
     EquationInstanceAt base₂ target n p q := by
   cases instanceAt with
-  | forward written retained matched holds result =>
+  | forward written retained matched holds result plain =>
     have emptyPremises := (inert _ written).1
     rw [emptyPremises] at holds
     cases holds
     exact .forward (sufficient _ written) retained matched
-      (by rw [emptyPremises]; exact .nil _) result
-  | reverse written retained matched holds result =>
+      (by rw [emptyPremises]; exact .nil _) result plain
+  | reverse written retained matched holds result plain =>
     have emptyPremises := (inert _ written).1
     rw [emptyPremises] at holds
     cases holds
     exact .reverse (sufficient _ written) retained matched
-      (by rw [emptyPremises]; exact .nil _) result
+      (by rw [emptyPremises]; exact .nil _) result plain
   | declared written notRaw _ =>
     rw [readsRaw_of_none (inert _ written).2] at notRaw
     contradiction
+  | moving written notPlain read matched holds result =>
+    have emptyPremises := (inert _ written).1
+    rw [emptyPremises] at holds
+    cases holds
+    exact .moving (sufficient _ written) notPlain read matched
+      (by rw [emptyPremises]; exact .nil _) result
 
 private theorem context_transport (source target : ValidatedLanguageDef)
     (types : source.language.types = target.language.types)
@@ -94,7 +100,7 @@ theorem equation_classes_join (left right combined : ValidatedLanguageDef) (base
     | inContext context generator =>
       rcases generator with ⟨fuel, instanceAt⟩ | derived
       · cases instanceAt with
-        | forward registered raw matched holds result =>
+        | forward registered raw matched holds result plain =>
           have free := (inert _ registered).1
           rw [free] at holds
           cases holds
@@ -102,11 +108,11 @@ theorem equation_classes_join (left right combined : ValidatedLanguageDef) (base
           rcases List.mem_append.mp registered with hl | hr
           · exact .inl (Relation.EqvGen.rel _ _
               (.inContext context (.inl ⟨fuel, .forward hl raw matched
-                (by rw [free]; exact .nil _) result⟩)))
+                (by rw [free]; exact .nil _) result plain⟩)))
           · exact .inr (Relation.EqvGen.rel _ _
               (.inContext context (.inl ⟨fuel, .forward hr raw matched
-                (by rw [free]; exact .nil _) result⟩)))
-        | reverse registered raw matched holds result =>
+                (by rw [free]; exact .nil _) result plain⟩)))
+        | reverse registered raw matched holds result plain =>
           have free := (inert _ registered).1
           rw [free] at holds
           cases holds
@@ -114,13 +120,25 @@ theorem equation_classes_join (left right combined : ValidatedLanguageDef) (base
           rcases List.mem_append.mp registered with hl | hr
           · exact .inl (Relation.EqvGen.rel _ _
               (.inContext context (.inl ⟨fuel, .reverse hl raw matched
-                (by rw [free]; exact .nil _) result⟩)))
+                (by rw [free]; exact .nil _) result plain⟩)))
           · exact .inr (Relation.EqvGen.rel _ _
               (.inContext context (.inl ⟨fuel, .reverse hr raw matched
-                (by rw [free]; exact .nil _) result⟩)))
+                (by rw [free]; exact .nil _) result plain⟩)))
         | declared registered notRaw _ =>
           rw [readsRaw_of_none (inert _ registered).2] at notRaw
           contradiction
+        | moving registered notPlain read matched holds result =>
+          have free := (inert _ registered).1
+          rw [free] at holds
+          cases holds
+          rw [written] at registered
+          rcases List.mem_append.mp registered with hl | hr
+          · exact .inl (Relation.EqvGen.rel _ _
+              (.inContext context (.inl ⟨fuel, .moving hl notPlain read matched
+                (by rw [free]; exact .nil _) result⟩)))
+          · exact .inr (Relation.EqvGen.rel _ _
+              (.inContext context (.inl ⟨fuel, .moving hr notPlain read matched
+                (by rw [free]; exact .nil _) result⟩)))
       · exact .inl (Relation.EqvGen.rel _ _ (.inContext context
           (.inr (derivedInstance_forward_of_same_grammar combined left
             leftTypes.symm leftGrammar.symm derived))))

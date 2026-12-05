@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Group-local expert capacity
@@ -18,6 +20,8 @@ The result concerns accepted dispatches, not the algorithm's attempted-routing
 counter, auxiliary loss, random second-expert routing, communication cost,
 or empirical load balance.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

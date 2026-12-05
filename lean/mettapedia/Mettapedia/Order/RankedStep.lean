@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Unit-ranked transition systems
@@ -13,6 +15,8 @@ This construction is independent of any particular interpretation of states.
 Downstream modules may prove that its steps refine an existing preorder or
 semantic relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

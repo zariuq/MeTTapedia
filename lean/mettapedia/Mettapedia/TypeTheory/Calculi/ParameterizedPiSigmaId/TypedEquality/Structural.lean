@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Judgment
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Judgment
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
 
 /-!
 # Renaming and substitution for typed equality
@@ -11,6 +13,8 @@ conversion rule, the extensionality rules and the declared root computations
 need no additional hypothesis beyond the rule package's own stability of root
 steps under renaming and substitution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

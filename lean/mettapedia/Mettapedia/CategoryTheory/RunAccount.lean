@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.SingleObj
-import Mettapedia.CategoryTheory.ParameterizedMonad
-import Mettapedia.CategoryTheory.WriterActionTransport
+module
+
+public import Mathlib.CategoryTheory.SingleObj
+public import Mettapedia.CategoryTheory.ParameterizedMonad
+public import Mettapedia.CategoryTheory.WriterActionTransport
 
 /-!
 # Runs with results, and their accounts
@@ -23,6 +25,8 @@ functors.  An account is the same thing as a functor to the one-object
 category of the opposite monoid; the opposite appears because that category
 composes its arrows in the order opposite to running.
 -/
+
+@[expose] public section
 
 open CategoryTheory
 

@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.MinimumChangeUpdate
 
 /-!
 # Online tracking regret for adapter updates
@@ -14,6 +16,8 @@ roundwise optima, and the additive per-round approximation cost.  Thus PC can
 match exact BP only when its finite-settling costs vanish (or are otherwise
 offset); more inference sweeps have no benefit after exactness is reached.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 

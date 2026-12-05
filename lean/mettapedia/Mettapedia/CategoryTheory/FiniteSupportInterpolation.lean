@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Surjective finite interpolation away from a retained support
@@ -10,6 +12,8 @@ factors an arbitrary reading of those positions through a finite carrier,
 with a surjective first map. Neither construction assumes that retained
 values are distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

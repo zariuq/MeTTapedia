@@ -86,6 +86,8 @@ theorem not_unequal_same : ¬ Derives RelationEnv.empty language unequalJudgment
 /-- One extra rule: `Unequal(x, x) ~> Yes`. -/
 def leak : RewriteRule := ⟨"Leak", [], [], .apply unequalJudgment [.fvar "x", .fvar "x"], yes, none⟩
 
+theorem leak_leftByCapture : leftByCapture leak = true := leftByCapture_of_binderFree rfl rfl
+
 /-- The language with the extra rule. -/
 def leaky : LanguageDef := ⟨"Leaky", [], [], [], disequalityRules signature ++ [leak]⟩
 
@@ -93,8 +95,9 @@ def leaky : LanguageDef := ⟨"Leaky", [], [], [], disequalityRules signature ++
 theorem leaky_both :
     Derives RelationEnv.empty leaky equalJudgment [claimA, claimA] ∧
       Derives RelationEnv.empty leaky unequalJudgment [claimA, claimA] :=
-  ⟨stepValid_of_rule (List.mem_append_left _ (List.mem_cons_self ..)) (matchPattern_equal_self claimA) (.nil _) rfl,
-    stepValid_of_rule (List.mem_append_right _ (List.mem_singleton_self _))
+  ⟨stepValid_of_rule (List.mem_append_left _ (List.mem_cons_self ..)) equalRule_leftByCapture
+      (matchPattern_equal_self claimA) (.nil _) rfl,
+    stepValid_of_rule (List.mem_append_right _ (List.mem_singleton_self _)) leak_leftByCapture
       (matchPattern_repeated_self unequalJudgment claimA) (.nil _) rfl⟩
 
 /-- So the pair is not complemented there. -/

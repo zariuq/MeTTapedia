@@ -175,6 +175,20 @@ theorem tower_stable_classified_head {Θ : Context setting.R} {problem : Equatio
   refine ⟨max constBound headBound, fun larger enough => ?_, head _ (le_max_right _ _)⟩
   rw [constant larger (le_of_max_le_left enough), constant _ (le_max_left _ _)]
 
+/-- Each equation of a prepared Miller store still has Miller sides in the prepared context. -/
+theorem tower_prepared_millerSides {Θ : Context setting.R}
+    {problem : EquationStore (TotalTerm Θ)} {threshold : Nat}
+    (permuted : PermutedMiller setting.levels problem)
+    {equation : Equation (TotalTerm (towerPrepare threshold problem).target)}
+    (member : equation ∈ (towerPrepare threshold problem).remaining) :
+    ContextualDependentShortClosure.FragmentSidesMiller equation :=
+  PermutedMiller.sides_of_mem
+    (ContextualDependentCumulativeClosure.prepare_keeps (S := setting) (fun _ => none)
+      (ContextualDependentNormalizing.tower_rootComplete (fun _ => (0 : Nat))) TowerModel.facts
+      TowerModel.roots TowerModel.heads ContextualDependentPiSpine.Controls.rigid
+      ContextualDependentAcceptance4.tower_stronglyNormalizing threshold problem permuted)
+    member
+
 end Tower
 
 end ContextualDependentCoverageReadersHalf

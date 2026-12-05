@@ -45,6 +45,8 @@ theorem roots_readback {source target : Pattern}
     (uniform_profile.forward (type := .base "ErMailboxConfig") (by simp)) Engine.RelationEnv.empty (ReadsProvider.empty _) fired
   have original := (reference_step_same_core_iff same_core
     (uniform_profile.forward (type := .base "ErMailboxConfig") (by simp)).byCapture aligned.byCapture
+    (uniform_profile.forward (type := .base "ErMailboxConfig") (by simp)).leftByCapture
+    (fun rule member => ReferenceStep.ruleAligned_leftByCapture (aligned rule member))
     Engine.RelationEnv.empty).mp reference
   exact (ReferenceStep.contextualStep_iff_step Engine.RelationEnv.empty language aligned).mpr original
 
@@ -57,6 +59,8 @@ theorem roots_iff_reference {source target : Pattern} (typed : Sorted source) :
     (ReadsProvider.empty _) (by simp) typed).trans
     ((reference_step_same_core_iff same_core
       (uniform_profile.forward (type := .base "ErMailboxConfig") (by simp)).byCapture aligned.byCapture
+      (uniform_profile.forward (type := .base "ErMailboxConfig") (by simp)).leftByCapture
+      (fun rule member => ReferenceStep.ruleAligned_leftByCapture (aligned rule member))
       Engine.RelationEnv.empty).trans
       (ReferenceStep.contextualStep_iff_step Engine.RelationEnv.empty language aligned).symm)
 
@@ -107,7 +111,7 @@ theorem primitive_complete {source target : Pattern} (typed : Sorted source)
   let job : GeneralRuleJobs.Job := ⟨index, declaration, SiteData.here [] (.base "ErMailboxConfig") source⟩
   have generated : SiteData.here [] (.base "ErMailboxConfig") source ∈
       generate environment.language environment.free .rootOnly [] (.base "ErMailboxConfig") source := by
-    rw [generate_rootOnly, if_pos ⟨typed.2.2.1,
+    rw [generate_rootOnly, ite_eq_left ⟨typed.2.2.1,
       checkHasType_complete_of_object typed.1 typed.2.2.1⟩]
     exact List.mem_singleton_self _
   have licensed : job.Valid plan [] (.base "ErMailboxConfig") source :=

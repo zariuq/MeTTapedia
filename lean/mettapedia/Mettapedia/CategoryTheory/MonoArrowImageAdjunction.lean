@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Limits.Shapes.Images
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-import Mathlib.CategoryTheory.Adjunction.Basic
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.Images
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import Mathlib.CategoryTheory.Adjunction.Basic
 
 /-!
 # Images and comprehension over varying bases
@@ -15,6 +17,8 @@ The construction applies to any category with images and image maps. These
 hypotheses are supplied by strong epi images, independently of a choice of
 classifier or a particular presheaf presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

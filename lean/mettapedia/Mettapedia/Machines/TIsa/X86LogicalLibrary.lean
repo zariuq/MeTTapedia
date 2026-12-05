@@ -8,7 +8,7 @@ Each component is an existing resource firing and an actual three-byte x86
 instruction. The local certificate proves fetched execution, source/readback
 correspondence, readiness and frames for every instruction prefix. It then
 instantiates the established block compiler for arbitrary finite sequences.
-The source effects agree with the p1 U64 operations, including operand aliases.
+The source effects agree with the t-ISA U64 operations, including operand aliases.
 
 The constructive mask-then-toggle example composes dependent AND/XOR steps
 into six loaded bytes, with the exact result and preserved stack, frame
@@ -186,12 +186,12 @@ theorem correct (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers) :
   exact ⟨data_only,fun instruction source following native origin _safe step represented prepared upper loaded _outside =>
     execute other vector instruction source following native origin step represented prepared upper loaded⟩
 
-def p1 (instruction : Instruction) : P1Source.Instr :=
+def tisa (instruction : Instruction) : SourceSyntax.Instr :=
   .binary (binary instruction.operation) .u64 instruction.destination instruction.destination instruction.source
 
-theorem source_evaluate_p1 (instruction : Instruction) (values : Fin 12 → Word) :
+theorem source_evaluate_tisa (instruction : Instruction) (values : Fin 12 → Word) :
     (effect instruction).scalar.evaluate ((effect instruction).inputs.map values) =
-      P1Scalar.evaluate (p1 instruction) ((p1 instruction).reads.map values) := by
+      ScalarInstructions.evaluate (tisa instruction) ((tisa instruction).reads.map values) := by
   cases instruction.operation <;> rfl
 
 theorem compile_wp (other : OtherOpcodeHandlers) (vector : VectorOpcodeHandlers)
@@ -373,7 +373,7 @@ end Controls
 #print axioms source_step_iff
 #print axioms execute
 #print axioms correct
-#print axioms source_evaluate_p1
+#print axioms source_evaluate_tisa
 #print axioms compile_wp
 #print axioms Controls.mask_then_toggle
 #print axioms Controls.wrong_result_refused

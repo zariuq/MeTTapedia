@@ -7,8 +7,9 @@ import Lean.Compiler.Old
 
 Declaration origins, rather than public namespace prefixes alone, select the
 owned modules. Private helpers and generated kernel declarations are included.
-Only exact compiler-generated recursive companions with safe total parents are
-classified separately. Authored unsafe/partial definitions, added axioms and
+Only exact compiler-generated companions are classified separately: recursive
+companions with safe total parents, and the implementation of the constructor
+index that the compiler generates for each inductive type. Authored unsafe/partial definitions, added axioms and
 nonstandard transitive logical axioms are rejected.
 -/
 
@@ -49,7 +50,23 @@ run_cmd do
     if name.toString.contains "_wanted" then
       throwError "Wishlist declaration: {name}"
     if info.isUnsafe then
-      throwError "Unsafe declaration: {name}"
+      let generatedIndex : Bool :=
+        match name with
+        | .str parent "_impl" =>
+          match parent with
+          | .str inductiveName "ctorIdx" =>
+            (match environment.find? inductiveName with
+              | some (.inductInfo _) => true
+              | _ => false) &&
+            (match environment.find? parent with
+              | some parentInfo => !parentInfo.isUnsafe && !parentInfo.isPartial
+              | none => false)
+          | _ => false
+        | _ => false
+      unless generatedIndex do
+        throwError "Unsafe declaration: {name}"
+      companions := companions + 1
+      continue
     if info.isPartial then
       let some parent := Compiler.isUnsafeRecName? name
         | throwError "Authored partial declaration: {name}"

@@ -26,6 +26,23 @@ imports for visibility. Prepend `--baseline-import-map FILE` after the
 candidate map to also check equations generated from inherited definitions.
 The defining module must agree in the two import closures.
 
+An inherited statement can still mention a dependency's old private definition.
+With both import maps, `--private-scope=MODULE` checks that dependency's public
+exports independently, then expands private definitions from the corresponding
+artifact on each side. The module must belong to both import closures.
+
+A split can move a generated declaration into an imported module without
+changing its name. With `--exact-private`, `--relocated-private-scope=MODULE`
+allows the comparison to read its declarations when validating a relocated
+local dependency. The module must belong to the candidate's actual import closure.
+Private inductive families in the baseline can move to these modules with their
+original user names. Each moved kernel declaration and its dependencies are
+checked under the resulting name substitution.
+
+For a modular candidate, `--exported-imports` checks the local exports in
+the public import environment. The comparison still reads local private
+declarations from both artifacts to compare the exported types and values.
+
 `--batch MANIFEST` reads a JSON array with `module` and `baseline` strings.
 It compares types and bodies with exact private scopes and omits isolated
 proof matchers. Each module must retain its original import flags and
@@ -35,6 +52,10 @@ record the same resolved import artifacts. Identical reachable declarations
 can then be checked before the remaining entries load their imports.
 With `--isolate`, entries that need separate visibility checks run in their
 own import environments after the shared checks.
+
+`--all-findings` emits one JSON diagnostic per unsuccessful declaration check.
+It records a resource limit separately and continues with subsequent declarations.
+The audit returns failure if any declaration check is unsuccessful.
 
 Prepend `--import-map FILE` to use Lean's module-to-artifact mapping instead
 of materializing a separate directory for the candidate imports. -/
@@ -87,16 +108,88 @@ private def localReferences (info : ConstantInfo) (followProofs := true) : BaseI
       | _ => pure ()
   references.get
 
+private def relocatedInductiveNames (original current : NameMap ConstantInfo)
+    (owner : Name) (providers : List Name) : IO (NameMap Name) := do
+  let mut names : NameMap Name := {}
+  for (name, info) in original do
+    unless info matches .inductInfo _ | .ctorInfo _ | .recInfo _ do continue
+    if current.contains name then continue
+    let some userName := privateToUserName? name | continue
+    if name != mkPrivateNameCore owner userName then continue
+    let candidates := providers.filterMap fun provider =>
+      let candidate := mkPrivateNameCore provider userName
+      if current.contains candidate then some candidate else none
+    match candidates with
+    | [] => pure ()
+    | [candidate] => names := names.insert name candidate
+    | _ => throw (IO.userError s!"Ambiguous private relocation of {name}: {candidates}")
+  return names
+
+private def transportedName (names : NameMap Name) (name : Name) : Name :=
+  (names.find? name).getD name
+
+private def transportExpr (names : NameMap Name) (value : Expr) : CoreM Expr :=
+  if names.isEmpty then pure value else
+    Core.transform value (post := fun
+      | term@(.const name levels) =>
+        return .done ((names.find? name).map (fun n => .const n levels) |>.getD term)
+      | term@(.proj name index body) =>
+        return .done ((names.find? name).map (fun n => .proj n index body) |>.getD term)
+      | term => return .done term)
+
+private def transportDeclaration (names : NameMap Name) (info : ConstantInfo) :
+    CoreM ConstantInfo := do
+  if names.isEmpty then return info
+  let rename := transportedName names
+  let transform := transportExpr names
+  let base : ConstantVal := {
+    info.toConstantVal with
+    name := rename info.name
+    type := ← transform info.type }
+  match info with
+  | .inductInfo v =>
+    return .inductInfo {
+      v with
+      toConstantVal := base
+      all := v.all.map rename
+      ctors := v.ctors.map rename }
+  | .ctorInfo v => return .ctorInfo { v with toConstantVal := base, induct := rename v.induct }
+  | .recInfo v =>
+    let rules ← v.rules.mapM fun rule => do
+      return { rule with ctor := rename rule.ctor, rhs := ← transform rule.rhs }
+    return .recInfo { v with toConstantVal := base, all := v.all.map rename, rules }
+  | .defnInfo v =>
+    return .defnInfo {
+      v with
+      toConstantVal := base
+      all := v.all.map rename
+      value := ← transform v.value }
+  | .thmInfo v =>
+    return .thmInfo {
+      v with
+      toConstantVal := base
+      all := v.all.map rename
+      value := ← transform v.value }
+  | .opaqueInfo v =>
+    return .opaqueInfo {
+      v with
+      toConstantVal := base
+      all := v.all.map rename
+      value := ← transform v.value }
+  | _ => return info
+
 private def verifyStableLocal (original current : NameMap ConstantInfo) (verified : IO.Ref NameSet)
-    (root : Name) : MetaM Unit := do
+    (renamed : NameMap Name) (root : Name) : MetaM Unit := do
   let mut seen ← verified.get
   let mut pending := [root]
   while let name :: rest := pending do
     pending := rest
     if seen.contains name then continue
     let some before := original.find? name | continue
-    let some after := current.find? name | throwError "Missing local dependency {name} of {root}"
-    unless sameLocalDeclaration before after do
+    let found := transportedName renamed name
+    let some after := current.find? found | throwError "Missing local dependency {name} of {root}"
+    let transported ← transportDeclaration renamed before
+    unless sameLocalDeclaration transported after && transported.type.equal after.type do
       throwError "Changed local dependency {name} of {root}"
     seen := seen.insert name
     pending := (← localReferences before).toList ++ pending
@@ -157,14 +250,16 @@ private def binderSurface (type : Expr) : MetaM (Array (Name × BinderInfo × Bo
 
 /-- Compare the former module's public declaration types in the current environment. -/
 private def checkExports (exports : Array ConstantInfo) (checkValues checkBinders : Bool)
-    (scopes : Option (NameMap ConstantInfo × NameMap ConstantInfo)) : MetaM (Nat × Nat) := do
+    (scopes : Option (NameMap ConstantInfo × NameMap ConstantInfo))
+    (renamed : NameMap Name := {}) : MetaM (Nat × Nat) := do
   let verified ← IO.mkRef ({} : NameSet)
   let expand (isBaseline : Bool) (value : Expr) : MetaM Expr :=
     match scopes with
     | none => pure value
     | some (original, current) =>
-        if isBaseline then
-          expandLocalPrivates original (verifyStableLocal original current verified) value
+        if isBaseline then do
+          let expanded ← expandLocalPrivates original (verifyStableLocal original current verified renamed) value
+          transportExpr renamed expanded
         else
           expandLocalPrivates current (fun _ => pure ()) value
   let originalScope := scopes.map Prod.fst
@@ -173,23 +268,31 @@ private def checkExports (exports : Array ConstantInfo) (checkValues checkBinder
   let currentExports ← exports.mapM fun declaration => requireExport declaration.name
   for (declaration, current) in exports.zip currentExports do
     let name := declaration.name
+    unless declaration.levelParams.length == current.levelParams.length do
+      throwError "Changed universe parameter count of {name}"
+    -- Explicit universe arguments apply by position. Compare both signatures
+    -- at the same sequence of abstract levels, allowing alpha renaming.
+    let levels := declaration.levelParams.map Level.param
     let previousType ← expand true declaration.type
-    let currentType ← expand false current.type
-    unless ← withCurrHeartbeats (withTransparency .reducible
-        (isDefEq previousType currentType)) do
-      -- The conservative meta check can leave ordinary definitions folded.
-      let equality ← withCurrHeartbeats do
-        let env ← getEnv
-        pure (Kernel.isDefEq env {} previousType currentType)
-      match equality with
-      | .ok true => pure ()
-      | .ok false => throwError "Changed type of {name}"
-      | .error _ => throwError "Kernel could not compare type of {name}"
-    if checkBinders then
-      let before ← withCurrHeartbeats (binderSurface previousType)
-      let after ← withCurrHeartbeats (binderSurface currentType)
-      unless before == after do
-        throwError "Changed argument interface of {name}\nbefore: {repr before}\nafter: {repr after}"
+    let currentType ← expand false (current.type.instantiateLevelParams current.levelParams levels)
+    -- Structural equality includes binder names and annotations. Identical
+    -- types have the same reduced telescope in this shared environment.
+    unless previousType.equal currentType do
+      unless ← withCurrHeartbeats (withTransparency .reducible
+          (isDefEq previousType currentType)) do
+        -- The conservative meta check can leave ordinary definitions folded.
+        let equality ← withCurrHeartbeats do
+          let env ← getEnv
+          pure (Kernel.isDefEq env {} previousType currentType)
+        match equality with
+        | .ok true => pure ()
+        | .ok false => throwError "Changed type of {name}"
+        | .error err => throwError "Kernel could not compare type of {name}\n{err.toMessageData (← getOptions)}"
+      if checkBinders then
+        let before ← withCurrHeartbeats (binderSurface previousType)
+        let after ← withCurrHeartbeats (binderSurface currentType)
+        unless before == after do
+          throwError "Changed argument interface of {name}\nbefore: {repr before}\nafter: {repr after}"
     if checkValues then
       match (originalScope.bind (·.find? name)).getD declaration with
       | .defnInfo previous =>
@@ -205,24 +308,28 @@ private def checkExports (exports : Array ConstantInfo) (checkValues checkBinder
             match equality with
             | .ok true => pure ()
             | .ok false => throwError "Changed definition {name}"
-            | .error _ => throwError "Kernel could not compare definition {name}"
+            | .error err =>
+              throwError "Kernel could not compare definition {name}\n{err.toMessageData (← getOptions)}"
           definitions := definitions + 1
       | _ => pure ()
   return (exports.size, definitions)
 
-private def readLocalScope (path : System.FilePath) (mainPart : ModuleData) :
+private def readLocalScope (path : System.FilePath) (mainPart : ModuleData)
+    (initial : NameMap ConstantInfo := {}) (privateOnly := false) :
     IO (NameMap ConstantInfo) := do
   let parts ← if mainPart.isModule then
     readModuleDataParts #[path, OLeanLevel.server.adjustFileName path,
       OLeanLevel.private.adjustFileName path]
   else
     pure #[]
-  let mut locals : NameMap ConstantInfo := {}
+  let mut locals := initial
   for declaration in mainPart.constants do
-    locals := locals.insert declaration.name declaration
+    if !privateOnly || !isExportedName declaration.name then
+      locals := locals.insert declaration.name declaration
   for (part, _) in parts do
     for declaration in part.constants do
-      locals := locals.insert declaration.name declaration
+      if !privateOnly || !isExportedName declaration.name then
+        locals := locals.insert declaration.name declaration
   return locals
 
 /-- Keep theorem types, constructor data, and the bodies of reachable definitions.
@@ -272,8 +379,9 @@ private def auditOLean (artifacts : NameMap ImportArtifacts) (name : Name) : IO 
     | none => throw (IO.userError s!"missing mapped olean for {name}")
 
 private unsafe def withAuditImports {α : Type} (artifacts : NameMap ImportArtifacts)
-    (imports : Array Import) (read : Environment → IO α) : IO α := do
-  let env ← importModules imports {} (arts := artifacts)
+    (imports : Array Import) (read : Environment → IO α)
+    (level := OLeanLevel.private) : IO α := do
+  let env ← importModules imports {} (level := level) (arts := artifacts)
   try read env finally env.freeRegions
 
 private def declaredNames (data : ModuleData) : NameSet :=
@@ -336,37 +444,64 @@ private def verifyLocalEquations (equations : Array Name) (inherited : NameMap S
     let .thmInfo _ ← requireExport name | throwError "Expected equation theorem {name}"
 
 private unsafe def compareOne (artifacts : NameMap ImportArtifacts)
-    (original : Option (NameMap ImportArtifacts)) (arguments : List String) : IO Unit := do
-  let usage := "Usage: CheckLeanExportTypes MODULE BASELINE_OLEAN [--values] [--exact-private] [--baseline-imports] [--omit-proof-matchers] [--binders] [--same-import-artifacts] [--local-exports]"
+    (original : Option (NameMap ImportArtifacts)) (arguments : List String)
+    (checkedScopes : List Name := []) : IO Unit := do
+  let usage := "Usage: CheckLeanExportTypes MODULE BASELINE_OLEAN [--values] [--exact-private] [--baseline-imports] [--omit-proof-matchers] [--binders] [--same-import-artifacts] [--local-exports] [--exported-imports] [--all-findings] [--only=NAME] [--relocated-private-scope=MODULE]"
   let moduleName :: baselinePath :: flags := arguments | throw (IO.userError usage)
+  let relocatedPrefix := "--relocated-private-scope="
+  let (relocatedFlags, flags) := flags.partition (·.startsWith relocatedPrefix)
+  let relocated := (relocatedFlags.map fun flag => (flag.drop relocatedPrefix.length).toString).eraseDups
+  if relocated.contains "" || (!relocated.isEmpty && !flags.contains "--exact-private") then
+    throw (IO.userError "--relocated-private-scope requires a module name and --exact-private")
   unless flags.all (fun flag => flag == "--values" || flag == "--exact-private" ||
       flag == "--baseline-imports" || flag == "--omit-proof-matchers" || flag == "--binders" ||
-      flag == "--same-import-artifacts" || flag == "--local-exports") do
+      flag == "--same-import-artifacts" || flag == "--local-exports" || flag == "--all-findings" ||
+      flag == "--exported-imports" || flag.startsWith "--only=") do
     throw (IO.userError usage)
+  let selected := (flags.filterMap fun f => if f.startsWith "--only=" then
+    some (f.drop 7).toString else none).eraseDups
+  if selected.contains "" then throw (IO.userError "expected a declaration name after --only=")
   let checkValues := flags.contains "--values"
   let checkBinders := flags.contains "--binders"
   let includeBaseline := flags.contains "--baseline-imports"
   let checkLocalExports := flags.contains "--local-exports"
+  let importLevel := if flags.contains "--exported-imports" then OLeanLevel.exported else .private
   if checkLocalExports && (includeBaseline || !flags.contains "--exact-private") then
     throw (IO.userError "--local-exports requires --exact-private with candidate imports alone")
-  if original.isSome && !checkLocalExports then
-    throw (IO.userError "--baseline-import-map requires --local-exports")
+  if importLevel == .exported && !checkLocalExports then
+    throw (IO.userError "--exported-imports requires --local-exports")
+  if original.isSome && !checkLocalExports && checkedScopes.isEmpty then
+    throw (IO.userError "--baseline-import-map requires --local-exports or --private-scope")
   initSearchPath (← findSysroot)
   let (baseline, _) ← readModuleData baselinePath
+  let readCheckedScopes (mapping : NameMap ImportArtifacts) (extra : List String := []) :
+      IO (NameMap ConstantInfo) := do
+    let mut scope := {}
+    for module in (checkedScopes ++ extra.map String.toName).eraseDups do
+      let file ← auditOLean mapping module
+      let (data, _) ← readModuleData file
+      scope ← readLocalScope file data scope (privateOnly := !extra.contains module.toString)
+    return scope
   let baselineScope ← if flags.contains "--exact-private" || flags.contains "--omit-proof-matchers" then
-    readLocalScope baselinePath baseline
+    readLocalScope baselinePath baseline (← readCheckedScopes (original.getD {}))
   else pure {}
-  let omitted ← if flags.contains "--omit-proof-matchers" then
+  let omitted ← if selected.isEmpty && flags.contains "--omit-proof-matchers" then
     isolatedProofMatchers baseline baselineScope
   else pure {}
   let candidate ← if flags.contains "--exact-private" then do
     let path ← auditOLean artifacts moduleName.toName
     let (data, _) ← readModuleData path
-    let locals ← readLocalScope path data
+    if importLevel == .exported && !data.isModule then
+      throw (IO.userError "--exported-imports requires a modular candidate")
+    let locals ← readLocalScope path data (← readCheckedScopes artifacts relocated)
     pure (some (data, locals))
   else pure none
   let scopes := candidate.map fun (_, locals) => (baselineScope, locals)
-  if checkValues && flags.contains "--same-import-artifacts" && !includeBaseline then
+  let renamed ← if relocated.isEmpty then pure {} else
+    let some (_, locals) := candidate | throw (IO.userError "missing candidate module data")
+    relocatedInductiveNames baselineScope locals moduleName.toName (relocated.map String.toName)
+  if selected.isEmpty && checkedScopes.isEmpty && relocated.isEmpty && checkValues &&
+      flags.contains "--same-import-artifacts" && !includeBaseline then
     if let some (data, locals) := candidate then
       if let .ok (count, values) ← exportedSurface baseline data baselineScope locals omitted then
         IO.println s!"{moduleName}: {count} existing exported types agree"
@@ -376,7 +511,13 @@ private unsafe def compareOne (artifacts : NameMap ImportArtifacts)
         IO.println s!"{moduleName}: identical reachable declarations under shared imports"
         return
   let exports := baseline.constants.filter fun declaration =>
-    isExportedName declaration.name && !omitted.contains declaration.name
+    isExportedName declaration.name && !omitted.contains declaration.name &&
+      (selected.isEmpty || selected.contains declaration.name.toString)
+  unless selected.isEmpty do
+    for name in selected do
+      unless exports.any (fun decl => decl.name.toString == name) do
+        throw (IO.userError s!"{moduleName}: no public baseline declaration named {name}")
+    IO.println s!"{moduleName}: checking selected declarations {selected}"
   let (localEquations, inherited) ← if checkLocalExports then
     let some (data, _) := candidate | throw (IO.userError "missing candidate module data")
     let declared := declaredNames data
@@ -384,36 +525,65 @@ private unsafe def compareOne (artifacts : NameMap ImportArtifacts)
     pure (equations, ← inheritedEquations baseline declared equations original)
   else pure (#[], {})
   let target : Array Import := #[{ module := moduleName.toName }]
-  let needsReservedNames (environment : Environment) : Bool :=
-    exports.any fun declaration => !environment.contains declaration.name
   let options := if scopes.isSome then maxRecDepth.set {} 65536 else {}
   let context : Core.Context := { fileName := baselinePath, fileMap := default, options }
+  let declared ← match candidate with
+    | some (data, _) => pure (declaredNames data)
+    | none => do
+      let (data, _) ← readModuleData (← auditOLean artifacts moduleName.toName)
+      pure (declaredNames data)
+  let needsReservedNames := exports.any fun decl => !declared.contains decl.name
+  let checkRelocated (environment : Environment) : IO Unit := do
+    for scope in relocated do
+      unless (environment.getModuleIdx? scope.toName).isSome do
+        throw (IO.userError s!"Relocated private scope {scope} is outside the candidate's import closure")
   if includeBaseline then
-    if ← withAuditImports artifacts target (pure ∘ needsReservedNames) then
+    if needsReservedNames || !relocated.isEmpty then
       enableInitializersExecution
       let environment ← importModules target {} (loadExts := true) (arts := artifacts)
-      let checkVisibility : MetaM Unit := do
-        for declaration in exports do
-          let _ ← requireExport declaration.name
-      checkVisibility.run' |>.toIO' context { env := environment }
+      checkRelocated environment
+      if needsReservedNames then
+        let checkVisibility : MetaM Unit := do
+          for declaration in exports do
+            let _ ← requireExport declaration.name
+        checkVisibility.run' |>.toIO' context { env := environment }
   let imports := if includeBaseline then target ++ baseline.imports else target
   let verify (environment : Environment) : IO (Nat × Nat) := do
+    checkRelocated environment
     let check : MetaM (Nat × Nat) := do
       verifyLocalEquations localEquations inherited
-      checkExports exports checkValues checkBinders scopes
+      unless flags.contains "--all-findings" do
+        return ← checkExports exports checkValues checkBinders scopes renamed
+      let mut checkedTypes : Nat := 0
+      let mut checkedValues : Nat := 0
+      let mut failures : Nat := 0
+      for declaration in exports do
+        let result ← tryCatchRuntimeEx
+          (Except.ok <$> withCurrHeartbeats (withoutModifyingState <|
+            checkExports #[declaration] checkValues checkBinders scopes renamed))
+          (fun err => pure (.error err))
+        match result with
+        | .ok (types, values) =>
+          checkedTypes := checkedTypes + types
+          checkedValues := checkedValues + values
+        | .error err =>
+          failures := failures + 1
+          let kind := if err.isRuntime then "resource_limit" else "comparison_failure"
+          IO.println <| (Json.mkObj [("declaration", toJson declaration.name.toString),
+            ("kind", toJson kind),
+            ("diagnostic", toJson (← err.toMessageData.toString))]).compress
+      if failures != 0 then
+        throwError "{moduleName}: {checkedTypes} declarations verified, {failures} checks failed"
+      return (checkedTypes, checkedValues)
     check.run' |>.toIO' context { env := environment }
-  let immediate ← withAuditImports artifacts imports fun environment => do
-    if needsReservedNames environment then
-      pure none
-    else
-      some <$> verify environment
-  let (count, values) ← match immediate with
-    | some result => pure result
-    | none =>
-        -- Ordinary Lean name resolution can create reserved equations on demand.
-        enableInitializersExecution
-        let environment ← importModules imports {} (loadExts := true) (arts := artifacts)
-        verify environment
+  let (count, values) ← if needsReservedNames then do
+    -- Reserved equations can be realized by the elaborator. Choose the environment
+    -- before importing: its extension initializers can retain data from those imports.
+    enableInitializersExecution
+    let environment ← importModules imports {} (loadExts := true) (level := importLevel) (arts := artifacts)
+    verify environment
+  else
+    withAuditImports artifacts imports verify (level := importLevel)
   IO.println s!"{moduleName}: {count} existing exported types agree"
   if checkValues then
     IO.println s!"{moduleName}: {values} existing definition bodies agree"
@@ -521,15 +691,87 @@ private def readImportMap (path : String) : IO (NameMap ImportArtifacts) := do
   | .ok artifacts => pure artifacts
   | .error message => throw (IO.userError message)
 
+/-- Observe a congruence name through the same reserved-name lookup available
+to a client of the public module. Audit the realized proof with bodies loaded. -/
+private unsafe def observeCongruences (artifacts : NameMap ImportArtifacts)
+    (moduleName baselinePath : String) (requested : List String) : IO Unit := do
+  let names := requested.map String.toName
+  let congrName (n : Name) : Bool :=
+    match n with
+    | .str _ suffix => isExportedName n && suffix == congrSimpSuffix
+    | _ => false
+  unless !names.isEmpty && names.all congrName do
+    throw (IO.userError "expected public congr_simp names")
+  initSearchPath (← findSysroot)
+  let (baseline, _) ← readModuleData baselinePath
+  let exports := baseline.constants.filter fun ci => names.contains ci.name
+  unless exports.size == names.length && exports.all (· matches .thmInfo _) do
+    throw (IO.userError "expected a baseline theorem for every congruence name")
+  let options := maxRecDepth.set {} 65536
+  let context : Core.Context := { fileName := baselinePath, fileMap := default, options }
+  let imports : Array Import := #[{ module := moduleName.toName }]
+  enableInitializersExecution
+  let publicEnv ← importModules imports {} (loadExts := true) (level := .exported) (arts := artifacts)
+  let compare : MetaM Unit := do
+    for name in names do
+      unless isReservedName (← getEnv) name do
+        throwError "Unavailable public congruence {name}"
+    discard <| checkExports exports false true none
+  compare.run' |>.toIO' context { env := publicEnv }
+  enableInitializersExecution
+  let privateEnv ← importModules imports {} (loadExts := true) (arts := artifacts)
+  let report : MetaM Unit := do
+    discard <| checkExports exports false true none
+    for name in names do
+      let .thmInfo _ ← requireExport name
+        | throwError "Expected a realized congruence theorem for {name}"
+      let env ← getEnv
+      let axioms ← collectAxioms name
+      IO.println <| (Json.mkObj [
+        ("name", toJson name.toString), ("kind", toJson "theorem"),
+        ("visibility", toJson (if isProtected env name then "protected" else "public")),
+        ("axioms", toJson (axioms.map Name.toString)),
+        ("meta", toJson (isMarkedMeta env name)), ("exposed", toJson false),
+        ("defeqTags", Json.mkObj [("defeq", toJson (defeqAttr.hasTag env name)),
+          ("backward_defeq", toJson (backwardDefeqAttr.hasTag env name))])]).compress
+  report.run' |>.toIO' context { env := privateEnv }
+
 unsafe def main (arguments : List String) : IO Unit := do
   let (artifacts, arguments) ← match arguments with
     | "--import-map" :: path :: remaining => pure (← readImportMap path, remaining)
     | _ => pure ({}, arguments)
   match arguments with
+  | "--observe-congruences" :: moduleName :: baselinePath :: names =>
+      observeCongruences artifacts moduleName baselinePath names
   | "--batch" :: manifest :: flags =>
       unless flags.all (fun flag => flag == "--binders" || flag == "--isolate") do
         throw (IO.userError "Usage: --batch MANIFEST [--binders] [--isolate]")
       compareBatch artifacts manifest (flags.contains "--binders") (flags.contains "--isolate")
   | "--baseline-import-map" :: path :: remaining =>
-      compareOne artifacts (some (← readImportMap path)) remaining
+      let original ← readImportMap path
+      let (options, args) := remaining.partition (·.startsWith "--private-scope=")
+      let scopes := (options.map fun opt => (opt.drop "--private-scope=".length).toString.toName).eraseDups
+      unless scopes.isEmpty do
+        let target :: baselineFile :: flags := args | throw (IO.userError "expected module and baseline file")
+        unless ["--exact-private", "--values", "--binders"].all flags.contains && !flags.contains "--baseline-imports" do
+          throw (IO.userError "--private-scope requires exact private scopes, values and binders with candidate imports alone")
+        initSearchPath (← findSysroot)
+        let checkImports (mapping : NameMap ImportArtifacts) (file : System.FilePath) : IO Unit := do
+          let (data, _) ← readModuleData file
+          withAuditImports mapping data.imports fun env => do
+            for name in scopes do
+              unless (env.getModuleIdx? name).isSome do
+                throw (IO.userError s!"{name} is outside the import closure of {target}")
+        checkImports original baselineFile
+        checkImports artifacts (← auditOLean artifacts target.toName)
+        for name in scopes do
+          let some old := (original.find? name).bind (·.olean?)
+            | throw (IO.userError s!"missing explicit original artifact for {name}")
+          unless ((artifacts.find? name).bind (·.olean?)).isSome do
+            throw (IO.userError s!"missing explicit candidate artifact for {name}")
+          -- Qualify the dependency in its own environment before using its
+          -- private definitions to normalize the dependent file's public types.
+          compareOne artifacts (some original) [name.toString, old.toString, "--local-exports",
+            "--exact-private", "--values", "--binders", "--omit-proof-matchers"]
+      compareOne artifacts (some original) args scopes
   | _ => compareOne artifacts none arguments

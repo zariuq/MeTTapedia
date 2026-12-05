@@ -1,10 +1,12 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Finset.Lattice.Fold
-import Mathlib.Data.List.Count
-import Mathlib.Logic.Relation
-import Mathlib.Logic.Equiv.Fintype
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Finset.Lattice.Fold
+public import Mathlib.Data.List.Count
+public import Mathlib.Logic.Relation
+public import Mathlib.Logic.Equiv.Fintype
 
 /-!
 # Located causal receipts for cost-accounted rho
@@ -18,6 +20,8 @@ linearize this consumption order.
 The raw measure is signature-valued.  More specialized cost algebras are
 interpretations of this free commutative-monoid measure.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

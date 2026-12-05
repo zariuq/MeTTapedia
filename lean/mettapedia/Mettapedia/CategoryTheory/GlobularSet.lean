@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Globular sets and levelwise thinness
@@ -20,6 +22,8 @@ not a proof that all possible higher structure is truncated.  Any stronger
 conclusion needs an explicit truncation hypothesis or a model of the intended
 higher categorical structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

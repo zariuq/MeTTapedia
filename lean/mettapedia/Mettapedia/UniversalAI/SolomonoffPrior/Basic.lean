@@ -1,11 +1,13 @@
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-import Mathlib.Topology.MetricSpace.Basic
-import Mathlib.Data.Nat.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Set.Pairwise.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
+module
+
+public import Mathlib.MeasureTheory.Measure.MeasureSpace
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Topology.MetricSpace.Basic
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Set.Pairwise.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Prefix codes and finite program complexity
@@ -17,6 +19,8 @@ with the value `0` for outputs outside a machine's range.
 
 The invariance and sequence-prediction interfaces use these definitions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.SolomonoffPrior
 

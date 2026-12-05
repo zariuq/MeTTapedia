@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.PredicateDoctrine
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrine
 
 /-!
 # Cartesian classification in an indexed predicate doctrine
@@ -8,6 +10,8 @@ image of its codomain predicate. Hence the generic predicate's characteristic
 map gives a Cartesian classification, and every Cartesian classification is
 that unique arrow. These statements concern the actual Grothendieck projection.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

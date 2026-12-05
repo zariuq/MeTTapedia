@@ -364,7 +364,8 @@ theorem sortedInstance_quoteHeaded_iff (base : BasePremiseEvaluator) {type : Typ
             rw [← produced, finalEq, bindingsEq]
             simp [orientedRule, quoteDropEquation, applyBindings, quoteLabel, dropLabel]
           exact iff_of_true sourceQuoted targetQuoted
-  | declared member notRaw => exact absurd (platform_depthAligned _ member).1 (by simp [notRaw])
+  | declared member notRaw =>
+      exact absurd (readsRaw_of_keepsPlace (platform_depthAligned _ member).1) (by simp [notRaw])
 
 /-- **So the quote is an invariant of the disciplined theory of closed terms.**
 At the root of a closed term the generator is read under no binder; below the

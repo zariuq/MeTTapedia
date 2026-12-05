@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.OfFn
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.OfFn
 
 /-!
 # Finitary rule closure and replayable derivations
@@ -16,6 +18,8 @@ This module contains the logic-independent syntax of finitary inference:
 No object logic, operational semantics, GSLT, OSLF, or SemanticService structure is fixed
 here.  Those layers consume this generic closure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

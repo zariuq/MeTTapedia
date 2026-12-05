@@ -483,6 +483,11 @@ private theorem equationInstanceAt_canonicalize_eq
         | tail _ impossible => cases impossible
       rw [equationEquality, EquationSemantics.readsRaw_of_none rfl] at notRaw
       cases notRaw
+  | moving membership notPlain _ _ _ _ =>
+      change List.Mem _ [quoteDropEquation] at membership
+      cases membership with
+      | head => exact absurd notPlain (by decide +kernel)
+      | tail _ impossible => cases impossible
 
 private theorem derivedInstance_canonicalize_eq
     {left right : Pattern}

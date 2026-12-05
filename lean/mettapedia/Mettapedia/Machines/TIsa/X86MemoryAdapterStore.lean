@@ -1,13 +1,13 @@
 import Mettapedia.Machines.TIsa.X86MemoryStore
 import Mettapedia.Machines.TIsa.X86MemoryBounds
-import Mettapedia.Machines.TIsa.X86P1SibStoreCapture
+import Mettapedia.Machines.TIsa.X86SibStoreCapture
 import Mettapedia.Machines.TIsa.X86MemoryFieldLoad
 import Mettapedia.Machines.TIsa.X86BoundsPrefixes
 
 /-!
 # The calculus store joined to the captured adapter stores
 
-The four actual p1 stores, in both emitted copies of the adapter's copy loop,
+The four actual t-ISA stores, in both emitted copies of the adapter's copy loop,
 derive their successful native paths from genuine source firings. Their
 existing source readbacks construct the descriptor and pointer facts; the
 original Sail executions then establish the updated representation, exact
@@ -37,7 +37,7 @@ namespace Mettapedia.Machines.TIsa.X86MemoryAdapterStore
 open _root_.X86Registers X86RegisterRefinement X86Execution X86MemoryView X86MemoryReadback
 open Cells CellEffects X86MemoryStore
 open Mettapedia.GSLT.Logic.AbstractSeparationLogic
-open X86P1SibStoreCapture (Copy)
+open X86SibStoreCapture (Copy)
 local instance : MemoryPrimitives := X86Memory.ordinary
 
 theorem memoryReads_pointer (before after : State) (same : lookup after 7 = lookup before 7) (observed : Key) :
@@ -59,7 +59,7 @@ theorem source_access_fits (base length pointer : Word) (offset : X86BoundsArith
     (accepted : Memory.access? base length pointer (X86PositiveImmediate.immediate32 offset).toInt count.val = some address) :
     address = pointer.toNat + offset.val ∧
       (pointer - base).toNat + offset.val + count.val ≤ length.toNat := by
-  have source := (P1Memory.access?_iff_inside base length pointer (X86PositiveImmediate.immediate32 offset)
+  have source := (MemoryInstructions.access?_iff_inside base length pointer (X86PositiveImmediate.immediate32 offset)
     count.val address rangeFits pointerLower pointerUpper).mp accepted
   rw [X86BoundsArithmetic.offset_toInt] at source
   have coordinate : address = pointer.toNat + offset.val := by omega
@@ -75,7 +75,7 @@ theorem slot_access_fits (slot : Fin 4) (values : Key → Word) (address : Nat)
     (pointerLower : (values (.capabilityBase 5)).toNat ≤ (values (.register 10)).toNat)
     (pointerUpper : (values (.register 10)).toNat ≤ (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat)
     (access : Memory.access? (values (.capabilityBase 5)) (values (.capabilityLength 5)) (values (.register 10))
-      (X86P1SibStoreCapture.displacement slot).toInt 4 = some address) :
+      (X86SibStoreCapture.displacement slot).toInt 4 = some address) :
     address = (values (.register 10)).toNat + 4 * slot.val ∧
       (values (.register 10) - values (.capabilityBase 5)).toNat + 4 * slot.val + 4 ≤
         (values (.capabilityLength 5)).toNat :=
@@ -90,47 +90,47 @@ theorem captured_mov_profile (other : OtherOpcodeHandlers) (extra : OtherTwoByte
     (known : ∀ observed ∈ view.keys, readback view.modes native observed = some (values observed))
     (holds : profile.Holds native) (flagsKnown : native.regs.get? .rflags = some flags)
     (quiet : native.regs.get? .log_register_writes = some false)
-    (placed : origin.address.toInt = base + X86P1SibStoreCapture.tailAt copy slot)
+    (placed : origin.address.toInt = base + X86SibStoreCapture.tailAt copy slot)
     (upper : base + 3778 < (2 ^ 47 : Int))
-    (loaded : X86P1LoadCapture.Loaded X86P1SibStoreCapture.image native base)
+    (loaded : X86LoadCapture.Loaded X86SibStoreCapture.image native base)
     (rangeFits : (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat < 2 ^ 64)
     (pointerLower : (values (.capabilityBase 5)).toNat ≤ (values (.register 10)).toNat)
     (pointerUpper : (values (.register 10)).toNat ≤ (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat)
     (address : Nat) (following : World)
-    (source : (CellEffects.profile [P1Memory.storeRecipe .word32 5 10 11
-      (X86P1SibStoreCapture.displacement slot).toInt address]).theory.rewrites (encode view.keys values) following)
+    (source : (CellEffects.profile [MemoryInstructions.storeRecipe .word32 5 10 11
+      (X86SibStoreCapture.displacement slot).toInt address]).theory.rewrites (encode view.keys values) following)
     (safe : profile.enabled = false ∨ target address &&& (3#48) = (0#48))
     (descriptors : DescriptorsApart view native (X86SibStore.writes (target address)))
-    (codeApart : ∀ index < X86P1SibStoreCapture.image.size,
+    (codeApart : ∀ index < X86SibStoreCapture.image.size,
       ((X86Execution.address base index).signExtend 52).toNat ∉ X86SibStore.writes (target address)) :
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ after, (X86FuelPrefix.fetches 1).run native = .ok () after ∧
       X86StateFrame.Frame {.rip} (X86SibStore.writes (target address)) native after ∧
       represents view following after ∧ after.regs.get? .rflags = some flags ∧
-      after.regs.get? .rip = some ((X86Execution.address base (X86P1SibStoreCapture.tailAt copy slot + 8)).signExtend 64) ∧
-      X86P1LoadCapture.Loaded X86P1SibStoreCapture.image after base ∧
+      after.regs.get? .rip = some ((X86Execution.address base (X86SibStoreCapture.tailAt copy slot + 8)).signExtend 64) ∧
+      X86LoadCapture.Loaded X86SibStoreCapture.image after base ∧
       X86ControlFlags.Preserved native after ∧ profile.Holds after := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨_produced, included, _mode, access, _output, _followingEq⟩ :=
-    (source_store_iff .word32 5 10 11 (X86P1SibStoreCapture.displacement slot).toInt address view.keys values following).mp source
+    (source_store_iff .word32 5 10 11 (X86SibStoreCapture.displacement slot).toInt address view.keys values following).mp source
   have bytesPresent : ∀ offset < 4, Memory.Key.byte (address + offset) ∈ view.keys := by
     intro offset within
     apply included
     apply Finset.mem_union_left
-    simp [CellEffects.Recipe.writes, P1Memory.storeRecipe, P1Memory.storeSpec, Memory.Store.recipe,
-      Memory.byteKeys, P1Memory.memoryWidth, Memory.Width.bytes, within]
+    simp [CellEffects.Recipe.writes, MemoryInstructions.storeRecipe, MemoryInstructions.storeSpec, Memory.Store.recipe,
+      Memory.byteKeys, MemoryInstructions.memoryWidth, Memory.Width.bytes, within]
   have area := represented_byte_area view values native address 4 (by decide) known bytesPresent
   obtain ⟨addressEq, _fits⟩ := slot_access_fits slot values address rangeFits pointerLower pointerUpper access
   have dataUpper : (target address).toInt + 4 ≤ (2 ^ 47 : Int) := by
     rw [target, X86CanonicalSpan.narrow_toInt _ (X86CanonicalSpan.area_base _ 4 (by decide) area)]
     exact X86CanonicalSpan.area_signed_upper _ 4 (by decide) area
-  have effective : values (.register 10) + (X86P1SibStoreCapture.displacement slot).signExtend 64 =
+  have effective : values (.register 10) + (X86SibStoreCapture.displacement slot).signExtend 64 =
       (target address).signExtend 64 := by
-    have offsetWord : (X86P1SibStoreCapture.displacement slot).signExtend 64 = BitVec.ofNat 64 (4 * slot.val) := by
+    have offsetWord : (X86SibStoreCapture.displacement slot).signExtend 64 = BitVec.ofNat 64 (4 * slot.val) := by
       fin_cases slot <;> rfl
-    have coordinate : values (.register 10) + (X86P1SibStoreCapture.displacement slot).signExtend 64 =
+    have coordinate : values (.register 10) + (X86SibStoreCapture.displacement slot).signExtend 64 =
         BitVec.ofNat 64 address := by
       rw [offsetWord, addressEq, BitVec.ofNat_add, BitVec.ofNat_toNat]
       rfl
@@ -141,12 +141,12 @@ theorem captured_mov_profile (other : OtherOpcodeHandlers) (extra : OtherTwoByte
     exact safe
   have tailUpper : origin.address.toInt + 8 < (2 ^ 47 : Int) := by
     rw [placed]
-    have small : X86P1SibStoreCapture.tailAt copy slot + 8 ≤ 3778 := by
+    have small : X86SibStoreCapture.tailAt copy slot + 8 ≤ 3778 := by
       cases copy <;> fin_cases slot <;> decide
     omega
   have baseKnown : lookup native 12 = some (values (.register 10)) := known (.register 10) (view.registers 10)
   have sourceKnown : lookup native 13 = some (values (.register 11)) := known (.register 11) (view.registers 11)
-  obtain ⟨after, run, frame, resultEq, afterImage⟩ := X86P1SibStoreCapture.executes
+  obtain ⟨after, run, frame, resultEq, afterImage⟩ := X86SibStoreCapture.executes
     (X86Bounds.handlers other extra) vector copy slot native base origin placed loaded profile.visible profile.controls
     (values (.register 10)) (values (.register 11)) flags (target address) baseKnown sourceKnown holds.1
     flagsKnown holds.2.1 quiet tailUpper dataUpper effective tailSafe codeApart
@@ -175,54 +175,54 @@ theorem captured_checked_store_profile_prefixes (other : OtherOpcodeHandlers) (e
     (frameAligned : (values (.register 0)).toNat % 8 = 0)
     (holds : profile.Holds native) (flagsKnown : native.regs.get? .rflags = some flags)
     (quiet : native.regs.get? .log_register_writes = some false)
-    (placed : origin.address.toInt = base + X86P1SibStoreCapture.spanStart copy slot)
+    (placed : origin.address.toInt = base + X86SibStoreCapture.spanStart copy slot)
     (upper : base + 3778 < (2 ^ 47 : Int))
-    (loaded : X86P1LoadCapture.Loaded X86P1SibStoreCapture.image native base)
+    (loaded : X86LoadCapture.Loaded X86SibStoreCapture.image native base)
     (rangeFits : (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat < 2 ^ 64)
     (pointerLower : (values (.capabilityBase 5)).toNat ≤ (values (.register 10)).toNat)
     (pointerUpper : (values (.register 10)).toNat ≤ (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat)
     (address : Nat) (following : World)
-    (source : (CellEffects.profile [P1Memory.storeRecipe .word32 5 10 11
-      (X86P1SibStoreCapture.displacement slot.succ).toInt address]).theory.rewrites (encode view.keys values) following)
+    (source : (CellEffects.profile [MemoryInstructions.storeRecipe .word32 5 10 11
+      (X86SibStoreCapture.displacement slot.succ).toInt address]).theory.rewrites (encode view.keys values) following)
     (safe : profile.enabled = false ∨ target address &&& (3#48) = (0#48))
     (descriptors : DescriptorsApart view native (X86SibStore.writes (target address)))
-    (codeApart : ∀ index < X86P1SibStoreCapture.image.size,
+    (codeApart : ∀ index < X86SibStoreCapture.image.size,
       ((X86Execution.address base index).signExtend 52).toNat ∉ X86SibStore.writes (target address)) :
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ after nextFlags,
-      (X86FuelPrefix.fetches (X86P1SibStoreCapture.storeSteps slot.succ)).run native = .ok () after ∧
+      (X86FuelPrefix.fetches (X86SibStoreCapture.storeSteps slot.succ)).run native = .ok () after ∧
       X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target address)) native after ∧
       represents view following after ∧ after.regs.get? .rflags = some nextFlags ∧
-      after.regs.get? .rip = some ((X86Execution.address base (X86P1SibStoreCapture.tailAt copy slot.succ + 8)).signExtend 64) ∧
-      X86P1LoadCapture.Loaded X86P1SibStoreCapture.image after base ∧
+      after.regs.get? .rip = some ((X86Execution.address base (X86SibStoreCapture.tailAt copy slot.succ + 8)).signExtend 64) ∧
+      X86LoadCapture.Loaded X86SibStoreCapture.image after base ∧
       X86ControlFlags.Preserved native after ∧ profile.Holds after ∧
-      ∀ count ≤ X86P1SibStoreCapture.storeSteps slot.succ,
+      ∀ count ≤ X86SibStoreCapture.storeSteps slot.succ,
         ∀ observed, (X86FuelPrefix.fetches count).run native = .ok () observed →
           X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target address)) native observed := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
-  let layout := X86P1SibStoreCapture.boundsLayout copy slot
+  let layout := X86SibStoreCapture.boundsLayout copy slot
   obtain ⟨_produced, included, _mode, access, _output, _followingEq⟩ :=
-    (source_store_iff .word32 5 10 11 (X86P1SibStoreCapture.displacement slot.succ).toInt address view.keys values following).mp source
+    (source_store_iff .word32 5 10 11 (X86SibStoreCapture.displacement slot.succ).toInt address view.keys values following).mp source
   have basePresent : Memory.Key.capabilityBase 5 ∈ view.keys := by
     apply included
-    simp [CellEffects.Recipe.support, P1Memory.storeRecipe, P1Memory.storeSpec, Memory.Store.recipe, Memory.capabilityKeys]
+    simp [CellEffects.Recipe.support, MemoryInstructions.storeRecipe, MemoryInstructions.storeSpec, Memory.Store.recipe, Memory.capabilityKeys]
   have lengthPresent : Memory.Key.capabilityLength 5 ∈ view.keys := by
     apply included
-    simp [CellEffects.Recipe.support, P1Memory.storeRecipe, P1Memory.storeSpec, Memory.Store.recipe, Memory.capabilityKeys]
+    simp [CellEffects.Recipe.support, MemoryInstructions.storeRecipe, MemoryInstructions.storeSpec, Memory.Store.recipe, Memory.capabilityKeys]
   obtain ⟨_addressEq, fits⟩ := slot_access_fits slot.succ values address rangeFits pointerLower pointerUpper access
   have fitsLayout : (values (.register 10) - values (.capabilityBase 5)).toNat + layout.offset.val + layout.count.val ≤
       (values (.capabilityLength 5)).toNat := by
-    have offsetVal : layout.offset.val = 4 * slot.succ.val := by simp [layout, X86P1SibStoreCapture.boundsLayout]
+    have offsetVal : layout.offset.val = 4 * slot.succ.val := by simp [layout, X86SibStoreCapture.boundsLayout]
     have countVal : layout.count.val = 4 := rfl
     rw [offsetVal, countVal]
     exact fits
   let observed := X86MemoryBounds.facts view values native layout 10 profile flags (by rfl)
     known basePresent lengthPresent frameArea frameAligned holds flagsKnown quiet
-  let geometry := X86P1SibStoreCapture.boundsContext copy slot base origin.address placed upper
+  let geometry := X86SibStoreCapture.boundsContext copy slot base origin.address placed upper
   let input : X86Bounds.Inputs layout native origin :=
-    { observed with geometry := geometry, loaded := X86P1SibStoreCapture.prefix_loaded copy slot native base origin.address placed loaded }
+    { observed with geometry := geometry, loaded := X86SibStoreCapture.prefix_loaded copy slot native base origin.address placed loaded }
   obtain ⟨middle, middleFlags, prefixRun, prefixFrame, middleFlagsKnown, middleRip, control⟩ :=
     X86Bounds.succeeds_control other extra vector layout native origin input fitsLayout
   have middleKnown (observed : Key) (member : observed ∈ view.keys) :
@@ -231,17 +231,17 @@ theorem captured_checked_store_profile_prefixes (other : OtherOpcodeHandlers) (e
   have middleProfile : profile.Holds middle := profile.after_control native middle _ _
     (X86StateFrame.registerOnly prefixFrame) X86Bounds.writes_data control ⟨middleFlags, middleFlagsKnown⟩ holds
   have room : X86Bounds.exitAt layout + 3 ≤ geometry.extent := by
-    change X86Bounds.exitAt layout + 3 ≤ 3778 - X86P1SibStoreCapture.spanStart copy slot
+    change X86Bounds.exitAt layout + 3 ≤ 3778 - X86SibStoreCapture.spanStart copy slot
     cases copy <;> fin_cases slot <;> decide
   let nextOrigin := rebase native middle origin (prefixFrame.mono X86Bounds.writes_data) geometry.upper
     (X86Bounds.exitAt layout) room middleRip
-  have nextPlaced : nextOrigin.address.toInt = base + X86P1SibStoreCapture.tailAt copy slot.succ := by
+  have nextPlaced : nextOrigin.address.toInt = base + X86SibStoreCapture.tailAt copy slot.succ := by
     change (X86Execution.address origin.address.toInt (X86Bounds.exitAt layout)).toInt = _
     rw [address_toInt _ (by simpa using BitVec.le_toInt origin.address) geometry.upper _ (by omega), placed]
-    have endpoint := X86P1SibStoreCapture.prefix_end copy slot
+    have endpoint := X86SibStoreCapture.prefix_end copy slot
     dsimp only [layout]
     omega
-  have middleImage : X86P1LoadCapture.Loaded X86P1SibStoreCapture.image middle base := by
+  have middleImage : X86LoadCapture.Loaded X86SibStoreCapture.image middle base := by
     intro index within
     rw [prefixFrame.memory]
     exact loaded index within
@@ -260,9 +260,9 @@ theorem captured_checked_store_profile_prefixes (other : OtherOpcodeHandlers) (e
       middleDescriptors codeApart
   have combined : X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target address)) native after :=
     ((X86StateFrame.registerOnly prefixFrame).trans tailFrame).mono (by decide) (by simp)
-  have steps : X86P1SibStoreCapture.storeSteps slot.succ = (X86Bounds.offsetSteps layout + 5) + 1 :=
-    (X86P1SibStoreCapture.offset_steps copy slot).symm
-  have completeRun : (X86FuelPrefix.fetches (X86P1SibStoreCapture.storeSteps slot.succ)).run native = .ok () after := by
+  have steps : X86SibStoreCapture.storeSteps slot.succ = (X86Bounds.offsetSteps layout + 5) + 1 :=
+    (X86SibStoreCapture.offset_steps copy slot).symm
+  have completeRun : (X86FuelPrefix.fetches (X86SibStoreCapture.storeSteps slot.succ)).run native = .ok () after := by
     rw [steps, X86FuelPrefix.fetches_add, run_bind, prefixRun]
     exact tailRun
   refine ⟨after, middleFlags, completeRun, combined, represented, afterFlags, rip, afterImage,
@@ -272,7 +272,7 @@ theorem captured_checked_store_profile_prefixes (other : OtherOpcodeHandlers) (e
   by_cases prefixOnly : count ≤ X86Bounds.offsetSteps layout + 5
   · have framed := X86Bounds.success_prefix_frame other extra vector layout native origin input fitsLayout count prefixOnly seen executed
     exact (X86StateFrame.registerOnly framed).mono (by rfl) (by simp)
-  · have last : count = X86P1SibStoreCapture.storeSteps slot.succ := by omega
+  · have last : count = X86SibStoreCapture.storeSteps slot.succ := by omega
     rw [last] at executed
     have same := X86FuelPrefix.fetches_deterministic _ native after seen completeRun executed
     subst seen
@@ -288,29 +288,29 @@ theorem captured_store_profile_prefixes (other : OtherOpcodeHandlers) (extra : O
     (frameAligned : (values (.register 0)).toNat % 8 = 0)
     (holds : profile.Holds native) (flagsKnown : native.regs.get? .rflags = some flags)
     (quiet : native.regs.get? .log_register_writes = some false)
-    (placed : origin.address.toInt = base + X86P1SibStoreCapture.entryAt copy slot)
+    (placed : origin.address.toInt = base + X86SibStoreCapture.entryAt copy slot)
     (upper : base + 3778 < (2 ^ 47 : Int))
-    (loaded : X86P1LoadCapture.Loaded X86P1SibStoreCapture.image native base)
+    (loaded : X86LoadCapture.Loaded X86SibStoreCapture.image native base)
     (rangeFits : (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat < 2 ^ 64)
     (pointerLower : (values (.capabilityBase 5)).toNat ≤ (values (.register 10)).toNat)
     (pointerUpper : (values (.register 10)).toNat ≤ (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat)
     (address : Nat) (following : World)
-    (source : (CellEffects.profile [P1Memory.storeRecipe .word32 5 10 11
-      (X86P1SibStoreCapture.displacement slot).toInt address]).theory.rewrites (encode view.keys values) following)
+    (source : (CellEffects.profile [MemoryInstructions.storeRecipe .word32 5 10 11
+      (X86SibStoreCapture.displacement slot).toInt address]).theory.rewrites (encode view.keys values) following)
     (safe : profile.enabled = false ∨ target address &&& (3#48) = (0#48))
     (descriptors : DescriptorsApart view native (X86SibStore.writes (target address)))
-    (codeApart : ∀ index < X86P1SibStoreCapture.image.size,
+    (codeApart : ∀ index < X86SibStoreCapture.image.size,
       ((X86Execution.address base index).signExtend 52).toNat ∉ X86SibStore.writes (target address)) :
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ after nextFlags,
-      (X86FuelPrefix.fetches (X86P1SibStoreCapture.storeSteps slot)).run native = .ok () after ∧
+      (X86FuelPrefix.fetches (X86SibStoreCapture.storeSteps slot)).run native = .ok () after ∧
       X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target address)) native after ∧
       represents view following after ∧ after.regs.get? .rflags = some nextFlags ∧
-      after.regs.get? .rip = some ((X86Execution.address base (X86P1SibStoreCapture.tailAt copy slot + 8)).signExtend 64) ∧
-      X86P1LoadCapture.Loaded X86P1SibStoreCapture.image after base ∧
+      after.regs.get? .rip = some ((X86Execution.address base (X86SibStoreCapture.tailAt copy slot + 8)).signExtend 64) ∧
+      X86LoadCapture.Loaded X86SibStoreCapture.image after base ∧
       X86ControlFlags.Preserved native after ∧ profile.Holds after ∧
-      ∀ count ≤ X86P1SibStoreCapture.storeSteps slot,
+      ∀ count ≤ X86SibStoreCapture.storeSteps slot,
         ∀ observed, (X86FuelPrefix.fetches count).run native = .ok () observed →
           X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target address)) native observed := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
@@ -334,7 +334,7 @@ theorem captured_store_profile_prefixes (other : OtherOpcodeHandlers) (extra : O
       exact widened
   · exact captured_checked_store_profile_prefixes other extra vector copy checked view values native base origin
       profile flags known frameArea frameAligned holds flagsKnown quiet
-      (by rw [← X86P1SibStoreCapture.entryAt_succ]; exact placed) upper loaded rangeFits pointerLower pointerUpper
+      (by rw [← X86SibStoreCapture.entryAt_succ]; exact placed) upper loaded rangeFits pointerLower pointerUpper
       address following source safe descriptors codeApart
 
 theorem captured_store_profile (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
@@ -346,27 +346,27 @@ theorem captured_store_profile (other : OtherOpcodeHandlers) (extra : OtherTwoBy
     (frameAligned : (values (.register 0)).toNat % 8 = 0)
     (holds : profile.Holds native) (flagsKnown : native.regs.get? .rflags = some flags)
     (quiet : native.regs.get? .log_register_writes = some false)
-    (placed : origin.address.toInt = base + X86P1SibStoreCapture.entryAt copy slot)
+    (placed : origin.address.toInt = base + X86SibStoreCapture.entryAt copy slot)
     (upper : base + 3778 < (2 ^ 47 : Int))
-    (loaded : X86P1LoadCapture.Loaded X86P1SibStoreCapture.image native base)
+    (loaded : X86LoadCapture.Loaded X86SibStoreCapture.image native base)
     (rangeFits : (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat < 2 ^ 64)
     (pointerLower : (values (.capabilityBase 5)).toNat ≤ (values (.register 10)).toNat)
     (pointerUpper : (values (.register 10)).toNat ≤ (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat)
     (address : Nat) (following : World)
-    (source : (CellEffects.profile [P1Memory.storeRecipe .word32 5 10 11
-      (X86P1SibStoreCapture.displacement slot).toInt address]).theory.rewrites (encode view.keys values) following)
+    (source : (CellEffects.profile [MemoryInstructions.storeRecipe .word32 5 10 11
+      (X86SibStoreCapture.displacement slot).toInt address]).theory.rewrites (encode view.keys values) following)
     (safe : profile.enabled = false ∨ target address &&& (3#48) = (0#48))
     (descriptors : DescriptorsApart view native (X86SibStore.writes (target address)))
-    (codeApart : ∀ index < X86P1SibStoreCapture.image.size,
+    (codeApart : ∀ index < X86SibStoreCapture.image.size,
       ((X86Execution.address base index).signExtend 52).toNat ∉ X86SibStore.writes (target address)) :
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ after nextFlags,
-      (X86FuelPrefix.fetches (X86P1SibStoreCapture.storeSteps slot)).run native = .ok () after ∧
+      (X86FuelPrefix.fetches (X86SibStoreCapture.storeSteps slot)).run native = .ok () after ∧
       X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target address)) native after ∧
       represents view following after ∧ after.regs.get? .rflags = some nextFlags ∧
-      after.regs.get? .rip = some ((X86Execution.address base (X86P1SibStoreCapture.tailAt copy slot + 8)).signExtend 64) ∧
-      X86P1LoadCapture.Loaded X86P1SibStoreCapture.image after base ∧
+      after.regs.get? .rip = some ((X86Execution.address base (X86SibStoreCapture.tailAt copy slot + 8)).signExtend 64) ∧
+      X86LoadCapture.Loaded X86SibStoreCapture.image after base ∧
       X86ControlFlags.Preserved native after ∧ profile.Holds after := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
@@ -376,8 +376,8 @@ theorem captured_store_profile (other : OtherOpcodeHandlers) (extra : OtherTwoBy
       address following source safe descriptors codeApart
   exact ⟨after,flags,run,frame,represented,flagsKnown,rip,image,control,held⟩
 
-def sourceOperation (slot : Fin 4) : Memory.Operation P1Source.Reg :=
-  .store (P1Memory.storeSpec .word32 5 10 11 (X86P1SibStoreCapture.displacement slot).toInt)
+def sourceOperation (slot : Fin 4) : Memory.Operation SourceSyntax.Reg :=
+  .store (MemoryInstructions.storeSpec .word32 5 10 11 (X86SibStoreCapture.displacement slot).toInt)
 
 def sourceAction (slot : Fin 4) : Mettapedia.GSLT.Logic.AbstractSeparationLogic.Action World Unit where
   Safe world := ∃ following, (Memory.program [sourceOperation slot]).theory.rewrites world following
@@ -389,8 +389,8 @@ theorem source_progress (slot : Fin 4) : (sourceAction slot).Progress := by
 
 theorem source_step_iff (slot : Fin 4) (keys : Finset Key) (values : Key → Word) (following : World) :
     (sourceAction slot).Step (encode keys values) () following ↔
-      ∃ address, (CellEffects.profile [P1Memory.storeRecipe .word32 5 10 11
-        (X86P1SibStoreCapture.displacement slot).toInt address]).theory.rewrites (encode keys values) following := by
+      ∃ address, (CellEffects.profile [MemoryInstructions.storeRecipe .word32 5 10 11
+        (X86SibStoreCapture.displacement slot).toInt address]).theory.rewrites (encode keys values) following := by
   change (Memory.program [sourceOperation slot]).theory.rewrites (encode keys values) following ↔ _
   rw [Memory.program_rewrite_iff]
   constructor
@@ -398,10 +398,10 @@ theorem source_step_iff (slot : Fin 4) (keys : Finset Key) (values : Key → Wor
     have same : operation = sourceOperation slot := by simpa using member
     subst operation
     exact ⟨address,(profile_rewrite_iff _ _ _ _).mpr
-      ⟨_,by simp [sourceOperation,Memory.Operation.recipe,P1Memory.storeRecipe],produced,included,guarded,endpoint⟩⟩
+      ⟨_,by simp [sourceOperation,Memory.Operation.recipe,MemoryInstructions.storeRecipe],produced,included,guarded,endpoint⟩⟩
   · rintro ⟨address,source⟩
     obtain ⟨recipe,member,produced,included,guarded,endpoint⟩ := (profile_rewrite_iff _ _ _ _).mp source
-    have same : recipe = P1Memory.storeRecipe .word32 5 10 11 (X86P1SibStoreCapture.displacement slot).toInt address := by
+    have same : recipe = MemoryInstructions.storeRecipe .word32 5 10 11 (X86SibStoreCapture.displacement slot).toInt address := by
       simpa using member
     subst recipe
     exact ⟨sourceOperation slot,by simp,address,produced,included,guarded,endpoint⟩
@@ -413,7 +413,7 @@ theorem source_access_address (slot : Fin 4) (values : Key → Word) (address : 
     (pointerLower : (values (.capabilityBase 5)).toNat ≤ (values (.register 10)).toNat)
     (pointerUpper : (values (.register 10)).toNat ≤ (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat)
     (access : Memory.access? (values (.capabilityBase 5)) (values (.capabilityLength 5)) (values (.register 10))
-      (X86P1SibStoreCapture.displacement slot).toInt 4 = some address) :
+      (X86SibStoreCapture.displacement slot).toInt 4 = some address) :
     address = sourceAddress slot values :=
   (slot_access_fits slot values address rangeFits pointerLower pointerUpper access).1
 
@@ -426,15 +426,15 @@ theorem captured_store_wp (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
     (frameAligned : (values (.register 0)).toNat % 8 = 0)
     (holds : profile.Holds native) (flagsKnown : native.regs.get? .rflags = some flags)
     (quiet : native.regs.get? .log_register_writes = some false)
-    (placed : origin.address.toInt = base + X86P1SibStoreCapture.entryAt copy slot)
+    (placed : origin.address.toInt = base + X86SibStoreCapture.entryAt copy slot)
     (upper : base + 3778 < (2 ^ 47 : Int))
-    (loaded : X86P1LoadCapture.Loaded X86P1SibStoreCapture.image native base)
+    (loaded : X86LoadCapture.Loaded X86SibStoreCapture.image native base)
     (rangeFits : (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat < 2 ^ 64)
     (pointerLower : (values (.capabilityBase 5)).toNat ≤ (values (.register 10)).toNat)
     (pointerUpper : (values (.register 10)).toNat ≤ (values (.capabilityBase 5)).toNat + (values (.capabilityLength 5)).toNat)
     (safe : profile.enabled = false ∨ target (sourceAddress slot values) &&& (3#48) = (0#48))
     (descriptors : DescriptorsApart view native (X86SibStore.writes (target (sourceAddress slot values))))
-    (codeApart : ∀ index < X86P1SibStoreCapture.image.size,
+    (codeApart : ∀ index < X86SibStoreCapture.image.size,
       ((X86Execution.address base index).signExtend 52).toNat ∉ X86SibStore.writes (target (sourceAddress slot values)))
     (post : Unit → World → Prop)
     (wp : (Prog.prim slot : Prog (Fin 4) (fun _ => Unit) Unit).wp sourceAction post (encode view.keys values)) :
@@ -442,13 +442,13 @@ theorem captured_store_wp (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
     letI : VectorOpcodeHandlers := vector
     ∃ following after nextFlags,
       post () following ∧ (sourceAction slot).Step (encode view.keys values) () following ∧
-      (X86FuelPrefix.fetches (X86P1SibStoreCapture.storeSteps slot)).run native = .ok () after ∧
+      (X86FuelPrefix.fetches (X86SibStoreCapture.storeSteps slot)).run native = .ok () after ∧
       X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target (sourceAddress slot values))) native after ∧
       represents view following after ∧ after.regs.get? .rflags = some nextFlags ∧
-      after.regs.get? .rip = some ((X86Execution.address base (X86P1SibStoreCapture.tailAt copy slot + 8)).signExtend 64) ∧
-      X86P1LoadCapture.Loaded X86P1SibStoreCapture.image after base ∧
+      after.regs.get? .rip = some ((X86Execution.address base (X86SibStoreCapture.tailAt copy slot + 8)).signExtend 64) ∧
+      X86LoadCapture.Loaded X86SibStoreCapture.image after base ∧
       X86ControlFlags.Preserved native after ∧ profile.Holds after ∧
-      ∀ count ≤ X86P1SibStoreCapture.storeSteps slot,
+      ∀ count ≤ X86SibStoreCapture.storeSteps slot,
         ∀ observed, (X86FuelPrefix.fetches count).run native = .ok () observed →
           X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target (sourceAddress slot values))) native observed := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
@@ -459,7 +459,7 @@ theorem captured_store_wp (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
   have ensured := wp.2 () following run
   obtain ⟨address,firing⟩ := (source_step_iff slot view.keys values following).mp step
   obtain ⟨_produced,_included,_mode,access,_output,_endpoint⟩ :=
-    (source_store_iff .word32 5 10 11 (X86P1SibStoreCapture.displacement slot).toInt address view.keys values following).mp firing
+    (source_store_iff .word32 5 10 11 (X86SibStoreCapture.displacement slot).toInt address view.keys values following).mp firing
   have same : address = sourceAddress slot values := source_access_address slot values address rangeFits pointerLower pointerUpper access
   subst address
   obtain ⟨after,nextFlags,executed,frame,represented,flagsKnown,rip,image,control,held,prefixes⟩ :=
@@ -471,7 +471,7 @@ theorem captured_store_wp (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
 namespace Controls
 
 private noncomputable abbrev entry := X86MemoryFieldLoad.entryFixture
-private noncomputable abbrev image := X86P1SibStoreCapture.image
+private noncomputable abbrev image := X86SibStoreCapture.image
 private def dataWord : Word := 0x80000001000000ff#64
 private def keys : Finset Key := (Finset.univ.image Memory.Key.register) ∪
   ({.capabilityBase 5,.capabilityLength 5,.capabilityMode 5} ∪ (Memory.byteKeys 36864 16).toFinset)
@@ -519,7 +519,7 @@ private theorem distinct : cells.Pairwise (fun left right => (left.1 == right.1)
   { entry.native with regs := registers, mem := Std.ExtHashMap.ofList cells }
 
 private noncomputable abbrev before (copy : Copy) (slot : Fin 4) : State :=
-  placedAt (X86P1SibStoreCapture.entryAt copy slot) 36864
+  placedAt (X86SibStoreCapture.entryAt copy slot) 36864
 
 private theorem cell (start : Nat) (pointer : Word) (index : Fin 3810) :
     (placedAt start pointer).mem.get? (cellAddress index.val) = some (cellByte index.val) := by
@@ -541,8 +541,8 @@ private theorem image_byte (offset : Fin 3778) : image.view.read offset.val =
     have point := List.all_eq_true.mp (byte_chunks ⟨offset.val / 320,chunkBound⟩)
       (offset.val % 320) (List.mem_range.mpr remainder)
     simpa only [coordinate,if_pos offset.isLt] using point
-  simp only [P1Capture.Program.view,
-    show offset.val < image.size from by rw [X86P1SibStoreCapture.byte_extent]; exact offset.isLt, if_true,valid]
+  simp only [ProgramCapture.Program.view,
+    show offset.val < image.size from by rw [X86SibStoreCapture.byte_extent]; exact offset.isLt, if_true,valid]
 
 private theorem low_physical (value : Nat) (small : value < 2 ^ 47) :
     ((BitVec.ofNat 48 value).signExtend 52).toNat = value := by
@@ -554,9 +554,9 @@ private theorem low_physical (value : Nat) (small : value < 2 ^ 47) :
     omega
   rw [BitVec.signExtend_eq_setWidth_of_msb_false sign,BitVec.toNat_setWidth_of_le (by decide),natural]
 
-private theorem loaded (start : Nat) (pointer : Word) : X86P1LoadCapture.Loaded image (placedAt start pointer) 4096 := by
+private theorem loaded (start : Nat) (pointer : Word) : X86LoadCapture.Loaded image (placedAt start pointer) 4096 := by
   intro offset within
-  rw [X86P1SibStoreCapture.byte_extent] at within
+  rw [X86SibStoreCapture.byte_extent] at within
   rw [image_byte ⟨offset,within⟩]
   have observed := cell start pointer ⟨offset,by omega⟩
   simp only [cellAddress,cellByte,if_pos within] at observed
@@ -678,12 +678,12 @@ private theorem quiet (start : Nat) (pointer : Word) :
     (placedAt start pointer).regs.get? .log_register_writes = some false := by
   simpa [placedAt,Std.ExtDHashMap.get?_insert] using entry.quiet
 
-private theorem entry_small (copy : Copy) (slot : Fin 4) : X86P1SibStoreCapture.entryAt copy slot < 4096 := by
+private theorem entry_small (copy : Copy) (slot : Fin 4) : X86SibStoreCapture.entryAt copy slot < 4096 := by
   cases copy <;> fin_cases slot <;> decide
 
 private theorem entry_placed (copy : Copy) (slot : Fin 4) :
-    (origin (X86P1SibStoreCapture.entryAt copy slot) 36864 (entry_small copy slot)).address.toInt =
-      4096 + X86P1SibStoreCapture.entryAt copy slot :=
+    (origin (X86SibStoreCapture.entryAt copy slot) 36864 (entry_small copy slot)).address.toInt =
+      4096 + X86SibStoreCapture.entryAt copy slot :=
   code_location _ (by have := entry_small copy slot; omega)
 
 private def location (slot : Fin 4) : Nat := 36864 + 4 * slot.val
@@ -691,13 +691,13 @@ private def produced (slot : Fin 4) : Key → Word
   | .byte address => (dataWord.extractLsb' (8 * (address - location slot)) 8).zeroExtend 64
   | _ => 0
 private noncomputable def output (slot : Fin 4) : Key → Word := overwrite
-  (P1Memory.storeRecipe .word32 5 10 11 (X86P1SibStoreCapture.displacement slot).toInt (location slot)).writes values (produced slot)
+  (MemoryInstructions.storeRecipe .word32 5 10 11 (X86SibStoreCapture.displacement slot).toInt (location slot)).writes values (produced slot)
 
 theorem source_firing (slot : Fin 4) :
-    (CellEffects.profile [P1Memory.storeRecipe .word32 5 10 11
-      (X86P1SibStoreCapture.displacement slot).toInt (location slot)]).theory.rewrites
+    (CellEffects.profile [MemoryInstructions.storeRecipe .word32 5 10 11
+      (X86SibStoreCapture.displacement slot).toInt (location slot)]).theory.rewrites
       (encode view.keys values) (encode view.keys (output slot)) := by
-  apply (source_store_iff .word32 5 10 11 (X86P1SibStoreCapture.displacement slot).toInt (location slot) view.keys values _).mpr
+  apply (source_store_iff .word32 5 10 11 (X86SibStoreCapture.displacement slot).toInt (location slot) view.keys values _).mpr
   refine ⟨produced slot, ?_, rfl, ?_, ?_, rfl⟩
   · fin_cases slot <;> decide
   · fin_cases slot <;> decide
@@ -727,13 +727,13 @@ private theorem code_apart (slot : Fin 4) (index : Nat) (within : index < image.
     ((address 4096 index).signExtend 52).toNat ∉ X86SibStore.writes (target (location slot)) := by
   have lower : ∀ slot : Fin 4, X86SibStore.writes (target (location slot)) ⊆ Finset.Icc 36864 36879 := by decide
   have physical : ((address 4096 index).signExtend 52).toNat = 4096 + index := by
-    rw [X86P1SibStoreCapture.byte_extent] at within
+    rw [X86SibStoreCapture.byte_extent] at within
     change ((BitVec.ofNat 48 (4096 + index)).signExtend 52).toNat = 4096 + index
     exact low_physical (4096 + index) (by omega)
   rw [physical]
   intro member
   have bound := (Finset.mem_Icc.mp (lower slot member)).1
-  rw [X86P1SibStoreCapture.byte_extent] at within
+  rw [X86SibStoreCapture.byte_extent] at within
   omega
 
 private def protectedPost (_ : Unit) (world : World) : Prop :=
@@ -751,11 +751,11 @@ theorem source_wp (slot : Fin 4) :
     subst following
     obtain ⟨address,fired⟩ := (source_step_iff slot view.keys values middle).mp step
     obtain ⟨produced,_included,_mode,_access,_output,result⟩ :=
-      (source_store_iff .word32 5 10 11 (X86P1SibStoreCapture.displacement slot).toInt address view.keys values middle).mp fired
+      (source_store_iff .word32 5 10 11 (X86SibStoreCapture.displacement slot).toInt address view.keys values middle).mp fired
     change (⟨.capabilityBase 5,36864⟩ : Cells.Cell Key) ∈ middle
     rw [result,Cells.mem_encode]
     refine ⟨by decide,?_⟩
-    simp [overwrite,CellEffects.Recipe.writes,P1Memory.storeRecipe,P1Memory.storeSpec,Memory.Store.recipe,Memory.byteKeys,
+    simp [overwrite,CellEffects.Recipe.writes,MemoryInstructions.storeRecipe,MemoryInstructions.storeSpec,Memory.Store.recipe,Memory.byteKeys,
       values,valuesAt]
 
 theorem impossible_post_refused (slot : Fin 4) :
@@ -771,9 +771,9 @@ theorem wp_and_native (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
     letI : VectorOpcodeHandlers := vector
     ∃ following machine flags,
       protectedPost () following ∧ represents view following machine ∧
-      (X86FuelPrefix.fetches (X86P1SibStoreCapture.storeSteps slot)).run (before copy slot) = .ok () machine ∧
-      machine.regs.get? .rflags = some flags ∧ X86P1LoadCapture.Loaded image machine 4096 ∧ entry.profile.Holds machine ∧
-      ∀ count ≤ X86P1SibStoreCapture.storeSteps slot,
+      (X86FuelPrefix.fetches (X86SibStoreCapture.storeSteps slot)).run (before copy slot) = .ok () machine ∧
+      machine.regs.get? .rflags = some flags ∧ X86LoadCapture.Loaded image machine 4096 ∧ entry.profile.Holds machine ∧
+      ∀ count ≤ X86SibStoreCapture.storeSteps slot,
         ∀ observed, (X86FuelPrefix.fetches count).run (before copy slot) = .ok () observed →
           X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target (location slot))) (before copy slot) observed := by
   have addressEq : sourceAddress slot values = location slot := rfl
@@ -792,12 +792,12 @@ theorem source_and_native_prefixes (other : OtherOpcodeHandlers) (extra : OtherT
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ machine nextFlags,
-      (X86FuelPrefix.fetches (X86P1SibStoreCapture.storeSteps slot)).run (before copy slot) = .ok () machine ∧
+      (X86FuelPrefix.fetches (X86SibStoreCapture.storeSteps slot)).run (before copy slot) = .ok () machine ∧
       represents view (encode view.keys (output slot)) machine ∧
       X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target (location slot))) (before copy slot) machine ∧
       machine.regs.get? .rflags = some nextFlags ∧
-      X86P1LoadCapture.Loaded image machine 4096 ∧ entry.profile.Holds machine ∧
-      ∀ count ≤ X86P1SibStoreCapture.storeSteps slot,
+      X86LoadCapture.Loaded image machine 4096 ∧ entry.profile.Holds machine ∧
+      ∀ count ≤ X86SibStoreCapture.storeSteps slot,
         ∀ observed, (X86FuelPrefix.fetches count).run (before copy slot) = .ok () observed →
           X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target (location slot))) (before copy slot) observed := by
   obtain ⟨machine,flags,run,frame,represented,flagsKnown,_rip,imageLoaded,_control,profileHeld,prefixes⟩ :=
@@ -814,11 +814,11 @@ theorem source_and_native (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ machine nextFlags,
-      (X86FuelPrefix.fetches (X86P1SibStoreCapture.storeSteps slot)).run (before copy slot) = .ok () machine ∧
+      (X86FuelPrefix.fetches (X86SibStoreCapture.storeSteps slot)).run (before copy slot) = .ok () machine ∧
       represents view (encode view.keys (output slot)) machine ∧
       X86StateFrame.Frame X86Bounds.writes (X86SibStore.writes (target (location slot))) (before copy slot) machine ∧
       machine.regs.get? .rflags = some nextFlags ∧
-      X86P1LoadCapture.Loaded image machine 4096 ∧ entry.profile.Holds machine := by
+      X86LoadCapture.Loaded image machine 4096 ∧ entry.profile.Holds machine := by
   obtain ⟨machine,flags,run,represented,frame,flagsKnown,imageLoaded,held,_prefixes⟩ :=
     source_and_native_prefixes other extra vector copy slot
   exact ⟨machine,flags,run,represented,frame,flagsKnown,imageLoaded,held⟩
@@ -828,10 +828,10 @@ theorem written_first_byte (other : OtherOpcodeHandlers) (extra : OtherTwoByteHa
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ machine,
-      (X86FuelPrefix.fetches (X86P1SibStoreCapture.storeSteps slot)).run (before copy slot) = .ok () machine ∧
+      (X86FuelPrefix.fetches (X86SibStoreCapture.storeSteps slot)).run (before copy slot) = .ok () machine ∧
       readback view.modes machine (.byte (location slot)) = some (0xff#64) ∧
       readback view.modes machine (.capabilityBase 5) = some (36864#64) ∧
-      X86P1LoadCapture.Loaded image machine 4096 ∧ entry.profile.Holds machine := by
+      X86LoadCapture.Loaded image machine 4096 ∧ entry.profile.Holds machine := by
   obtain ⟨machine,_flags,run,represented,_frame,_flagsKnown,imageLoaded,profileHeld⟩ := source_and_native other extra vector copy slot
   obtain ⟨assigned,encoded,seen⟩ := represented
   have valuesEq (observed : Key) (member : observed ∈ view.keys) : assigned observed = output slot observed :=
@@ -852,7 +852,7 @@ theorem wrong_output_refused (other : OtherOpcodeHandlers) (extra : OtherTwoByte
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ¬ ∃ machine,
-      (X86FuelPrefix.fetches (X86P1SibStoreCapture.storeSteps slot)).run (before copy slot) = .ok () machine ∧
+      (X86FuelPrefix.fetches (X86SibStoreCapture.storeSteps slot)).run (before copy slot) = .ok () machine ∧
       readback view.modes machine (.byte (location slot)) = some (0#64) := by
   obtain ⟨machine,run,written,_rest⟩ := written_first_byte other extra vector copy slot
   rintro ⟨wrong,wrongRun,wrongRead⟩
@@ -865,7 +865,7 @@ theorem omitted_prefix_write_refused (other : OtherOpcodeHandlers) (extra : Othe
     (vector : VectorOpcodeHandlers) (copy : Copy) (slot : Fin 4) :
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
-    ¬ (∀ count ≤ X86P1SibStoreCapture.storeSteps slot,
+    ¬ (∀ count ≤ X86SibStoreCapture.storeSteps slot,
       ∀ observed, (X86FuelPrefix.fetches count).run (before copy slot) = .ok () observed →
         X86StateFrame.Frame X86Bounds.writes ∅ (before copy slot) observed) := by
   obtain ⟨machine,run,written,_rest⟩ := written_first_byte other extra vector copy slot
@@ -902,12 +902,12 @@ theorem readonly_represents (copy : Copy) (slot : Fin 4) :
     simpa only [readonlyValues,Function.update_of_ne changed] using known _ _ observed member
 
 theorem readonly_store_refused (slot : Fin 4) :
-    ¬ ∃ following, (CellEffects.profile [P1Memory.storeRecipe .word32 5 10 11
-      (X86P1SibStoreCapture.displacement slot).toInt (location slot)]).theory.rewrites
+    ¬ ∃ following, (CellEffects.profile [MemoryInstructions.storeRecipe .word32 5 10 11
+      (X86SibStoreCapture.displacement slot).toInt (location slot)]).theory.rewrites
       (encode view.keys readonlyValues) following := by
   rintro ⟨following,firing⟩
   obtain ⟨_produced,_included,mode,_rest⟩ :=
-    (source_store_iff .word32 5 10 11 (X86P1SibStoreCapture.displacement slot).toInt (location slot) view.keys readonlyValues following).mp firing
+    (source_store_iff .word32 5 10 11 (X86SibStoreCapture.displacement slot).toInt (location slot) view.keys readonlyValues following).mp firing
   change (1#64) = (2#64) at mode
   contradiction
 
@@ -932,7 +932,7 @@ private theorem alias_word : wordAt? (memory aliasAfter) (32848#64) = some (42#6
     have notWritten : 32848 + offset ∉ X86SibStore.writes (32848#48) :=
       outside ⟨offset,within⟩ (by change 4 ≤ offset; omega)
     rw [frame.memory (32848 + offset) notWritten]
-    have observed := descriptor_byte (X86P1SibStoreCapture.entryAt .fast 0) 36864 ⟨offset,by omega⟩
+    have observed := descriptor_byte (X86SibStoreCapture.entryAt .fast 0) 36864 ⟨offset,by omega⟩
     have same : ∀ index : Fin 8, 4 ≤ index.val →
         (36864#64).extractLsb' (8 * index.val) 8 = (42#64).extractLsb' (8 * index.val) 8 := by decide
     rw [if_pos within, same ⟨offset,within⟩ (by change 4 ≤ offset; omega)] at observed
@@ -975,7 +975,7 @@ private theorem end_unmapped (start : Nat) (pointer : Word) : (placedAt start po
     Std.ExtHashMap.getElem?_ofList_of_contains_eq_false absent
 
 /-- R12 at the end of region five, at the zero-offset MOV of `copy`. -/
-private noncomputable abbrev escaped (copy : Copy) : State := placedAt (X86P1SibStoreCapture.tailAt copy 0) 36880
+private noncomputable abbrev escaped (copy : Copy) : State := placedAt (X86SibStoreCapture.tailAt copy 0) 36880
 
 /-- The zero-offset MOV checks nothing itself. The state represents a source configuration in which
 the zero-offset store is refused, yet the one fetched MOV completes and writes the first byte past the
@@ -985,41 +985,41 @@ theorem unguarded_direct_store_escapes (other : OtherOpcodeHandlers) (extra : Ot
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     represents view (encode view.keys (valuesAt 36880)) (escaped copy) ∧
-      (¬ ∃ address following, (CellEffects.profile [P1Memory.storeRecipe .word32 5 10 11
-        (X86P1SibStoreCapture.displacement 0).toInt address]).theory.rewrites (encode view.keys (valuesAt 36880)) following) ∧
+      (¬ ∃ address following, (CellEffects.profile [MemoryInstructions.storeRecipe .word32 5 10 11
+        (X86SibStoreCapture.displacement 0).toInt address]).theory.rewrites (encode view.keys (valuesAt 36880)) following) ∧
       (escaped copy).mem.get? 36880 = none ∧
       ∃ machine, (X86FuelPrefix.fetches 1).run (escaped copy) = .ok () machine ∧
         machine.mem.get? 36880 = some (0xff#8) := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
-  have small : X86P1SibStoreCapture.tailAt copy 0 < 4096 := by cases copy <;> decide
+  have small : X86SibStoreCapture.tailAt copy 0 < 4096 := by cases copy <;> decide
   refine ⟨⟨valuesAt 36880,rfl,known _ _⟩,?_,end_unmapped _ _,?_⟩
   · rintro ⟨address,following,firing⟩
     obtain ⟨_produced,_included,_mode,access,_rest⟩ :=
-      (source_store_iff .word32 5 10 11 (X86P1SibStoreCapture.displacement 0).toInt address view.keys
+      (source_store_iff .word32 5 10 11 (X86SibStoreCapture.displacement 0).toInt address view.keys
         (valuesAt 36880) following).mp firing
-    have refused : Memory.access? (36864#64) (16#64) (36880#64) (X86P1SibStoreCapture.displacement 0).toInt 4 = none := by
+    have refused : Memory.access? (36864#64) (16#64) (36880#64) (X86SibStoreCapture.displacement 0).toInt 4 = none := by
       decide
     exact absurd (refused.symm.trans access) (by simp)
   · have separate : ∀ index < image.size,
         ((address 4096 index).signExtend 52).toNat ∉ X86SibStore.writes (36880#48) := by
       intro index within
       have physical : ((address 4096 index).signExtend 52).toNat = 4096 + index := by
-        rw [X86P1SibStoreCapture.byte_extent] at within
+        rw [X86SibStoreCapture.byte_extent] at within
         change ((BitVec.ofNat 48 (4096 + index)).signExtend 52).toNat = 4096 + index
         exact low_physical (4096 + index) (by omega)
       have lower : X86SibStore.writes (36880#48) ⊆ Finset.Icc 36880 36883 := by decide
       rw [physical]
       intro member
       have bound := (Finset.mem_Icc.mp (lower member)).1
-      rw [X86P1SibStoreCapture.byte_extent] at within
+      rw [X86SibStoreCapture.byte_extent] at within
       omega
-    obtain ⟨machine,run,_frame,resultEq,_image⟩ := X86P1SibStoreCapture.executes (X86Bounds.handlers other extra) vector
+    obtain ⟨machine,run,_frame,resultEq,_image⟩ := X86SibStoreCapture.executes (X86Bounds.handlers other extra) vector
       copy 0 (escaped copy) 4096 (origin _ 36880 small) (code_location _ (by omega)) (loaded _ _)
       entry.profile.visible entry.profile.controls (36880#64) dataWord entry.flags (36880#48)
       (register_known _ 36880 10) (register_known _ 36880 11) (holds _ _).1 (flags_known _ _) (holds _ _).2.1
       (quiet _ _) (by
-        change (address 4096 (X86P1SibStoreCapture.tailAt copy 0)).toInt + 8 < (2 ^ 47 : Int)
+        change (address 4096 (X86SibStoreCapture.tailAt copy 0)).toInt + 8 < (2 ^ 47 : Int)
         rw [code_location _ (by omega)]
         omega) (by decide) (by decide)
       (Or.inr (by decide)) separate
@@ -1052,8 +1052,8 @@ structure EntryFixture (copy : Copy) (slot : Fin 4) where
   holds : profile.Holds native
   flagsKnown : native.regs.get? .rflags = some flags
   quiet : native.regs.get? .log_register_writes = some false
-  placed : origin.address.toInt = 4096 + X86P1SibStoreCapture.entryAt copy slot
-  loaded : X86P1LoadCapture.Loaded X86P1SibStoreCapture.image native 4096
+  placed : origin.address.toInt = 4096 + X86SibStoreCapture.entryAt copy slot
+  loaded : X86LoadCapture.Loaded X86SibStoreCapture.image native 4096
   endUnmapped : native.mem.get? 36880 = none
 
 noncomputable def entryFixture (copy : Copy) (slot : Fin 4) : EntryFixture copy slot where
@@ -1083,14 +1083,14 @@ noncomputable def entryFixture (copy : Copy) (slot : Fin 4) : EntryFixture copy 
 
 /-! ### The zero-offset store's guard -/
 
-private theorem guard_small (copy : Copy) : X86P1SibStoreCapture.guardAt copy < 4096 := by
+private theorem guard_small (copy : Copy) : X86SibStoreCapture.guardAt copy < 4096 := by
   cases copy <;> decide
 
 private theorem base_int : (4096#48 : BitVec 48).toInt = 4096 := by decide
 
 /-- The zero-offset store's guard at `guardAt copy`, with RAX, the scaled index, set to `index`. -/
 noncomputable def guardState (copy : Copy) (index : Word) : State :=
-  put (placedAt (X86P1SibStoreCapture.guardAt copy) 36864) 0 index
+  put (placedAt (X86SibStoreCapture.guardAt copy) 36864) 0 index
 
 /-- Region five's length word in the frame, at `0x58` from RDI. -/
 def lengthCell : X86PlacedMemory.Cell (32768#64) 0x58#32 where
@@ -1100,18 +1100,18 @@ def lengthCell : X86PlacedMemory.Cell (32768#64) 0x58#32 where
   aligned := by decide
 
 structure GuardFixture (copy : Copy) (index : Word) where
-  point : X86PlacedInstruction.At image.view (guardState copy index) 4096#48 (X86P1SibStoreCapture.guardAt copy)
+  point : X86PlacedInstruction.At image.view (guardState copy index) 4096#48 (X86SibStoreCapture.guardAt copy)
   controls : X86PlacedMemory.Controls (guardState copy index)
   regionBase : Word
   frameKnown : lookup (guardState copy index) 7 = some (32768#64)
   baseKnown : lookup (guardState copy index) 1 = some regionBase
   indexKnown : lookup (guardState copy index) 0 = some index
   lengthRead : X86PlacedMemory.Reads (guardState copy index) lengthCell.address (16#64)
-  loaded : X86P1LoadCapture.Loaded image (guardState copy index) 4096
+  loaded : X86LoadCapture.Loaded image (guardState copy index) 4096
 
 private theorem guard_loaded (copy : Copy) (index : Word) :
-    X86P1LoadCapture.Loaded image (guardState copy index) 4096 :=
-  loaded (X86P1SibStoreCapture.guardAt copy) 36864
+    X86LoadCapture.Loaded image (guardState copy index) 4096 :=
+  loaded (X86SibStoreCapture.guardAt copy) 36864
 
 private theorem guard_length (copy : Copy) (index : Word) :
     X86PlacedMemory.Reads (guardState copy index) lengthCell.address (16#64) := by
@@ -1119,13 +1119,13 @@ private theorem guard_length (copy : Copy) (index : Word) :
   have point : ∀ offset : Fin 8, X86WriteWords.physicalAddress (32856#48) offset.val = 32856 + offset.val := by
     decide
   rw [show lengthCell.address = 32856#48 from rfl, point ⟨offset,within⟩]
-  have observed := descriptor_byte (X86P1SibStoreCapture.guardAt copy) 36864 ⟨offset + 8,by omega⟩
+  have observed := descriptor_byte (X86SibStoreCapture.guardAt copy) 36864 ⟨offset + 8,by omega⟩
   have coordinate : 32848 + (offset + 8) = 32856 + offset := by omega
-  change (placedAt (X86P1SibStoreCapture.guardAt copy) 36864).mem.get? (32856 + offset) = _
+  change (placedAt (X86SibStoreCapture.guardAt copy) 36864).mem.get? (32856 + offset) = _
   simpa only [memory,coordinate,if_neg (by omega : ¬offset + 8 < 8),Nat.add_sub_cancel_right] using observed
 
 private noncomputable def guardOrigin (copy : Copy) :=
-  origin (X86P1SibStoreCapture.guardAt copy) 36864 (guard_small copy)
+  origin (X86SibStoreCapture.guardAt copy) 36864 (guard_small copy)
 
 noncomputable def guardFixture (copy : Copy) (index : Word) : GuardFixture copy index where
   point := {
@@ -1137,11 +1137,11 @@ noncomputable def guardFixture (copy : Copy) (index : Word) : GuardFixture copy 
       application := (put_other_register _ 0 _ .app_view (by decide)).trans (guardOrigin copy).application }
     placed := by
       rw [base_int]
-      exact X86P1SibStoreCapture.placed_of_loaded _ 4096 (guard_loaded copy index)
+      exact X86SibStoreCapture.placed_of_loaded _ 4096 (guard_loaded copy index)
     upper := by
       rw [base_int]
       change (4096 : Int) + image.size < 2 ^ 47
-      rw [X86P1SibStoreCapture.byte_extent]
+      rw [X86SibStoreCapture.byte_extent]
       decide
     rip := by
       rw [base_int]

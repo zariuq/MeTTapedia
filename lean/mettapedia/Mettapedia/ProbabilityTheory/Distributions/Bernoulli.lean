@@ -1,6 +1,8 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # Bernoulli Distribution
@@ -18,6 +20,8 @@ This file defines the Bernoulli distribution for binary outcomes.
 * `prob_sum_one`: Probabilities sum to 1
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory
 

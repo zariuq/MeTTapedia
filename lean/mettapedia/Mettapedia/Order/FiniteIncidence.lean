@@ -1,5 +1,7 @@
-import Mathlib.Combinatorics.Enumerative.IncidenceAlgebra
-import Mathlib.LinearAlgebra.Matrix.ToLin
+module
+
+public import Mathlib.Combinatorics.Enumerative.IncidenceAlgebra
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 /-!
 # Finite incidence transforms
@@ -11,6 +13,8 @@ although the inverse of a monotone function need not be nonnegative.
 Incidence kernels act on row vectors. Applying `A` and then `B` therefore
 corresponds to `A * B`, with the order of the two actions explicit.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Order.FiniteIncidence
 

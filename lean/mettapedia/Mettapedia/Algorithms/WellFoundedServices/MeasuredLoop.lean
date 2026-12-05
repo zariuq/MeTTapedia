@@ -1,4 +1,6 @@
-import Mettapedia.Algorithms.WellFoundedServices.InertRecursor
+module
+
+public import Mettapedia.Algorithms.WellFoundedServices.InertRecursor
 
 /-!
 # Measured recursion and the accessibility route
@@ -23,6 +25,8 @@ continues with a state of smaller measure. Its invariant rule
 the unfolding alone) is the loop rule of Hoare logic with the measure as
 variant.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

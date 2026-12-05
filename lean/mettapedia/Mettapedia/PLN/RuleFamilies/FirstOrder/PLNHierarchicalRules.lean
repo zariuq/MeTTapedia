@@ -24,10 +24,13 @@ is EXACTLY precision-weighted PLN revision:
 - Rubin, "Estimation in Parallel Randomized Experiments" (1981) (8-schools)
 - Goertzel et al., "PLN" (2009), Section 5.10 (revision rule)
 -/
+module
 
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNHierarchicalRules
 

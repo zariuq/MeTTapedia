@@ -233,7 +233,6 @@ theorem readingStep_disciplined {equations : EquationReading} {first second : Pa
   match equations, step with
   | .instances .raw, step => exact ⟨.raw, Mettapedia.OSLF.MeTTaIL.ReferenceStep.disciplinedStep_raw_iff.mpr step⟩
   | .instances .sorted, step => exact ⟨.sorted, step⟩
-  | .instances .fresh, step => exact ⟨.fresh, step⟩
   | .instances .closed, step => exact ⟨.closed, step⟩
   | .typed discipline _ _ _, ⟨_, _, step⟩ => exact ⟨discipline, step.2.2⟩
 
@@ -249,7 +248,6 @@ theorem readingStep_discipline {equations : EquationReading} {first second : Pat
   match equations, step with
   | .instances .raw, step => exact Mettapedia.OSLF.MeTTaIL.ReferenceStep.disciplinedStep_raw_iff.mpr step
   | .instances .sorted, step => exact step
-  | .instances .fresh, step => exact step
   | .instances .closed, step => exact step
   | .typed _ _ _ _, ⟨_, _, step⟩ => exact step.2.2
 
@@ -317,7 +315,6 @@ theorem ObjectEquivalent.typed_instances {discipline : EquationDiscipline} {prof
   cases discipline with
   | raw => exact Mettapedia.OSLF.MeTTaIL.ReferenceStep.disciplinedStep_raw_iff.mp typedStep.2.2
   | sorted => exact typedStep.2.2
-  | fresh => exact typedStep.2.2
   | closed => exact typedStep.2.2
 
 /-- **A term placed in a context**: the context's hole, a metavariable, instantiated by the term as a rule instantiates

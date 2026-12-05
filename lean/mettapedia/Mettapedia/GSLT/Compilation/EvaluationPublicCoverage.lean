@@ -1,0 +1,86 @@
+import Mettapedia.GSLT.Compilation.EvaluationTypedFormation
+import Mettapedia.GSLT.Compilation.EvaluationPublicInventory
+
+/-! # Public preparation for many-sorted ordinary evaluator presentations
+
+Guest admission is sufficient to construct the specified evaluator, read and
+type its generated rows through the ordinary source pipeline, and install the
+actual Transform program. Constructor arities, the number of sorts and the
+length and order of each list of strict positions are unrestricted.
+-/
+set_option autoImplicit false
+namespace Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory
+open Mettapedia.OSLF.MeTTaIL
+open Syntax
+open GeneralFirstOrderProjection (FirstOrder)
+open Control.AuthoredEvaluation (Machine deriveModule)
+open LanguageDef.ModuleSource (ApplicationPolicy)
+open LanguageDef.RewriteValidationCertificate (constructorLabels)
+open Administration (rawRows)
+open private same_guest from Mettapedia.GSLT.Compilation.EvaluationPublicRowTyping
+
+private theorem resolved_variables (labels : List String) {p : Pattern} (ordinary : FirstOrder p) :
+    ∀ x ∈ (p.resolveNullary labels []).freeFvarNames, x ∉ labels := by
+  induction ordinary with
+  | metavariable n =>
+    intro x h
+    by_cases inside : n ∈ labels
+    · simp [Pattern.resolveNullary,inside,Pattern.freeFvarNames] at h
+    · have eq : x = n := by simpa [Pattern.resolveNullary,inside,Pattern.freeFvarNames] using h
+      exact eq ▸ inside
+  | constructor h xs children ih =>
+    change ∀ x ∈ Pattern.freeFvarNamesList (Pattern.resolveNullaryList labels [] xs), x ∉ labels
+    clear children
+    induction xs with
+    | nil => intro _ mem; cases mem
+    | cons x xs rec_ =>
+      intro z mem
+      rcases List.mem_append.mp mem with left | right
+      · exact ih x List.mem_cons_self z left
+      · exact rec_ (fun y mem => ih y (List.mem_cons_of_mem _ mem)) z right
+
+theorem validates_emission {m : Machine} {guest : ModuleProgram.Entry} {supply : List String}
+    (admission : SortedExecution.guestChecks m guest supply = true) (canonical : guest.language.eraseBinderMetadata = m.language)
+    (ordinary : OrdinarySource m.language) (fo : FirstOrderRows m.language) {c : Code} (em : emit m = .ok c) :
+    (rowPresentation m.language m.spec).validate = [] := by
+  let l := m.language
+  let s := m.spec
+  let sig := rowPresentation l s
+  let labels := constructorLabels sig
+  have eqs := LanguageDef.EquationSemantics.equations_eq_nil_of_isEquationFree m.admitted.equationFree
+  have ct : constructors c = DeclarationKeys.allTerms l s := by
+    unfold constructors
+    rw [emitted_program em eqs]
+    simp [BlockProvenance.program,LanguageDef.ModuleSource.StaticInterface.Blocks.blockList,l,s]
+  have contained : labels ⊆ (constructors c).map GrammarRule.label := by rw [ct]; exact fun _ h => h
+  have clean := InsertionHygiene.resolved_rows em m.admitted.valid (fun r mem => (fo r mem).1) labels contained
+  have original := emitted_rows (show emitFor l s false = .ok c from em)
+  have stated : (TypeExpr.base (layout l).state).baseNames ⊆ sig.typeNames := by
+    simp [sig,rowPresentation,writtenPresentation,DeclarationKeys.allTypes,LanguageDef.typeNames,TypeDecl.plain,
+      List.map_map,Function.comp_def,TypeExpr.baseNames]
+  apply valid_of_rule_formation _ _ m.admitted.valid
+  intro r inside
+  obtain ⟨q,a,b⟩ := rows_first_order em fo r (original.symm ▸ inside)
+  apply valid_row_of_typing (l := sig) (emitted_base_params l s ordinary) (fun _ mem _ field => parameter_declared mem field)
+    (DeclarationKeys.distinct_term_headers l s m.admitted.valid) stated (row_witnesses admission canonical ordinary fo em r inside) q a b
+  intro x mem
+  have here : r ∈ (rawRows c).map (RewriteRule.resolveNullary labels) := by rw [clean,original]; exact inside
+  obtain ⟨old,found,rfl⟩ := List.mem_map.mp here
+  exact resolved_variables labels (rows_first_order em fo old found).2.1 x mem
+
+/-- A constructor-headed first-order guest accepted at its original result
+sorts always prepares through the public compiler at any declared root.
+The theorem requires no hypotheses about the emitted evaluator, its module
+reader, its variable contexts, or its target program. -/
+theorem always_prepares {lib : ModuleProgram.Library} {source : LanguageDef.ModuleSource.Module} {text root : String}
+    {policy : ApplicationPolicy} {m : Machine} {guest : ModuleProgram.Entry} (supply : List String)
+    (derived : deriveModule lib source text policy = .ok m) (guestRead : ModuleProgram.read lib source policy = .ok guest)
+    (admission : SortedExecution.guestChecks m guest supply = true) (ordinary : OrdinarySource m.language)
+    (fo : FirstOrderRows m.language) (decl : root ∈ m.language.typeNames) :
+    Nonempty (SortedExecution.Prepared lib source text root supply policy) := by
+  obtain ⟨c,em,_⟩ := emits_checked ordinary root decl
+  apply prepares_of_structural_validation supply derived guestRead admission ordinary fo decl
+  exact validates_emission admission (same_guest derived guestRead fo ordinary) ordinary fo em
+
+#print axioms always_prepares
+end Mettapedia.GSLT.Compilation.EvaluationMachineLowering.SourceInventory

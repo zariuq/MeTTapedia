@@ -1,6 +1,8 @@
-import Mathlib.Logic.Equiv.Basic
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import Mathlib.Logic.Equiv.Basic
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Relations on names that do not see which names they are
@@ -36,6 +38,8 @@ leaves **three relations: the empty one, equality, and the full one**
 closed under the injective renamings and under no merging
 (`difference_closed_injective`, `difference_not_closed_merge`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Retrying a model request
@@ -31,6 +33,8 @@ Proved:
 
 Times are natural numbers in any unit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

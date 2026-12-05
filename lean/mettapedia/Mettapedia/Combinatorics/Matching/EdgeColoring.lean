@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Amplitude
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Amplitude
 
 /-!
 # Colouring the matchings
@@ -21,6 +23,8 @@ must agree, which forces any colouring admitting a matching to be constant; and
 each colour must be worn by exactly one matching, which makes the constant
 colourings count one.
 -/
+
+@[expose] public section
 
 namespace ColourPerMatching
 

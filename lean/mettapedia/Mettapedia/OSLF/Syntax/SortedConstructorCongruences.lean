@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.SortedConstructorContexts
+module
+
+public import Mettapedia.OSLF.Syntax.SortedConstructorContexts
 
 /-!
 # Congruences on closed sorted constructor terms
@@ -15,6 +17,8 @@ occurring in it is admitted. No size measure, lean representative or
 decomposition order is defined here: the results built on this module
 recurse on the supplied term itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

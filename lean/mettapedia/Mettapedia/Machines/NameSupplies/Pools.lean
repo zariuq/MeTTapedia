@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.Algebra.Order.Sub.Basic
-import Mathlib.Data.Multiset.Range
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.Algebra.Order.Sub.Basic
+public import Mathlib.Data.Multiset.Range
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Name supplies shared out among parallel holders
@@ -37,6 +39,8 @@ discipline hands out pieces of unbounded size while never holding more than two 
 (`exact_forking_unbounded`).  A local discipline is therefore never both exact and bounded;
 `SharedSupplies` has one that is local and exact, and one that is local and bounded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Subfunctor.Basic
+module
+
+public import Mathlib.CategoryTheory.Subfunctor.Basic
 
 /-!
 # Constructive operations on standard presheaf predicates
@@ -9,6 +11,8 @@ whose identity-naturality proof currently uses classical contradiction.
 Images retain existential witnesses, and universal quantification ranges
 over all restrictions. No representative or witness is selected.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

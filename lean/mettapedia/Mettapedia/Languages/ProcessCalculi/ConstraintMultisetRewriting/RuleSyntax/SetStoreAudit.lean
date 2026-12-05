@@ -6,9 +6,11 @@ import Lean.Compiler.Old
 # Strict qualification of ask timing and set-store contracts
 
 Declaration origins select the package, including private helpers and generated
-declarations. Only exact compiler companions of safe total recursive definitions
-are classified separately. The qualification rejects additional logical axioms,
-authored unsafe or partial definitions, and proof-hole dependencies.
+declarations. Exact compiler companions are classified separately: those of safe
+total recursive definitions, and the implementation of the constructor index that
+the compiler generates for each inductive type. The qualification rejects
+additional logical axioms, authored unsafe or partial definitions, and proof-hole
+dependencies.
 -/
 
 open Lean Elab Command
@@ -45,7 +47,23 @@ run_cmd do
     if name.toString.contains "_wanted" then
       throwError "Wishlist declaration: {name}"
     if info.isUnsafe then
-      throwError "Unsafe declaration: {name}"
+      let generatedIndex : Bool :=
+        match name with
+        | .str parent "_impl" =>
+          match parent with
+          | .str inductiveName "ctorIdx" =>
+            (match environment.find? inductiveName with
+              | some (.inductInfo _) => true
+              | _ => false) &&
+            (match environment.find? parent with
+              | some parentInfo => !parentInfo.isUnsafe && !parentInfo.isPartial
+              | none => false)
+          | _ => false
+        | _ => false
+      unless generatedIndex do
+        throwError "Unsafe declaration: {name}"
+      companions := companions + 1
+      continue
     if info.isPartial then
       let some parent := Compiler.isUnsafeRecName? name
         | throwError "Authored partial declaration: {name}"

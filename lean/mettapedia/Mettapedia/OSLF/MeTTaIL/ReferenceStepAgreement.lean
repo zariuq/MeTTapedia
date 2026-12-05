@@ -13,7 +13,9 @@ depth (`bodySites`). A language is aligned (`ReferenceProfile`) when each of its
 - a reading by the capture convention (`readsByCapture`), as the least contextual relation reads every rule;
 - no premise with local binders, a quantified premise's body included;
 - no compound step source with a metavariable deeper than its capture depth;
-- no metavariable bound by a premise used in the right side deeper than where the premise bound it.
+- no metavariable bound by a premise used in the right side deeper than where the premise bound it;
+- a left side read by the capture convention at every occurrence (`leftByCapture`), where the reference match is the
+  plain match (`matchRule_eq_matchPattern`).
 
 The instantiation lemmas behind it:
 - a step source that is a metavariable is stepped where it was captured, so its instantiation is the
@@ -313,17 +315,30 @@ def premiseAligned (sites : Pattern) : Premise → Bool
   | _ => true
 
 /-- **A rule that both relations interpret alike**: it is read by the capture convention, as the least contextual
-relation reads every rule, its premises are aligned, and the names its premises bind are used in its right side no
-deeper than they were bound. -/
+relation reads every rule, its premises are aligned, the names its premises bind are used in its right side no
+deeper than they were bound, and its left side is read by the capture convention at every occurrence, so that the
+plain matcher's raw comparison of repeated occurrences is the comparison of their values (`leftByCapture`). -/
 def ruleAligned (rule : RewriteRule) : Bool :=
   readsByCapture rule && rule.premises.all (premiseAligned (captureSites rule)) &&
-    extraNotDeeper rule.left (extraSites rule) 0 rule.right
+    extraNotDeeper rule.left (extraSites rule) 0 rule.right && leftByCapture rule
 
 theorem ruleAligned_parts {rule : RewriteRule} (aligned : ruleAligned rule = true) :
     readsByCapture rule = true ∧ (∀ premise ∈ rule.premises, premiseAligned (captureSites rule) premise = true) ∧
       extraNotDeeper rule.left (extraSites rule) 0 rule.right = true := by
   simp only [ruleAligned, Bool.and_eq_true, List.all_eq_true] at aligned
-  exact ⟨aligned.1.1, aligned.1.2, aligned.2⟩
+  exact ⟨aligned.1.1.1, aligned.1.1.2, aligned.1.2⟩
+
+/-- An aligned rule's left side is read by the capture convention. -/
+theorem ruleAligned_leftByCapture {rule : RewriteRule} (aligned : ruleAligned rule = true) :
+    leftByCapture rule = true := by
+  simp only [ruleAligned, Bool.and_eq_true] at aligned
+  exact aligned.2
+
+/-- **An aligned rule is matched by both relations alike.** -/
+theorem matchRule_eq_matchPatternForRule (language : LanguageDef) {rule : RewriteRule}
+    (aligned : ruleAligned rule = true) (source : Pattern) :
+    matchRule rule source = matchPatternForRule language rule source := by
+  rw [matchRule_eq_matchPattern (ruleAligned_leftByCapture aligned), matchPatternForRule_eq_syntactic]
 
 /-- **An aligned language**: every rule is aligned. -/
 def ReferenceProfile (language : LanguageDef) : Prop := ∀ rule ∈ language.rewrites, ruleAligned rule = true
@@ -403,6 +418,7 @@ theorem stepValid_of_stepAt (profile : ReferenceProfile language) : ∀ {fuel : 
       obtain ⟨witnesses, valid⟩ := premisesValid_of_premisesAt profile premisesAligned premises
       subst targetEq
       rw [← instantiate_right language _ ruleOk]
+      rw [← matchRule_eq_matchPatternForRule language ruleOk] at matched
       exact ⟨.rule index _ witnesses, StepValid.rule found matched valid (ruleReduct?_of_readsByCapture byCapture _)⟩
 termination_by fuel => (fuel, 0)
 
@@ -477,6 +493,7 @@ theorem stepAt_of_stepValid (profile : ReferenceProfile language) : ∀ (witness
       rw [ruleReduct?_of_readsByCapture byCapture] at reduced
       cases reduced
       rw [instantiate_right language _ ruleOk]
+      rw [matchRule_eq_matchPatternForRule language ruleOk] at matched
       exact ⟨fuel + 1, .rule member matched evidence rfl⟩
   | .base _, _, _, valid => by cases valid
   | .premiseStep _ _ _ _, _, _, valid => by cases valid

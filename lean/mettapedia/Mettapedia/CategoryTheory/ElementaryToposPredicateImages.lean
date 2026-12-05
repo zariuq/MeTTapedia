@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.ElementaryToposPredicateHeyting
-import Mettapedia.CategoryTheory.MonoArrowImageCartesian
-import Mathlib.CategoryTheory.Subobject.Limits
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPredicateHeyting
+public import Mettapedia.CategoryTheory.MonoArrowImageCartesian
+public import Mathlib.CategoryTheory.Subobject.Limits
 
 /-!
 # Stable existential and universal predicate quantifiers
@@ -12,6 +14,8 @@ Beck--Chevalley and Frobenius, including the complete selected predicates.
 The image instances used by these lemmas are derived from the elementary
 classifier when the doctrine is assembled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

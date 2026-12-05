@@ -67,8 +67,7 @@ private theorem logRadiusNeighborhood_eventuallyEq_rpow {d c : ℝ}
   have hdnonneg : 0 ≤ d := hdpos.le
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with x hx
   have hxd : d ^ Real.log x = x ^ Real.log d := by
-    apply Real.log_injOn_pos (Real.rpow_pos_of_pos hdpos _) (Real.rpow_pos_of_pos hx _)
-    rw [Real.log_rpow hdpos, Real.log_rpow hx, mul_comm]
+    rw [Real.rpow_def_of_pos hdpos, Real.rpow_def_of_pos hx, mul_comm]
   calc
     logRadiusNeighborhood d c x = d ^ (c * Real.log x) := rfl
     _ = d ^ (Real.log x * c) := by rw [mul_comm]

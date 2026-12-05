@@ -48,7 +48,7 @@ structure EthicalConflictLane (World : Type u) (Agent : Type u) where
 def EthicalConflictLane.choicePoint
     {World : Type u} {Agent : Type u}
     (lane : EthicalConflictLane World Agent) : ChoicePoint World :=
-  fun φ => ∃ claim, claim ∈ lane.options ∧ claim.content = .propositional φ
+  {φ | ∃ claim ∈ lane.options, claim.content = .propositional φ}
 
 @[simp] theorem mem_choicePoint_iff
     {World : Type u} {Agent : Type u}

@@ -25,7 +25,6 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule)
 
 /-! ## Host rules -/
 
@@ -190,6 +189,16 @@ theorem mem_matchRelationArgs_iff {seed : Bindings} {result : String}
 
 /-! ## The host rules step exactly as the host answers -/
 
+theorem binderFreeList_fvars : ∀ names : List String, binderFreeList (names.map Pattern.fvar) = true
+  | [] => rfl
+  | _ :: names => by
+    simpa only [List.map_cons, binderFreeList, binderFree, Bool.true_and] using binderFreeList_fvars names
+
+/-- **A host rule's left side is read by the capture convention**: the rule has no declaration and its left side no
+binder. -/
+theorem hostRule_leftByCapture (rule : GrammarRule) : leftByCapture (hostRule rule) = true :=
+  leftByCapture_of_binderFree rfl (binderFreeList_fvars (argumentNames rule))
+
 /-- What matching a host rule's left side says: the source is the constructor applied to as many arguments as it
 takes, and the bindings are those arguments at their metavariables, nothing else. -/
 theorem matchPattern_hostRule {rule : GrammarRule} {source : Pattern} {initial : Bindings}
@@ -239,7 +248,7 @@ theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : �
       obtain rfl := Option.some.inj (found'.symm.trans found)
       rw [ruleReduct?_of_undeclared rfl] at reduced
       cases reduced
-      rw [matchPatternForRule, Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule_eq_syntactic_of_no_presentations rfl] at matched
+      rw [matchRule_eq_matchPattern (hostRule_leftByCapture rule)] at matched
       obtain ⟨arguments, rfl, lengths, names, nodup, pairs⟩ := matchPattern_hostRule matched
       have absent : resultName ∉ initial.map Prod.fst := by
         intro member
@@ -270,8 +279,8 @@ theorem hostStep_iff (relEnv : RelationEnv) (language : LanguageDef) {index : �
       fun pair member => (namesIff pair.1).mp (List.mem_map_of_mem member)
     have absent : resultName ∉ initial.map Prod.fst := fun member =>
       resultName_not_argument rule ((namesIff _).mp member)
-    have matchedRule : initial ∈ matchPatternForRule (withHost language) (hostRule rule) (.apply rule.label arguments) := by
-      rw [matchPatternForRule, Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule_eq_syntactic_of_no_presentations rfl]
+    have matchedRule : initial ∈ matchRule (hostRule rule) (.apply rule.label arguments) := by
+      rw [matchRule_eq_matchPattern (hostRule_leftByCapture rule)]
       simp only [hostRule, matchPattern]
       rw [ite_eq_left (by simp [length_argumentNames, lengths])]
       exact matched

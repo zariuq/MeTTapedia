@@ -1,7 +1,9 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
-import Mettapedia.Combinatorics.Matching.FourthMatching
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.GHZ.MatchingSum
+public import Mettapedia.Combinatorics.Matching.FourthMatching
 
 /-!
 # A pure partner at every site and every colour
@@ -28,6 +30,8 @@ edge which, read from that site in that colour, carries no other colour at all. 
 four-vertex solution displays this, and it is the reason its three matchings can wear
 three colours.
 -/
+
+@[expose] public section
 
 namespace GHZ.PurePartner
 

@@ -1152,6 +1152,70 @@ theorem frontier_bodies {atoms live : List Atom} {f : String} {args : List Atom}
                   rw [bodyIs]
                   simp
 
+/-- A marking does not turn a body excluded by `BodyFacts` into a pending function. -/
+theorem body_not_pending {value : Entry.Value} (facts : BodyFacts value.erase) :
+    ¬ Completed.FunctionPending policy value := by
+  rintro ⟨⟨body, same⟩, _⟩
+  exact facts.notFunction policy ⟨⟨body, by rw [Entry.Value.erase_ofAtom, same]⟩,
+    Or.inr (by rw [same]; simp [Entry.Value.ofAtom, Entry.Value.status])⟩
+
+/-- Traverse the selected equation works in order. Each body starts in its matching
+frame, keeps the demand of the call, and contributes an ordered batch to the result. -/
+theorem equations_steps_of_steps {atoms : List Atom} {live : List Atom} {scope : List String}
+    {original : Entry.Value} {activation : Frame} {E : Atom}
+    {path : HEConfig → HEConfig → Prop}
+    (compose : ∀ {a b c}, path a b → path b c → path a c)
+    (step : ∀ {a b}, HEStep dispatch lookup policy a b → path a b) :
+    ∀ (works : List EquationWork) (Ls : List (List Atom)),
+      (∀ work ∈ works, ∃ output : Frame, output.bindings = work.bindings ∧
+        Entry.Value.UnifyRel policy.rebuilding activation.environment original
+          (Entry.Value.ofAtom work.pattern) output.environment) →
+      List.Forall₂ (fun work L => ∀ output : Frame, output.bindings = work.bindings →
+        Entry.Value.UnifyRel policy.rebuilding activation.environment original
+          (Entry.Value.ofAtom work.pattern) output.environment →
+        let body := output.read policy (Entry.Value.ofAtom work.body)
+        BodyFacts body.erase ∧ ∀ (stack : List Continuation) (emitted : List Result),
+          ∃ results : List Result, results.map (fun result => result.1.erase) = L ∧
+            path ⟨Space.ofList atoms, .work (.atom live scope body E output), stack, emitted⟩
+              ⟨Space.ofList atoms, .returning results, stack, emitted⟩) works Ls →
+      ∀ (stack : List Continuation) (emitted : List Result),
+        ∃ results : List Result, results.map (fun result => result.1.erase) = Ls.flatten ∧
+          path ⟨Space.ofList atoms, .work (.equations live scope original E activation
+              works), stack, emitted⟩
+            ⟨Space.ofList atoms, .returning results, stack, emitted⟩
+  | [], Ls, _, related, stack, emitted => by
+      cases related
+      exact ⟨[], rfl, step (.internal .equationsNil)⟩
+  | work :: works, Ls, unifiers, related, stack, emitted => by
+      cases related with
+      | cons here later =>
+          rename_i L Ls'
+          obtain ⟨output, sameBindings, unified⟩ := unifiers work List.mem_cons_self
+          obtain ⟨facts, evaluates⟩ := here output sameBindings unified
+          obtain ⟨R, eraseR, pathR⟩ := evaluates
+            (.append (.boundaryBatch live scope none (.returned original E) []) ::
+              .append (.equations live scope original E activation works) :: stack) emitted
+          obtain ⟨R', eraseR', pathR'⟩ := equations_steps_of_steps
+            (atoms := atoms) (live := live) (scope := scope) (E := E) (path := path)
+            compose step works Ls'
+            (fun w member => unifiers w (List.mem_cons_of_mem _ member)) later
+            (.prepend (R ++ []) :: stack) emitted
+          refine ⟨(R ++ []) ++ R', ?_, ?_⟩
+          · rw [List.append_nil, List.map_append, eraseR, eraseR', List.flatten_cons]
+          · refine compose (step (.internal (.equationsCons sameBindings unified))) ?_
+            refine compose (step (.internal (.boundaryProducerRaw (body_not_pending facts)))) ?_
+            refine compose (step (.internal .boundaryBatch)) ?_
+            refine compose (step (.internal .boundaryBatchCons)) ?_
+            refine compose (step (.internal .boundaryReturned)) ?_
+            refine compose (step (.internal (.returnEvaluate facts.notRefused facts.notStopped))) ?_
+            refine compose pathR ?_
+            refine compose (step (.internal .append)) ?_
+            refine compose (step (.internal .boundaryBatchNil)) ?_
+            refine compose (step (.internal .prepend)) ?_
+            refine compose (step (.internal .append)) ?_
+            refine compose pathR' ?_
+            exact step (.internal .prepend)
+
 /-- **The equation loop**: each work's body is evaluated under its unifier's activation, and the
 batches are concatenated in work order. -/
 theorem equations_steps {atoms : List Atom} {live : List Atom} {scope : List String}
@@ -1167,44 +1231,15 @@ theorem equations_steps {atoms : List Atom} {live : List Atom} {scope : List Str
           HESteps dispatch lookup policy
             ⟨Space.ofList atoms, .work (.equations live scope original Atom.undefinedType activation
               works), stack, emitted⟩
-            ⟨Space.ofList atoms, .returning results, stack, emitted⟩
-  | [], Ls, _, related, stack, emitted => by
-      cases related
-      exact ⟨[], rfl, .single (.internal .equationsNil)⟩
-  | work :: works, Ls, unifiers, related, stack, emitted => by
-      cases related with
-      | cons here later =>
-          rename_i L Ls'
-          obtain ⟨output, sameBindings, unified⟩ := unifiers work List.mem_cons_self
-          obtain ⟨evaluates, facts⟩ := here
-          have readBody := read_closed policy output facts.closed
-          obtain ⟨R, eraseR, pathR⟩ := evaluates live scope output
-            (.append (.boundaryBatch live scope none (.returned original Atom.undefinedType) []) ::
-              .append (.equations live scope original Atom.undefinedType activation works) :: stack)
-            emitted
-          obtain ⟨R', eraseR', pathR'⟩ := equations_steps works Ls'
-            (fun w member => unifiers w (List.mem_cons_of_mem _ member)) later
-            (.prepend (R ++ []) :: stack) emitted
-          refine ⟨(R ++ []) ++ R', ?_, ?_⟩
-          · rw [List.append_nil, List.map_append, eraseR, eraseR', List.flatten_cons]
-          · refine .head (.internal (.equationsCons sameBindings unified)) ?_
-            rw [readBody]
-            refine .head (.internal (.boundaryProducerRaw (facts.notFunction policy))) ?_
-            refine .head (.internal .boundaryBatch) ?_
-            refine .head (.internal .boundaryBatchCons) ?_
-            refine .head (.internal .boundaryReturned) ?_
-            refine .head (.internal (.returnEvaluate ?_ ?_)) ?_
-            · rw [Entry.Value.erase_ofAtom]
-              exact facts.notRefused
-            · rw [Entry.Value.erase_ofAtom]
-              exact facts.notStopped
-            refine .trans pathR ?_
-            refine .head (.internal .append) ?_
-            refine .head (.internal .boundaryBatchNil) ?_
-            refine .head (.internal .prepend) ?_
-            refine .head (.internal .append) ?_
-            refine .trans pathR' ?_
-            exact .single (.internal .prepend)
+            ⟨Space.ofList atoms, .returning results, stack, emitted⟩ := by
+  intro works Ls unifiers related
+  refine HERuns.equations_steps_of_steps (E := Atom.undefinedType)
+    (path := HERuns.HESteps dispatch lookup policy)
+    Relation.ReflTransGen.trans Relation.ReflTransGen.single works Ls unifiers (related.imp ?_)
+  intro work L row output _ _
+  obtain ⟨evaluates, facts⟩ := row
+  rw [read_closed policy output facts.closed]
+  exact ⟨by simpa only [Entry.Value.erase_ofAtom] using facts, evaluates live scope output⟩
 
 theorem success_all {α : Type} {isError : α → Bool} (raw : List α)
     (fine : ∀ item ∈ raw, isError item = false) :

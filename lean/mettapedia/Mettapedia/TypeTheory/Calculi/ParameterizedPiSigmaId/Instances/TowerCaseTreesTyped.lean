@@ -61,20 +61,8 @@ theorem declaredRules_sub : RulesSub declaredRules rules :=
   ⟨id, id, id, id, id, id, fun step => nomatch step⟩
 
 /-- The tower's level model, for the package computing by the trees. -/
-def levels (valuation : Nat → Nat) : LevelModel rules ℕ where
-  level := (TowerModel.levels valuation).level
-  successor := (TowerModel.levels valuation).successor
-  universe_typing := (TowerModel.levels valuation).universe_typing
-  ground_typing := (TowerModel.levels valuation).ground_typing
-  cumulative_universe := (TowerModel.levels valuation).cumulative_universe
-  headEq_level := (TowerModel.levels valuation).headEq_level
-  join_level := (TowerModel.levels valuation).join_level
-  join_exists := (TowerModel.levels valuation).join_exists
-  join_upper := (TowerModel.levels valuation).join_upper
-  cumulative_refl := (TowerModel.levels valuation).cumulative_refl
-  headEq_symm := (TowerModel.levels valuation).headEq_symm
-  headEq_trans := (TowerModel.levels valuation).headEq_trans
-  universe_decided := (TowerModel.levels valuation).universe_decided
+def levels (valuation : Nat → Nat) : LevelModel rules ℕ :=
+  { TowerModel.levels (L := Nat) valuation with }
 
 /-- The normalization setting of the package computing by the trees. -/
 def setting (valuation : Nat → Nat) : Setting Tower.Head ℕ where

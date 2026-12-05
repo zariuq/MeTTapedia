@@ -1,4 +1,6 @@
-import Mettapedia.Algebra.QuantaleWeakness
+module
+
+public import Mettapedia.Algebra.QuantaleWeakness
 
 /-!
 # Footprint quantale (generic over the label type)
@@ -25,6 +27,8 @@ Nothing language-specific belongs here. Metamath instantiation
 `OSLF/Framework/`. The seam that composes them is the shared label
 vocabulary: one quantale, `syntaxFootprint ∪ logicalFootprint`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.FootprintQuantale
 

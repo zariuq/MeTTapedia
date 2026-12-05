@@ -26,6 +26,12 @@ def language : LanguageDef := {Kernel.language with rewrites := [application]}
 
 theorem application_byCapture : ReferenceStep.readsByCapture application = true := by decide +kernel
 
+theorem application_leftByCapture : ReferenceStep.leftByCapture application = true := by decide +kernel
+
+theorem application_left : application.left = Kernel.applicationRule.left := by simp only [application]
+
+theorem application_right : application.right = Kernel.applicationRule.right := by simp only [application]
+
 def provider (known : List Pattern) : GeneralPremise.ProviderSnapshot where
   signatures := [⟨relation, [.base "DlGroundAtomData"], [.input]⟩]
   rows := known.map fun fact => ⟨relation, [fact]⟩
@@ -97,20 +103,16 @@ theorem application_step_of_all (identifier grounding conclusion : Pattern) (pre
       (.forAll "B" "element" premise) (.forAll bodies)
       (Kernel.applicationBindings identifier grounding conclusion premises known) := .forAll (by rfl) allValid
   have matched : Kernel.applicationBindings identifier grounding conclusion premises known ∈
-      ReflectiveCanonical.matchPatternForRule language application
+      ReferenceStep.matchRule application
         (Kernel.groundApplication identifier grounding conclusion premises known) := by
-    rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic]
-    change _ ∈ matchPattern Kernel.applicationRule.left _
-    rw [Kernel.application_match]
+    rw [ReferenceStep.matchRule_eq_matchPattern application_leftByCapture, application_left, Kernel.application_match]
     exact List.mem_singleton_self _
   have valid := ReferenceStep.StepValid.rule (index := 0) (rule := application) (by rfl) matched
     (show ReferenceStep.PremisesValid (environment known) language (ReferenceStep.captureSites application)
       (Kernel.applicationBindings identifier grounding conclusion premises known) application.premises
       [.forAll bodies] (Kernel.applicationBindings identifier grounding conclusion premises known) from
       .cons quantified (.nil _)) (ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture _)
-  change ReferenceStep.StepValid _ _ _ _
-    (applyBindingsScoped _ _ 0 Kernel.applicationRule.right) at valid
-  rw [Kernel.application_rhs_instantiated] at valid
+  rw [application_right, Kernel.application_rhs_instantiated] at valid
   exact ⟨_, valid⟩
 
 theorem all_query_bodies_only_mem (identifier grounding conclusion : Pattern)
@@ -149,9 +151,8 @@ theorem application_step_shape (identifier grounding conclusion : Pattern)
     have first : language.rewrites[0]? = some application := rfl
     rw [first] at found
     cases Option.some.inj found
-    simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic] at matched
-    change initial ∈ matchPattern Kernel.applicationRule.left _ at matched
-    rw [Kernel.application_match] at matched
+    rw [ReferenceStep.matchRule_eq_matchPattern application_leftByCapture, application_left,
+      Kernel.application_match] at matched
     have initialEq := List.mem_singleton.mp matched
     subst initial
     change ReferenceStep.PremisesValid _ _ _ _ [.forAll "B" "element" premise] _ _ at validPremises
@@ -166,6 +167,7 @@ theorem application_step_shape (identifier grounding conclusion : Pattern)
         cases rest
         rw [ReferenceStep.ruleReduct?_of_readsByCapture application_byCapture] at reduced
         obtain rfl := Option.some.inj reduced
+        rw [application_right]
         exact ⟨Kernel.application_rhs_instantiated _ _ _ _ _ _,
           all_query_bodies_only_mem identifier grounding conclusion premises known _ _ bodies⟩
 

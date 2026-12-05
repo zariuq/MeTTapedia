@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.WriterActionSlice
+module
+
+public import Mettapedia.CategoryTheory.WriterActionSlice
 
 /-!
 # Transport of free accounts and their observations
@@ -11,6 +13,8 @@ also express a simultaneous change of observation carrier.
 These maps prove algebraic identity, composition, unit and multiplication
 comparisons.  No substitution operation on authored Cost terms is supplied.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Category
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadder
-import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadder
+public import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
 
 /-!
 # Simple functions and dependent products over contextual structure
@@ -19,6 +21,8 @@ type families are constant does not itself force a chosen product operation
 to ignore the context.  Thus simple function structure is recovered exactly
 on its image without exhausting dependent-product structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

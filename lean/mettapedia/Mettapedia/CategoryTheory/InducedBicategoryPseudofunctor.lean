@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Bicategory.InducedBicategory
+module
+
+public import Mathlib.CategoryTheory.Bicategory.InducedBicategory
 
 /-!
 # Restriction of a strict action to a full object sub-bicategory
@@ -7,6 +9,8 @@ An earned profile for every image object restricts the target objects.
 Every actual ambient map and cell is retained. The complete functor laws
 are inherited through the fully faithful induced hom categories.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

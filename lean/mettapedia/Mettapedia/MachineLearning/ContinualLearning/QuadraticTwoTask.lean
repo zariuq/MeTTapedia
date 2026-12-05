@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Linear two-task continual learning
@@ -9,6 +11,8 @@ operators.  Sequential reuse is separately measured by the failure of two
 successive task steps to equal one additive joint step; it can be nonzero even
 when the curvatures commute.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

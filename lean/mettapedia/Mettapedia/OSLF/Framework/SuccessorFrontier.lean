@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # Boolean observations of a qualified successor frontier
@@ -14,6 +16,8 @@ The list retains duplicates, while both Boolean folds forget multiplicity.
 Membership adequacy certifies the state relation; occurrence counts need
 their own contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

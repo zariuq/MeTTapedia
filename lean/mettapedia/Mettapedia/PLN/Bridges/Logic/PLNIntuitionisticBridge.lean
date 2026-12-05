@@ -26,12 +26,15 @@ claimed IPL-provable here.
 - Foundation library: Propositional/Heyting/Semantics.lean
 - Troelstra & van Dalen, "Constructivism in Mathematics" Vol. 1
 -/
+module
 
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Foundation.Propositional.Heyting.Semantics
-import Foundation.Propositional.Kripke.Logic.Int
-import Foundation.Propositional.Kripke.AxiomDummett
-import Foundation.Propositional.Hilbert.Standard.Glivenko
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Foundation.Propositional.Heyting.Semantics
+public import Foundation.Propositional.Kripke.Logic.Int
+public import Foundation.Propositional.Kripke.AxiomDummett
+public import Foundation.Propositional.Hilbert.Standard.Glivenko
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.PLNIntuitionisticBridge
 

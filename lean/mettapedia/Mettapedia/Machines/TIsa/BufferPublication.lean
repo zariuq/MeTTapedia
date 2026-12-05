@@ -61,7 +61,7 @@ theorem ready_valid (rows columns : Nat) (table : Option (List (List Word))) (bu
         next bad => contradiction
 
 theorem source_exposes_buffer (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (program : P1Capture.Program) (span : P1Capture.Span) (instruction : X86BoundedStore.Instruction)
+    (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : X86BoundedStore.Instruction)
     (native : State) (call : X86RowTableStore.StoreCall program span instruction native)
     (layout : RowTableView.Layout) (rows columns : Nat) (entries : List Word)
     (wide : instruction.wide = true) (atCount : call.address = layout.count)
@@ -77,7 +77,7 @@ theorem source_exposes_buffer (other : OtherOpcodeHandlers) (extra : OtherTwoByt
       decode rows columns (RowTableView.observe layout (X86RowTableStore.logicalBytes after)) = .ready ⟨rows,columns,entries⟩ ∧
       after.regs.get? .rip = some ((address call.entry.base (span.offset + span.length)).signExtend 64) ∧
       after.regs.get? .rflags = some nextFlags ∧ call.entry.profile.Holds after ∧
-      X86P1LoadCapture.Loaded program after call.entry.base ∧
+      X86LoadCapture.Loaded program after call.entry.base ∧
       ∀ prefixCount < X86BoundedStore.count instruction, ∀ seen,
         (X86FuelPrefix.fetches prefixCount).run native = .ok () seen →
           decode rows columns (RowTableView.observe layout (X86RowTableStore.logicalBytes seen)) = .unpublished := by

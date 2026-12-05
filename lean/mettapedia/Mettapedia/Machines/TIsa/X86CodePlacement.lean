@@ -1,3 +1,4 @@
+import Mettapedia.Data.List.OptionMapM
 import Mettapedia.Machines.TIsa.NativeImage
 import Mettapedia.Machines.TIsa.X86Execution
 import Mettapedia.Machines.TIsa.X86StateFrame
@@ -19,27 +20,8 @@ open X86RegisterRefinement NativeImage
 
 theorem mapM_option_nth {α β : Type} (f : α → Option β) (inputs : List α) (outputs : List β)
     (mapped : inputs.mapM f = some outputs) (index : Nat) (value : β)
-    (present : outputs[index]? = some value) : (inputs[index]?).bind f = some value := by
-  induction inputs generalizing outputs index with
-  | nil =>
-    have same : [] = outputs := by simpa using mapped
-    subst outputs
-    simp at present
-  | cons head later ih =>
-    cases first : f head with
-    | none => simp [List.mapM_cons, first] at mapped
-    | some current =>
-      cases rest : later.mapM f with
-      | none => simp [List.mapM_cons, first, rest] at mapped
-      | some remaining =>
-        have same : current :: remaining = outputs := by
-          simpa [List.mapM_cons, first, rest] using mapped
-        subst outputs
-        cases index with
-        | zero => simpa only [List.getElem?_cons_zero, Option.bind_some, first] using present
-        | succ index =>
-          simpa only [List.getElem?_cons_succ] using ih remaining rest index
-            (by simpa only [List.getElem?_cons_succ] using present)
+    (present : outputs[index]? = some value) : (inputs[index]?).bind f = some value :=
+  (Mettapedia.Data.List.option_mapM_getElem? f mapped index).trans present
 
 theorem read_range_byte (view : View) (offset count : Nat) (bytes : List Byte)
     (read : readRange? view offset count = some bytes) (index : Nat) (byte : Byte)

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Bisimulation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Bisimulation
 
 /-!
 # Accessible pointed graphs
@@ -21,6 +23,8 @@ one (`sup_bool_equiv_sup_unit`), whereas a childless point is bisimilar to neith
 
 P. Aczel, *Non-well-founded Sets*, CSLI Lecture Notes 14, 1988.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Order.Hom.Order
+module
+
+public import Mathlib.Order.Hom.Order
 
 /-!
 # Secrecy labels
@@ -27,6 +29,8 @@ Labels as growing trace predicates with meet, join and the trace-relative flow a
 syntax of DY*. DyLean (Wallez, Cremers, IACR ePrint 2026/1493, §3.1) likewise takes the
 security label of a value to be a predicate on execution traces.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic
 

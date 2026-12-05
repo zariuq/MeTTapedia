@@ -1,4 +1,8 @@
-import Mettapedia.GSLT.Logic.MinimalContext
+module
+
+public import Mettapedia.GSLT.Logic.MinimalContext
+
+@[expose] public section
 
 set_option linter.dupNamespace false
 

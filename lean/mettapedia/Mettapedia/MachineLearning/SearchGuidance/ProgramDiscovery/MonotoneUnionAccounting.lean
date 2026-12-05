@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic
 
 /-!
 # Checker-verified cumulative discovery corpora
@@ -12,6 +14,8 @@ gain is recorded, and targets already in the corpus cannot be recounted.
 The definitions are independent of any particular checker or program
 language.  Executable campaign code supplies the finite accepted sets.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

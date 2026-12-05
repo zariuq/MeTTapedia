@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Selecting an equation among keyed candidates
@@ -20,6 +22,8 @@ with the argument's key drops none that match.  When no two equations share
 a key, at most one equation is kept (`keyed_length_le_one`), and the scan of
 that one decides the call (`select_keyed`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.KeyedEquationSelection
 

@@ -91,8 +91,8 @@ def returned (trace : Reports World Fault Effect) : List TypeTerm := trace.answe
   | .value value => some value
   | .expression _ => none
 
-def applyClauses (clauses : List (Clause Goal Resolved)) (given : List TypeTerm) (destination : Option TypeTerm := none) :=
-  enter 128 engine clauses 0 [] (named "f") given destination
+def applyClauses (clauses : List (Clause Goal Resolved)) (supplied : List TypeTerm) (destination : Option TypeTerm := none) :=
+  enter 128 engine clauses 0 [] (named "f") supplied destination
 
 def invokeHeld : Reports World Fault Effect := match heldCode with
   | .ok (some clause) => applyClauses [clause] [number "7"]

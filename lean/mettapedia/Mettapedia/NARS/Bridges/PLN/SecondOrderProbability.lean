@@ -1,9 +1,11 @@
-import Mathlib.Tactic
-import Mathlib.Data.ENNReal.Real
-import Mathlib.Data.ENNReal.Inv
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.NARS.TruthFunctions
-import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Data.ENNReal.Real
+public import Mathlib.Data.ENNReal.Inv
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.NARS.TruthFunctions
+public import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
 
 /-!
 # NARS as Second-Order Probability (Beta-style evidence semantics)
@@ -19,6 +21,8 @@ We intentionally keep `Mettapedia.NARS.TruthFunctions` as a faithful mirror of
 
 This is the bridge needed to rebase NARS ↔ PLN comparisons on solid second-order (Beta) grounding.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
 

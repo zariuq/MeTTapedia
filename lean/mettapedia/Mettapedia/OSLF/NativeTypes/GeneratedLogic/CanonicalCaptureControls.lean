@@ -107,6 +107,7 @@ theorem smallPicking_captures : CaptureSetLanguage smallEnv smallPicking hfRule 
       subst elementMember
       exact .var _ _
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev smallPickingForms : CanonicalForms smallEnv smallPicking 2 := captureForms smallPicking_captures 2
 
@@ -156,6 +157,7 @@ theorem smallRest_captures : CaptureSetLanguage smallEnv smallRest hfRule [2] wh
       subst premiseMember
       exact premiseCanon_forAll (premiseCanon_query smallEnv_respects (by decide))
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev smallRestForms : CanonicalForms smallEnv smallRest 2 := captureForms smallRest_captures 2
 
@@ -224,6 +226,7 @@ theorem freshPicking_captures : CaptureSetLanguage RelationEnv.empty freshPickin
     subst premiseMember
     exact premiseCanon_freshness (by decide)
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 theorem stalePicking_captures : CaptureSetLanguage RelationEnv.empty stalePicking hfRule [1, 3] where
   hereditary := ⟨rfl, by decide, ⟨by simp [stalePicking], ⟨"members", rfl⟩, rfl⟩⟩
@@ -237,6 +240,7 @@ theorem stalePicking_captures : CaptureSetLanguage RelationEnv.empty stalePickin
     subst premiseMember
     exact premiseCanon_freshness (by decide)
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev freshPickingForms : CanonicalForms RelationEnv.empty freshPicking 2 := captureForms freshPicking_captures 2
 abbrev stalePickingForms : CanonicalForms RelationEnv.empty stalePicking 2 := captureForms stalePicking_captures 2
@@ -301,6 +305,7 @@ theorem memberSteps_language : StepSetLanguage RelationEnv.empty memberSteps hfR
       subst elementMember
       exact .var _ _
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev memberStepForms : CanonicalForms RelationEnv.empty memberSteps 2 := stepForms memberSteps_language 2
 
@@ -354,6 +359,7 @@ theorem scopedMemberSteps_language : StepSetLanguage RelationEnv.empty scopedMem
       subst elementMember
       exact .var _ _
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 /-- **The scoped spelling steps alike.** -/
 theorem scoped_member_step_copy :

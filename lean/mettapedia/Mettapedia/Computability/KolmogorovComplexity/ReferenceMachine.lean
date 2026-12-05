@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalPrefixInterpreter
-import Mathlib.Computability.RE
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.EffectiveConditionalPrefixInterpreter
+public import Mathlib.Computability.RE
 
 /-!
 # Effective reference machines
@@ -9,6 +11,8 @@ simulates every effective conditional prefix machine. The trimmed indexed
 host supplies a concrete reference machine. Compiler-prefix translations
 compose with additive overhead and bound relative program complexity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

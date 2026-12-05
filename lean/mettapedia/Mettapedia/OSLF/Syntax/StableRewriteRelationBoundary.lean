@@ -1,7 +1,9 @@
-import Mathlib.Data.Set.Finite.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Subobject.FactorThru
-import Mathlib.CategoryTheory.Subfunctor.Subobject
+module
+
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Subobject.FactorThru
+public import Mathlib.CategoryTheory.Subfunctor.Subobject
 
 /-!
 # Substitution stability does not make a rewrite relation a subobject
@@ -14,6 +16,8 @@ of every point but fails for an injective map out of the natural numbers.
 This separates the natural relation-family interface from the representable
 reduction subobject required in a classifying theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

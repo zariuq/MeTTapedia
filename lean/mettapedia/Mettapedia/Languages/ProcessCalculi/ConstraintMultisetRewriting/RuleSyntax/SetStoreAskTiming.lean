@@ -154,10 +154,10 @@ def QuantifiedAllowed (discipline : Discipline) (timing : SetStore.AskTiming)
     (rows : Finset (Term signature)) (bag : SetStore.Candidate P) : Prop :=
   match discipline, timing with
   | .every, .beforeTells =>
-    bag.AdmitsEveryBeforeTellsBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ
+    bag.AdmitsEveryBeforeTellsBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _))
   | .maximal, .beforeTells => StepWeb.AdmitsMaximalBeforeTells X (SetStore.represent rows) bag
   | .unique, .beforeTells =>
-    bag.AdmitsUniqueBeforeTellsBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ
+    bag.AdmitsUniqueBeforeTellsBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _))
   | _, _ => Allowed discipline rows bag
 
 def QuantifiedStep (discipline : Discipline) (timing : SetStore.AskTiming)

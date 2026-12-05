@@ -1,5 +1,7 @@
-import Mathlib.Tactic
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Logic.Relation
 
 /-!
 # Moving collection and the holders it does not move
@@ -46,6 +48,8 @@ This file proves:
 These are abstract contracts.  They do not verify a particular runtime's
 root enumeration or allocator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

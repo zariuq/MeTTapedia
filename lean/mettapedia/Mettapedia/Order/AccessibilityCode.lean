@@ -1,4 +1,6 @@
-import Mathlib.Order.WellFounded
+module
+
+public import Mathlib.Order.WellFounded
 
 /-!
 # The second-order encoding of accessibility
@@ -13,6 +15,8 @@ Introduction (`AccCode.intro`) and inversion (`AccCode.inv`) hold by the
 encoding alone. Every point of a measure relation is accessible
 (`accCode_measure`); a reflexive point is not (`not_accCode_of_refl`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

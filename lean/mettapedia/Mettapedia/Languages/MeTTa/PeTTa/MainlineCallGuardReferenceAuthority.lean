@@ -1,4 +1,7 @@
-import Mathlib.Data.List.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Basic
 
 /-!
 # Source authority for the mainline PeTTa call guard
@@ -13,6 +16,8 @@ The table is navigational evidence, not a semantic axiom.  Behavioral evidence
 comes from the cross-runtime fixture gate, while the Lean development proves
 the internal semantic and operational correspondences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardReferenceAuthority
 
@@ -42,7 +47,8 @@ inductive ClauseId where
   | compiledClauseCurrentness
   | typeRevisionRecompilation
   | spaceMutationOwnership
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardReferenceAuthority.ClauseId
 
 /-- An inclusive line interval in one file at `selectedCommit`. -/
 structure ClauseReference where
@@ -51,7 +57,8 @@ structure ClauseReference where
   firstLine : Nat
   lastLine : Nat
   subject : String
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.PeTTa.MainlineCallGuardReferenceAuthority.ClauseReference
 
 def ClauseReference.wellFormed (reference : ClauseReference) : Bool :=
   decide (0 < reference.firstLine ∧ reference.firstLine ≤ reference.lastLine)

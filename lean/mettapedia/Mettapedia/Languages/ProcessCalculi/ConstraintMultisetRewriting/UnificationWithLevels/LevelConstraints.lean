@@ -1,4 +1,10 @@
-import Mettapedia.TypeTheory.UniverseLevel.Algebra
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mettapedia.TypeTheory.UniverseLevel.Algebra
 
 /-!
 # Level constraints over the natural numbers: satisfiability decided
@@ -28,6 +34,8 @@ Positive examples: `0 ≤ 1`; `u ≤ v` together with `v ≤ max u 1`; `a ≤ b`
 Negative examples: `u + 1 ≤ u`; `1 ≤ 0`; `u + 1 ≤ v` together with `v + 1 ≤ u`; and `a ≤ b` does
 not entail `b ≤ a`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -84,7 +92,8 @@ end Level
 structure LevelLe where
   lhs : Level
   rhs : Level
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.UnificationWithLevels.LevelLe
 
 namespace LevelLe
 
@@ -191,7 +200,7 @@ theorem squeeze_add {A : Finset Nat} {K s x : Nat} (hs : s ∈ A) (hx : s ≤ x)
   | 0, _ => rfl
   | d + 1, h => by
       rw [← Nat.add_assoc, squeeze_succ, squeeze_add hs hx d (by omega),
-        if_pos ⟨s, hs, by omega, by omega⟩]
+        ite_eq_left ⟨s, hs, by omega, by omega⟩]
       omega
 
 /-- The squeeze is bounded by the number of anchors times `K + 1`. -/

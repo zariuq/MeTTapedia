@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
-import Mettapedia.Data.Option.Constructor
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.Fin
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+public import Mettapedia.Data.Option.Constructor
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.Fin
 
 /-!
 # Finite term support and checked partial substitution
@@ -14,6 +16,8 @@ environment still creates the bound variable and weakens each older value.
 The exactness theorem compares this checked traversal to ordinary simultaneous
 substitution; it applies under every native binder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

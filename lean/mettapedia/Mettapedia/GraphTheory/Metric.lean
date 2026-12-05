@@ -1,4 +1,6 @@
-import Mathlib.Combinatorics.SimpleGraph.Metric
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Metric
 
 /-!
 # Uncrossing two walks through a common vertex
@@ -11,6 +13,8 @@ common vertex the crossed distances are at most the original ones
 (`dist_add_dist_le_dist_add_dist_of_mem_support`).  This is the exchange step of
 uncrossing arguments for families of shortest paths.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

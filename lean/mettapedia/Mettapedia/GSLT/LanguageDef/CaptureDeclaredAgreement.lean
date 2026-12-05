@@ -909,6 +909,64 @@ theorem declared_of_oriented {language : LanguageDef} {rule : RewriteRule} {spec
       (fun entry member => RuleTyping.captureDepth_left_eq typed (captureDepth_isSome_of_mem (bound entry member) 0))
       bindings⟩
 
+/-- **A left side typed in a capture context reads by capture**, without a declaration or under one that reads as its
+capture declaration: every left occurrence sits under its scope, which is its capture depth, and receives its capture
+spine there, as its binding occurrence does. So the reference match of such a rule is the plain match
+(`ReferenceStep.matchRule_eq_matchPattern`). -/
+theorem leftByCapture_of_ruleTyping {language : LanguageDef} {rule : RewriteRule} {scope : BinderScope}
+    {type : TypeExpr} (typed : RuleTyping language rule scope type) (distinct : (rule.typeContext.map Prod.fst).Nodup)
+    (reading : ∀ spec, rule.bindings = some spec → arguments? rule spec = arguments? rule (captureBindingSpec rule scope)) :
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture rule = true := by
+  -- Every left occurrence is answered by the capture context, under its scope.
+  have answered : ∀ entry ∈ spineOccurrences (fun name => (scope name).length) .left [] 0 rule.left,
+      entry.depth = (scope entry.occurrence.name).length ∧
+        entry.occurrence.name ∈ rule.typeContext.map Prod.fst ∧
+        captureDepth entry.occurrence.name 0 rule.left = some (scope entry.occurrence.name).length := by
+    intro entry inside
+    obtain ⟨binders, sort, length, lookup⟩ := ScopedHasType.occurrence_answered _ .left typed.left [] entry inside
+    obtain ⟨atScope, declaredSort⟩ := captureContext_eq_some lookup
+    have member := Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.mem_freeFvarNames_of_mem_spineOccurrences _ .left [] 0 rule.left entry inside
+    refine ⟨by rw [← length, atScope], ?_, RuleTyping.captureDepth_left_eq typed (captureDepth_isSome_of_mem member 0)⟩
+    exact List.mem_map.mpr ⟨_, mem_typeContext_of_instanceContext (mem_of_ofList_eq_some declaredSort), rfl⟩
+  have sameOccurrences : spineOccurrences (Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftCapture rule) .left [] 0 rule.left =
+      spineOccurrences (fun name => (scope name).length) .left [] 0 rule.left :=
+    Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec.spineOccurrences_congr .left [] 0 rule.left fun entry inside => by
+      simp only [Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftCapture, (answered entry inside).2.2, Option.getD_some]
+  simp only [Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture, sameOccurrences, List.all_eq_true,
+    Bool.and_eq_true, beq_iff_eq]
+  intro entry inside
+  obtain ⟨depthIs, declared, captured⟩ := answered entry inside
+  refine ⟨by rw [captured, depthIs], ?_⟩
+  cases bound : rule.bindings with
+  | none => rfl
+  | some spec =>
+      -- Every left occurrence receives its capture spine, the binding occurrence included.
+      have spineAt : ∀ other ∈ spineOccurrences (fun name => (scope name).length) .left [] 0 rule.left,
+          arguments? rule spec other.occurrence.name .left other.occurrence.path =
+            some (captureSpine other.depth other.depth) := by
+        intro other otherInside
+        obtain ⟨otherDepth, otherDeclared, -⟩ := answered other otherInside
+        rw [reading spec bound, arguments?_captureBindingSpec distinct (.inl ⟨rfl, rfl⟩) otherInside otherDeclared,
+          otherDepth]
+      have member := Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.mem_freeFvarNames_of_mem_spineOccurrences _ .left
+        [] 0 rule.left entry inside
+      obtain ⟨path, first⟩ := firstOccurrence?_of_mem entry.occurrence.name rule.left member
+      obtain ⟨binding, bindingInside, named, pathIs, bindingCaptured⟩ :=
+        firstOccurrence?_entry (fun name => (scope name).length) .left entry.occurrence.name [] 0 rule.left first
+      have bindingDepth : binding.depth = entry.depth := by
+        rw [captured, ← depthIs] at bindingCaptured
+        exact (Option.some.inj bindingCaptured).symm
+      dsimp only
+      unfold Mettapedia.OSLF.MeTTaIL.ReferenceStep.receivesCaptureBinders
+      rw [spineAt entry inside]
+      simp only [Bool.and_eq_true, beq_iff_eq]
+      refine ⟨?_, ?_⟩
+      · have bindingArguments := spineAt binding bindingInside
+        rw [named, pathIs, List.nil_append, bindingDepth] at bindingArguments
+        simp only [bindingArguments?, first, bindingArguments]
+      · rw [Mettapedia.OSLF.MeTTaIL.DeclaredInstantiation.variableSpine?_captureSpine]
+        exact decide_eq_true (List.Perm.refl _)
+
 /-- **An orientation typed against a declaration that reads as its capture declaration** is typed by the capture
 convention, and its reduct is the capture convention's. -/
 theorem oriented_of_declared {language : LanguageDef} {rule : RewriteRule} {spec : RuleBindingSpec}
@@ -1022,15 +1080,23 @@ theorem sortedEquationInstanceAt_captureDeclared {base : BasePremiseEvaluator} {
         obtain ⟨declaredTyped, reduct⟩ := declared_of_oriented
           (rule := orientedRule (captureDeclared equation sorts) .forward) rfl premiseFree distinct substitutionFree
           rfl rfl ⟨typed.left, typed.right, typed.canonical⟩ occurs _
-        exact .declared (orientation := .forward) member notRaw premiseFree rfl object matched declaredTyped sorted
-          spliced (reduct.trans (congrArg some applied))
+        have reads := leftByCapture_of_ruleTyping (rule := orientedRule (captureDeclared equation sorts) .forward)
+          ⟨typed.left, typed.right, typed.canonical⟩ distinct fun _ declared => by cases declared; rfl
+        exact .declared (orientation := .forward) member notRaw premiseFree rfl object
+          (by rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule_eq_matchPattern reads]; exact matched) declaredTyped
+          sorted spliced (reduct.trans (congrArg some applied))
     | reverse =>
         obtain ⟨declaredTyped, reduct⟩ := declared_of_oriented
           (rule := orientedRule (captureDeclared equation sorts) .reverse) rfl premiseFree distinct substitutionFree
           rfl (arguments?_captureDeclared_reverse equation sorts) ⟨typed.left, typed.right, typed.canonical⟩
           occurs _
-        exact .declared (orientation := .reverse) member notRaw premiseFree rfl object matched declaredTyped sorted
-          spliced (reduct.trans (congrArg some applied))
+        have reads := leftByCapture_of_ruleTyping (rule := orientedRule (captureDeclared equation sorts) .reverse)
+          ⟨typed.left, typed.right, typed.canonical⟩ distinct fun _ declared => by
+            cases declared
+            exact arguments?_captureDeclared_reverse equation sorts
+        exact .declared (orientation := .reverse) member notRaw premiseFree rfl object
+          (by rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule_eq_matchPattern reads]; exact matched) declaredTyped
+          sorted spliced (reduct.trans (congrArg some applied))
 
 /-- **The instance agreement, from the capture declaration to the capture convention.** The data of an instance of
 the equation declaring its capture convention at any sorts, through one orientation read under the declaration, give
@@ -1043,7 +1109,8 @@ theorem sortedEquationInstanceAt_of_captureDeclared {base : BasePremiseEvaluator
     (premiseFree : equation.premises = [])
     (declared : (orientedRule (captureDeclared equation sorts) orientation).bindings = some spec)
     (object : OpenPatternWellSorted language FreeTypeContext.empty bound type source)
-    (matched : bindings ∈ matchPattern (orientedRule (captureDeclared equation sorts) orientation).left source)
+    (matched : bindings ∈ Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule
+      (orientedRule (captureDeclared equation sorts) orientation) source)
     (typed : DeclaredTyping language (orientedRule (captureDeclared equation sorts) orientation) spec scope type)
     (sorted : SortedBindings language FreeTypeContext.empty bound scope
       (instanceContext (orientedRule (captureDeclared equation sorts) orientation)) bindings)
@@ -1059,6 +1126,11 @@ theorem sortedEquationInstanceAt_of_captureDeclared {base : BasePremiseEvaluator
       obtain ⟨ruleTyped, applied⟩ := oriented_of_declared
         (rule := orientedRule (captureDeclared equation sorts) .forward) (sorts := sorts) rfl premiseFree rfl rfl
         typed reduct
+      have distinct := distinct_of_declaredTyping premiseFree typed rfl
+      have reads := leftByCapture_of_ruleTyping
+        (ruleTyping_of_agree ruleTyped fun entry inside => (scope_of_declaredTyping typed distinct rfl rfl entry inside).1)
+        distinct fun _ declared => by cases declared; rfl
+      rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule_eq_matchPattern reads] at matched
       exact .oriented (orientation := .forward) member raw object matched nilPremises
         ⟨ruleTyped.left, ruleTyped.right, ruleTyped.canonical⟩ sorted spliced
         (by rw [applyBindingsForRule_eq_syntactic]; exact applied)
@@ -1067,6 +1139,13 @@ theorem sortedEquationInstanceAt_of_captureDeclared {base : BasePremiseEvaluator
       obtain ⟨ruleTyped, applied⟩ := oriented_of_declared
         (rule := orientedRule (captureDeclared equation sorts) .reverse) (sorts := sorts) rfl premiseFree rfl
         (arguments?_captureDeclared_reverse equation sorts) typed reduct
+      have distinct := distinct_of_declaredTyping premiseFree typed rfl
+      have reads := leftByCapture_of_ruleTyping
+        (ruleTyping_of_agree ruleTyped fun entry inside =>
+          (scope_of_declaredTyping typed distinct rfl (arguments?_captureDeclared_reverse equation sorts) entry
+            inside).1)
+        distinct fun _ declared => by cases declared; exact arguments?_captureDeclared_reverse equation sorts
+      rw [Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule_eq_matchPattern reads] at matched
       exact .oriented (orientation := .reverse) member raw object matched nilPremises
         ⟨ruleTyped.left, ruleTyped.right, ruleTyped.canonical⟩ sorted spliced
         (by rw [applyBindingsForRule_eq_syntactic]; exact applied)

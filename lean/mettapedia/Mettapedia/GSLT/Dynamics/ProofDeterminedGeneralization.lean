@@ -1,3 +1,6 @@
+module
+
+meta import Mettapedia.Tools.ExposedRepr
 /-!
 # The proof, not the example, determines the generalization
 
@@ -26,6 +29,8 @@ provenance module is the intended next play: backward proof slicing is
 support-of-provenance (`ProvenanceInterpretation`).
 -/
 
+@[expose] public section
+
 namespace Mettapedia.GSLT.Dynamics.ProofDeterminedGeneralization
 
 /-- Toy terms: numeric literals, variables, and one binary operator. -/
@@ -33,7 +38,8 @@ inductive Tm : Type where
   | lit : Nat → Tm
   | var : Nat → Tm
   | mul : Tm → Tm → Tm
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.ProofDeterminedGeneralization.Tm
 
 /-- Root-position derivations: the two annihilation axioms, each applicable
 to an arbitrary co-factor.  A value of `Deriv a b` IS the proof object. -/

@@ -1,4 +1,6 @@
-import Mathlib.Data.Multiset.Basic
+module
+
+public import Mathlib.Data.Multiset.Basic
 
 /-!
 # What an unordered space says about the first answer
@@ -8,6 +10,8 @@ enumeration can supply a first atom, but the bag supplies exactly the set
 of possible first atoms, not one of them. Removal does not cure this loss
 of information.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Natural reducts of global points require injective point transport
@@ -13,6 +15,8 @@ subsingleton, in particular when `c` is terminal. Consequently a collision
 between transported global points rules out every such natural reduct.
 No satisfaction relation or choice of formulas is needed for this obstruction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

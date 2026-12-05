@@ -280,26 +280,8 @@ theorem red_not_applicable (a X : Tm Tower.Head 0)
 
 /-! ## The literal at the numbers -/
 
-theorem heads : HeadPreserving withLiteral := by
-  intro n Γ h h' A same typing
-  obtain ⟨u, headTyping, le⟩ := Typed.generation typing
-  change LevelTower.HeadTyping h u at headTyping
-  change LevelTower.HeadEq h h' at same
-  cases headTyping with
-  | legacyGround =>
-      cases h' with
-      | legacyGround => exact Typed.subsume (.headType .legacyGround) le
-      | sort _ => exact same.elim
-  | sort l =>
-      cases h' with
-      | legacyGround => exact same.elim
-      | sort r =>
-          have raise : withLiteral.cumulative (.sort (.succ r)) (.sort (.succ l)) := by
-            intro ν
-            show UniverseLevel.LevelOrder.succ (LevelExpr.eval ν r) ≤
-              UniverseLevel.LevelOrder.succ (LevelExpr.eval ν l)
-            exact UniverseLevel.LevelOrder.succ_le_succ (le_of_eq (same ν).symm)
-          exact Typed.subsume (.cumul (.headType (.sort r)) raise) le
+theorem heads : HeadPreserving withLiteral :=
+  TowerModel.heads_of_level_policy rfl rfl rfl
 
 theorem roots : RootPreserving withLiteral := by
   intro n Γ l r A _ step

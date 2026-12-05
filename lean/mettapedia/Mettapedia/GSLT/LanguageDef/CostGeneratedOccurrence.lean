@@ -228,7 +228,7 @@ theorem nonempty_costTypedGeneratorOccurrence
     Nonempty (CostTypedGeneratorOccurrence source generator) := by
   obtain ⟨witness, erasesTo⟩ :=
     ReflectiveEquationSemantics.ReflectiveAuthoredGeneratorWitness.exists_erasing_to
-      (costWholeLanguage_readsRaw source.toWrappableIGSLT) generator
+      (costWholeLanguage_keepsPlace source.toWrappableIGSLT) generator
   obtain ⟨origin⟩ := nonempty_costAuthoredGeneratorOrigin source witness
   exact ⟨⟨witness, erasesTo, origin⟩⟩
 

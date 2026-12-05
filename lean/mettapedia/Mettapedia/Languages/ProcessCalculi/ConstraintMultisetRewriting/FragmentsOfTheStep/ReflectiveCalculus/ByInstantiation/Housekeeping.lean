@@ -111,7 +111,7 @@ theorem heat_effect {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
     intro x member
     have not₄ : x ≠ o₄ := fun same => fresh₄ (same ▸ member)
     have not₅ : x ≠ o₅ := fun same => fresh₅ (same ▸ member)
-    simp only [value', not₄, not₅, if_false]
+    simp only [value', not₄, not₅, ite_false]
   have at₄ : value' o₄ = a := by simp [value']
   have at₅ : value' o₅ = bagT r := by simp [value', distinct.symm]
   have resultPresent : (fir.result knowledge s).present = (s.present \ {o}) ∪ {o₄, o₅} := by

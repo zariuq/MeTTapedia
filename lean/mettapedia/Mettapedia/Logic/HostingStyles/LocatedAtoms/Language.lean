@@ -39,11 +39,14 @@ the run is a constructor of atoms and is no longer bound to the root.
 
 ## A remark on binders
 
-An equation is instantiated by replacing its variables as they are written.
-So the two equations with a binder move the space beneath the binder without
-shifting it: for a space with no loose bound variable this is the intended
-law, and every space of a closed term is such a space; a space that mentions
-a bound variable is captured.  The module `NormalForm` gives the witness.
+The two equations with a binder declare nothing and move the space beneath
+the binder, so they are read by the capture convention: the space is lifted
+past the binder.  A space with no loose bound variable is its own lift, and
+every space of a closed term is such a space; a space that mentions an
+enclosing binder still names it beneath the new one.  The other orientation,
+which would take the space out from under the binder, is not read: a
+generator relates the run of an abstraction to the abstraction of the runs,
+and the converse is that relation read backwards.
 -/
 
 set_option autoImplicit false
@@ -62,6 +65,8 @@ open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (captureSitesOf)
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVars_zero)
 open Mettapedia.Languages.MeTTa
 open Mettapedia.Languages.MeTTa.PrimeCandidates.LanguageDef
 open Mettapedia.Languages.MeTTa.PrimeComparisons.HostingStyles
@@ -158,7 +163,7 @@ theorem rulePatterns_clean {language : LanguageDef} {rewrite : RewriteRule}
       (RewriteValidationCertificate.constructorLabels language) rewrite.typeContext
       rewrite.premises rewrite.left rewrite.right = [] := by
   unfold LanguageDef.validateRulePatterns
-  simp only [certificate.allPatternsScoped, if_true, List.append_eq_nil_iff, true_and]
+  simp only [certificate.allPatternsScoped, ite_true, List.append_eq_nil_iff, true_and]
   refine ⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩
   · apply List.flatMap_eq_nil_iff.mpr
     intro name membership
@@ -293,18 +298,19 @@ theorem located_not_quoteDropOnly : ¬ QuoteDropOnly located := fun only =>
 
 /-- **The five laws of the static equivalence**, on patterns, each written
 from the side with the run outside.  The binder of an abstraction or of a
-product carries a display name, which no law reads. -/
+product carries a display name, which no law reads; the run beneath it is in
+the space lifted past it. -/
 inductive Law : Pattern → Pattern → Prop where
   | quoteDrop (name : Pattern) : Law (quoted (dropped name)) name
   | application (space function argument : Pattern) :
       Law (runPattern space (.apply "App" [function, argument]))
         (.apply "App" [runPattern space function, runPattern space argument])
-  | abstraction (space domain body : Pattern) (first second : Option String) :
-      Law (runPattern space (.apply "Lam" [domain, .lambda first body]))
-        (.apply "Lam" [runPattern space domain, .lambda second (runPattern space body)])
-  | product (space domain body : Pattern) (first second : Option String) :
-      Law (runPattern space (.apply "Pi" [domain, .lambda first body]))
-        (.apply "Pi" [runPattern space domain, .lambda second (runPattern space body)])
+  | abstraction (space domain body : Pattern) (binder : Option String) :
+      Law (runPattern space (.apply "Lam" [domain, .lambda binder body]))
+        (.apply "Lam" [runPattern space domain, .lambda none (runPattern (liftBVars 0 1 space) body)])
+  | product (space domain body : Pattern) (binder : Option String) :
+      Law (runPattern space (.apply "Pi" [domain, .lambda binder body]))
+        (.apply "Pi" [runPattern space domain, .lambda none (runPattern (liftBVars 0 1 space) body)])
   | inner (outer space subject : Pattern) :
       Law (runPattern outer (runPattern space subject)) (runPattern space subject)
 
@@ -366,7 +372,7 @@ theorem located_generator {source target : Pattern}
   · exact (no_derivedInstance_of_no_derived_laws (language := located) (by decide) (by decide)
       (by decide) _ _ derived).elim
   cases authored with
-  | forward member _ matched premises applied =>
+  | forward member _ matched premises applied plain =>
       rename_i equation initial final _
       have listed : equation ∈
           [quoteDropEquation, runApplicationEquation, runAbstractionEquation, runProductEquation,
@@ -397,32 +403,8 @@ theorem located_generator {source target : Pattern}
           simp [runApplicationEquation, runPattern, applyBindings]
         subst result
         exact .inl (.application _ _ _)
-      · have same : final = initial := by
-          change PremisesAt base located fuel initial [] final at premises
-          cases premises
-          rfl
-        subst same
-        obtain ⟨space, domain, binder, body, rfl, rfl⟩ := mem_matchPattern_runLam
-          (show _ ∈ matchPattern (runPattern (.fvar "space") lamLeft) source from matched)
-        have result : target =
-            .apply "Lam" [runPattern space domain, .lambda none (runPattern space body)] := by
-          rw [← applied]
-          simp [runAbstractionEquation, runPattern, applyBindings]
-        subst result
-        exact .inl (.abstraction _ _ _ _ _)
-      · have same : final = initial := by
-          change PremisesAt base located fuel initial [] final at premises
-          cases premises
-          rfl
-        subst same
-        obtain ⟨space, domain, binder, body, rfl, rfl⟩ := mem_matchPattern_runPi
-          (show _ ∈ matchPattern (runPattern (.fvar "space") piLeft) source from matched)
-        have result : target =
-            .apply "Pi" [runPattern space domain, .lambda none (runPattern space body)] := by
-          rw [← applied]
-          simp [runProductEquation, runPattern, applyBindings]
-        subst result
-        exact .inl (.product _ _ _ _ _)
+      · exact absurd plain (by decide +kernel)
+      · exact absurd plain (by decide +kernel)
       · have same : final = initial := by
           change PremisesAt base located fuel initial [] final at premises
           cases premises
@@ -434,7 +416,7 @@ theorem located_generator {source target : Pattern}
           simp [runRunEquation, runPattern, applyBindings]
         subst result
         exact .inl (.inner _ _ _)
-  | reverse member _ matched premises applied =>
+  | reverse member _ matched premises applied plain =>
       rename_i equation initial final _
       have listed : equation ∈
           [quoteDropEquation, runApplicationEquation, runAbstractionEquation, runProductEquation,
@@ -472,44 +454,8 @@ theorem located_generator {source target : Pattern}
           simp [runApplicationEquation, runPattern, appLeft, applyBindings]
         subst result
         exact .inr (.application _ _ _)
-      · have same : final = initial := by
-          change PremisesAt base located fuel initial [] final at premises
-          cases premises
-          rfl
-        subst same
-        obtain ⟨left, right, first, second, rfl, inFirst, inSecond, merged⟩ :=
-          matched_apply_two (label := "Lam")
-            (show _ ∈ matchPattern (.apply "Lam"
-              [runPattern (.fvar "space") (.fvar "A"),
-                .lambda none (runPattern (.fvar "space") (.fvar "B"))]) source from matched)
-        obtain ⟨space, domain, rfl, rfl⟩ := mem_matchPattern_run (by decide) inFirst
-        obtain ⟨binder, inner, rfl, inInner⟩ := matched_lambda inSecond
-        obtain ⟨other, body, rfl, rfl⟩ := mem_matchPattern_run (by decide) inInner
-        obtain ⟨rfl, rfl⟩ := merged_runs (by decide) (by decide) (by decide) merged
-        have result : target = runPattern space (.apply "Lam" [domain, .lambda none body]) := by
-          rw [← applied]
-          simp [runAbstractionEquation, runPattern, lamLeft, applyBindings]
-        subst result
-        exact .inr (.abstraction _ _ _ _ _)
-      · have same : final = initial := by
-          change PremisesAt base located fuel initial [] final at premises
-          cases premises
-          rfl
-        subst same
-        obtain ⟨left, right, first, second, rfl, inFirst, inSecond, merged⟩ :=
-          matched_apply_two (label := "Pi")
-            (show _ ∈ matchPattern (.apply "Pi"
-              [runPattern (.fvar "space") (.fvar "A"),
-                .lambda none (runPattern (.fvar "space") (.fvar "B"))]) source from matched)
-        obtain ⟨space, domain, rfl, rfl⟩ := mem_matchPattern_run (by decide) inFirst
-        obtain ⟨binder, inner, rfl, inInner⟩ := matched_lambda inSecond
-        obtain ⟨other, body, rfl, rfl⟩ := mem_matchPattern_run (by decide) inInner
-        obtain ⟨rfl, rfl⟩ := merged_runs (by decide) (by decide) (by decide) merged
-        have result : target = runPattern space (.apply "Pi" [domain, .lambda none body]) := by
-          rw [← applied]
-          simp [runProductEquation, runPattern, piLeft, applyBindings]
-        subst result
-        exact .inr (.product _ _ _ _ _)
+      · exact absurd plain (by decide +kernel)
+      · exact absurd plain (by decide +kernel)
       · have same : final = initial := by
           change PremisesAt base located fuel initial [] final at premises
           cases premises
@@ -528,6 +474,49 @@ theorem located_generator {source target : Pattern}
             runRunEquation] := member
       simp only [List.mem_cons, List.not_mem_nil, or_false] at listed
       rcases listed with rfl | rfl | rfl | rfl | rfl <;> (rw [readsRaw_of_none rfl] at notRaw; cases notRaw)
+  | @moving equation orientation _ _ initial final member notPlain read matched premises applied =>
+      have listed : equation ∈
+          [quoteDropEquation, runApplicationEquation, runAbstractionEquation, runProductEquation,
+            runRunEquation] := member
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at listed
+      rcases listed with rfl | rfl | rfl | rfl | rfl
+      · exact absurd notPlain (by decide +kernel)
+      · exact absurd notPlain (by decide +kernel)
+      · cases orientation with
+        | reverse => exact absurd read (by decide +kernel)
+        | forward =>
+            have same : final = initial := by
+              change PremisesAt base located fuel initial [] final at premises
+              cases premises
+              rfl
+            subst same
+            obtain ⟨space, domain, binder, body, rfl, rfl⟩ := mem_matchPattern_runLam
+              (show _ ∈ matchPattern (runPattern (.fvar "space") lamLeft) source from matched)
+            have result : target =
+                .apply "Lam" [runPattern space domain, .lambda none (runPattern (liftBVars 0 1 space) body)] := by
+              rw [← applied]
+              simp [runAbstractionEquation, runPattern, lamLeft, applyBindingsScoped, captureSitesOf, captureDepth,
+                captureDepthList, liftBVars_zero, Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule]
+            subst result
+            exact .inl (.abstraction _ _ _ _)
+      · cases orientation with
+        | reverse => exact absurd read (by decide +kernel)
+        | forward =>
+            have same : final = initial := by
+              change PremisesAt base located fuel initial [] final at premises
+              cases premises
+              rfl
+            subst same
+            obtain ⟨space, domain, binder, body, rfl, rfl⟩ := mem_matchPattern_runPi
+              (show _ ∈ matchPattern (runPattern (.fvar "space") piLeft) source from matched)
+            have result : target =
+                .apply "Pi" [runPattern space domain, .lambda none (runPattern (liftBVars 0 1 space) body)] := by
+              rw [← applied]
+              simp [runProductEquation, runPattern, piLeft, applyBindingsScoped, captureSitesOf, captureDepth,
+                captureDepthList, liftBVars_zero, Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule]
+            subst result
+            exact .inl (.product _ _ _ _)
+      · exact absurd notPlain (by decide +kernel)
 
 /-! ## Each law is an equality of the static equivalence -/
 
@@ -551,51 +540,36 @@ theorem runApplication_instance (space function argument : Pattern) :
     (.nil _) (by simp [runApplicationEquation, runPattern, applyBindings])⟩
 
 /-- **The run of an abstraction and the abstraction of the runs**, the binder
-of the result unnamed: one instance of the equation. -/
+of the result unnamed and the run beneath it in the space lifted past it: one
+instance of the equation. -/
 theorem runAbstraction_instance (space domain body : Pattern) (binder : Option String) :
     EquationInstance base located (runPattern space (.apply "Lam" [domain, .lambda binder body]))
-      (.apply "Lam" [runPattern space domain, .lambda none (runPattern space body)]) :=
-  ⟨0, .forward (equation := runAbstractionEquation)
+      (.apply "Lam" [runPattern space domain, .lambda none (runPattern (liftBVars 0 1 space) body)]) :=
+  ⟨0, .moving (equation := runAbstractionEquation) (orientation := .forward)
     (initialBindings := [("A", domain), ("B", body), ("space", space)])
-    (.tail _ (.tail _ (.head _)))
-    (readsRaw_of_none rfl) (by simp [runAbstractionEquation, runPattern, lamLeft, matchPattern, matchArgs, mergeBindings])
-    (.nil _) (by simp [runAbstractionEquation, runPattern, applyBindings])⟩
-
-/-- The abstraction of two runs in one space and the run of the abstraction,
-whatever the display name of its binder: one instance of the equation, read
-from its right side. -/
-theorem runAbstraction_reverse (space domain body : Pattern) (binder : Option String) :
-    EquationInstance base located
-      (.apply "Lam" [runPattern space domain, .lambda binder (runPattern space body)])
-      (runPattern space (.apply "Lam" [domain, .lambda none body])) :=
-  ⟨0, .reverse (equation := runAbstractionEquation)
-    (initialBindings := [("B", body), ("A", domain), ("space", space)])
-    (.tail _ (.tail _ (.head _)))
-    (readsRaw_of_none rfl) (by simp [runAbstractionEquation, runPattern, matchPattern, matchArgs, mergeBindings])
-    (.nil _) (by simp [runAbstractionEquation, runPattern, lamLeft, applyBindings])⟩
+    (finalBindings := [("A", domain), ("B", body), ("space", space)])
+    (.tail _ (.tail _ (.head _))) (by decide +kernel) (by decide +kernel)
+    (by simp [runAbstractionEquation, runPattern, lamLeft, matchPattern, matchArgs, mergeBindings,
+      Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule])
+    (.nil _)
+    (by simp [runAbstractionEquation, runPattern, lamLeft, applyBindingsScoped, captureSitesOf, captureDepth,
+      captureDepthList, liftBVars_zero, Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule])⟩
 
 /-- **The run of a product and the product of the runs**, the binder of the
-result unnamed: one instance of the equation. -/
+result unnamed and the run beneath it in the space lifted past it: one
+instance of the equation. -/
 theorem runProduct_instance (space domain body : Pattern) (binder : Option String) :
     EquationInstance base located (runPattern space (.apply "Pi" [domain, .lambda binder body]))
-      (.apply "Pi" [runPattern space domain, .lambda none (runPattern space body)]) :=
-  ⟨0, .forward (equation := runProductEquation)
+      (.apply "Pi" [runPattern space domain, .lambda none (runPattern (liftBVars 0 1 space) body)]) :=
+  ⟨0, .moving (equation := runProductEquation) (orientation := .forward)
     (initialBindings := [("A", domain), ("B", body), ("space", space)])
-    (.tail _ (.tail _ (.tail _ (.head _))))
-    (readsRaw_of_none rfl) (by simp [runProductEquation, runPattern, piLeft, matchPattern, matchArgs, mergeBindings])
-    (.nil _) (by simp [runProductEquation, runPattern, applyBindings])⟩
-
-/-- The product of two runs in one space and the run of the product: one
-instance of the equation, read from its right side. -/
-theorem runProduct_reverse (space domain body : Pattern) (binder : Option String) :
-    EquationInstance base located
-      (.apply "Pi" [runPattern space domain, .lambda binder (runPattern space body)])
-      (runPattern space (.apply "Pi" [domain, .lambda none body])) :=
-  ⟨0, .reverse (equation := runProductEquation)
-    (initialBindings := [("B", body), ("A", domain), ("space", space)])
-    (.tail _ (.tail _ (.tail _ (.head _))))
-    (readsRaw_of_none rfl) (by simp [runProductEquation, runPattern, matchPattern, matchArgs, mergeBindings])
-    (.nil _) (by simp [runProductEquation, runPattern, piLeft, applyBindings])⟩
+    (finalBindings := [("A", domain), ("B", body), ("space", space)])
+    (.tail _ (.tail _ (.tail _ (.head _)))) (by decide +kernel) (by decide +kernel)
+    (by simp [runProductEquation, runPattern, piLeft, matchPattern, matchArgs, mergeBindings,
+      Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule])
+    (.nil _)
+    (by simp [runProductEquation, runPattern, piLeft, applyBindingsScoped, captureSitesOf, captureDepth,
+      captureDepthList, liftBVars_zero, Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule])⟩
 
 /-- **A run of a run and the inner run**: one instance of the equation. -/
 theorem runRun_instance (outer space subject : Pattern) :
@@ -614,18 +588,10 @@ theorem Law.equiv {left right : Pattern} (law : Law left right) :
   | quoteDrop name => exact equationInstance_equivalent (quotedDropped_instance _)
   | application space function argument =>
       exact equationInstance_equivalent (runApplication_instance space function argument)
-  | abstraction space domain body first second =>
-      exact .trans _ _ _
-        (equationInstance_equivalent (runAbstraction_instance space domain body first))
-        (.symm _ _ (.trans _ _ _
-          (equationInstance_equivalent (runAbstraction_reverse space domain body second))
-          (equationInstance_equivalent (runAbstraction_instance space domain body none))))
-  | product space domain body first second =>
-      exact .trans _ _ _
-        (equationInstance_equivalent (runProduct_instance space domain body first))
-        (.symm _ _ (.trans _ _ _
-          (equationInstance_equivalent (runProduct_reverse space domain body second))
-          (equationInstance_equivalent (runProduct_instance space domain body none))))
+  | abstraction space domain body binder =>
+      exact equationInstance_equivalent (runAbstraction_instance space domain body binder)
+  | product space domain body binder =>
+      exact equationInstance_equivalent (runProduct_instance space domain body binder)
   | inner outer space subject =>
       exact equationInstance_equivalent (runRun_instance outer space subject)
 

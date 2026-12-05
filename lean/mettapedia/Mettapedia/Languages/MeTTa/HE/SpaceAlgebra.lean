@@ -28,7 +28,11 @@ Design, in the shape the surrounding development already uses:
 
 Nothing here mentions any engine's concrete state type.
 -/
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.HE.SpaceAlgebra
 

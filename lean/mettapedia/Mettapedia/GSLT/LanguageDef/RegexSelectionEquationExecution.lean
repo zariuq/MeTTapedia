@@ -1,5 +1,6 @@
 import Mettapedia.GSLT.LanguageDef.ModuleFormat.RegexSelectionAuthoring
 import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ConstructorEvaluation
 
 /-!
 # Executing the authored selection compiler equations
@@ -93,23 +94,6 @@ def instruction : Instruction → DeterministicEquations.Term
 
 def rows (instructions : List Instruction) : DeterministicEquations.Term := list (instructions.map instruction)
 
-private theorem constructor {environment : DeterministicEquations.Env} {head : String}
-    {arguments values : List DeterministicEquations.Term}
-    (undefined : program.defines head = false)
-    (ordinary : ¬ DeterministicEquations.Special head arguments)
-    (children : List.Forall₂ (DeterministicEquations.Evaluates program host environment) arguments values) :
-    DeterministicEquations.Evaluates program host environment (.expr (.sym head :: arguments))
-      (.expr (.sym head :: values)) :=
-  DeterministicEquations.Evaluates.call ordinary children (DeterministicEquations.Applies.constructor undefined rfl)
-
-private theorem call {environment : DeterministicEquations.Env} {head : String}
-    {arguments values : List DeterministicEquations.Term} {result : DeterministicEquations.Term}
-    (ordinary : ¬ DeterministicEquations.Special head arguments)
-    (children : List.Forall₂ (DeterministicEquations.Evaluates program host environment) arguments values)
-    (operation : DeterministicEquations.Applies program host head values result) :
-    DeterministicEquations.Evaluates program host environment (.expr (.sym head :: arguments)) result :=
-  DeterministicEquations.Evaluates.call ordinary children operation
-
 private theorem append_computes (first second : List DeterministicEquations.Term) :
     DeterministicEquations.Applies program host "re:append" [list first, list second] (list (first ++ second)) := by
   induction first with
@@ -120,9 +104,9 @@ private theorem append_computes (first second : List DeterministicEquations.Term
   | cons first rest ih =>
       refine DeterministicEquations.Applies.equation (equation := program[2])
         (environment := [("h", first), ("t", list rest), ("tail", list second)]) (by rfl) (by rfl) ?_
-      refine constructor (by rfl) (by simp [DeterministicEquations.Special]) (.cons ?_ (.cons ?_ .nil))
+      refine DeterministicEquations.Evaluates.constructorNode (by rfl) (by simp [DeterministicEquations.Special]) (.cons ?_ (.cons ?_ .nil))
       · exact DeterministicEquations.Evaluates.variable (by rfl)
-      · exact call (by simp [DeterministicEquations.Special])
+      · exact DeterministicEquations.Evaluates.call (by simp [DeterministicEquations.Special])
           (.cons (.variable (by rfl)) (.cons (.variable (by rfl)) .nil)) ih
 
 theorem append_result_exact (first second : List DeterministicEquations.Term) (result : DeterministicEquations.Term) :
@@ -135,41 +119,6 @@ theorem append_result_exact (first second : List DeterministicEquations.Term) (r
 
 open DeterministicEquations
 
-private theorem node1 {environment : Env} {head : String} {first firstValue : Term}
-    (undefined : program.defines head = false) (ordinary : ¬ Special head [first])
-    (one : Evaluates program host environment first firstValue) :
-    Evaluates program host environment (.expr [.sym head, first]) (.expr [.sym head, firstValue]) :=
-  constructor undefined ordinary (.cons one .nil)
-
-private theorem node2 {environment : Env} {head : String} {first second firstValue secondValue : Term}
-    (undefined : program.defines head = false) (ordinary : ¬ Special head [first, second])
-    (one : Evaluates program host environment first firstValue)
-    (two : Evaluates program host environment second secondValue) :
-    Evaluates program host environment (.expr [.sym head, first, second])
-      (.expr [.sym head, firstValue, secondValue]) :=
-  constructor undefined ordinary (.cons one (.cons two .nil))
-
-private theorem node3 {environment : Env} {head : String}
-    {first second third firstValue secondValue thirdValue : Term}
-    (undefined : program.defines head = false) (ordinary : ¬ Special head [first, second, third])
-    (one : Evaluates program host environment first firstValue)
-    (two : Evaluates program host environment second secondValue)
-    (three : Evaluates program host environment third thirdValue) :
-    Evaluates program host environment (.expr [.sym head, first, second, third])
-      (.expr [.sym head, firstValue, secondValue, thirdValue]) :=
-  constructor undefined ordinary (.cons one (.cons two (.cons three .nil)))
-
-private theorem node4 {environment : Env} {head : String}
-    {first second third fourth firstValue secondValue thirdValue fourthValue : Term}
-    (undefined : program.defines head = false) (ordinary : ¬ Special head [first, second, third, fourth])
-    (one : Evaluates program host environment first firstValue)
-    (two : Evaluates program host environment second secondValue)
-    (three : Evaluates program host environment third thirdValue)
-    (four : Evaluates program host environment fourth fourthValue) :
-    Evaluates program host environment (.expr [.sym head, first, second, third, fourth])
-      (.expr [.sym head, firstValue, secondValue, thirdValue, fourthValue]) :=
-  constructor undefined ordinary (.cons one (.cons two (.cons three (.cons four .nil))))
-
 /-- All canonical source patterns execute through the actual extracted
 equations to the independently specified emitter, including capture writes
 and the two distinct nullable-loop choices. -/
@@ -180,21 +129,21 @@ theorem emit_computes (pattern : Pattern) (continuation origin : Address) :
   | zero =>
       refine Applies.equation (equation := program[3])
         (environment := [("k", address continuation), ("at", address origin)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special])
-        (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
+      exact Evaluates.node2 (by rfl) (by simp [Special])
+        (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
         (.symbol program host _ _)
   | epsilon =>
       refine Applies.equation (equation := program[4])
         (environment := [("k", address continuation), ("at", address origin)]) (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special])
-        (node2 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl)))
+      exact Evaluates.node2 (by rfl) (by simp [Special])
+        (Evaluates.node2 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl)))
         (.symbol program host _ _)
   | literal value =>
       refine Applies.equation (equation := program[5])
         (environment := [("a", natural value), ("k", address continuation), ("at", address origin)])
         (by rfl) (by rfl) ?_
-      exact node2 (by rfl) (by simp [Special])
-        (node3 (by rfl) (by simp [Special]) (.variable (by rfl))
+      exact Evaluates.node2 (by rfl) (by simp [Special])
+        (Evaluates.node3 (by rfl) (by simp [Special]) (.variable (by rfl))
           (.variable (by rfl)) (.variable (by rfl))) (.symbol program host _ _)
   | any =>
       refine Applies.equation (equation := program[6])
@@ -202,8 +151,8 @@ theorem emit_computes (pattern : Pattern) (continuation origin : Address) :
       change Evaluates program host [("k", address continuation), ("at", address origin)]
         (.expr [.sym "LCons", .expr [.sym "re:any-at", .var "at", .var "k"], .sym "LNil"])
         (.expr [.sym "LCons", .expr [.sym "re:any-at", address origin, address continuation], .sym "LNil"])
-      exact node2 (by rfl) (by simp [Special])
-        (node2 (head := "re:any-at") (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl)))
+      exact Evaluates.node2 (by rfl) (by simp [Special])
+        (Evaluates.node2 (head := "re:any-at") (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl)))
         (.symbol program host _ _)
   | class_ values =>
       refine Applies.equation (equation := program[7])
@@ -212,8 +161,8 @@ theorem emit_computes (pattern : Pattern) (continuation origin : Address) :
       change Evaluates program host [("ranges", ranges values), ("k", address continuation), ("at", address origin)]
         (.expr [.sym "LCons", .expr [.sym "re:class-at", .var "at", .var "ranges", .var "k"], .sym "LNil"])
         (.expr [.sym "LCons", .expr [.sym "re:class-at", address origin, ranges values, address continuation], .sym "LNil"])
-      exact node2 (by rfl) (by simp [Special])
-        (node3 (head := "re:class-at") (by rfl) (by simp [Special]) (.variable (by rfl))
+      exact Evaluates.node2 (by rfl) (by simp [Special])
+        (Evaluates.node3 (head := "re:class-at") (by rfl) (by simp [Special]) (.variable (by rfl))
           (.variable (by rfl)) (.variable (by rfl))) (.symbol program host _ _)
   | assertion name =>
       refine Applies.equation (equation := program[8])
@@ -222,8 +171,8 @@ theorem emit_computes (pattern : Pattern) (continuation origin : Address) :
       change Evaluates program host [("which", .lit name), ("k", address continuation), ("at", address origin)]
         (.expr [.sym "LCons", .expr [.sym "re:assert-at", .var "at", .var "which", .var "k"], .sym "LNil"])
         (.expr [.sym "LCons", .expr [.sym "re:assert-at", address origin, .lit name, address continuation], .sym "LNil"])
-      exact node2 (by rfl) (by simp [Special])
-        (node3 (head := "re:assert-at") (by rfl) (by simp [Special]) (.variable (by rfl))
+      exact Evaluates.node2 (by rfl) (by simp [Special])
+        (Evaluates.node3 (head := "re:assert-at") (by rfl) (by simp [Special]) (.variable (by rfl))
           (.variable (by rfl)) (.variable (by rfl))) (.symbol program host _ _)
   | seq first second ihFirst ihSecond =>
       let environment : Env := [("p", source first), ("q", source second),
@@ -238,24 +187,24 @@ theorem emit_computes (pattern : Pattern) (continuation origin : Address) :
           (.expr [.sym "re:emit", .var "p", .expr [.sym "re:right", .var "at"],
             .expr [.sym "re:left", .var "at"]])
           (rows (emit first (.right origin) (.left origin))) :=
-        call (by simp [Special])
+        DeterministicEquations.Evaluates.call (by simp [Special])
           (.cons (.variable (by rfl))
-            (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
-              (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
+            (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
+              (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
           (ihFirst (.right origin) (.left origin))
       have secondRuns : Evaluates program host environment
           (.expr [.sym "re:emit", .var "q", .var "k", .expr [.sym "re:right", .var "at"]])
           (rows (emit second continuation (.right origin))) :=
-        call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
-          (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
+        DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
+          (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
           (ihSecond continuation (.right origin))
-      have joined := call (head := "re:append") (by simp [Special]) (.cons firstRuns (.cons secondRuns .nil))
+      have joined := DeterministicEquations.Evaluates.call (head := "re:append") (by simp [Special]) (.cons firstRuns (.cons secondRuns .nil))
         (append_computes ((emit first (.right origin) (.left origin)).map instruction)
           ((emit second continuation (.right origin)).map instruction))
-      simpa only [emit, rows, List.map_cons, List.map_append, list, List.foldr_cons, instruction, address] using
-        node2 (head := "LCons") (by rfl) (by simp [Special])
-          (node2 (head := "re:jump") (by rfl) (by simp [Special]) (.variable (name := "at") (by rfl))
-            (node1 (head := "re:left") (by rfl) (by simp [Special]) (.variable (name := "at") (by rfl)))) joined
+      simpa only [host, DeterministicEquations.constructorHost, emit, rows, List.map_cons, List.map_append, list, List.foldr_cons, instruction, address] using
+        Evaluates.node2 (head := "LCons") (by rfl) (by simp [Special])
+          (Evaluates.node2 (head := "re:jump") (by rfl) (by simp [Special]) (.variable (name := "at") (by rfl))
+            (Evaluates.node1 (head := "re:left") (by rfl) (by simp [Special]) (.variable (name := "at") (by rfl)))) joined
   | alt first second ihFirst ihSecond =>
       let environment : Env := [("p", source first), ("q", source second),
         ("k", address continuation), ("at", address origin)]
@@ -269,98 +218,98 @@ theorem emit_computes (pattern : Pattern) (continuation origin : Address) :
       have firstRuns : Evaluates program host environment
           (.expr [.sym "re:emit", .var "p", .var "k", .expr [.sym "re:left", .var "at"]])
           (rows (emit first continuation (.left origin))) :=
-        call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
-          (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
+        DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
+          (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
           (ihFirst continuation (.left origin))
       have secondRuns : Evaluates program host environment
           (.expr [.sym "re:emit", .var "q", .var "k", .expr [.sym "re:right", .var "at"]])
           (rows (emit second continuation (.right origin))) :=
-        call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
-          (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
+        DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
+          (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
           (ihSecond continuation (.right origin))
-      have joined := call (head := "re:append") (by simp [Special]) (.cons firstRuns (.cons secondRuns .nil))
+      have joined := DeterministicEquations.Evaluates.call (head := "re:append") (by simp [Special]) (.cons firstRuns (.cons secondRuns .nil))
         (append_computes ((emit first continuation (.left origin)).map instruction)
           ((emit second continuation (.right origin)).map instruction))
-      simpa only [emit, rows, List.map_cons, List.map_append, list, List.foldr_cons, instruction, address] using
-        node2 (head := "LCons") (by rfl) (by simp [Special])
-          (node3 (head := "re:split") (by rfl) (by simp [Special]) (.variable (name := "at") (by rfl))
-            (node1 (head := "re:left") (by rfl) (by simp [Special]) (.variable (name := "at") (by rfl)))
-            (node1 (head := "re:right") (by rfl) (by simp [Special]) (.variable (name := "at") (by rfl)))) joined
+      simpa only [host, DeterministicEquations.constructorHost, emit, rows, List.map_cons, List.map_append, list, List.foldr_cons, instruction, address] using
+        Evaluates.node2 (head := "LCons") (by rfl) (by simp [Special])
+          (Evaluates.node3 (head := "re:split") (by rfl) (by simp [Special]) (.variable (name := "at") (by rfl))
+            (Evaluates.node1 (head := "re:left") (by rfl) (by simp [Special]) (.variable (name := "at") (by rfl)))
+            (Evaluates.node1 (head := "re:right") (by rfl) (by simp [Special]) (.variable (name := "at") (by rfl)))) joined
   | optional body greedy ih =>
       let environment : Env := [("p", source body), ("k", address continuation), ("at", address origin)]
       have bodyRuns : Evaluates program host environment
           (.expr [.sym "re:emit", .var "p", .var "k", .expr [.sym "re:body", .var "at"]])
           (rows (emit body continuation (.body origin))) :=
-        call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
-          (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
+        DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl)) (.cons (.variable (by rfl))
+          (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
           (ih continuation (.body origin))
       cases greedy with
       | false =>
           refine Applies.equation (equation := program[12]) (environment := environment) (by rfl) (by rfl) ?_
-          exact node2 (by rfl) (by simp [Special])
-            (node3 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl))
-              (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))) bodyRuns
+          exact Evaluates.node2 (by rfl) (by simp [Special])
+            (Evaluates.node3 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl))
+              (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))) bodyRuns
       | true =>
           refine Applies.equation (equation := program[11]) (environment := environment) (by rfl) (by rfl) ?_
-          exact node2 (by rfl) (by simp [Special])
-            (node3 (by rfl) (by simp [Special]) (.variable (by rfl))
-              (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl))) bodyRuns
+          exact Evaluates.node2 (by rfl) (by simp [Special])
+            (Evaluates.node3 (by rfl) (by simp [Special]) (.variable (by rfl))
+              (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl))) bodyRuns
   | star body greedy ih =>
       let environment : Env := [("p", source body), ("k", address continuation), ("at", address origin)]
       have bodyRuns : Evaluates program host environment
           (.expr [.sym "re:emit", .var "p", .expr [.sym "re:loop", .var "at"],
             .expr [.sym "re:body", .var "at"]]) (rows (emit body (.loop origin) (.body origin))) :=
-        call (by simp [Special]) (.cons (.variable (by rfl))
-          (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
-            (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
+        DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl))
+          (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
+            (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
           (ih (.loop origin) (.body origin))
       cases greedy with
       | false =>
           refine Applies.equation (equation := program[14]) (environment := environment) (by rfl) (by rfl) ?_
-          exact node2 (by rfl) (by simp [Special])
-            (node3 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl))
-              (node1 (by rfl) (by simp [Special]) (.variable (by rfl))))
-            (node2 (by rfl) (by simp [Special])
-              (node3 (by rfl) (by simp [Special])
-                (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl))
-                (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))) bodyRuns)
+          exact Evaluates.node2 (by rfl) (by simp [Special])
+            (Evaluates.node3 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl))
+              (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))))
+            (Evaluates.node2 (by rfl) (by simp [Special])
+              (Evaluates.node3 (by rfl) (by simp [Special])
+                (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl))
+                (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))) bodyRuns)
       | true =>
           refine Applies.equation (equation := program[13]) (environment := environment) (by rfl) (by rfl) ?_
-          exact node2 (by rfl) (by simp [Special])
-            (node3 (by rfl) (by simp [Special]) (.variable (by rfl))
-              (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl)))
-            (node2 (by rfl) (by simp [Special])
-              (node3 (by rfl) (by simp [Special])
-                (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
-                (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl))) bodyRuns)
+          exact Evaluates.node2 (by rfl) (by simp [Special])
+            (Evaluates.node3 (by rfl) (by simp [Special]) (.variable (by rfl))
+              (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl)))
+            (Evaluates.node2 (by rfl) (by simp [Special])
+              (Evaluates.node3 (by rfl) (by simp [Special])
+                (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
+                (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl))) bodyRuns)
   | plus body greedy ih =>
       let environment : Env := [("p", source body), ("k", address continuation), ("at", address origin)]
       have bodyRuns : Evaluates program host environment
           (.expr [.sym "re:emit", .var "p", .expr [.sym "re:loop", .var "at"],
             .expr [.sym "re:body", .var "at"]]) (rows (emit body (.loop origin) (.body origin))) :=
-        call (by simp [Special]) (.cons (.variable (by rfl))
-          (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
-            (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
+        DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl))
+          (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
+            (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
           (ih (.loop origin) (.body origin))
       cases greedy with
       | false =>
           refine Applies.equation (equation := program[16]) (environment := environment) (by rfl) (by rfl) ?_
-          exact node2 (by rfl) (by simp [Special])
-            (node2 (by rfl) (by simp [Special]) (.variable (by rfl))
-              (node1 (by rfl) (by simp [Special]) (.variable (by rfl))))
-            (node2 (by rfl) (by simp [Special])
-              (node3 (by rfl) (by simp [Special])
-                (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl))
-                (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))) bodyRuns)
+          exact Evaluates.node2 (by rfl) (by simp [Special])
+            (Evaluates.node2 (by rfl) (by simp [Special]) (.variable (by rfl))
+              (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))))
+            (Evaluates.node2 (by rfl) (by simp [Special])
+              (Evaluates.node3 (by rfl) (by simp [Special])
+                (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl))
+                (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))) bodyRuns)
       | true =>
           refine Applies.equation (equation := program[15]) (environment := environment) (by rfl) (by rfl) ?_
-          exact node2 (by rfl) (by simp [Special])
-            (node2 (by rfl) (by simp [Special]) (.variable (by rfl))
-              (node1 (by rfl) (by simp [Special]) (.variable (by rfl))))
-            (node2 (by rfl) (by simp [Special])
-              (node3 (by rfl) (by simp [Special])
-                (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
-                (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl))) bodyRuns)
+          exact Evaluates.node2 (by rfl) (by simp [Special])
+            (Evaluates.node2 (by rfl) (by simp [Special]) (.variable (by rfl))
+              (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))))
+            (Evaluates.node2 (by rfl) (by simp [Special])
+              (Evaluates.node3 (by rfl) (by simp [Special])
+                (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
+                (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) (.variable (by rfl))) bodyRuns)
   | capture group body ih =>
       let environment : Env := [("g", natural group), ("p", source body),
         ("k", address continuation), ("at", address origin)]
@@ -368,16 +317,16 @@ theorem emit_computes (pattern : Pattern) (continuation origin : Address) :
       have bodyRuns : Evaluates program host environment
           (.expr [.sym "re:emit", .var "p", .expr [.sym "re:close", .var "at"],
             .expr [.sym "re:body", .var "at"]]) (rows (emit body (.close origin) (.body origin))) :=
-        call (by simp [Special]) (.cons (.variable (by rfl))
-          (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
-            (.cons (node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
+        DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl))
+          (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
+            (.cons (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))) .nil)))
           (ih (.close origin) (.body origin))
-      exact node2 (by rfl) (by simp [Special])
-        (node4 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl))
-          (.symbol program host _ _) (node1 (by rfl) (by simp [Special]) (.variable (by rfl))))
-        (node2 (by rfl) (by simp [Special])
-          (node4 (by rfl) (by simp [Special])
-            (node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
+      exact Evaluates.node2 (by rfl) (by simp [Special])
+        (Evaluates.node4 (by rfl) (by simp [Special]) (.variable (by rfl)) (.variable (by rfl))
+          (.symbol program host _ _) (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl))))
+        (Evaluates.node2 (by rfl) (by simp [Special])
+          (Evaluates.node4 (by rfl) (by simp [Special])
+            (Evaluates.node1 (by rfl) (by simp [Special]) (.variable (by rfl)))
             (.variable (by rfl)) (.symbol program host _ _) (.variable (by rfl))) bodyRuns)
 
 theorem emit_result_exact (pattern : Pattern) (continuation origin : Address) (result : Term) :
@@ -407,12 +356,12 @@ theorem compile_computes (pattern : Pattern) :
   have emitted : Evaluates program host environment
       (.expr [.sym "re:emit", .var "p", .sym "re:end", .sym "re:root"])
       (rows (emit pattern .ending .root)) :=
-    call (by simp [Special]) (.cons (.variable (by rfl))
+    DeterministicEquations.Evaluates.call (by simp [Special]) (.cons (.variable (by rfl))
       (.cons (.symbol program host _ _) (.cons (.symbol program host _ _) .nil)))
       (emit_computes pattern .ending .root)
-  exact node2 (by rfl) (by simp [Special]) (.symbol program host _ _)
-    (node2 (by rfl) (by simp [Special])
-      (node1 (by rfl) (by simp [Special]) (.symbol program host _ _)) emitted)
+  exact Evaluates.node2 (by rfl) (by simp [Special]) (.symbol program host _ _)
+    (Evaluates.node2 (by rfl) (by simp [Special])
+      (Evaluates.node1 (by rfl) (by simp [Special]) (.symbol program host _ _)) emitted)
 
 theorem compile_result_exact (pattern : Pattern) (result : Term) :
     Applies program host "re:compile" [source pattern] result ↔ result = code (compile pattern) := by

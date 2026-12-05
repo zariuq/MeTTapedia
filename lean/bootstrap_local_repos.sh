@@ -145,3 +145,9 @@ clone_or_sync_repo "externals/cslib" "main" \
 clone_or_sync_repo "externals/PolyFun" "main" \
   "4b1acb6f708d957e083d9eb58d1509cc05876b7d" "main-lean-4.36.0" \
   "https://github.com/Verified-zkEVM/PolyFun.git" "" "--verify"
+
+# OpenAI's flat law of the asymptotic spectrum: a selection of openai/math whose own
+# history records the Lean 4.36.0 port, so there is nothing to replay.
+clone_or_sync_repo "externals/spectral-books" "main" \
+  "dcf0d2af322c3f844eb288a8f8008632592d2f9c" "main" \
+  "git@github.com:zariuq/spectral-books.git" "" "none"

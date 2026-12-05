@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.StateCarrier
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.StateCarrier
 
 /-!
 # Replacement-write recurrent carriers
@@ -8,6 +10,8 @@ carrier interface.  The examples separate a genuinely moving recurrence from
 a frozen recurrence and exhibit policy-equivalent carriers with different
 internal state representations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

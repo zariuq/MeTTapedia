@@ -1,4 +1,6 @@
-import Mettapedia.Machines.FunctionalCorrespondence
+module
+
+public import Mettapedia.Machines.FunctionalCorrespondence
 
 /-!
 # Shared substrate, divergent control: the two machines separated by a term
@@ -27,6 +29,8 @@ the Prime C draft's call-by-need heap additionally requires memoization, update,
 laws absent from call-by-name.  A shared store interface belongs only after
 those concrete machines supply refinement maps into it.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines
 

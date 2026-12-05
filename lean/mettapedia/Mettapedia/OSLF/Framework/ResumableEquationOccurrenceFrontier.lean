@@ -1,6 +1,9 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Relation
-import Mathlib.Tactic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic
 
 /-!
 # Resumable search through equation representatives and primitive occurrences
@@ -17,6 +20,8 @@ contract. The search allowance counts work on representatives; it is not a
 charge account, a physical reaction count, or a proof of fairness.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier
@@ -27,7 +32,7 @@ universe u v w z
 structure Batch (Answer : Type u) (Obligation : Type v) where
   answers : List Answer
   unresolved : List Obligation
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier.Batch
 
 /-- The fixed providers of one search. Their meanings are specified separately. -/
 structure Model (Node : Type u) (EquationOrigin : Type v)
@@ -39,7 +44,8 @@ structure Model (Node : Type u) (EquationOrigin : Type v)
 structure Entry (Node : Type u) (EquationOrigin : Type v) where
   state : Node
   conversions : List (EquationOrigin × Node)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier.Entry
 
 /-- A primitive occurrence keeps its representative, conversion history,
 enumeration position, authored receipt and target separately. -/
@@ -48,18 +54,21 @@ structure Receipt (Node : Type u) (EquationOrigin : Type v) (Occurrence : Type w
   occurrenceIndex : Nat
   origin : Occurrence
   target : Node
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier.Receipt
 
 inductive Phase where
   | equation
   | firing
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier.Phase
 
 structure Parked (Node : Type u) (EquationOrigin : Type v) (Obligation : Type z) where
   representative : Entry Node EquationOrigin
   phase : Phase
   reason : Obligation
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier.Parked
 
 structure Snapshot (Node : Type u) (EquationOrigin : Type v)
     (Occurrence : Type w) (Obligation : Type z) where
@@ -69,7 +78,8 @@ structure Snapshot (Node : Type u) (EquationOrigin : Type v)
   receipts : List (Receipt Node EquationOrigin Occurrence)
   parked : List (Parked Node EquationOrigin Obligation)
   work : Nat
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Framework.ResumableEquationOccurrenceFrontier.Snapshot
 
 variable {Node : Type u} {EquationOrigin : Type v}
   {Occurrence : Type w} {Obligation : Type z}

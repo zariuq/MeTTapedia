@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Distinction.Constructive.Scale
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mathlib.Tactic.Abel
+module
+
+public import Mettapedia.GSLT.Distinction.Constructive.Scale
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mathlib.Tactic.Abel
 
 /-!
 # Depth-indexed graded observations over a constructive value scale
@@ -43,6 +45,8 @@ predicate is turned into a list by choice; the list is data.
 
 Nothing here uses `Classical.choice`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -2,6 +2,7 @@ import Mathlib.Data.Set.Insert
 import Mathlib.Data.Set.Card
 import Mettapedia.TypeTheory.Authority
 import Mettapedia.Logic.Diagonal.Lawvere
+import Mettapedia.Logic.StableIteration
 
 /-!
 # The partial escape: Kripke's least fixed point in the knowledge order
@@ -922,13 +923,7 @@ theorem stage_eq_least_of_fixed {n : ℕ} (fixed : system.stage (n + 1) = system
 /-- Once the stages stop moving they stay. -/
 theorem stage_stable {n : ℕ} (fixed : system.stage (n + 1) = system.stage n) :
     ∀ m, n ≤ m → system.stage m = system.stage n := by
-  intro m le
-  induction m, le using Nat.le_induction with
-  | base => rfl
-  | succ m _ ih =>
-      change system.jump (system.stage m) = system.stage n
-      rw [ih]
-      exact fixed
+  exact Mettapedia.Logic.StableIteration.stages_constant_of_fixed system.stage (fun _ => rfl) fixed
 
 section Finite
 

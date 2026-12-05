@@ -111,9 +111,9 @@ def request (T : Theory) (context : Context) (hypotheses : List Preterm)
 
 theorem goal_code (context : Context) (hypotheses : List Preterm) (claim : Preterm) :
     goal (encodeContext context) (encodeExpressions hypotheses) (encode claim) =
-      code (derivesJ context hypotheses claim) := by
+      ComputationalCalculus.code (derivesJ context hypotheses claim) := by
   simp only [derivesJ, jDerives, contextPattern, expressionsPattern, expressionPattern,
-    code, codes, code_termPattern]
+    ComputationalCalculus.code, ComputationalCalculus.codes, code_termPattern]
   simp [applyCode, goal, applyGeneric]
 
 private theorem certificate_called : "mm0:certificate" ∈ Service.program.calledHeads := by

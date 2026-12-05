@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualKernelQuotients
+module
+
+public import Mettapedia.TypeTheory.ContextualKernelQuotients
 
 /-!
 # Natural images, pullbacks and explicit small-cover transport
@@ -13,6 +15,8 @@ corresponding fibres. Small enumeration data transport along that inverse,
 so this precise fibre-cover predicate is pullback stable. No uniform cover,
 section or Collection capability is selected from pointwise existence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -6,8 +6,10 @@ import Mettapedia.Languages.ProcessCalculi.PiCalculus.PrenexCompleteness
 /-! # Static reading and operational controls for restriction standard forms
 
 The shape of the exchange equation and the binding of context in
-extrusion are independent. A raw extrusion that moves a remainder under
-a binder without weakening it can identify two distinct private names.
+extrusion are independent. A raw extrusion lifts the remainder it moves
+under a binder (`raw_extrusion_lifts`); moved without the lift, the
+remainder would identify two distinct private names
+(`capture_changes_standard_form`).
 -/
 
 set_option autoImplicit false
@@ -41,17 +43,23 @@ def restrict (p : Pattern) : Pattern := .apply "PiNu" [.lambda none p]
 def bag (xs : List Pattern) : Pattern := .collection .hashBag xs none
 def outside : Pattern := bag [restrict (out (.bvar 0)), out (.bvar 0)]
 def captured : Pattern := restrict (bag [out (.bvar 0), out (.bvar 0)])
+def lifted : Pattern := restrict (bag [out (.bvar 0), out (.bvar 1)])
 
-/-- In the raw equation reading of the core-decorated module the same
-index in the remainder moves under an extra binder. -/
-theorem raw_extrusion_captures :
-    EquationContextStep base piDeclaredCanonical (restrict outside) (restrict captured) := by
+/-- In the raw equation reading of the core-decorated module the remainder
+moved under the extra binder is lifted past it: its `#0`, the outer private
+name, becomes `#1`. -/
+theorem raw_extrusion_lifts :
+    EquationContextStep base piDeclaredCanonical (restrict outside) (restrict lifted) := by
   let row := piDeclaredCanonical.equations[2]'(by decide +kernel)
   let bs : Bindings := [("rest",bag [out (.bvar 0)]),("P",out (.bvar 0))]
   apply EquationContextStep.inContext (.apply "PiNu" [] (.lambda none .hole) [])
   apply Or.inl
-  refine ⟨0, EquationInstanceAt.forward (equation := row) (initialBindings := bs) (finalBindings := bs)
-    (List.getElem_mem _) (by decide +kernel) (by decide +kernel) (.nil _) (by decide +kernel)⟩
+  refine ⟨0, EquationInstanceAt.moving (equation := row) (orientation := .forward) (initialBindings := bs)
+    (finalBindings := bs) (List.getElem_mem _) (by decide +kernel) (by decide +kernel) (by decide +kernel) (.nil _)
+    (by decide +kernel)⟩
+
+/-- The lifted state is not the captured one. -/
+theorem lifted_ne_captured : lifted ≠ captured := by decide
 
 /-- Both states type-check as closed processes. Their number of live
 private names distinguishes them in the restriction-and-replication theory. -/

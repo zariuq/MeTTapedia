@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.RelativePushout
+module
+
+public import Mettapedia.GSLT.Logic.RelativePushout
 
 /-!
 # Interface-indexed redex-relative transitions
@@ -10,6 +12,8 @@ literal context label in both directions at the target interface.
 These are the foundational reactive-system declarations; contextual
 congruence is derived separately from relative pushouts and local replay.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

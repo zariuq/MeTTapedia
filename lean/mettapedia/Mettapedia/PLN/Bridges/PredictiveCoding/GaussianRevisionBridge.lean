@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.GaussianFusion
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
-import Mettapedia.PLN.TruthValues.PLNWeightTV
-import Mettapedia.PLN.TruthValues.PLNBinaryCounts
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.GaussianFusion
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNRevision
+public import Mettapedia.PLN.TruthValues.PLNWeightTV
+public import Mettapedia.PLN.TruthValues.PLNBinaryCounts
 
 /-!
 # Scalar Gaussian revision bridge
@@ -11,6 +13,8 @@ scalar Gaussian fusion agrees with existing PLN weighted revision on the shared
 unit-strength evidence interface. Pure predictive-coding theory lives under
 `Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.PredictiveCoding
 

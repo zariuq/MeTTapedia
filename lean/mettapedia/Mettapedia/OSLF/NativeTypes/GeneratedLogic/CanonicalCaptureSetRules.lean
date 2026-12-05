@@ -30,7 +30,6 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon Same arrange arrange_mem canon
   canon_collection)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern isObjectPatternList)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (isObjectPatternList_iff)
 
@@ -394,13 +393,14 @@ theorem premiseCanon_forAll {relEnv : RelationEnv} {collection parameter : Strin
 
 /-- **A set language with canonical captures, under bounds by depth**: a hereditary set language whose rules' left
 sides are nested element patterns under the bounds, with distinct names, and whose rules' premises hold at canonical
-captures. -/
+captures, both sides of each rule read by the capture convention. -/
 structure CaptureSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (carrier : GrammarRule)
     (bounds : List ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧
     (patternNames rule.left).Nodup ∧ PremisesCanon relEnv language rule.premises
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
+  leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
 variable {relEnv : RelationEnv} {carrier : GrammarRule} {bounds : List ℕ}
 
@@ -418,18 +418,19 @@ theorem capture_coherent (lang : CaptureSetLanguage relEnv language carrier boun
   cases valid with
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     have reads := lang.byCapture rule (List.mem_of_getElem? found)
+    have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
     rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
     subst reduced
     obtain ⟨element, distinct, holdsCanon⟩ := lang.rules rule (List.mem_of_getElem? found)
-    rw [matchPatternForRule_eq_syntactic] at matched
+    rw [matchRule_eq_matchPattern plain] at matched
     obtain ⟨partner, listed, bindings', matched', same, canonicalValues⟩ :=
       capture_transfer element redexHolds (matchPattern_iff_matchRel.mp matched) distinct
     have bindingsIs := eq_canonBindings_of_same same canonicalValues
     obtain ⟨noSteps, witnesses', premises', noSteps'⟩ := holdsCanon premises
     rw [← bindingsIs] at premises'
     rw [redexCanon] at listed
-    have matchedFinal : bindings' ∈ matchPatternForRule language rule partner := by
-      rw [matchPatternForRule_eq_syntactic]
+    have matchedFinal : bindings' ∈ matchRule rule partner := by
+      rw [matchRule_eq_matchPattern plain]
       exact matchPattern_iff_matchRel.mpr matched'
     have fired := StepValid.rule (relEnv := relEnv) found matchedFinal premises'
       (ruleReduct?_of_readsByCapture reads _)

@@ -1,4 +1,6 @@
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # A scoped dependent quantifier presentation
@@ -12,6 +14,8 @@ variable-type context comprehension or universes.
 Proof terms retain their declaration names and each introduction, application
 and substitution node. Equalities are generated separately from those trees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

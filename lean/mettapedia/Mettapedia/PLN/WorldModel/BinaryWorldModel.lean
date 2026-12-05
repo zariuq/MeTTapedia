@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.EvidenceClass
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.TruthValues.PLNWeightTV
+module
+
+public import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.TruthValues.PLNWeightTV
 
 /-!
 # PLN World Models (Posterior-State Interface)
@@ -25,6 +27,8 @@ models instantiate the interface (counting satisfiers of a crisp semantics in
 `PLNWorldModelGeneric`, Bayesian networks in `WorldModel/BayesNet`), and the
 rules that act on queries are in `WorldModelCalculus`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel
 

@@ -1,4 +1,6 @@
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Variable-dependent propositions and refinement syntax
@@ -13,6 +15,8 @@ Primitive declarations have ordered contextual parameters. Their ranks bound
 all symbol occurrences, including those in predicates and type annotations.
 Formation of declaration headers is a separate syntactic obligation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

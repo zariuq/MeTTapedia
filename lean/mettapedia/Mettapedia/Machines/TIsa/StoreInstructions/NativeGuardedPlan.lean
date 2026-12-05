@@ -106,7 +106,7 @@ theorem fetched {K : Type*} [BEq K] [Hashable K] [LawfulBEq K]
     (keepSearch : KeepsAmbient w layout probe common plan.writes)
     (keepTell : KeepsAmbient w layout probe common (lower _ proto tells probeFits).2.writes)
     (same : origin.size = size) (fitsAgenda : w.agendaSize = plan.finalSize + tells.length)
-    (machine : P1WordExecution.State) (target : P1Source.Reg) (symbols : UnifierHeaders.Symbols σ)
+    (machine : WordExecution.State) (target : SourceSyntax.Reg) (symbols : UnifierHeaders.Symbols σ)
     {interned : Array (Term σ)} (decode : PackedTerms.decode symbols w.terms = some interned)
     (codebook : shared.codes = PackedTerms.codebook interned)
     (readRoots : PackedRootedMeaning.roots symbols w.terms w.values = some (operands program shared.store))

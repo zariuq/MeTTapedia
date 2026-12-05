@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalConjunctiveObject
+module
+
+public import Mettapedia.CategoryTheory.InternalConjunctiveObject
 
 /-!
 # Declaration-preserving maps of internal conjunctive objects
@@ -10,6 +12,8 @@ source arrow then has its actual target equalizer factor, with the complete
 forget square and uniqueness. Identity and composition are constructed from
 these local readings, retaining the original functors and object comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

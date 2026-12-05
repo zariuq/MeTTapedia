@@ -1,5 +1,7 @@
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Data.Set.Basic
+module
+
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Dedekind categoricity: second-order Peano structures are isomorphic
@@ -16,6 +18,8 @@ semantics" means in the ambient type theory. Under Henkin semantics — inductio
 for sets in a designated family — the categoricity argument is unavailable, which is
 the latitude the companion files make precise.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Metaphysics
 

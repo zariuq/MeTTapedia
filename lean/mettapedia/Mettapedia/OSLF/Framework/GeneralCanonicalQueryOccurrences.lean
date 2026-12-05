@@ -4,6 +4,7 @@ import Mettapedia.OSLF.MeTTaIL.GeneralPremiseExecutionOrder
 import Mettapedia.OSLF.MeTTaIL.GeneralPremiseQueryTotality
 import Mettapedia.OSLF.Syntax.CanonicalRelationQueryEvents
 import Mettapedia.GSLT.Distinction.OrderedAdministration
+import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
 
 /-!
 # Query occurrences in the general and canonical semantics

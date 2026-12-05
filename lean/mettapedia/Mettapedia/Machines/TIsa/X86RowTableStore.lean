@@ -93,7 +93,7 @@ theorem zeroTail_before_frame (layout : RowTableView.Layout) (wide : Bool) (befo
   rw [word_framed wide before after registers written _ addressBound area frame (Or.inl apart)]
   exact zero index later inside column columnInside
 
-structure StoreCall (program : P1Capture.Program) (span : P1Capture.Span)
+structure StoreCall (program : ProgramCapture.Program) (span : ProgramCapture.Span)
     (instruction : X86BoundedStore.Instruction) (native : State) where
   member : (program,span) ∈ X86BoundedStoreCapture.sites
   decoded : X86BoundedStoreCapture.decode? program span = some instruction
@@ -110,7 +110,7 @@ structure StoreCall (program : P1Capture.Program) (span : P1Capture.Span)
   codeApart : ∀ offset < program.size, ((X86Execution.address entry.base offset).signExtend 52).toNat ∉
     X86DataStore.writes instruction.wide (X86MemoryStore.target address)
 
-theorem StoreCall.target_geometry {program : P1Capture.Program} {span : P1Capture.Span}
+theorem StoreCall.target_geometry {program : ProgramCapture.Program} {span : ProgramCapture.Span}
     {instruction : X86BoundedStore.Instruction} {native : State} (call : StoreCall program span instruction native) :
     call.address < 2 ^ 64 ∧ X86CanonicalSpan.Area (BitVec.ofNat 64 call.address) (X86DataStore.byteCount instruction.wide) := by
   obtain ⟨_produced,included,_mode,_access,_output,_endpoint⟩ :=
@@ -122,15 +122,15 @@ theorem StoreCall.target_geometry {program : P1Capture.Program} {span : P1Captur
     intro index within
     apply included
     apply Finset.mem_union_left
-    simp [CellEffects.Recipe.writes,P1Memory.storeRecipe,P1Memory.storeSpec,Memory.Store.recipe,
-      Memory.byteKeys,P1Memory.memoryWidth_bytes,X86StoreRepresentation.width_bytes,within]
+    simp [CellEffects.Recipe.writes,MemoryInstructions.storeRecipe,MemoryInstructions.storeSpec,Memory.Store.recipe,
+      Memory.byteKeys,MemoryInstructions.memoryWidth_bytes,X86StoreRepresentation.width_bytes,within]
   have positive : 0 < X86DataStore.byteCount instruction.wide := by cases instruction.wide <;> decide
   have seen := X86MemoryReadback.byte_observed call.view.modes native call.address _
     (call.entry.known (.byte call.address) (by simpa using present 0 positive))
   exact ⟨seen.1,X86MemoryStore.represented_byte_area call.view call.values native call.address _ positive
     call.entry.known present⟩
 
-theorem StoreCall.support {program : P1Capture.Program} {span : P1Capture.Span}
+theorem StoreCall.support {program : ProgramCapture.Program} {span : ProgramCapture.Span}
     {instruction : X86BoundedStore.Instruction} {native : State} (call : StoreCall program span instruction native) :
     (X86BoundedStoreSource.recipe instruction call.address).support ⊆ call.view.keys := by
   obtain ⟨_produced,included,_mode,_access,_output,_endpoint⟩ :=
@@ -139,15 +139,15 @@ theorem StoreCall.support {program : P1Capture.Program} {span : P1Capture.Span}
       call.view.keys call.values call.following).mp call.source
   exact included
 
-def StoreCall.bounds_input {program : P1Capture.Program} {span : P1Capture.Span}
+def StoreCall.bounds_input {program : ProgramCapture.Program} {span : ProgramCapture.Span}
     {instruction : X86BoundedStore.Instruction} {native : State} (call : StoreCall program span instruction native) :
     X86Bounds.Inputs (X86BoundedStore.layout instruction) native call.entry.origin := by
   have basePresent : Memory.Key.capabilityBase instruction.region.val ∈ call.view.keys := by
     apply call.support
-    simp [CellEffects.Recipe.support,X86BoundedStoreSource.recipe,P1Memory.storeRecipe,P1Memory.storeSpec,Memory.Store.recipe,Memory.capabilityKeys]
+    simp [CellEffects.Recipe.support,X86BoundedStoreSource.recipe,MemoryInstructions.storeRecipe,MemoryInstructions.storeSpec,Memory.Store.recipe,Memory.capabilityKeys]
   have lengthPresent : Memory.Key.capabilityLength instruction.region.val ∈ call.view.keys := by
     apply call.support
-    simp [CellEffects.Recipe.support,X86BoundedStoreSource.recipe,P1Memory.storeRecipe,P1Memory.storeSpec,Memory.Store.recipe,Memory.capabilityKeys]
+    simp [CellEffects.Recipe.support,X86BoundedStoreSource.recipe,MemoryInstructions.storeRecipe,MemoryInstructions.storeSpec,Memory.Store.recipe,Memory.capabilityKeys]
   let facts := X86MemoryBounds.facts call.view call.values native (X86BoundedStore.layout instruction)
     instruction.base call.entry.profile call.entry.flags rfl call.entry.known basePresent lengthPresent
     call.entry.frameArea call.entry.frameAligned call.entry.holds call.entry.flagsKnown call.entry.quiet
@@ -160,7 +160,7 @@ def StoreCall.bounds_input {program : P1Capture.Program} {span : P1Capture.Span}
       call.entry.placed call.entry.upper
     loaded := X86FetchEntry.codeLoaded_left native call.entry.origin.address.toInt _ _ loaded }
 
-theorem StoreCall.fits {program : P1Capture.Program} {span : P1Capture.Span}
+theorem StoreCall.fits {program : ProgramCapture.Program} {span : ProgramCapture.Span}
     {instruction : X86BoundedStore.Instruction} {native : State} (call : StoreCall program span instruction native) :
     (call.bounds_input.pointer - call.bounds_input.base).toNat + instruction.offset.val +
       (X86BoundedStore.layout instruction).count.val ≤ call.bounds_input.length.toNat := by
@@ -170,8 +170,8 @@ theorem StoreCall.fits {program : P1Capture.Program} {span : P1Capture.Span}
       call.view.keys call.values call.following).mp call.source
   have sized : (X86StoreRepresentation.width instruction.wide).bytes = (X86BoundedStore.layout instruction).count.val := by
     cases selected : instruction.wide <;>
-      simp [X86StoreRepresentation.width,X86BoundedLoadSource.width,X86BoundedStore.layout,selected,P1Source.Width.bytes]
-  have formed := (P1Memory.access?_iff_inside _ _ _ (X86BoundedStore.displacement instruction) _ call.address
+      simp [X86StoreRepresentation.width,X86BoundedLoadSource.width,X86BoundedStore.layout,selected,SourceSyntax.Width.bytes]
+  have formed := (MemoryInstructions.access?_iff_inside _ _ _ (X86BoundedStore.displacement instruction) _ call.address
     call.entry.rangeFits call.entry.pointerLower call.entry.pointerUpper).mp access
   rw [X86BoundedStore.displacement,X86BoundsArithmetic.offset_toInt] at formed
   have coordinate : call.address = (call.values (.register instruction.base)).toNat + instruction.offset.val := by omega
@@ -182,7 +182,7 @@ theorem StoreCall.fits {program : P1Capture.Program} {span : P1Capture.Span}
     X86BoundedStore.layout] using fits
 
 theorem StoreCall.before_store (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    {program : P1Capture.Program} {span : P1Capture.Span} {instruction : X86BoundedStore.Instruction} {native : State}
+    {program : ProgramCapture.Program} {span : ProgramCapture.Span} {instruction : X86BoundedStore.Instruction} {native : State}
     (call : StoreCall program span instruction native) (prefixCount : Nat)
     (within : prefixCount < X86BoundedStore.count instruction) (seen : State)
     (executed : letI : OtherOpcodeHandlers := X86BoundedStore.handlers other extra
@@ -195,7 +195,7 @@ theorem StoreCall.before_store (other : OtherOpcodeHandlers) (extra : OtherTwoBy
   omega
 
 theorem source_stages (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (program : P1Capture.Program) (span : P1Capture.Span) (instruction : X86BoundedStore.Instruction)
+    (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : X86BoundedStore.Instruction)
     (native : State) (call : StoreCall program span instruction native) (layout : RowTableView.Layout) (count : Word)
     (countRead : RowTableView.word (logicalBytes native) layout.count = some count)
     (beyond : layout.rows + 8 * (count.toNat * layout.width) ≤ call.address)
@@ -208,7 +208,7 @@ theorem source_stages (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
       RowTableView.observe layout (logicalBytes after) = RowTableView.observe layout (logicalBytes native) ∧
       after.regs.get? .rip = some ((address call.entry.base (span.offset + span.length)).signExtend 64) ∧
       after.regs.get? .rflags = some nextFlags ∧ call.entry.profile.Holds after ∧
-      X86P1LoadCapture.Loaded program after call.entry.base ∧
+      X86LoadCapture.Loaded program after call.entry.base ∧
       ∀ prefixCount ≤ X86BoundedStore.count instruction, ∀ seen,
         (X86FuelPrefix.fetches prefixCount).run native = .ok () seen →
           RowTableView.observe layout (logicalBytes seen) = RowTableView.observe layout (logicalBytes native) := by
@@ -270,7 +270,7 @@ theorem publish_frame (layout : RowTableView.Layout) (before after : State) (reg
     RowTableView.rowsBefore_succ]
 
 theorem source_publishes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (program : P1Capture.Program) (span : P1Capture.Span) (instruction : X86BoundedStore.Instruction)
+    (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : X86BoundedStore.Instruction)
     (native : State) (call : StoreCall program span instruction native) (layout : RowTableView.Layout) (count : Word)
     (wide : instruction.wide = true) (atCount : call.address = layout.count)
     (payload : call.values (.register instruction.source) = BitVec.ofNat 64 (count.toNat + 1))
@@ -286,7 +286,7 @@ theorem source_publishes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHand
           (RowTableView.row layout (logicalBytes native) count.toNat).map (fun last => earlier ++ [last])) ∧
       after.regs.get? .rip = some ((address call.entry.base (span.offset + span.length)).signExtend 64) ∧
       after.regs.get? .rflags = some nextFlags ∧ call.entry.profile.Holds after ∧
-      X86P1LoadCapture.Loaded program after call.entry.base ∧
+      X86LoadCapture.Loaded program after call.entry.base ∧
       ∀ prefixCount < X86BoundedStore.count instruction, ∀ seen,
         (X86FuelPrefix.fetches prefixCount).run native = .ok () seen →
           RowTableView.observe layout (logicalBytes seen) = RowTableView.observe layout (logicalBytes native) := by
@@ -310,7 +310,7 @@ theorem source_publishes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHand
   rw [sameBytes]
 
 theorem source_failure_hidden (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (write : Bool) (width : P1Source.Width) (bounds : X86Bounds.Layout) (pointer : Fin 12)
+    (write : Bool) (width : SourceSyntax.Width) (bounds : X86Bounds.Layout) (pointer : Fin 12)
     (sized : width.bytes = bounds.count.val) (keys : Finset Key) (modes : Fin 9 → Word)
     (values : Key → Word) (native : State) (entry : X86MemoryFailure.Entry bounds pointer keys modes values native)
     (following : World) (source : (CellEffects.profile [X86MemoryFailure.recipe write width bounds pointer]).theory.rewrites

@@ -221,7 +221,7 @@ theorem source_decision (a : Trial) :
 source's all-solutions decision. Only success with fuel changes
 the occurrence store, and that success retains the source's
 unresolved equations as well as their principal answer. -/
-theorem run (a : Trial) (machine : P1WordExecution.State) (fits : before.live.length < 2 ^ 64) :
+theorem run (a : Trial) (machine : WordExecution.State) (fits : before.live.length < 2 ^ 64) :
     let initial := enter machine before
     let result := SymbolicExecution.execute before.state.knowledge initial (compile a)
     match evaluateInferred a.seed with
@@ -314,7 +314,7 @@ space; it does not select or fix a ground solution. -/
 theorem covers_source_models (slots : σ.vars ≃ ℕ)
     (source : RuleSyntax.Firing ℕ (RuleSyntax.OneFrame.ext (FirstOrder.action σ)) rules.program before.state.frame)
     (admitted : source.Admits (act σ) before.state)
-    (machine : P1WordExecution.State) (fits : before.live.length < 2 ^ 64)
+    (machine : WordExecution.State) (fits : before.live.length < 2 ^ 64)
     (funded : ¬machine.budget - machine.spent < (1 : Word)) :
     ∃ a ∈ attempts slots rules before, ∃ (success : Accepted rules before) (after : Frame σ),
       (∀ incoming output,

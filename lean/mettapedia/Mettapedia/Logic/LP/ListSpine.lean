@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Finite open list spines
@@ -8,6 +10,8 @@ improper terminal. Elements are opaque: discovering arity does not require
 them to be ground. This is the finite spine view; heap aliases, cycles and
 attributed-variable propagation are not identified with this syntax.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

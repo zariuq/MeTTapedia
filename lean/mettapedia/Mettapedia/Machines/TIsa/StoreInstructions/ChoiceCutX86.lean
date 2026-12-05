@@ -1,4 +1,4 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutP1
+import Mettapedia.Machines.TIsa.StoreInstructions.ChoiceCutTIsa
 import Mettapedia.Machines.TIsa.StoreInstructions.NativeLoads
 import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
 import Mettapedia.Machines.TIsa.StoreInstructions.NativeStores

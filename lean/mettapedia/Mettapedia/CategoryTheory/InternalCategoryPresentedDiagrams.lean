@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalCategoryLocalDiagrams
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryLocalDiagrams
 
 /-!
 # Internal categories from independently presented matching objects
@@ -8,6 +10,8 @@ Seven finite arrow diagrams derive the complete category laws. The resulting
 composition uses the ambient chosen pullback, with both projection readouts
 proved through universal factorization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

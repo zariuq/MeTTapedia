@@ -1,8 +1,10 @@
-import Mathlib.Probability.Distributions.Beta
-import Mettapedia.ProbabilityTheory.Distributions.Bernoulli
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Probability.Distributions.Beta
+public import Mettapedia.ProbabilityTheory.Distributions.Bernoulli
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Beta-Bernoulli Conjugate Prior
@@ -28,6 +30,8 @@ This file establishes the conjugacy relationship between the Beta distribution
 - Russo & Van Roy (2014). "Learning to Optimize via Information-Directed Sampling"
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory
 

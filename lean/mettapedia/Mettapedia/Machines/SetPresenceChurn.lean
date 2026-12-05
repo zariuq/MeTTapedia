@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A set's presence index under churn: rebuilt after each removal, or updated
@@ -23,6 +25,8 @@ file proves:
 * `compaction_amortized`: the list of held keys, compacted when it passes
   twice the rows plus a margin, costs at most twice the keys added.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

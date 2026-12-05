@@ -40,8 +40,8 @@ theorem mismatched_middle_cannot_publish_conversion :
       ({conversionValue context 0 (.var 0) (.var 0), conversionValue context 0 (.var 1) (.var 1)} +
         {conversionValue context 0 (.var 0) (.var 1)}) := by
   intro step
-  have initial : ∀ value ∈ ({requestValue "trans"
-        [encode context (.var 0), encode context (.var 0), encode context (.var 1)]} +
+  have initial : ∀ value ∈ ({(requestValue "trans"
+        [encode context (.var 0), encode context (.var 0), encode context (.var 1)])} +
       {conversionValue context 0 (.var 0) (.var 0), conversionValue context 0 (.var 1) (.var 1)} : Multiset Tm),
       ValidValue signature definitions theorems context [] value := by
     intro value member

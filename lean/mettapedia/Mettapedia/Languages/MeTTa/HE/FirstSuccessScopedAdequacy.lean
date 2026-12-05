@@ -1260,8 +1260,7 @@ theorem run_exhausted_trans {m : Machine Configuration ResultPair Configuration 
     {n₁ n₂ : Nat} {s₀ s₁ : Configuration}
     (h₁ : m.run n₁ s₀ = ([], .exhausted s₁)) :
     m.run (n₁ + n₂) s₀ = m.run n₂ s₁ := by
-  have h := m.established_and_pending n₁ n₂ s₀ s₁ [] h₁
-  rw [h, List.nil_append, Prod.mk.eta]
+  exact (Machine.resumesAfter_iff.mpr h₁) n₂
 
 /-- Composing the 6-step head-cast prefix and the 46-step continuation completion
 via `Machine.established_and_pending` yields the full 52-step completed run. -/
@@ -8056,12 +8055,9 @@ theorem ScopedConfigurationRel.scoped_nonfunction_expression_fallback_square
   have runPrefix : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (4 + budget) w0 =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 4 + budget = (((budget + 1) + 1) + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent step0,
-      (Checked.machine dispatch scopedTypes).run_succ_silent step1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent step2,
-      (Checked.machine dispatch scopedTypes).run_succ_silent step3]
+    exact (Machine.ResumesAfter.one step0).trans (Machine.ResumesAfter.one step1)
+      |>.trans (Machine.ResumesAfter.one step2)
+      |>.trans (Machine.ResumesAfter.one step3)
   have hEntry :
       Entry.Rel policy.reentry (cFrame.read policy ctxVal).status
         (cFrame.read policy ctxVal).erase expected .interpret :=
@@ -8282,11 +8278,8 @@ theorem ScopedConfigurationRel.scoped_empty_types_selection_failed_square
   have runPrefix : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (3 + budget) w0 =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 3 + budget = ((budget + 1) + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent step0,
-      (Checked.machine dispatch scopedTypes).run_succ_silent step1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent step2]
+    exact (Machine.ResumesAfter.one step0).trans (Machine.ResumesAfter.one step1)
+      |>.trans (Machine.ResumesAfter.one step2)
   have hEntry :
       Entry.Rel policy.reentry (cFrame.read policy ctxVal).status
         (cFrame.read policy ctxVal).erase expected .interpret :=
@@ -11037,6 +11030,50 @@ theorem localSteps_to_steps
   | refl => exact Relation.ReflTransGen.refl
   | tail _ step ih => exact ih.tail (.internal step)
 
+/-- The worker takes the recorded number of steps before using the caller's remaining budget. -/
+abbrev ScopedWorkerRun (dispatch : HE.GroundedDispatch) (steps : Nat)
+    (before after : Configuration) : Prop :=
+  (Checked.machine dispatch scopedTypes).ResumesAfter steps before after
+
+/-- Local contextual steps retain the original dispatch, lookup, and policy. -/
+abbrev ScopedContextualRun (space : Space) (hostDispatch : Spec.Eval.GroundedDispatch)
+    (policy : Policy) (before after : RecursiveTasks.Contextual.Configuration) : Prop :=
+  RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
+    (before.control, before.stack) (after.control, after.stack)
+
+/-- Both executions evaluate the same invocation head under their supplied continuations. -/
+abbrev ScopedInvocationHeadSpine
+    (space : Space) (dispatch : HE.GroundedDispatch)
+    (hostDispatch : Spec.Eval.GroundedDispatch) (policy : Policy)
+    (expected : Atom) (signature : SelectedTypePolicy) (resultType opAtom opVal : Atom)
+    (ctxOp ctxOpVal : Entry.Value) (argAtoms : List Atom) (ctxArgs : List Entry.Value)
+    (wBIn wBHead : Bindings) (cFrameIn cFrameHead : Completed.Frame)
+    (fuel opSteps : Nat) (live : List Atom) (scope : List String)
+    (wCallStack : List RecursiveTasks.Frame)
+    (cCallStack : List RecursiveTasks.Contextual.Continuation)
+    (wEmitted : ResultSet) (cEmitted : List Completed.Result) : Prop :=
+  let wOpStart : Configuration :=
+    ⟨space, .work (.atom opAtom signature.functionType wBIn (fuel + 1)
+        (signature.functionType :: argAtoms ++ (resultType :: live))),
+      .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
+      wEmitted⟩
+  let wOpEnd : Configuration :=
+    ⟨space, .returning [(opVal, wBHead)],
+      .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
+      wEmitted⟩
+  let cOpStart : RecursiveTasks.Contextual.Configuration :=
+    ⟨space, .work (.atom (signature.functionType :: ctxArgs.map Entry.Value.erase ++ (resultType :: live))
+        (scope ++ expectedApplicationScope (.expression ((ctxOp :: ctxArgs).map Entry.Value.erase)) expected)
+        ctxOp signature.functionType cFrameIn),
+      .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
+      cEmitted⟩
+  let cOpEnd : RecursiveTasks.Contextual.Configuration :=
+    ⟨space, .returning [(ctxOpVal, cFrameHead)],
+      .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
+      cEmitted⟩
+  ScopedWorkerRun dispatch (opSteps) wOpStart wOpEnd ∧
+  ScopedContextualRun space hostDispatch policy cOpStart cOpEnd
+
 /-- 3-step Joined Head-Cast-to-Unary-Argument Bridge (`scoped_head_cast_to_unary_arg_atom_square`):
 Starting at the **exact reached cast configuration** of an operator head cast
 (`.returning [(.symbol operator, wB)]` / `.returning [(.symbol operator, cFrame)]` above
@@ -11080,11 +11117,8 @@ theorem scoped_head_cast_to_unary_arg_atom_square
           .functionAssemble (.symbol operator) ::
           .append (.functionBranches live scope requests []) :: cStack,
         cEmitted⟩
-    (∀ budget,
-      (Checked.machine dispatch scopedTypes).run (3 + budget) wBefore =
-        (Checked.machine dispatch scopedTypes).run budget wAfter) ∧
-    RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-      (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) ∧
+    ScopedWorkerRun dispatch (3) wBefore wAfter ∧
+    ScopedContextualRun space hostDispatch policy cBefore cAfter ∧
     RecursiveMachine.Contextual.Steps hostDispatch Completed.scopedLookup policy cBefore cAfter ∧
     ScopedConfigurationRel wAfter cAfter := by
   intro opType requests wBefore cBefore wAfter cAfter
@@ -11120,11 +11154,8 @@ theorem scoped_head_cast_to_unary_arg_atom_square
   have run3 : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (3 + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 3 + budget = ((budget + 1) + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep3]
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
+      |>.trans (Machine.ResumesAfter.one wStep3)
   have cLocalSteps :
       RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
         (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) :=
@@ -11391,20 +11422,17 @@ theorem scoped_unary_arg_return_to_caller_publish_square
   have run12 : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (12 + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 12 + budget = (((((((((((budget + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep3,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep4,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep5,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep6,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep7,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep8,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep9,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep10,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep11,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep12]
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+      |>.trans (Machine.ResumesAfter.one wStep5)
+      |>.trans (Machine.ResumesAfter.one wStep6)
+      |>.trans (Machine.ResumesAfter.one wStep7)
+      |>.trans (Machine.ResumesAfter.one wStep8)
+      |>.trans (Machine.ResumesAfter.one wStep9)
+      |>.trans (Machine.ResumesAfter.one wStep10)
+      |>.trans (Machine.ResumesAfter.one wStep11)
+      |>.trans (Machine.ResumesAfter.one wStep12)
   have cLocalSteps :
       RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup Policy.finiteTypes
         (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) :=
@@ -11553,11 +11581,8 @@ theorem scoped_argument_return_and_tail_assemble_square
         ⟨space, .work (.arguments (argVal :: live) scope requests cFrame), cTailStack, cEmitted⟩
       let cChildEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning [(Entry.Value.argumentPacket ctxRemVals, cFrameOut)], cTailStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (childSteps + budget) wChildStart =
-          (Checked.machine dispatch scopedTypes).run budget wChildEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cChildStart.control, cChildStart.stack) (cChildEnd.control, cChildEnd.stack)) :
+      ScopedWorkerRun dispatch (childSteps) wChildStart wChildEnd ∧
+      ScopedContextualRun space hostDispatch policy cChildStart cChildEnd) :
     let wBefore : Configuration :=
       ⟨space, .returning [(argVal, wB)],
         .argumentHeads original remaining types fuel live :: wStack, wEmitted⟩
@@ -11569,11 +11594,8 @@ theorem scoped_argument_return_and_tail_assemble_square
     let cAfter : RecursiveTasks.Contextual.Configuration :=
       ⟨space, .returning [(Entry.Value.argumentPacket (ctxVal :: ctxRemVals), cFrameOut)],
         cStack, cEmitted⟩
-    (∀ budget,
-      (Checked.machine dispatch scopedTypes).run ((childSteps + 6) + budget) wBefore =
-        (Checked.machine dispatch scopedTypes).run budget wAfter) ∧
-    RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-      (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) ∧
+    ScopedWorkerRun dispatch ((childSteps + 6)) wBefore wAfter ∧
+    ScopedContextualRun space hostDispatch policy cBefore cAfter ∧
     RecursiveMachine.Contextual.Steps hostDispatch Completed.scopedLookup policy cBefore cAfter ∧
     ScopedConfigurationRel wAfter cAfter := by
   intro wBefore cBefore wAfter cAfter
@@ -11703,11 +11725,8 @@ theorem scoped_raw_args_tail_eval_and_assemble_square
       ⟨space, .returning [(argumentPacket wVals, wB)], wStack, wEmitted⟩
     let cAfter : RecursiveTasks.Contextual.Configuration :=
       ⟨space, .returning [(Entry.Value.argumentPacket cVals, cFrame)], cStack, cEmitted⟩
-    (∀ budget,
-      (Checked.machine dispatch scopedTypes).run ((8 * rawSyms.length + 1) + budget) wBefore =
-        (Checked.machine dispatch scopedTypes).run budget wAfter) ∧
-    RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-      (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) ∧
+    ScopedWorkerRun dispatch ((8 * rawSyms.length + 1)) wBefore wAfter ∧
+    ScopedContextualRun space hostDispatch policy cBefore cAfter ∧
     RecursiveMachine.Contextual.Steps hostDispatch Completed.scopedLookup policy cBefore cAfter ∧
     ScopedConfigurationRel wAfter cAfter := by
   induction rawSyms generalizing fuel live wStack cStack with
@@ -11827,6 +11846,201 @@ theorem scoped_raw_args_tail_eval_and_assemble_square
         exact ((Relation.ReflTransGen.refl.tail cStepCons).tail cStepPass).trans cAssembleLocal
       exact ⟨runStep, cLocalStep, localSteps_to_steps cLocalStep, cfgRelAfter⟩
 
+/-- Argument assembly costs four worker steps and leaves the caller's stack in place. -/
+private theorem scoped_function_assembly
+    (space : Space) (dispatch : HE.GroundedDispatch)
+    (hostDispatch : Spec.Eval.GroundedDispatch) (policy : Policy)
+    (opVal opType : Atom) (ctxOpVal : Entry.Value)
+    (argAtoms argVals : List Atom) (ctxArgVals : List Entry.Value)
+    (requests : List Completed.ArgumentRequest)
+    (wB : Bindings) (cFrame : Completed.Frame)
+    (fuel : Nat) (live : List Atom) (scope : List String)
+    (wStack : List RecursiveTasks.Frame)
+    (cStack : List RecursiveTasks.Contextual.Continuation)
+    (wEmitted : ResultSet) (cEmitted : List Completed.Result)
+    (opValEq : ctxOpVal.erase = opVal)
+    (reqFstEq : (requests.map Prod.fst).map Entry.Value.erase = argAtoms)
+    (argValsEq : ctxArgVals.map Entry.Value.erase = argVals)
+    (actRel : ScopedActivationRel wB cFrame)
+    (stackRel : List.Forall₂ ScopedFrameRel wStack cStack)
+    (emittedRel : List.Forall₂ ScopedResultRel wEmitted cEmitted) :
+    let outAtom : Atom := .expression (opVal :: argVals)
+    let ctxCall : Entry.Value := .expression .active (ctxOpVal :: ctxArgVals)
+    let wBefore : Configuration :=
+      ⟨space, .returning [(argumentPacket argVals, wB)],
+        .functionTail opVal ::
+          .append (.heads opType argAtoms (fuel + 1) [] live) :: wStack,
+        wEmitted⟩
+    let cBefore : RecursiveTasks.Contextual.Configuration :=
+      ⟨space, .returning [(Entry.Value.argumentPacket ctxArgVals, cFrame)],
+        .functionAssemble ctxOpVal ::
+          .append (.functionBranches live scope requests []) :: cStack,
+        cEmitted⟩
+    let wAfter : Configuration :=
+      ⟨space, .returning [(outAtom, wB)], wStack, wEmitted⟩
+    let cAfter : RecursiveTasks.Contextual.Configuration :=
+      ⟨space, .returning [(ctxCall, cFrame)], cStack, cEmitted⟩
+    ScopedWorkerRun dispatch 4 wBefore wAfter ∧
+    ScopedContextualRun space hostDispatch policy cBefore cAfter ∧
+    ScopedConfigurationRel wBefore cBefore ∧ ScopedConfigurationRel wAfter cAfter := by
+  intro outAtom ctxCall wBefore cBefore wAfter cAfter
+  have stackFnAppend :
+      List.Forall₂ ScopedFrameRel
+        (.append (.heads opType argAtoms (fuel + 1) [] live) :: wStack)
+        (.append (.functionBranches live scope requests []) :: cStack) :=
+    .cons (.append (.heads reqFstEq .nil)) stackRel
+  have pktRel :
+      List.Forall₂ ScopedResultRel
+        [(argumentPacket argVals, wB)]
+        [(Entry.Value.argumentPacket ctxArgVals, cFrame)] :=
+    .cons ⟨by simp [Entry.Value.argumentPacket, argumentPacket, Entry.Value.erase, argValsEq],
+      actRel⟩ .nil
+  have callPairRel : ScopedResultRel (outAtom, wB) (ctxCall, cFrame) :=
+    ⟨by simp [outAtom, ctxCall, Entry.Value.erase, opValEq, argValsEq], actRel⟩
+  have callResRel :
+      List.Forall₂ ScopedResultRel [(outAtom, wB)] [(ctxCall, cFrame)] :=
+    .cons callPairRel .nil
+  have s1 := ScopedConfigurationRel.functionTail_step
+    space dispatch hostDispatch policy
+    opVal ctxOpVal
+    [(argumentPacket argVals, wB)] [(Entry.Value.argumentPacket ctxArgVals, cFrame)]
+    (.append (.heads opType argAtoms (fuel + 1) [] live) :: wStack)
+    (.append (.functionBranches live scope requests []) :: cStack)
+    wEmitted cEmitted
+    opValEq pktRel stackFnAppend emittedRel
+  rcases s1 with ⟨wStep1, cStep1, _, _⟩
+  simp [RecursiveTasks.functionTail] at wStep1
+  simp [Completed.functionAssemble] at cStep1
+  have s2 := ScopedConfigurationRel.append_step
+    space dispatch hostDispatch policy
+    [(outAtom, wB)] [(ctxCall, cFrame)]
+    (.heads opType argAtoms (fuel + 1) [] live)
+    (.functionBranches live scope requests [])
+    wStack cStack wEmitted cEmitted
+    callResRel (.heads reqFstEq .nil) stackRel emittedRel
+  rcases s2 with ⟨wStep2, cStep2, _, cfgRel2⟩
+  have s3 := ScopedConfigurationRel.functionBranchesNil_step
+    space dispatch hostDispatch policy
+    opType argAtoms (fuel + 1) live scope requests
+    (.prepend [(outAtom, wB)] :: wStack)
+    (.prepend [(ctxCall, cFrame)] :: cStack)
+    wEmitted cEmitted
+    cfgRel2.stack_rel emittedRel
+  rcases s3 with ⟨wStep3, cStep3, _, _⟩
+  have s4 := ScopedConfigurationRel.prepend_step
+    space dispatch hostDispatch policy
+    [(outAtom, wB)] [] [(ctxCall, cFrame)] []
+    wStack cStack wEmitted cEmitted
+    callResRel .nil stackRel emittedRel
+  rcases s4 with ⟨wStep4, cStep4, _, cfgRel4⟩
+  simp only [List.append_nil] at wStep4 cStep4 cfgRel4
+  have run4 : ∀ budget,
+      (Checked.machine dispatch scopedTypes).run (4 + budget) wBefore =
+        (Checked.machine dispatch scopedTypes).run budget wAfter := by
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+  have cLocalSteps :
+      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
+        (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) :=
+    ((((Relation.ReflTransGen.refl.tail cStep1).tail cStep2).tail cStep3).tail cStep4)
+  have startRel : ScopedConfigurationRel wBefore cBefore :=
+    ⟨rfl, .returning pktRel, .cons (.functionTail opValEq) stackFnAppend, emittedRel⟩
+  exact ⟨run4, cLocalSteps, startRel, cfgRel4⟩
+
+/-- Payload-Generic Function-Assembly and Covered-Materialized Publication Square
+(`scoped_open_function_assemble_and_publish_of_covered_stable_square`):
+Generalizes `scoped_function_assemble_and_publish_of_covered_stable_square` from symbol-only
+operators (`operator : String`) to arbitrary operator payloads `opVal : Atom` / `ctxOpVal : Entry.Value`
+with `opValEq : ctxOpVal.erase = opVal` and `notErrorOut : isErrorAtom (.expression (opVal :: argVals)) = false`. -/
+theorem scoped_open_function_assemble_and_publish_of_covered_stable_square
+    (space : Space) (dispatch : HE.GroundedDispatch)
+    (hostDispatch : Spec.Eval.GroundedDispatch) (policy : Policy)
+    (opVal opType callAtom : Atom) (ctxOpVal : Entry.Value)
+    (argAtoms argVals : List Atom) (ctxArgVals : List Entry.Value)
+    (requests : List Completed.ArgumentRequest)
+    (wB : Bindings) (cFrame : Completed.Frame)
+    (fuel depth : Nat) (live : List Atom) (scope : List String)
+    (wStack : List RecursiveTasks.Frame)
+    (cStack : List RecursiveTasks.Contextual.Continuation)
+    (wEmitted : ResultSet) (cEmitted : List Completed.Result)
+    (opValEq : ctxOpVal.erase = opVal)
+    (notErrorOut : isErrorAtom (.expression (opVal :: argVals)) = false)
+    (reqFstEq : (requests.map Prod.fst).map Entry.Value.erase = argAtoms)
+    (argValsEq : ctxArgVals.map Entry.Value.erase = argVals)
+    (covered : wB.applyFullCovered (.expression (opVal :: argVals)) depth = true)
+    (stable : wB.applyFull (.expression (opVal :: argVals)) depth =
+      .expression (opVal :: argVals))
+    (actRel : ScopedActivationRel wB cFrame)
+    (stackRel : List.Forall₂ ScopedFrameRel wStack cStack)
+    (emittedRel : List.Forall₂ ScopedResultRel wEmitted cEmitted) :
+    let outAtom : Atom := .expression (opVal :: argVals)
+    let ctxCall : Entry.Value := .expression .active (ctxOpVal :: ctxArgVals)
+    let cPublished : Completed.Result :=
+      Completed.publishResult policy callAtom (cFrame.read policy ctxCall, cFrame)
+    let wBefore : Configuration :=
+      ⟨space, .returning [(argumentPacket argVals, wB)],
+        .functionTail opVal ::
+          .append (.heads opType argAtoms (fuel + 1) [] live) ::
+          .filter :: wStack,
+        wEmitted⟩
+    let cBefore : RecursiveTasks.Contextual.Configuration :=
+      ⟨space, .returning [(Entry.Value.argumentPacket ctxArgVals, cFrame)],
+        .functionAssemble ctxOpVal ::
+          .append (.functionBranches live scope requests []) ::
+          .publish callAtom :: cStack,
+        cEmitted⟩
+    let wAfter : Configuration :=
+      ⟨space, .returning [(outAtom, wB)], wStack, wEmitted⟩
+    let cAfter : RecursiveTasks.Contextual.Configuration :=
+      ⟨space, .returning [cPublished], cStack, cEmitted⟩
+    ScopedWorkerRun dispatch (5) wBefore wAfter ∧
+    ScopedContextualRun space hostDispatch policy cBefore cAfter ∧
+    RecursiveMachine.Contextual.Steps hostDispatch Completed.scopedLookup policy cBefore cAfter ∧
+    ScopedConfigurationRel wAfter cAfter := by
+  intro outAtom ctxCall cPublished wBefore cBefore wAfter cAfter
+  have stackFilter :
+      List.Forall₂ ScopedFrameRel (.filter :: wStack) (.publish callAtom :: cStack) :=
+    .cons (.filter callAtom) stackRel
+  have callPairRel : ScopedResultRel (outAtom, wB) (ctxCall, cFrame) :=
+    ⟨by simp [outAtom, ctxCall, Entry.Value.erase, opValEq, argValsEq], actRel⟩
+  have callResRel :
+      List.Forall₂ ScopedResultRel [(outAtom, wB)] [(ctxCall, cFrame)] :=
+    .cons callPairRel .nil
+  obtain ⟨assembled, contextual, _, _⟩ := scoped_function_assembly
+    space dispatch hostDispatch policy opVal opType ctxOpVal argAtoms argVals ctxArgVals requests
+    wB cFrame fuel live scope (.filter :: wStack) (.publish callAtom :: cStack) wEmitted cEmitted
+    opValEq reqFstEq argValsEq actRel stackFilter emittedRel
+  have s5 := ScopedConfigurationRel.filter_publish_step_of_covered_stable
+    space dispatch hostDispatch policy callAtom
+    [(outAtom, wB)] [(ctxCall, cFrame)]
+    wStack cStack wEmitted cEmitted
+    callResRel depth
+    (fun pair hMem => by
+      rcases List.mem_singleton.mp hMem with rfl
+      exact covered)
+    (fun pair hMem => by
+      rcases List.mem_singleton.mp hMem with rfl
+      exact stable)
+    stackRel emittedRel
+  rcases s5 with ⟨wStep5, cStep5, _, cfgRel5⟩
+  have hReadErase : (cFrame.read policy ctxCall).erase = outAtom := by
+    have hEq := callPairRel.applyFull_eq_read_erase_of_covered policy depth covered
+    exact hEq.symm.trans stable
+  have hSuccW : successPriority [(outAtom, wB)] = [(outAtom, wB)] := by
+    simp [successPriority, outAtom, notErrorOut]
+  have hSuccC :
+      (completedSuccessPriority ([(ctxCall, cFrame)].map (Completed.readResult policy))).map
+        (Completed.publishResult policy callAtom) = [cPublished] := by
+    simp only [List.map_cons, List.map_nil, Completed.readResult]
+    simp [completedSuccessPriority, hReadErase, outAtom, notErrorOut, cPublished]
+  rw [hSuccW] at wStep5 cfgRel5
+  rw [hSuccC] at cStep5 cfgRel5
+  have run5 : ScopedWorkerRun dispatch 5 wBefore wAfter :=
+    assembled.trans (Machine.ResumesAfter.one wStep5)
+  have cLocalSteps := contextual.tail cStep5
+  exact ⟨run5, cLocalSteps, localSteps_to_steps cLocalSteps, cfgRel5⟩
+
 /-- General Function-Assembly and Covered-Materialized Publication Square
 (`scoped_function_assemble_and_publish_of_covered_stable_square`):
 Composes the 5-step function-return suffix (`functionTail_step` + `append_step` +
@@ -11879,109 +12093,16 @@ theorem scoped_function_assemble_and_publish_of_covered_stable_square
       ⟨space, .returning [(outAtom, wB)], wStack, wEmitted⟩
     let cAfter : RecursiveTasks.Contextual.Configuration :=
       ⟨space, .returning [cPublished], cStack, cEmitted⟩
-    (∀ budget,
-      (Checked.machine dispatch scopedTypes).run (5 + budget) wBefore =
-        (Checked.machine dispatch scopedTypes).run budget wAfter) ∧
-    RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-      (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) ∧
+    ScopedWorkerRun dispatch (5) wBefore wAfter ∧
+    ScopedContextualRun space hostDispatch policy cBefore cAfter ∧
     RecursiveMachine.Contextual.Steps hostDispatch Completed.scopedLookup policy cBefore cAfter ∧
-    ScopedConfigurationRel wAfter cAfter := by
-  intro outAtom ctxCall cPublished wBefore cBefore wAfter cAfter
-  have stackFilter :
-      List.Forall₂ ScopedFrameRel (.filter :: wStack) (.publish callAtom :: cStack) :=
-    .cons (.filter callAtom) stackRel
-  have stackFnAppend :
-      List.Forall₂ ScopedFrameRel
-        (.append (.heads opType argAtoms (fuel + 1) [] live) :: .filter :: wStack)
-        (.append (.functionBranches live scope requests []) :: .publish callAtom :: cStack) :=
-    .cons (.append (.heads reqFstEq .nil)) stackFilter
-  have pktRel :
-      List.Forall₂ ScopedResultRel
-        [(argumentPacket argVals, wB)]
-        [(Entry.Value.argumentPacket ctxArgVals, cFrame)] :=
-    .cons ⟨by simp [Entry.Value.argumentPacket, argumentPacket, Entry.Value.erase, argValsEq],
-      actRel⟩ .nil
-  have callPairRel : ScopedResultRel (outAtom, wB) (ctxCall, cFrame) :=
-    ⟨by simp [outAtom, ctxCall, Entry.Value.erase, argValsEq], actRel⟩
-  have callResRel :
-      List.Forall₂ ScopedResultRel [(outAtom, wB)] [(ctxCall, cFrame)] :=
-    .cons callPairRel .nil
-  have s1 := ScopedConfigurationRel.functionTail_step
-    space dispatch hostDispatch policy
-    (.symbol operator) (.symbol operator)
-    [(argumentPacket argVals, wB)] [(Entry.Value.argumentPacket ctxArgVals, cFrame)]
-    (.append (.heads opType argAtoms (fuel + 1) [] live) :: .filter :: wStack)
-    (.append (.functionBranches live scope requests []) :: .publish callAtom :: cStack)
-    wEmitted cEmitted
-    (by simp [Entry.Value.erase]) pktRel stackFnAppend emittedRel
-  rcases s1 with ⟨wStep1, cStep1, _, _⟩
-  simp [RecursiveTasks.functionTail] at wStep1
-  simp [Completed.functionAssemble] at cStep1
-  have s2 := ScopedConfigurationRel.append_step
-    space dispatch hostDispatch policy
-    [(outAtom, wB)] [(ctxCall, cFrame)]
-    (.heads opType argAtoms (fuel + 1) [] live)
-    (.functionBranches live scope requests [])
-    (.filter :: wStack) (.publish callAtom :: cStack)
-    wEmitted cEmitted
-    callResRel (.heads reqFstEq .nil) stackFilter emittedRel
-  rcases s2 with ⟨wStep2, cStep2, _, cfgRel2⟩
-  have s3 := ScopedConfigurationRel.functionBranchesNil_step
-    space dispatch hostDispatch policy
-    opType argAtoms (fuel + 1) live scope requests
-    (.prepend [(outAtom, wB)] :: .filter :: wStack)
-    (.prepend [(ctxCall, cFrame)] :: .publish callAtom :: cStack)
-    wEmitted cEmitted
-    cfgRel2.stack_rel emittedRel
-  rcases s3 with ⟨wStep3, cStep3, _, _⟩
-  have s4 := ScopedConfigurationRel.prepend_step
-    space dispatch hostDispatch policy
-    [(outAtom, wB)] [] [(ctxCall, cFrame)] []
-    (.filter :: wStack) (.publish callAtom :: cStack)
-    wEmitted cEmitted
-    callResRel .nil stackFilter emittedRel
-  rcases s4 with ⟨wStep4, cStep4, _, _⟩
-  simp only [List.append_nil] at wStep4 cStep4
-  have s5 := ScopedConfigurationRel.filter_publish_step_of_covered_stable
-    space dispatch hostDispatch policy callAtom
-    [(outAtom, wB)] [(ctxCall, cFrame)]
-    wStack cStack wEmitted cEmitted
-    callResRel depth
-    (fun pair hMem => by
-      rcases List.mem_singleton.mp hMem with rfl
-      exact covered)
-    (fun pair hMem => by
-      rcases List.mem_singleton.mp hMem with rfl
-      exact stable)
-    stackRel emittedRel
-  rcases s5 with ⟨wStep5, cStep5, _, cfgRel5⟩
-  have hReadErase : (cFrame.read policy ctxCall).erase = outAtom := by
-    have hEq := callPairRel.applyFull_eq_read_erase_of_covered policy depth covered
-    exact hEq.symm.trans stable
-  have hSuccW : successPriority [(outAtom, wB)] = [(outAtom, wB)] := by
-    simp [successPriority, outAtom, isErrorAtom, notErrorOp]
-  have hSuccC :
-      (completedSuccessPriority ([(ctxCall, cFrame)].map (Completed.readResult policy))).map
-        (Completed.publishResult policy callAtom) = [cPublished] := by
-    simp only [List.map_cons, List.map_nil, Completed.readResult]
-    simp [completedSuccessPriority, hReadErase, outAtom, isErrorAtom, notErrorOp, cPublished]
-  rw [hSuccW] at wStep5 cfgRel5
-  rw [hSuccC] at cStep5 cfgRel5
-  have run5 : ∀ budget,
-      (Checked.machine dispatch scopedTypes).run (5 + budget) wBefore =
-        (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 5 + budget = ((((budget + 1) + 1) + 1) + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep3,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep4,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep5]
-  have cLocalSteps :
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) :=
-    (((((Relation.ReflTransGen.refl.tail cStep1).tail cStep2).tail cStep3).tail cStep4).tail cStep5)
-  exact ⟨run5, cLocalSteps, localSteps_to_steps cLocalSteps, cfgRel5⟩
+    ScopedConfigurationRel wAfter cAfter :=
+  scoped_open_function_assemble_and_publish_of_covered_stable_square
+    space dispatch hostDispatch policy (.symbol operator) opType callAtom (.symbol operator)
+    argAtoms argVals ctxArgVals requests wB cFrame fuel depth live scope wStack cStack
+    wEmitted cEmitted (by simp [Entry.Value.erase]) (by simp [isErrorAtom, notErrorOp])
+    reqFstEq argValsEq covered stable
+    actRel stackRel emittedRel
 
 /-- Symbolic Arbitrary-Arity Head-Cast and Raw-Tail Execution Family to Caller Publication
 (`scoped_arbitrary_arity_head_cast_and_raw_tail_to_caller_publish_square`):
@@ -16267,11 +16388,8 @@ theorem scoped_open_argument_step_and_tail_assemble_square
       let cAtomEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning [(ctxRet, cFrameMid)],
           .arguments live scope ctxArg remReqs :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (headSteps + budget) wAtomStart =
-          (Checked.machine dispatch scopedTypes).run budget wAtomEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cAtomStart.control, cAtomStart.stack) (cAtomEnd.control, cAtomEnd.stack))
+      ScopedWorkerRun dispatch (headSteps) wAtomStart wAtomEnd ∧
+      ScopedContextualRun space hostDispatch policy cAtomStart cAtomEnd)
     (tailRun :
       let wTailStack : List RecursiveTasks.Frame :=
         .argumentTail retVal ::
@@ -16290,11 +16408,8 @@ theorem scoped_open_argument_step_and_tail_assemble_square
       let cChildEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning [(Entry.Value.argumentPacket ctxRetVals, cFrameOut)],
           cTailStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (tailSteps + budget) wChildStart =
-          (Checked.machine dispatch scopedTypes).run budget wChildEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cChildStart.control, cChildStart.stack) (cChildEnd.control, cChildEnd.stack)) :
+      ScopedWorkerRun dispatch (tailSteps) wChildStart wChildEnd ∧
+      ScopedContextualRun space hostDispatch policy cChildStart cChildEnd) :
     let wBefore : Configuration :=
       ⟨space, .work (.args (argVal :: remArgs) (expectedType :: remTypes)
         wBIn (fuel + 1) live), wStack, wEmitted⟩
@@ -16339,12 +16454,9 @@ theorem scoped_open_argument_step_and_tail_assemble_square
   have runAll : ∀ budget,
       (Checked.machine dispatch scopedTypes).run ((headSteps + tailSteps + 7) + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show (headSteps + tailSteps + 7) + budget =
-        (headSteps + ((tailSteps + 6) + budget)) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStepCons,
-      wHeadRun ((tailSteps + 6) + budget),
-      wAssembleRun budget]
+    have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStepCons) wHeadRun
+      |>.trans wAssembleRun
+    exact prefixRun.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (headSteps + tailSteps + 7) wBefore =
         ([], .exhausted wAfter) := by
@@ -16428,11 +16540,8 @@ inductive ScopedOpenArgsSpine
         let cAtomEnd : RecursiveTasks.Contextual.Configuration :=
           ⟨space, .returning [(ctxRet, cFrameMid)],
             .arguments live scope ctxArg remReqs :: cStack, cEmitted⟩
-        (∀ budget,
-          (Checked.machine dispatch scopedTypes).run (headSteps + budget) wAtomStart =
-            (Checked.machine dispatch scopedTypes).run budget wAtomEnd) ∧
-        RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-          (cAtomStart.control, cAtomStart.stack) (cAtomEnd.control, cAtomEnd.stack))
+        ScopedWorkerRun dispatch (headSteps) wAtomStart wAtomEnd ∧
+        ScopedContextualRun space hostDispatch policy cAtomStart cAtomEnd)
       (tailSpine :
         ScopedOpenArgsSpine space dispatch hostDispatch policy scope wEmitted cEmitted
           fuel tailSteps (retVal :: live) remArgs remTypes remReqs retVals ctxRetVals
@@ -16786,156 +16895,6 @@ theorem ScopedOpenArgsSpine.cons_cast
       actIn actMid actOut stackRel emittedRel
       ⟨wHeadRun, Relation.ReflTransGen.single cLocalCast⟩ tailSpine
 
-/-- Payload-Generic Function-Assembly and Covered-Materialized Publication Square
-(`scoped_open_function_assemble_and_publish_of_covered_stable_square`):
-Generalizes `scoped_function_assemble_and_publish_of_covered_stable_square` from symbol-only
-operators (`operator : String`) to arbitrary operator payloads `opVal : Atom` / `ctxOpVal : Entry.Value`
-with `opValEq : ctxOpVal.erase = opVal` and `notErrorOut : isErrorAtom (.expression (opVal :: argVals)) = false`. -/
-theorem scoped_open_function_assemble_and_publish_of_covered_stable_square
-    (space : Space) (dispatch : HE.GroundedDispatch)
-    (hostDispatch : Spec.Eval.GroundedDispatch) (policy : Policy)
-    (opVal opType callAtom : Atom) (ctxOpVal : Entry.Value)
-    (argAtoms argVals : List Atom) (ctxArgVals : List Entry.Value)
-    (requests : List Completed.ArgumentRequest)
-    (wB : Bindings) (cFrame : Completed.Frame)
-    (fuel depth : Nat) (live : List Atom) (scope : List String)
-    (wStack : List RecursiveTasks.Frame)
-    (cStack : List RecursiveTasks.Contextual.Continuation)
-    (wEmitted : ResultSet) (cEmitted : List Completed.Result)
-    (opValEq : ctxOpVal.erase = opVal)
-    (notErrorOut : isErrorAtom (.expression (opVal :: argVals)) = false)
-    (reqFstEq : (requests.map Prod.fst).map Entry.Value.erase = argAtoms)
-    (argValsEq : ctxArgVals.map Entry.Value.erase = argVals)
-    (covered : wB.applyFullCovered (.expression (opVal :: argVals)) depth = true)
-    (stable : wB.applyFull (.expression (opVal :: argVals)) depth =
-      .expression (opVal :: argVals))
-    (actRel : ScopedActivationRel wB cFrame)
-    (stackRel : List.Forall₂ ScopedFrameRel wStack cStack)
-    (emittedRel : List.Forall₂ ScopedResultRel wEmitted cEmitted) :
-    let outAtom : Atom := .expression (opVal :: argVals)
-    let ctxCall : Entry.Value := .expression .active (ctxOpVal :: ctxArgVals)
-    let cPublished : Completed.Result :=
-      Completed.publishResult policy callAtom (cFrame.read policy ctxCall, cFrame)
-    let wBefore : Configuration :=
-      ⟨space, .returning [(argumentPacket argVals, wB)],
-        .functionTail opVal ::
-          .append (.heads opType argAtoms (fuel + 1) [] live) ::
-          .filter :: wStack,
-        wEmitted⟩
-    let cBefore : RecursiveTasks.Contextual.Configuration :=
-      ⟨space, .returning [(Entry.Value.argumentPacket ctxArgVals, cFrame)],
-        .functionAssemble ctxOpVal ::
-          .append (.functionBranches live scope requests []) ::
-          .publish callAtom :: cStack,
-        cEmitted⟩
-    let wAfter : Configuration :=
-      ⟨space, .returning [(outAtom, wB)], wStack, wEmitted⟩
-    let cAfter : RecursiveTasks.Contextual.Configuration :=
-      ⟨space, .returning [cPublished], cStack, cEmitted⟩
-    (∀ budget,
-      (Checked.machine dispatch scopedTypes).run (5 + budget) wBefore =
-        (Checked.machine dispatch scopedTypes).run budget wAfter) ∧
-    RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-      (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) ∧
-    RecursiveMachine.Contextual.Steps hostDispatch Completed.scopedLookup policy cBefore cAfter ∧
-    ScopedConfigurationRel wAfter cAfter := by
-  intro outAtom ctxCall cPublished wBefore cBefore wAfter cAfter
-  have stackFilter :
-      List.Forall₂ ScopedFrameRel (.filter :: wStack) (.publish callAtom :: cStack) :=
-    .cons (.filter callAtom) stackRel
-  have stackFnAppend :
-      List.Forall₂ ScopedFrameRel
-        (.append (.heads opType argAtoms (fuel + 1) [] live) :: .filter :: wStack)
-        (.append (.functionBranches live scope requests []) :: .publish callAtom :: cStack) :=
-    .cons (.append (.heads reqFstEq .nil)) stackFilter
-  have pktRel :
-      List.Forall₂ ScopedResultRel
-        [(argumentPacket argVals, wB)]
-        [(Entry.Value.argumentPacket ctxArgVals, cFrame)] :=
-    .cons ⟨by simp [Entry.Value.argumentPacket, argumentPacket, Entry.Value.erase, argValsEq],
-      actRel⟩ .nil
-  have callPairRel : ScopedResultRel (outAtom, wB) (ctxCall, cFrame) :=
-    ⟨by simp [outAtom, ctxCall, Entry.Value.erase, opValEq, argValsEq], actRel⟩
-  have callResRel :
-      List.Forall₂ ScopedResultRel [(outAtom, wB)] [(ctxCall, cFrame)] :=
-    .cons callPairRel .nil
-  have s1 := ScopedConfigurationRel.functionTail_step
-    space dispatch hostDispatch policy
-    opVal ctxOpVal
-    [(argumentPacket argVals, wB)] [(Entry.Value.argumentPacket ctxArgVals, cFrame)]
-    (.append (.heads opType argAtoms (fuel + 1) [] live) :: .filter :: wStack)
-    (.append (.functionBranches live scope requests []) :: .publish callAtom :: cStack)
-    wEmitted cEmitted
-    opValEq pktRel stackFnAppend emittedRel
-  rcases s1 with ⟨wStep1, cStep1, _, _⟩
-  simp [RecursiveTasks.functionTail] at wStep1
-  simp [Completed.functionAssemble] at cStep1
-  have s2 := ScopedConfigurationRel.append_step
-    space dispatch hostDispatch policy
-    [(outAtom, wB)] [(ctxCall, cFrame)]
-    (.heads opType argAtoms (fuel + 1) [] live)
-    (.functionBranches live scope requests [])
-    (.filter :: wStack) (.publish callAtom :: cStack)
-    wEmitted cEmitted
-    callResRel (.heads reqFstEq .nil) stackFilter emittedRel
-  rcases s2 with ⟨wStep2, cStep2, _, cfgRel2⟩
-  have s3 := ScopedConfigurationRel.functionBranchesNil_step
-    space dispatch hostDispatch policy
-    opType argAtoms (fuel + 1) live scope requests
-    (.prepend [(outAtom, wB)] :: .filter :: wStack)
-    (.prepend [(ctxCall, cFrame)] :: .publish callAtom :: cStack)
-    wEmitted cEmitted
-    cfgRel2.stack_rel emittedRel
-  rcases s3 with ⟨wStep3, cStep3, _, _⟩
-  have s4 := ScopedConfigurationRel.prepend_step
-    space dispatch hostDispatch policy
-    [(outAtom, wB)] [] [(ctxCall, cFrame)] []
-    (.filter :: wStack) (.publish callAtom :: cStack)
-    wEmitted cEmitted
-    callResRel .nil stackFilter emittedRel
-  rcases s4 with ⟨wStep4, cStep4, _, _⟩
-  simp only [List.append_nil] at wStep4 cStep4
-  have s5 := ScopedConfigurationRel.filter_publish_step_of_covered_stable
-    space dispatch hostDispatch policy callAtom
-    [(outAtom, wB)] [(ctxCall, cFrame)]
-    wStack cStack wEmitted cEmitted
-    callResRel depth
-    (fun pair hMem => by
-      rcases List.mem_singleton.mp hMem with rfl
-      exact covered)
-    (fun pair hMem => by
-      rcases List.mem_singleton.mp hMem with rfl
-      exact stable)
-    stackRel emittedRel
-  rcases s5 with ⟨wStep5, cStep5, _, cfgRel5⟩
-  have hReadErase : (cFrame.read policy ctxCall).erase = outAtom := by
-    have hEq := callPairRel.applyFull_eq_read_erase_of_covered policy depth covered
-    exact hEq.symm.trans stable
-  have hSuccW : successPriority [(outAtom, wB)] = [(outAtom, wB)] := by
-    simp [successPriority, outAtom, notErrorOut]
-  have hSuccC :
-      (completedSuccessPriority ([(ctxCall, cFrame)].map (Completed.readResult policy))).map
-        (Completed.publishResult policy callAtom) = [cPublished] := by
-    simp only [List.map_cons, List.map_nil, Completed.readResult]
-    simp [completedSuccessPriority, hReadErase, outAtom, notErrorOut, cPublished]
-  rw [hSuccW] at wStep5 cfgRel5
-  rw [hSuccC] at cStep5 cfgRel5
-  have run5 : ∀ budget,
-      (Checked.machine dispatch scopedTypes).run (5 + budget) wBefore =
-        (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 5 + budget = ((((budget + 1) + 1) + 1) + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep3,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep4,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep5]
-  have cLocalSteps :
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) :=
-    (((((Relation.ReflTransGen.refl.tail cStep1).tail cStep2).tail cStep3).tail cStep4).tail cStep5)
-  exact ⟨run5, cLocalSteps, localSteps_to_steps cLocalSteps, cfgRel5⟩
-
 /-- General Open-Spine Function-Heads to Caller-Publication Block Simulation
 (`scoped_open_function_call_assemble_and_publish_square`):
 Given any returned operator `(opVal, wBHead)` / `(ctxOpVal, cFrameHead)` above
@@ -17039,12 +16998,10 @@ theorem scoped_open_function_call_assemble_and_publish_square
   have runAll : ∀ budget,
       (Checked.machine dispatch scopedTypes).run ((argSteps + 7) + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show (argSteps + 7) + budget = ((argSteps + (5 + budget)) + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2,
-      wArgsRun (5 + budget),
-      wFnPubRun budget]
+    have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+      |>.trans wArgsRun
+      |>.trans wFnPubRun
+    exact prefixRun.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (argSteps + 7) wBefore =
         ([], .exhausted wAfter) := by
@@ -17121,11 +17078,8 @@ theorem scoped_open_func_start_to_caller_publish_square
         ⟨space, .returning [(ctxOpVal, cFrameHead)],
           .functionHeads live scope (ctxArgs.zip signature.argumentTypes) ::
             .publish callAtom :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (opSteps + budget) wOpStart =
-          (Checked.machine dispatch scopedTypes).run budget wOpEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cOpStart.control, cOpStart.stack) (cOpEnd.control, cOpEnd.stack))
+      ScopedWorkerRun dispatch (opSteps) wOpStart wOpEnd ∧
+      ScopedContextualRun space hostDispatch policy cOpStart cOpEnd)
     (argsSpine :
       ScopedOpenArgsSpine space dispatch hostDispatch policy scope wEmitted cEmitted
         (fuel + 1) argSteps (opVal :: live) argAtoms signature.argumentTypes
@@ -17190,12 +17144,9 @@ theorem scoped_open_func_start_to_caller_publish_square
   have runAll : ∀ budget,
       (Checked.machine dispatch scopedTypes).run ((opSteps + argSteps + 8) + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show (opSteps + argSteps + 8) + budget =
-        (opSteps + ((argSteps + 7) + budget)) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStepStart,
-      wOpRun ((argSteps + 7) + budget),
-      wCallRun budget]
+    have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStepStart) wOpRun
+      |>.trans wCallRun
+    exact prefixRun.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (opSteps + argSteps + 8) wBefore =
         ([], .exhausted wAfter) := by
@@ -17258,11 +17209,8 @@ theorem scoped_open_function_call_complete_and_drain_bag
         ⟨space, .returning [(ctxOpVal, cFrameHead)],
           [.functionHeads live scope (ctxArgs.zip signature.argumentTypes),
             .publish callAtom], cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (opSteps + budget) wOpStart =
-          (Checked.machine dispatch scopedTypes).run budget wOpEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cOpStart.control, cOpStart.stack) (cOpEnd.control, cOpEnd.stack))
+      ScopedWorkerRun dispatch (opSteps) wOpStart wOpEnd ∧
+      ScopedContextualRun space hostDispatch policy cOpStart cOpEnd)
     (argsSpine :
       ScopedOpenArgsSpine space dispatch hostDispatch policy scope wEmitted cEmitted
         (fuel + 1) argSteps (opVal :: live) argAtoms signature.argumentTypes
@@ -17369,78 +17317,14 @@ theorem scoped_open_function_assemble_square
     ScopedConfigurationRel wAfter cAfter ∧
     ScopedSilentBlock dispatch hostDispatch policy wBefore cBefore wAfter cAfter := by
   intro outAtom ctxCall wBefore cBefore wAfter cAfter
-  have stackFnAppend :
-      List.Forall₂ ScopedFrameRel
-        (.append (.heads opType argAtoms (fuel + 1) [] live) :: wStack)
-        (.append (.functionBranches live scope requests []) :: cStack) :=
-    .cons (.append (.heads reqFstEq .nil)) stackRel
-  have pktRel :
-      List.Forall₂ ScopedResultRel
-        [(argumentPacket argVals, wB)]
-        [(Entry.Value.argumentPacket ctxArgVals, cFrame)] :=
-    .cons ⟨by simp [Entry.Value.argumentPacket, argumentPacket, Entry.Value.erase, argValsEq],
-      actRel⟩ .nil
-  have callPairRel : ScopedResultRel (outAtom, wB) (ctxCall, cFrame) :=
-    ⟨by simp [outAtom, ctxCall, Entry.Value.erase, opValEq, argValsEq], actRel⟩
-  have callResRel :
-      List.Forall₂ ScopedResultRel [(outAtom, wB)] [(ctxCall, cFrame)] :=
-    .cons callPairRel .nil
-  have s1 := ScopedConfigurationRel.functionTail_step
-    space dispatch hostDispatch policy
-    opVal ctxOpVal
-    [(argumentPacket argVals, wB)] [(Entry.Value.argumentPacket ctxArgVals, cFrame)]
-    (.append (.heads opType argAtoms (fuel + 1) [] live) :: wStack)
-    (.append (.functionBranches live scope requests []) :: cStack)
-    wEmitted cEmitted
-    opValEq pktRel stackFnAppend emittedRel
-  rcases s1 with ⟨wStep1, cStep1, _, _⟩
-  simp [RecursiveTasks.functionTail] at wStep1
-  simp [Completed.functionAssemble] at cStep1
-  have s2 := ScopedConfigurationRel.append_step
-    space dispatch hostDispatch policy
-    [(outAtom, wB)] [(ctxCall, cFrame)]
-    (.heads opType argAtoms (fuel + 1) [] live)
-    (.functionBranches live scope requests [])
-    wStack cStack wEmitted cEmitted
-    callResRel (.heads reqFstEq .nil) stackRel emittedRel
-  rcases s2 with ⟨wStep2, cStep2, _, cfgRel2⟩
-  have s3 := ScopedConfigurationRel.functionBranchesNil_step
-    space dispatch hostDispatch policy
-    opType argAtoms (fuel + 1) live scope requests
-    (.prepend [(outAtom, wB)] :: wStack)
-    (.prepend [(ctxCall, cFrame)] :: cStack)
-    wEmitted cEmitted
-    cfgRel2.stack_rel emittedRel
-  rcases s3 with ⟨wStep3, cStep3, _, _⟩
-  have s4 := ScopedConfigurationRel.prepend_step
-    space dispatch hostDispatch policy
-    [(outAtom, wB)] [] [(ctxCall, cFrame)] []
-    wStack cStack wEmitted cEmitted
-    callResRel .nil stackRel emittedRel
-  rcases s4 with ⟨wStep4, cStep4, _, cfgRel4⟩
-  simp only [List.append_nil] at wStep4 cStep4 cfgRel4
-  have run4 : ∀ budget,
-      (Checked.machine dispatch scopedTypes).run (4 + budget) wBefore =
-        (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 4 + budget = (((budget + 1) + 1) + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep3,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep4]
-  have wRun0 : (Checked.machine dispatch scopedTypes).run 4 wBefore = ([], .exhausted wAfter) :=
-    (run4 0).trans rfl
-  have cLocalSteps :
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cBefore.control, cBefore.stack) (cAfter.control, cAfter.stack) :=
-    ((((Relation.ReflTransGen.refl.tail cStep1).tail cStep2).tail cStep3).tail cStep4)
-  have cSilentAll :
-      ContextualSilentPath hostDispatch Completed.scopedLookup policy cBefore cAfter :=
-    localSteps_to_contextualSilentPath cLocalSteps
-  have startRel : ScopedConfigurationRel wBefore cBefore :=
-    ⟨rfl, .returning pktRel, .cons (.functionTail opValEq) stackFnAppend, emittedRel⟩
-  exact ⟨run4, wRun0, cLocalSteps, localSteps_to_steps cLocalSteps, cSilentAll, cfgRel4,
-    ScopedSilentBlock.of_multi_step (by omega) startRel cfgRel4 wRun0 cSilentAll⟩
+  obtain ⟨run4, localSteps, startRel, finishRel⟩ := scoped_function_assembly
+    space dispatch hostDispatch policy opVal opType ctxOpVal argAtoms argVals ctxArgVals requests
+    wB cFrame fuel live scope wStack cStack wEmitted cEmitted opValEq reqFstEq argValsEq
+    actRel stackRel emittedRel
+  have worker := (run4 0).trans rfl
+  have contextual := localSteps_to_contextualSilentPath (emitted := cEmitted) localSteps
+  exact ⟨run4, worker, localSteps, localSteps_to_steps localSteps, contextual, finishRel,
+    ScopedSilentBlock.of_multi_step (by omega) startRel finishRel worker contextual⟩
 
 /-- Stack-Generic Open-Spine Function-Heads to Assembled-Call Block Simulation
 (`scoped_open_function_call_assemble_square`):
@@ -17525,12 +17409,10 @@ theorem scoped_open_function_call_assemble_square
   have runAll : ∀ budget,
       (Checked.machine dispatch scopedTypes).run ((argSteps + 6) + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show (argSteps + 6) + budget = ((argSteps + (4 + budget)) + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2,
-      wArgsRun (4 + budget),
-      wFnAsmRun budget]
+    have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+      |>.trans wArgsRun
+      |>.trans wFnAsmRun
+    exact prefixRun.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (argSteps + 6) wBefore =
         ([], .exhausted wAfter) :=
@@ -17591,11 +17473,8 @@ theorem scoped_open_func_start_to_assembled_call_square
       let cOpEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning [(ctxOpVal, cFrameHead)],
           .functionHeads live scope (ctxArgs.zip signature.argumentTypes) :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (opSteps + budget) wOpStart =
-          (Checked.machine dispatch scopedTypes).run budget wOpEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cOpStart.control, cOpStart.stack) (cOpEnd.control, cOpEnd.stack))
+      ScopedWorkerRun dispatch (opSteps) wOpStart wOpEnd ∧
+      ScopedContextualRun space hostDispatch policy cOpStart cOpEnd)
     (argsSpine :
       ScopedOpenArgsSpine space dispatch hostDispatch policy scope wEmitted cEmitted
         (fuel + 1) argSteps (opVal :: live) argAtoms signature.argumentTypes
@@ -17651,12 +17530,9 @@ theorem scoped_open_func_start_to_assembled_call_square
   have runAll : ∀ budget,
       (Checked.machine dispatch scopedTypes).run ((opSteps + argSteps + 7) + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show (opSteps + argSteps + 7) + budget =
-        (opSteps + ((argSteps + 6) + budget)) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStepStart,
-      wOpRun ((argSteps + 6) + budget),
-      wCallRun budget]
+    have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStepStart) wOpRun
+      |>.trans wCallRun
+    exact prefixRun.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (opSteps + argSteps + 7) wBefore =
         ([], .exhausted wAfter) :=
@@ -17719,30 +17595,9 @@ theorem scoped_open_invocations_to_call_square
       let cCallStack : List RecursiveTasks.Contextual.Continuation :=
         .calls live scope resultType ::
           .append (.invocations live scope expected signature ctxOp ctxArgs cAlts) :: cStack
-      let wOpStart : Configuration :=
-        ⟨space, .work (.atom opAtom signature.functionType wBIn (fuel + 1)
-            (signature.functionType :: argAtoms ++ (resultType :: live))),
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let wOpEnd : Configuration :=
-        ⟨space, .returning [(opVal, wBHead)],
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let cOpStart : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .work (.atom (signature.functionType :: ctxArgs.map Entry.Value.erase ++ (resultType :: live))
-            (scope ++ expectedApplicationScope (.expression ((ctxOp :: ctxArgs).map Entry.Value.erase)) expected)
-            ctxOp signature.functionType cFrameIn),
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      let cOpEnd : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .returning [(ctxOpVal, cFrameHead)],
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (opSteps + budget) wOpStart =
-          (Checked.machine dispatch scopedTypes).run budget wOpEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cOpStart.control, cOpStart.stack) (cOpEnd.control, cOpEnd.stack))
+      ScopedInvocationHeadSpine space dispatch hostDispatch policy expected signature resultType
+        opAtom opVal ctxOp ctxOpVal argAtoms ctxArgs wBIn wBHead cFrameIn cFrameHead
+        fuel opSteps live scope wCallStack cCallStack wEmitted cEmitted)
     (argsSpine :
       let resultType := Completed.invocationReturnType signature
       let wCallStack : List RecursiveTasks.Frame :=
@@ -17851,13 +17706,10 @@ theorem scoped_open_invocations_to_call_square
   have runAll : ∀ budget,
       (Checked.machine dispatch scopedTypes).run ((opSteps + argSteps + 10) + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show (opSteps + argSteps + 10) + budget =
-        ((opSteps + argSteps + 7) + ((budget + 1) + 1)) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStepInv,
-      wFnRun ((budget + 1) + 1),
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStepCalls,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStepCallsCons]
+    have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStepInv) wFnRun
+      |>.trans (Machine.ResumesAfter.one wStepCalls)
+      |>.trans (Machine.ResumesAfter.one wStepCallsCons)
+    exact prefixRun.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (opSteps + argSteps + 10) wBefore =
         ([], .exhausted wAfter) :=
@@ -17983,14 +17835,11 @@ theorem scoped_open_callsNil_and_invocationsNil_drain_square
   have run6 : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (6 + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 6 + budget = (((((budget + 1) + 1) + 1) + 1) + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep3,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep4,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep5,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep6]
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+      |>.trans (Machine.ResumesAfter.one wStep5)
+      |>.trans (Machine.ResumesAfter.one wStep6)
   have wRun0 : (Checked.machine dispatch scopedTypes).run 6 wBefore = ([], .exhausted wAfter) :=
     (run6 0).trans rfl
   have cLocalSteps :
@@ -18053,30 +17902,9 @@ theorem scoped_open_invocations_complete_to_caller_publish_square
         .calls live scope resultType ::
           .append (.invocations live scope expected signature ctxOp ctxArgs []) ::
           .publish callAtom :: cStack
-      let wOpStart : Configuration :=
-        ⟨space, .work (.atom opAtom signature.functionType wBIn (fuel + 1)
-            (signature.functionType :: argAtoms ++ (resultType :: live))),
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let wOpEnd : Configuration :=
-        ⟨space, .returning [(opVal, wBHead)],
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let cOpStart : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .work (.atom (signature.functionType :: ctxArgs.map Entry.Value.erase ++ (resultType :: live))
-            (scope ++ expectedApplicationScope (.expression ((ctxOp :: ctxArgs).map Entry.Value.erase)) expected)
-            ctxOp signature.functionType cFrameIn),
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      let cOpEnd : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .returning [(ctxOpVal, cFrameHead)],
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (opSteps + budget) wOpStart =
-          (Checked.machine dispatch scopedTypes).run budget wOpEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cOpStart.control, cOpStart.stack) (cOpEnd.control, cOpEnd.stack))
+      ScopedInvocationHeadSpine space dispatch hostDispatch policy expected signature resultType
+        opAtom opVal ctxOp ctxOpVal argAtoms ctxArgs wBIn wBHead cFrameIn cFrameHead
+        fuel opSteps live scope wCallStack cCallStack wEmitted cEmitted)
     (argsSpine :
       let resultType := Completed.invocationReturnType signature
       let wCallStack : List RecursiveTasks.Frame :=
@@ -18120,11 +17948,8 @@ theorem scoped_open_invocations_complete_to_caller_publish_square
         ⟨space, .work (.call live scope ctxCall resultType cFrameOut), cDrainStack, cEmitted⟩
       let cCallEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning [(ctxRetVal, cFrameFinal)], cDrainStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (callSteps + budget) wCallStart =
-          (Checked.machine dispatch scopedTypes).run budget wCallEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cCallStart.control, cCallStart.stack) (cCallEnd.control, cCallEnd.stack)) :
+      ScopedWorkerRun dispatch (callSteps) wCallStart wCallEnd ∧
+      ScopedContextualRun space hostDispatch policy cCallStart cCallEnd) :
     let resultType := Completed.invocationReturnType signature
     let cPublished : Completed.Result :=
       Completed.publishResult policy callAtom (cFrameFinal.read policy ctxRetVal, cFrameFinal)
@@ -18210,13 +18035,10 @@ theorem scoped_open_invocations_complete_to_caller_publish_square
       (Checked.machine dispatch scopedTypes).run
         ((opSteps + argSteps + callSteps + 17) + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show (opSteps + argSteps + callSteps + 17) + budget =
-        (opSteps + argSteps + 10) + (callSteps + (6 + (budget + 1))) by omega,
-      wInvRun (callSteps + (6 + (budget + 1))),
-      wCallRun (6 + (budget + 1)),
-      wDrainRun (budget + 1),
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStepPub]
+    have prefixRun := Machine.ResumesAfter.trans wInvRun wCallRun
+      |>.trans wDrainRun
+      |>.trans (Machine.ResumesAfter.one wStepPub)
+    exact prefixRun.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run
         (opSteps + argSteps + callSteps + 17) wBefore = ([], .exhausted wAfter) :=
@@ -18284,10 +18106,7 @@ theorem ScopedConfigurationRel.callError_block
   have run2 : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (2 + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 2 + budget = (budget + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2]
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
   have wRun0 : (Checked.machine dispatch scopedTypes).run 2 wBefore = ([], .exhausted wAfter) :=
     (run2 0).trans rfl
   have cErr : IsErrorRel ctxVal.erase := by
@@ -18373,10 +18192,7 @@ theorem ScopedConfigurationRel.callEmbedded_block
   have run2 : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (2 + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 2 + budget = (budget + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2]
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
   have wRun0 : (Checked.machine dispatch scopedTypes).run 2 wBefore = ([], .exhausted wAfter) :=
     (run2 0).trans rfl
   have cNotErr : ¬IsErrorRel ctxVal.erase := by
@@ -18509,10 +18325,7 @@ theorem ScopedConfigurationRel.minimalFunction_block
   have run2 : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (2 + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 2 + budget = (budget + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2]
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
   have wRun0 : (Checked.machine dispatch scopedTypes).run 2 wBefore = ([], .exhausted wAfter) :=
     (run2 0).trans rfl
   have bodyEq : ctxBody.erase = bodyAtom := by
@@ -18723,11 +18536,8 @@ theorem scoped_open_body_terminal_square
       let cMinEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning [(ctxOutVal, cFrameOut)],
           .boundaryBatch live scope caller .body :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (minSteps + budget) wMinStart =
-          (Checked.machine dispatch scopedTypes).run budget wMinEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cMinStart.control, cMinStart.stack) (cMinEnd.control, cMinEnd.stack)) :
+      ScopedWorkerRun dispatch (minSteps) wMinStart wMinEnd ∧
+      ScopedContextualRun space hostDispatch policy cMinStart cMinEnd) :
     let materialized : Atom := wBOut.applyFull outVal depth
     let wBefore : Configuration :=
       ⟨space, .work (.functionBody value wB (depth + 1) live caller), wStack, wEmitted⟩
@@ -18799,16 +18609,13 @@ theorem scoped_open_body_terminal_square
   have runAll : ∀ budget,
       (Checked.machine dispatch scopedTypes).run ((minSteps + 6) + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show (minSteps + 6) + budget =
-        (minSteps + (((((budget + 1) + 1) + 1) + 1) + 1)) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      wMinRun (((((budget + 1) + 1) + 1) + 1) + 1),
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep3,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep4,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep5,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep6]
+    have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) wMinRun
+      |>.trans (Machine.ResumesAfter.one wStep2)
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+      |>.trans (Machine.ResumesAfter.one wStep5)
+      |>.trans (Machine.ResumesAfter.one wStep6)
+    exact prefixRun.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (minSteps + 6) wBefore =
         ([], .exhausted wAfter) :=
@@ -18989,11 +18796,8 @@ theorem ScopedOpenArgsSpine.cons_call
       let cHeadEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning [(ctxArgVal, cFrameMid)],
           .arguments live scope ctxArg remReqs :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (headSteps + budget) wHeadStart =
-          (Checked.machine dispatch scopedTypes).run budget wHeadEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cHeadStart.control, cHeadStart.stack) (cHeadEnd.control, cHeadEnd.stack))
+      ScopedWorkerRun dispatch (headSteps) wHeadStart wHeadEnd ∧
+      ScopedContextualRun space hostDispatch policy cHeadStart cHeadEnd)
     (tailSpine :
       ScopedOpenArgsSpine space dispatch hostDispatch policy scope wEmitted cEmitted
         fuel tailSteps (argVal :: live) remArgs remTypes remReqs retVals ctxRetVals
@@ -19077,10 +18881,7 @@ theorem ScopedConfigurationRel.minimalConsAtom_block
   have run2 : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (2 + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 2 + budget = (budget + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2]
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
   have wRun0 : (Checked.machine dispatch scopedTypes).run 2 wBefore = ([], .exhausted wAfter) :=
     (run2 0).trans rfl
   have cLocal :
@@ -19154,10 +18955,7 @@ theorem ScopedConfigurationRel.minimalDeconsAtom_block
   have run2 : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (2 + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 2 + budget = (budget + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2]
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
   have wRun0 : (Checked.machine dispatch scopedTypes).run 2 wBefore = ([], .exhausted wAfter) :=
     (run2 0).trans rfl
   have cLocal :
@@ -19235,10 +19033,7 @@ theorem ScopedConfigurationRel.minimalEval_block
   have run2 : ∀ budget,
       (Checked.machine dispatch scopedTypes).run (2 + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show 2 + budget = (budget + 1) + 1 by omega,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep1,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep2]
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
   have wRun0 : (Checked.machine dispatch scopedTypes).run 2 wBefore = ([], .exhausted wAfter) :=
     (run2 0).trans rfl
   have cLocal :
@@ -19304,11 +19099,8 @@ theorem scoped_open_minimal_chain_square
       let cOpEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning [(ctxMidVal, cFrameMid)],
           .boundaryBatch live scope caller (.chain name ctxTemplate) :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (opSteps + budget) wOpStart =
-          (Checked.machine dispatch scopedTypes).run budget wOpEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cOpStart.control, cOpStart.stack) (cOpEnd.control, cOpEnd.stack))
+      ScopedWorkerRun dispatch (opSteps) wOpStart wOpEnd ∧
+      ScopedContextualRun space hostDispatch policy cOpStart cOpEnd)
     (tmplRun :
       let wSub := chainSubstitute name (wBMid.applyFull midVal depth) templateAtom
       let cSub := Completed.substituteBinder policy name (cFrameMid.read policy ctxMidVal) ctxTemplate
@@ -19324,11 +19116,8 @@ theorem scoped_open_minimal_chain_square
       let cTmplEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning [(ctxOutVal, cFrameOut)],
           .append (.boundaryBatch live scope caller (.chain name ctxTemplate) []) :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (tmplSteps + budget) wTmplStart =
-          (Checked.machine dispatch scopedTypes).run budget wTmplEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cTmplStart.control, cTmplStart.stack) (cTmplEnd.control, cTmplEnd.stack)) :
+      ScopedWorkerRun dispatch (tmplSteps) wTmplStart wTmplEnd ∧
+      ScopedContextualRun space hostDispatch policy cTmplStart cTmplEnd) :
     let chainAtom := Atom.expression [.symbol "chain", operandAtom, .var name, templateAtom]
     let ctxChain := Entry.Value.expression readiness
       [.symbol "chain", ctxOperand, .var name, ctxTemplate]
@@ -19461,52 +19250,20 @@ theorem scoped_open_minimal_chain_square
         ⟨space, .work (.minimal chainAtom wBIn (depth + 2) live caller), wStack, wEmitted⟩ =
       (Checked.machine dispatch scopedTypes).run budget
         ⟨space, .returning [(outVal, wBOut)], wStack, wEmitted⟩ := by
-    intro budget
-    calc
-      (Checked.machine dispatch scopedTypes).run ((opSteps + tmplSteps + 12) + budget) _
-          = (Checked.machine dispatch scopedTypes).run
-              (opSteps + (tmplSteps + (budget + 1 + 1 + 1) + 1 + 1 + 1 + 1 + 1 + 1 + 1) + 1 + 1) _ := by
-              rw [show (opSteps + tmplSteps + 12) + budget =
-                opSteps + (tmplSteps + (budget + 1 + 1 + 1) + 1 + 1 + 1 + 1 + 1 + 1 + 1) + 1 + 1 by omega]
-      _ = (Checked.machine dispatch scopedTypes).run
-            (opSteps + (tmplSteps + (budget + 1 + 1 + 1) + 1 + 1 + 1 + 1 + 1 + 1 + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-      _ = (Checked.machine dispatch scopedTypes).run
-            (opSteps + (tmplSteps + (budget + 1 + 1 + 1) + 1 + 1 + 1 + 1 + 1 + 1 + 1)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-      _ = (Checked.machine dispatch scopedTypes).run
-            (tmplSteps + (budget + 1 + 1 + 1) + 1 + 1 + 1 + 1 + 1 + 1 + 1) _ := opRun.1 _
-      _ = (Checked.machine dispatch scopedTypes).run
-            (tmplSteps + (budget + 1 + 1 + 1) + 1 + 1 + 1 + 1 + 1 + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-      _ = (Checked.machine dispatch scopedTypes).run
-            (tmplSteps + (budget + 1 + 1 + 1) + 1 + 1 + 1 + 1 + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep4
-      _ = (Checked.machine dispatch scopedTypes).run
-            (tmplSteps + (budget + 1 + 1 + 1) + 1 + 1 + 1 + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep5
-      _ = (Checked.machine dispatch scopedTypes).run
-            (tmplSteps + (budget + 1 + 1 + 1) + 1 + 1 + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep6
-      _ = (Checked.machine dispatch scopedTypes).run
-            (tmplSteps + (budget + 1 + 1 + 1) + 1 + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep7
-      _ = (Checked.machine dispatch scopedTypes).run
-            (tmplSteps + (budget + 1 + 1 + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep8
-      _ = (Checked.machine dispatch scopedTypes).run
-            (tmplSteps + (budget + 1 + 1 + 1)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep9
-      _ = (Checked.machine dispatch scopedTypes).run
-            (budget + 1 + 1 + 1) _ := tmplRun.1 _
-      _ = (Checked.machine dispatch scopedTypes).run
-            (budget + 1 + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep10
-      _ = (Checked.machine dispatch scopedTypes).run
-            (budget + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep11
-      _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep12
+    have path := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+      |>.trans (opRun.1)
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+      |>.trans (Machine.ResumesAfter.one wStep5)
+      |>.trans (Machine.ResumesAfter.one wStep6)
+      |>.trans (Machine.ResumesAfter.one wStep7)
+      |>.trans (Machine.ResumesAfter.one wStep8)
+      |>.trans (Machine.ResumesAfter.one wStep9)
+      |>.trans (tmplRun.1)
+      |>.trans (Machine.ResumesAfter.one wStep10)
+      |>.trans (Machine.ResumesAfter.one wStep11)
+      |>.trans (Machine.ResumesAfter.one wStep12)
+    exact path.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (opSteps + tmplSteps + 12)
         ⟨space, .work (.minimal chainAtom wBIn (depth + 2) live caller), wStack, wEmitted⟩ =
@@ -19698,11 +19455,8 @@ theorem scoped_open_minimal_function_return_square
         ⟨space, .returning [(ctxBodyResVal, cFrameOut)],
           .boundaryBatch (fnAtom :: live) scope (some fnAtom) .body ::
             .boundaryBatch live scope caller .functionDone :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (bodyMinSteps + budget) wMinStart =
-          (Checked.machine dispatch scopedTypes).run budget wMinEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cMinStart.control, cMinStart.stack) (cMinEnd.control, cMinEnd.stack)) :
+      ScopedWorkerRun dispatch (bodyMinSteps) wMinStart wMinEnd ∧
+      ScopedContextualRun space hostDispatch policy cMinStart cMinEnd) :
     let fnAtom := Atom.expression [.symbol "function", .expression bodyChildren]
     let ctxFn := Entry.Value.expression readiness
       [.symbol "function", .expression bodyReadiness ctxBodyChildren]
@@ -19754,17 +19508,11 @@ theorem scoped_open_minimal_function_return_square
         ⟨space, .work (.minimal fnAtom wBIn (depth + 3) live caller), wStack, wEmitted⟩ =
       (Checked.machine dispatch scopedTypes).run budget
         ⟨space, .returning [(retVal, wBOut)], wStack, wEmitted⟩ := by
-    intro budget
-    calc
-      (Checked.machine dispatch scopedTypes).run ((bodyMinSteps + 9) + budget) _
-          = (Checked.machine dispatch scopedTypes).run
-              (2 + ((bodyMinSteps + 6) + (1 + budget))) _ := by
-              rw [show (bodyMinSteps + 9) + budget = 2 + ((bodyMinSteps + 6) + (1 + budget)) by omega]
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((bodyMinSteps + 6) + (1 + budget)) _ := sFn.1 _
-      _ = (Checked.machine dispatch scopedTypes).run (1 + budget) _ := by
-            simpa only [wMatRet] using sBody.1 (1 + budget)
-      _ = (Checked.machine dispatch scopedTypes).run budget _ := sRet.2.1 budget
+    have bodyRun := sBody.1
+    simp only [wMatRet] at bodyRun
+    have path := Machine.ResumesAfter.trans (sFn.1) (bodyRun)
+      |>.trans (sRet.2.1)
+    exact path.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (bodyMinSteps + 9)
         ⟨space, .work (.minimal fnAtom wBIn (depth + 3) live caller), wStack, wEmitted⟩ =
@@ -19855,11 +19603,8 @@ theorem scoped_open_minimal_function_noReturn_square
         ⟨space, .returning [(ctxBodyResVal, cFrameOut)],
           .boundaryBatch (fnAtom :: live) scope (some fnAtom) .body ::
             .boundaryBatch live scope caller .functionDone :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (bodyMinSteps + budget) wMinStart =
-          (Checked.machine dispatch scopedTypes).run budget wMinEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cMinStart.control, cMinStart.stack) (cMinEnd.control, cMinEnd.stack)) :
+      ScopedWorkerRun dispatch (bodyMinSteps) wMinStart wMinEnd ∧
+      ScopedContextualRun space hostDispatch policy cMinStart cMinEnd) :
     let fnAtom := Atom.expression [.symbol "function", .expression bodyChildren]
     let ctxFn := Entry.Value.expression readiness
       [.symbol "function", .expression bodyReadiness ctxBodyChildren]
@@ -19916,16 +19661,9 @@ theorem scoped_open_minimal_function_noReturn_square
         ⟨space, .work (.minimal fnAtom wBIn (depth + 3) live caller), wStack, wEmitted⟩ =
       (Checked.machine dispatch scopedTypes).run budget
         ⟨space, .returning [(HE.functionTerminal caller wMat, wBOut)], wStack, wEmitted⟩ := by
-    intro budget
-    calc
-      (Checked.machine dispatch scopedTypes).run ((bodyMinSteps + 9) + budget) _
-          = (Checked.machine dispatch scopedTypes).run
-              (2 + ((bodyMinSteps + 6) + (1 + budget))) _ := by
-              rw [show (bodyMinSteps + 9) + budget = 2 + ((bodyMinSteps + 6) + (1 + budget)) by omega]
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((bodyMinSteps + 6) + (1 + budget)) _ := sFn.1 _
-      _ = (Checked.machine dispatch scopedTypes).run (1 + budget) _ := sBody.1 (1 + budget)
-      _ = (Checked.machine dispatch scopedTypes).run budget _ := sNoRet.2.1 budget
+    have path := Machine.ResumesAfter.trans (sFn.1) (sBody.1)
+      |>.trans (sNoRet.2.1)
+    exact path.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (bodyMinSteps + 9)
         ⟨space, .work (.minimal fnAtom wBIn (depth + 3) live caller), wStack, wEmitted⟩ =
@@ -20007,11 +19745,8 @@ theorem scoped_open_callEmbedded_complete_square
       let cMinEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning [(ctxMidVal, cFrameMid)],
           .boundaryBatch live scope none (.returned ctxCall expected) :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (minSteps + budget) wMinStart =
-          (Checked.machine dispatch scopedTypes).run budget wMinEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cMinStart.control, cMinStart.stack) (cMinEnd.control, cMinEnd.stack))
+      ScopedWorkerRun dispatch (minSteps) wMinStart wMinEnd ∧
+      ScopedContextualRun space hostDispatch policy cMinStart cMinEnd)
     (retRun :
       let expr := Atom.expression (operator :: arguments)
       let wRetStart : Configuration :=
@@ -20028,11 +19763,8 @@ theorem scoped_open_callEmbedded_complete_square
         ⟨space, .returning [(ctxFinalVal, cFrameOut)],
           .append (.boundaryBatch live scope none (.returned ctxCall expected) []) :: cStack,
           cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (retSteps + budget) wRetStart =
-          (Checked.machine dispatch scopedTypes).run budget wRetEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cRetStart.control, cRetStart.stack) (cRetEnd.control, cRetEnd.stack)) :
+      ScopedWorkerRun dispatch (retSteps) wRetStart wRetEnd ∧
+      ScopedContextualRun space hostDispatch policy cRetStart cRetEnd) :
     let expr := Atom.expression (operator :: arguments)
     let wStart : Configuration :=
       ⟨space, .work (.call expr expected wBIn (fuel + 1) live), wStack, wEmitted⟩
@@ -20100,17 +19832,14 @@ theorem scoped_open_callEmbedded_complete_square
         ⟨space, .work (.call expr expected wBIn (fuel + 1) live), wStack, wEmitted⟩ =
       (Checked.machine dispatch scopedTypes).run budget
         ⟨space, .returning [(finalVal, wBOut)], wStack, wEmitted⟩ := by
-    intro budget
-    rw [show (minSteps + retSteps + 7) + budget =
-      2 + (minSteps + (((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1)) by omega,
-      sCall.1 _,
-      minRun.1 _,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep3,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep4,
-      retRun.1 _,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep5,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep6,
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStep7]
+    have path := Machine.ResumesAfter.trans (sCall.1) (minRun.1)
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+      |>.trans (retRun.1)
+      |>.trans (Machine.ResumesAfter.one wStep5)
+      |>.trans (Machine.ResumesAfter.one wStep6)
+      |>.trans (Machine.ResumesAfter.one wStep7)
+    exact path.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (minSteps + retSteps + 7)
         ⟨space, .work (.call expr expected wBIn (fuel + 1) live), wStack, wEmitted⟩ =
@@ -20490,28 +20219,13 @@ theorem scoped_open_productions_ordinary_batch_square
               wStack, wEmitted⟩ =
           (Checked.machine dispatch scopedTypes).run budget
             ⟨space, .returning ((wVal, wB) :: wRest), wStack, wEmitted⟩ := by
-        intro budget
-        calc
-          (Checked.machine dispatch scopedTypes).run
-              ((4 * ((wVal, wB) :: wRest).length + 1) + budget) _
-              = (Checked.machine dispatch scopedTypes).run
-                  (((((4 * wRest.length + 1) + (budget + 1)) + 1) + 1) + 1) _ := by
-                  rw [show (4 * ((wVal, wB) :: wRest).length + 1) + budget =
-                    (((((4 * wRest.length + 1) + (budget + 1)) + 1) + 1) + 1) by
-                    simp only [List.length_cons]; omega]
-          _ = (Checked.machine dispatch scopedTypes).run
-                ((((4 * wRest.length + 1) + (budget + 1)) + 1) + 1) _ :=
-                (Checked.machine dispatch scopedTypes).run_succ_silent sCons.1
-          _ = (Checked.machine dispatch scopedTypes).run
-                (((4 * wRest.length + 1) + (budget + 1)) + 1) _ :=
-                (Checked.machine dispatch scopedTypes).run_succ_silent sProd.1
-          _ = (Checked.machine dispatch scopedTypes).run
-                ((4 * wRest.length + 1) + (budget + 1)) _ :=
-                (Checked.machine dispatch scopedTypes).run_succ_silent sAppend.1
-          _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ := ihRun.1 _
-          _ = (Checked.machine dispatch scopedTypes).run budget _ := by
-                simpa only [List.singleton_append] using
-                  (Checked.machine dispatch scopedTypes).run_succ_silent sPrepend.1
+        have prependStep := sPrepend.1
+        simp only [List.singleton_append] at prependStep
+        have path := Machine.ResumesAfter.trans (Machine.ResumesAfter.one sCons.1) (Machine.ResumesAfter.one sProd.1)
+          |>.trans (Machine.ResumesAfter.one sAppend.1)
+          |>.trans (ihRun.1)
+          |>.trans (Machine.ResumesAfter.one prependStep)
+        exact path.recount (by simp only [List.length_cons]; omega)
       have wRun0 :
           (Checked.machine dispatch scopedTypes).run
             (4 * ((wVal, wB) :: wRest).length + 1)
@@ -20703,13 +20417,10 @@ theorem ScopedConfigurationRel.invocationAbsent_block
         ⟨space, .work (.invocation .raw expr wB (fuel + 1) live caller), wStack, wEmitted⟩ =
       (Checked.machine dispatch scopedTypes).run budget
         ⟨space, .returning [(Atom.notReducible, wB)], wStack, wEmitted⟩ := by
-    intro budget
-    rw [show 5 + budget = (((((budget + 1) + 1) + 1) + 1) + 1) by omega]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep1]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep2]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep3]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep4]
-    exact (Checked.machine dispatch scopedTypes).run_succ_silent wStep5
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+      |>.trans (Machine.ResumesAfter.one wStep5)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run 5
         ⟨space, .work (.invocation .raw expr wB (fuel + 1) live caller), wStack, wEmitted⟩ =
@@ -20876,20 +20587,16 @@ theorem ScopedConfigurationRel.callAbsent_block
         ⟨space, .work (.call expr expected wB (fuel + 1) live), wStack, wEmitted⟩ =
       (Checked.machine dispatch scopedTypes).run budget
         ⟨space, .returning [(expr, wB)], wStack, wEmitted⟩ := by
-    intro budget
-    rw [show 11 + budget =
-      (((((((((((budget + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) by omega]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep1]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep2]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep3]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep4]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep5]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep6]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep7]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep8]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep9]
-    rw [(Checked.machine dispatch scopedTypes).run_succ_silent wStep10]
-    exact (Checked.machine dispatch scopedTypes).run_succ_silent wStep11
+    exact (Machine.ResumesAfter.one wStep1).trans (Machine.ResumesAfter.one wStep2)
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+      |>.trans (Machine.ResumesAfter.one wStep5)
+      |>.trans (Machine.ResumesAfter.one wStep6)
+      |>.trans (Machine.ResumesAfter.one wStep7)
+      |>.trans (Machine.ResumesAfter.one wStep8)
+      |>.trans (Machine.ResumesAfter.one wStep9)
+      |>.trans (Machine.ResumesAfter.one wStep10)
+      |>.trans (Machine.ResumesAfter.one wStep11)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run 11
         ⟨space, .work (.call expr expected wB (fuel + 1) live), wStack, wEmitted⟩ =
@@ -20990,11 +20697,8 @@ theorem scoped_open_callEquations_single_complete_square
           .boundaryBatch live scope none (.returned ctxCall expected) ::
             .append (.equations live scope ctxCall expected cFrameIn []) :: cStack,
           cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (prodSteps + budget) wProdStart =
-          (Checked.machine dispatch scopedTypes).run budget wProdEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cProdStart.control, cProdStart.stack) (cProdEnd.control, cProdEnd.stack))
+      ScopedWorkerRun dispatch (prodSteps) wProdStart wProdEnd ∧
+      ScopedContextualRun space hostDispatch policy cProdStart cProdEnd)
     (retRun :
       let wRetStart : Configuration :=
         ⟨space, .work (.returned expr prodVal expected wBProd fuel live),
@@ -21014,11 +20718,8 @@ theorem scoped_open_callEquations_single_complete_square
           .append (.boundaryBatch live scope none (.returned ctxCall expected) []) ::
             .append (.equations live scope ctxCall expected cFrameIn []) :: cStack,
           cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (retSteps + budget) wRetStart =
-          (Checked.machine dispatch scopedTypes).run budget wRetEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cRetStart.control, cRetStart.stack) (cRetEnd.control, cRetEnd.stack)) :
+      ScopedWorkerRun dispatch (retSteps) wRetStart wRetEnd ∧
+      ScopedContextualRun space hostDispatch policy cRetStart cRetEnd) :
     let wStart : Configuration :=
       ⟨space, .work (.call expr expected wBIn (fuel + 1) live), wStack, wEmitted⟩
     let wFinal : Configuration :=
@@ -21208,75 +20909,25 @@ theorem scoped_open_callEquations_single_complete_square
         ⟨space, .work (.call expr expected wBIn (fuel + 1) live), wStack, wEmitted⟩ =
       (Checked.machine dispatch scopedTypes).run budget
         ⟨space, .returning [(finalVal, wBOut)], wStack, wEmitted⟩ := by
-    intro budget
-    calc
-      (Checked.machine dispatch scopedTypes).run ((prodSteps + retSteps + 17) + budget) _
-          = (Checked.machine dispatch scopedTypes).run
-              ((((((((((prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) +
-                1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) _ := by
-              rw [show (prodSteps + retSteps + 17) + budget =
-                ((((((((((prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) +
-                  1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) by omega]
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((((((((prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) +
-              1) + 1) + 1) + 1) + 1) + 1) + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((((((((prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) +
-              1) + 1) + 1) + 1) + 1) + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((((((prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) +
-              1) + 1) + 1) + 1) + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((((((prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) +
-              1) + 1) + 1) + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep4
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((((prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) +
-              1) + 1) + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep5
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((((prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) +
-              1) + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep6
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) +
-              1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep7
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) +
-              1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep8
-      _ = (Checked.machine dispatch scopedTypes).run
-            (prodSteps + ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep9
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) + 1) _ := prodRun.1 _
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep10
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep11
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((retSteps + (((budget + 1) + 1) + 1)) + 1) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep12
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((retSteps + (((budget + 1) + 1) + 1)) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep13
-      _ = (Checked.machine dispatch scopedTypes).run
-            (retSteps + (((budget + 1) + 1) + 1)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep14
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((budget + 1) + 1) + 1) _ := retRun.1 _
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((budget + 1) + 1) _ := (Checked.machine dispatch scopedTypes).run_succ_silent wStep15
-      _ = (Checked.machine dispatch scopedTypes).run
-            (budget + 1) _ := (Checked.machine dispatch scopedTypes).run_succ_silent wStep16
-      _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep17
+    have path := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+      |>.trans (Machine.ResumesAfter.one wStep5)
+      |>.trans (Machine.ResumesAfter.one wStep6)
+      |>.trans (Machine.ResumesAfter.one wStep7)
+      |>.trans (Machine.ResumesAfter.one wStep8)
+      |>.trans (Machine.ResumesAfter.one wStep9)
+      |>.trans (prodRun.1)
+      |>.trans (Machine.ResumesAfter.one wStep10)
+      |>.trans (Machine.ResumesAfter.one wStep11)
+      |>.trans (Machine.ResumesAfter.one wStep12)
+      |>.trans (Machine.ResumesAfter.one wStep13)
+      |>.trans (Machine.ResumesAfter.one wStep14)
+      |>.trans (retRun.1)
+      |>.trans (Machine.ResumesAfter.one wStep15)
+      |>.trans (Machine.ResumesAfter.one wStep16)
+      |>.trans (Machine.ResumesAfter.one wStep17)
+    exact path.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (prodSteps + retSteps + 17)
         ⟨space, .work (.call expr expected wBIn (fuel + 1) live), wStack, wEmitted⟩ =
@@ -21489,30 +21140,9 @@ theorem scoped_open_equation_invocation_complete_to_caller_publish_square
         .calls live scope resultType ::
           .append (.invocations live scope expected signature ctxOp ctxArgs []) ::
           .publish callAtom :: cStack
-      let wOpStart : Configuration :=
-        ⟨space, .work (.atom opAtom signature.functionType wBIn (fuel + 1)
-            (signature.functionType :: argAtoms ++ (resultType :: live))),
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let wOpEnd : Configuration :=
-        ⟨space, .returning [(opVal, wBHead)],
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let cOpStart : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .work (.atom (signature.functionType :: ctxArgs.map Entry.Value.erase ++ (resultType :: live))
-            (scope ++ expectedApplicationScope (.expression ((ctxOp :: ctxArgs).map Entry.Value.erase)) expected)
-            ctxOp signature.functionType cFrameIn),
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      let cOpEnd : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .returning [(ctxOpVal, cFrameHead)],
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (opSteps + budget) wOpStart =
-          (Checked.machine dispatch scopedTypes).run budget wOpEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cOpStart.control, cOpStart.stack) (cOpEnd.control, cOpEnd.stack))
+      ScopedInvocationHeadSpine space dispatch hostDispatch policy expected signature resultType
+        opAtom opVal ctxOp ctxOpVal argAtoms ctxArgs wBIn wBHead cFrameIn cFrameHead
+        fuel opSteps live scope wCallStack cCallStack wEmitted cEmitted)
     (argsSpine :
       let resultType := Completed.invocationReturnType signature
       let wCallStack : List RecursiveTasks.Frame :=
@@ -21570,11 +21200,8 @@ theorem scoped_open_equation_invocation_complete_to_caller_publish_square
           .boundaryBatch live scope none (.returned ctxCall resultType) ::
             .append (.equations live scope ctxCall resultType cFrameArgs []) :: cDrainStack,
           cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (prodSteps + budget) wProdStart =
-          (Checked.machine dispatch scopedTypes).run budget wProdEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cProdStart.control, cProdStart.stack) (cProdEnd.control, cProdEnd.stack))
+      ScopedWorkerRun dispatch (prodSteps) wProdStart wProdEnd ∧
+      ScopedContextualRun space hostDispatch policy cProdStart cProdEnd)
     (retRun :
       let resultType := Completed.invocationReturnType signature
       let outAtom : Atom := .expression (opVal :: retVals)
@@ -21606,11 +21233,8 @@ theorem scoped_open_equation_invocation_complete_to_caller_publish_square
           .append (.boundaryBatch live scope none (.returned ctxCall resultType) []) ::
             .append (.equations live scope ctxCall resultType cFrameArgs []) :: cDrainStack,
           cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (retSteps + budget) wRetStart =
-          (Checked.machine dispatch scopedTypes).run budget wRetEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cRetStart.control, cRetStart.stack) (cRetEnd.control, cRetEnd.stack)) :
+      ScopedWorkerRun dispatch (retSteps) wRetStart wRetEnd ∧
+      ScopedContextualRun space hostDispatch policy cRetStart cRetEnd) :
     let resultType := Completed.invocationReturnType signature
     let cPublished : Completed.Result :=
       Completed.publishResult policy callAtom (cFrameOut.read policy ctxFinalVal, cFrameOut)
@@ -21944,21 +21568,10 @@ theorem ScopedOpenEquationWorksSpine.equations_run
           (Checked.machine dispatch scopedTypes).step
             ⟨space, .returning bodyResults, .prepend [] :: wStack, wEmitted⟩ =
           some (.silent ⟨space, .returning bodyResults, wStack, wEmitted⟩) := rfl
-      calc
-        (Checked.machine dispatch scopedTypes).run ((remEqSteps + 3) + budget) _
-            = (Checked.machine dispatch scopedTypes).run
-                (((remEqSteps + (budget + 1)) + 1) + 1) _ := by
-                rw [show (remEqSteps + 3) + budget = ((remEqSteps + (budget + 1)) + 1) + 1 by omega]
-        _ = (Checked.machine dispatch scopedTypes).run
-              ((remEqSteps + (budget + 1)) + 1) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-        _ = (Checked.machine dispatch scopedTypes).run
-              (remEqSteps + (budget + 1)) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-        _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-              ih (.prepend [] :: wStack) (budget + 1)
-        _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
+      have path := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+        |>.trans (ih (.prepend [] :: wStack))
+        |>.trans (Machine.ResumesAfter.one wStep3)
+      exact (path.recount (by omega)) budget
   | cons rhs wBodyVal prodVal selected wBMid wBProd ctxProdVal work cFrameMid cFrameProd
       headProdSteps headRetSteps remEqSteps remProdSteps remRetSteps
       remRows remWorks remBodyResults remProdResults remCtxProdResults
@@ -22000,21 +21613,10 @@ theorem ScopedOpenEquationWorksSpine.equations_run
               .prepend [(wBodyVal, wBMid)] :: wStack, wEmitted⟩ =
           some (.silent
             ⟨space, .returning ((wBodyVal, wBMid) :: remBodyResults), wStack, wEmitted⟩) := rfl
-      calc
-        (Checked.machine dispatch scopedTypes).run ((remEqSteps + 3) + budget) _
-            = (Checked.machine dispatch scopedTypes).run
-                (((remEqSteps + (budget + 1)) + 1) + 1) _ := by
-                rw [show (remEqSteps + 3) + budget = ((remEqSteps + (budget + 1)) + 1) + 1 by omega]
-        _ = (Checked.machine dispatch scopedTypes).run
-              ((remEqSteps + (budget + 1)) + 1) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-        _ = (Checked.machine dispatch scopedTypes).run
-              (remEqSteps + (budget + 1)) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-        _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-              ih (.prepend [(wBodyVal, wBMid)] :: wStack) (budget + 1)
-        _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
+      have path := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+        |>.trans (ih (.prepend [(wBodyVal, wBMid)] :: wStack))
+        |>.trans (Machine.ResumesAfter.one wStep3)
+      exact (path.recount (by omega)) budget
 
 /-- Worker Pass 2 Theorem (`ScopedOpenEquationWorksSpine.productions_run`):
 Executes `.work (.productions fuel bodyResults prodLive (some expr) .emitted)` in `prodSteps`
@@ -22082,25 +21684,11 @@ theorem ScopedOpenEquationWorksSpine.productions_run
             ⟨space, .returning ((prodVal, wBProd) :: remProdResults), wStack, wEmitted⟩) := rfl
       have hProd := (prodRun
         (.append (.productions fuel remBodyResults prodLive (some expr) .emitted) :: wStack) []).1
-      calc
-        (Checked.machine dispatch scopedTypes).run ((headProdSteps + remProdSteps + 3) + budget) _
-            = (Checked.machine dispatch scopedTypes).run
-                ((headProdSteps + ((remProdSteps + (budget + 1)) + 1)) + 1) _ := by
-                rw [show (headProdSteps + remProdSteps + 3) + budget =
-                  (headProdSteps + ((remProdSteps + (budget + 1)) + 1)) + 1 by omega]
-        _ = (Checked.machine dispatch scopedTypes).run
-              (headProdSteps + ((remProdSteps + (budget + 1)) + 1)) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-        _ = (Checked.machine dispatch scopedTypes).run
-              ((remProdSteps + (budget + 1)) + 1) _ :=
-              hProd ((remProdSteps + (budget + 1)) + 1)
-        _ = (Checked.machine dispatch scopedTypes).run
-              (remProdSteps + (budget + 1)) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-        _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-              ih (.prepend [(prodVal, wBProd)] :: wStack) (budget + 1)
-        _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
+      have path := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (hProd)
+        |>.trans (Machine.ResumesAfter.one wStep2)
+        |>.trans (ih (.prepend [(prodVal, wBProd)] :: wStack))
+        |>.trans (Machine.ResumesAfter.one wStep3)
+      exact (path.recount (by omega)) budget
 
 /-- Worker Pass 3 Theorem (`ScopedOpenEquationWorksSpine.returns_run`):
 Executes `.work (.returns expr expected fuel prodResults live)` in `retSteps` silent steps
@@ -22163,25 +21751,11 @@ theorem ScopedOpenEquationWorksSpine.returns_run
             ⟨space, .returning (headFinalResults ++ remFinalResults), wStack, wEmitted⟩) := rfl
       have hRet := (retRun
         (.append (.returns expr expected fuel remProdResults live) :: wStack) []).1
-      calc
-        (Checked.machine dispatch scopedTypes).run ((headRetSteps + remRetSteps + 3) + budget) _
-            = (Checked.machine dispatch scopedTypes).run
-                ((headRetSteps + ((remRetSteps + (budget + 1)) + 1)) + 1) _ := by
-                rw [show (headRetSteps + remRetSteps + 3) + budget =
-                  (headRetSteps + ((remRetSteps + (budget + 1)) + 1)) + 1 by omega]
-        _ = (Checked.machine dispatch scopedTypes).run
-              (headRetSteps + ((remRetSteps + (budget + 1)) + 1)) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-        _ = (Checked.machine dispatch scopedTypes).run
-              ((remRetSteps + (budget + 1)) + 1) _ :=
-              hRet ((remRetSteps + (budget + 1)) + 1)
-        _ = (Checked.machine dispatch scopedTypes).run
-              (remRetSteps + (budget + 1)) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-        _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-              ih (.prepend headFinalResults :: wStack) (budget + 1)
-        _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
+      have path := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (hRet)
+        |>.trans (Machine.ResumesAfter.one wStep2)
+        |>.trans (ih (.prepend headFinalResults :: wStack))
+        |>.trans (Machine.ResumesAfter.one wStep3)
+      exact (path.recount (by omega)) budget
 
 /-- Contextual Multi-Row Equations Theorem (`ScopedOpenEquationWorksSpine.contextual_equations_localSteps`):
 When `prodLive = expected :: live`, executes
@@ -23089,11 +22663,8 @@ theorem scoped_open_produced_function_return_square
         ⟨space, .returning [(ctxBodyResVal, cFrameOut)],
           .boundaryBatch (fnAtom :: live) scope (some fnAtom) .body ::
             .boundaryBatch live scope caller .functionDone :: cStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (bodyMinSteps + budget) wMinStart =
-          (Checked.machine dispatch scopedTypes).run budget wMinEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cMinStart.control, cMinStart.stack) (cMinEnd.control, cMinEnd.stack)) :
+      ScopedWorkerRun dispatch (bodyMinSteps) wMinStart wMinEnd ∧
+      ScopedContextualRun space hostDispatch policy cMinStart cMinEnd) :
     let fnAtom := Atom.expression [.symbol "function", .expression bodyChildren]
     let ctxFn := Entry.Value.expression readiness
       [.symbol "function", .expression bodyReadiness ctxBodyChildren]
@@ -23168,22 +22739,12 @@ theorem scoped_open_produced_function_return_square
         ⟨space, .work (.produced fnAtom wBIn (depth + 3) live caller .emitted), wStack, wEmitted⟩ =
       (Checked.machine dispatch scopedTypes).run budget
         ⟨space, .returning [(retVal, wBOut)], wStack, wEmitted⟩ := by
-    intro budget
-    calc
-      (Checked.machine dispatch scopedTypes).run ((bodyMinSteps + 9) + budget) _
-          = (Checked.machine dispatch scopedTypes).run
-              ((((bodyMinSteps + 6) + (1 + budget)) + 1) + 1) _ := by
-              rw [show (bodyMinSteps + 9) + budget =
-                (((bodyMinSteps + 6) + (1 + budget)) + 1) + 1 by omega]
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((bodyMinSteps + 6) + (1 + budget)) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent sProd.1
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((bodyMinSteps + 6) + (1 + budget)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-      _ = (Checked.machine dispatch scopedTypes).run (1 + budget) _ := by
-            simpa only [wMatRet] using sBody.1 (1 + budget)
-      _ = (Checked.machine dispatch scopedTypes).run budget _ := sRet.2.1 budget
+    have bodyRun := sBody.1
+    simp only [wMatRet] at bodyRun
+    have path := Machine.ResumesAfter.trans (Machine.ResumesAfter.one sProd.1) (Machine.ResumesAfter.one wStep2)
+      |>.trans (bodyRun)
+      |>.trans (sRet.2.1)
+    exact path.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run (bodyMinSteps + 9)
         ⟨space, .work (.produced fnAtom wBIn (depth + 3) live caller .emitted), wStack, wEmitted⟩ =
@@ -23333,41 +22894,14 @@ theorem scoped_open_callEquations_multi_complete_square
       (Checked.machine dispatch scopedTypes).run
         ((eqSteps + prodSteps + retSteps + 5) + budget) wStart =
         (Checked.machine dispatch scopedTypes).run budget wFinal := by
-    intro budget
-    calc
-      (Checked.machine dispatch scopedTypes).run
-          ((eqSteps + prodSteps + retSteps + 5) + budget) wStart
-          = (Checked.machine dispatch scopedTypes).run
-              (((eqSteps + (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1)) + 1) + 1) wStart := by
-              rw [show (eqSteps + prodSteps + retSteps + 5) + budget =
-                ((eqSteps + (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1)) + 1) + 1 by omega]
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((eqSteps + (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1)) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-      _ = (Checked.machine dispatch scopedTypes).run
-            (eqSteps + (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1) _ :=
-            spine.equations_run
-              (.producerResults (.ordinary expected) expr wBIn fuel live Atom.notReducible :: wStack)
-              (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1)
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((prodSteps + ((retSteps + budget) + 1)) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-      _ = (Checked.machine dispatch scopedTypes).run
-            (prodSteps + ((retSteps + budget) + 1)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep4
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((retSteps + budget) + 1) _ :=
-            spine.productions_run
-              (.invocationReturn (.ordinary expected) expr fuel live :: wStack)
-              ((retSteps + budget) + 1)
-      _ = (Checked.machine dispatch scopedTypes).run
-            (retSteps + budget) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep5
-      _ = (Checked.machine dispatch scopedTypes).run budget wFinal :=
-            spine.returns_run wStack budget
+    have path := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+      |>.trans (spine.equations_run (.producerResults (.ordinary expected) expr wBIn fuel live Atom.notReducible :: wStack))
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+      |>.trans (spine.productions_run (.invocationReturn (.ordinary expected) expr fuel live :: wStack))
+      |>.trans (Machine.ResumesAfter.one wStep5)
+      |>.trans (spine.returns_run wStack)
+    exact path.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run
         (eqSteps + prodSteps + retSteps + 5) wStart = ([], .exhausted wFinal) :=
@@ -23498,33 +23032,12 @@ theorem scoped_open_invocationEquations_raw_multi_complete_square
       (Checked.machine dispatch scopedTypes).run
         ((eqSteps + prodSteps + 4) + budget) wStart =
         (Checked.machine dispatch scopedTypes).run budget wFinal := by
-    intro budget
-    calc
-      (Checked.machine dispatch scopedTypes).run
-          ((eqSteps + prodSteps + 4) + budget) wStart
-          = (Checked.machine dispatch scopedTypes).run
-              ((eqSteps + (((prodSteps + (budget + 1)) + 1) + 1)) + 1) wStart := by
-              rw [show (eqSteps + prodSteps + 4) + budget =
-                (eqSteps + (((prodSteps + (budget + 1)) + 1) + 1)) + 1 by omega]
-      _ = (Checked.machine dispatch scopedTypes).run
-            (eqSteps + (((prodSteps + (budget + 1)) + 1) + 1)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((prodSteps + (budget + 1)) + 1) + 1) _ :=
-            spine.equations_run
-              (.producerResults .raw expr wBIn fuel live Atom.notReducible :: wStack)
-              (((prodSteps + (budget + 1)) + 1) + 1)
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((prodSteps + (budget + 1)) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-      _ = (Checked.machine dispatch scopedTypes).run
-            (prodSteps + (budget + 1)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-      _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-            spine.productions_run
-              (.invocationReturn .raw expr fuel live :: wStack) (budget + 1)
-      _ = (Checked.machine dispatch scopedTypes).run budget wFinal :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep4
+    have path := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (spine.equations_run (.producerResults .raw expr wBIn fuel live Atom.notReducible :: wStack))
+      |>.trans (Machine.ResumesAfter.one wStep2)
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (spine.productions_run (.invocationReturn .raw expr fuel live :: wStack))
+      |>.trans (Machine.ResumesAfter.one wStep4)
+    exact path.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run
         (eqSteps + prodSteps + 4) wStart = ([], .exhausted wFinal) :=
@@ -23646,11 +23159,8 @@ theorem scoped_open_minimalEval_equations_multi_complete_square
       (Checked.machine dispatch scopedTypes).run
         ((eqSteps + prodSteps + 6) + budget) wStart =
         (Checked.machine dispatch scopedTypes).run budget wFinal := by
-    intro budget
-    rw [show (eqSteps + prodSteps + 6) + budget =
-      2 + ((eqSteps + prodSteps + 4) + budget) by omega,
-      sEval.1 ((eqSteps + prodSteps + 4) + budget),
-      sInv.2.1 budget]
+    have path := Machine.ResumesAfter.trans (sEval.1) (sInv.2.1)
+    exact path.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run
         (eqSteps + prodSteps + 6) wStart = ([], .exhausted wFinal) :=
@@ -23716,30 +23226,9 @@ theorem scoped_open_invocations_multi_complete_to_caller_publish_square
         .calls live scope resultType ::
           .append (.invocations live scope expected signature ctxOp ctxArgs []) ::
           .publish callAtom :: cStack
-      let wOpStart : Configuration :=
-        ⟨space, .work (.atom opAtom signature.functionType wBIn (fuel + 1)
-            (signature.functionType :: argAtoms ++ (resultType :: live))),
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let wOpEnd : Configuration :=
-        ⟨space, .returning [(opVal, wBHead)],
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let cOpStart : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .work (.atom (signature.functionType :: ctxArgs.map Entry.Value.erase ++ (resultType :: live))
-            (scope ++ expectedApplicationScope (.expression ((ctxOp :: ctxArgs).map Entry.Value.erase)) expected)
-            ctxOp signature.functionType cFrameIn),
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      let cOpEnd : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .returning [(ctxOpVal, cFrameHead)],
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (opSteps + budget) wOpStart =
-          (Checked.machine dispatch scopedTypes).run budget wOpEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cOpStart.control, cOpStart.stack) (cOpEnd.control, cOpEnd.stack))
+      ScopedInvocationHeadSpine space dispatch hostDispatch policy expected signature resultType
+        opAtom opVal ctxOp ctxOpVal argAtoms ctxArgs wBIn wBHead cFrameIn cFrameHead
+        fuel opSteps live scope wCallStack cCallStack wEmitted cEmitted)
     (argsSpine :
       let resultType := Completed.invocationReturnType signature
       let wCallStack : List RecursiveTasks.Frame :=
@@ -23783,11 +23272,8 @@ theorem scoped_open_invocations_multi_complete_to_caller_publish_square
         ⟨space, .work (.call live scope ctxCall resultType cFrameOut), cDrainStack, cEmitted⟩
       let cCallEnd : RecursiveTasks.Contextual.Configuration :=
         ⟨space, .returning ctxFinalResults, cDrainStack, cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (callSteps + budget) wCallStart =
-          (Checked.machine dispatch scopedTypes).run budget wCallEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cCallStart.control, cCallStart.stack) (cCallEnd.control, cCallEnd.stack)) :
+      ScopedWorkerRun dispatch (callSteps) wCallStart wCallEnd ∧
+      ScopedContextualRun space hostDispatch policy cCallStart cCallEnd) :
     let resultType := Completed.invocationReturnType signature
     let cSelected := completedSuccessPriority (ctxFinalResults.map (Completed.readResult policy))
     let cPublished := cSelected.map (Completed.publishResult policy callAtom)
@@ -23854,13 +23340,10 @@ theorem scoped_open_invocations_multi_complete_to_caller_publish_square
       (Checked.machine dispatch scopedTypes).run
         ((opSteps + argSteps + callSteps + 17) + budget) wBefore =
         (Checked.machine dispatch scopedTypes).run budget wAfter := by
-    intro budget
-    rw [show (opSteps + argSteps + callSteps + 17) + budget =
-      (opSteps + argSteps + 10) + (callSteps + (6 + (budget + 1))) by omega,
-      wInvRun (callSteps + (6 + (budget + 1))),
-      wCallRun (6 + (budget + 1)),
-      wDrainRun (budget + 1),
-      (Checked.machine dispatch scopedTypes).run_succ_silent wStepPub]
+    have prefixRun := Machine.ResumesAfter.trans wInvRun wCallRun
+      |>.trans wDrainRun
+      |>.trans (Machine.ResumesAfter.one wStepPub)
+    exact prefixRun.recount (by omega)
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run
         (opSteps + argSteps + callSteps + 17) wBefore = ([], .exhausted wAfter) :=
@@ -23956,30 +23439,9 @@ theorem scoped_open_equation_invocation_multi_complete_to_caller_publish_square
         .calls live scope resultType ::
           .append (.invocations live scope expected signature ctxOp ctxArgs []) ::
           .publish callAtom :: cStack
-      let wOpStart : Configuration :=
-        ⟨space, .work (.atom opAtom signature.functionType wBIn (fuel + 1)
-            (signature.functionType :: argAtoms ++ (resultType :: live))),
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let wOpEnd : Configuration :=
-        ⟨space, .returning [(opVal, wBHead)],
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let cOpStart : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .work (.atom (signature.functionType :: ctxArgs.map Entry.Value.erase ++ (resultType :: live))
-            (scope ++ expectedApplicationScope (.expression ((ctxOp :: ctxArgs).map Entry.Value.erase)) expected)
-            ctxOp signature.functionType cFrameIn),
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      let cOpEnd : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .returning [(ctxOpVal, cFrameHead)],
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (opSteps + budget) wOpStart =
-          (Checked.machine dispatch scopedTypes).run budget wOpEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cOpStart.control, cOpStart.stack) (cOpEnd.control, cOpEnd.stack))
+      ScopedInvocationHeadSpine space dispatch hostDispatch policy expected signature resultType
+        opAtom opVal ctxOp ctxOpVal argAtoms ctxArgs wBIn wBHead cFrameIn cFrameHead
+        fuel opSteps live scope wCallStack cCallStack wEmitted cEmitted)
     (argsSpine :
       let resultType := Completed.invocationReturnType signature
       let wCallStack : List RecursiveTasks.Frame :=
@@ -24168,30 +23630,9 @@ theorem scoped_open_equation_invocation_multi_complete_and_drain_bag
         [.calls live scope resultType,
           .append (.invocations live scope expected signature ctxOp ctxArgs []),
           .publish callAtom]
-      let wOpStart : Configuration :=
-        ⟨space, .work (.atom opAtom signature.functionType wBIn (fuel + 1)
-            (signature.functionType :: argAtoms ++ (resultType :: live))),
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let wOpEnd : Configuration :=
-        ⟨space, .returning [(opVal, wBHead)],
-          .heads signature.functionType argAtoms (fuel + 1) (resultType :: live) :: wCallStack,
-          wEmitted⟩
-      let cOpStart : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .work (.atom (signature.functionType :: ctxArgs.map Entry.Value.erase ++ (resultType :: live))
-            (scope ++ expectedApplicationScope (.expression ((ctxOp :: ctxArgs).map Entry.Value.erase)) expected)
-            ctxOp signature.functionType cFrameIn),
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      let cOpEnd : RecursiveTasks.Contextual.Configuration :=
-        ⟨space, .returning [(ctxOpVal, cFrameHead)],
-          .functionHeads (resultType :: live) scope (ctxArgs.zip signature.argumentTypes) :: cCallStack,
-          cEmitted⟩
-      (∀ budget,
-        (Checked.machine dispatch scopedTypes).run (opSteps + budget) wOpStart =
-          (Checked.machine dispatch scopedTypes).run budget wOpEnd) ∧
-      RecursiveMachine.Contextual.LocalSteps space hostDispatch Completed.scopedLookup policy
-        (cOpStart.control, cOpStart.stack) (cOpEnd.control, cOpEnd.stack))
+      ScopedInvocationHeadSpine space dispatch hostDispatch policy expected signature resultType
+        opAtom opVal ctxOp ctxOpVal argAtoms ctxArgs wBIn wBHead cFrameIn cFrameHead
+        fuel opSteps live scope wCallStack cCallStack wEmitted cEmitted)
     (argsSpine :
       let resultType := Completed.invocationReturnType signature
       let wCallStack : List RecursiveTasks.Frame :=

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
 
 /-!
 # Reindexing operational evidence along a presentation map
@@ -9,6 +11,8 @@ original model retains every recursive premise input and its action.
 This is the object-transport operation needed when a context classifier
 changes the chosen presentation without changing the authored rule.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.checkUnivs false

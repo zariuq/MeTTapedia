@@ -34,12 +34,12 @@ installing its residual equations and entire occurrence delta together.
 Computed conditions use `askCondition` and `answerCandidate`; the condition operand is in the
 entered goal, and the existing `retry` also resumes a condition's candidate list.
 
-## What t-ISA p1 already has
+## What t-ISA t-ISA already has
 
 `Machines/TIsa/StoreInstructions` extends t-ISA's semantics with the instructions it lacks and proves the firing
-loop's simulation. Against p1 (`TIsa/SEMANTICS.txt`):
+loop's simulation. Against t-ISA (`TIsa/SEMANTICS.txt`):
 
-* **in p1**: the choice point of a premise and its `candidate`/`retry` are `EARLY_EXIT_LOOP` over the
+* **in t-ISA**: the choice point of a premise and its `candidate`/`retry` are `EARLY_EXIT_LOOP` over the
   store's indices; `proceed` and `resume` are the loop body's nesting; `fail` is the loop's latch;
   `tryRule` and the rule-level `retry` are `SEQ` of rule blocks guarded by `IF`; `fund` is `FUND`,
   with `EXHAUSTED` when the allowance ends first; `quiesce` is `RETURN REFUSED`; commit is a

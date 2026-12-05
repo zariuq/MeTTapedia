@@ -49,20 +49,20 @@ theorem computes (instruction : Instruction) (values : Fin 12 → Word) :
       some (evaluate instruction values) := by
   simp [effect,evaluate,Scalar.evaluate,instruction.amount.isLt]
 
-def p1 (instruction : Instruction) : P1Source.Instr :=
+def tisa (instruction : Instruction) : SourceSyntax.Instr :=
   .shift instruction.operation .u64 instruction.destination instruction.source instruction.amount.val
 
-def lower? : P1Source.Instr → Option Instruction
+def lower? : SourceSyntax.Instr → Option Instruction
   | .shift operation .u64 destination source amount =>
       if valid : amount < 64 ∧ destination ≠ 0 then
         some ⟨operation,destination,source,⟨amount,valid.1⟩,valid.2⟩
       else none
   | _ => none
 
-theorem lower?_roundtrip (instruction : Instruction) : lower? (p1 instruction) = some instruction := by
+theorem lower?_roundtrip (instruction : Instruction) : lower? (tisa instruction) = some instruction := by
   cases instruction with
   | mk operation destination source amount unlocked =>
-    dsimp only [p1,lower?]
+    dsimp only [tisa,lower?]
     rw [dif_pos ⟨amount.isLt,unlocked⟩]
 
 theorem lower?_large_refused (operation : Shift) (destination source : Fin 12) (amount : Nat)
@@ -72,23 +72,23 @@ theorem lower?_large_refused (operation : Shift) (destination source : Fin 12) (
 theorem lower?_protected_refused (operation : Shift) (source : Fin 12) (amount : Nat) :
     lower? (.shift operation .u64 0 source amount) = none := by simp [lower?]
 
-theorem lower?_source {source : P1Source.Instr} {instruction : Instruction}
-    (accepted : lower? source = some instruction) : p1 instruction = source := by
+theorem lower?_source {source : SourceSyntax.Instr} {instruction : Instruction}
+    (accepted : lower? source = some instruction) : tisa instruction = source := by
   cases source <;> simp only [lower?] at accepted <;> try contradiction
   split at accepted
   · split at accepted
     · cases accepted
-      dsimp only [p1]
+      dsimp only [tisa]
       symm
       assumption
     · cases accepted
   · cases accepted
 
-theorem source_evaluate_p1 (instruction : Instruction) (values : Fin 12 → Word) :
+theorem source_evaluate_tisa (instruction : Instruction) (values : Fin 12 → Word) :
     (effect instruction).scalar.evaluate ((effect instruction).inputs.map values) =
-      P1Scalar.evaluate (p1 instruction) ((p1 instruction).reads.map values) := by
-  simp [effect,p1,Scalar.evaluate,P1Source.Instr.reads,P1Scalar.evaluate,P1Scalar.shiftWord,
-    P1Scalar.narrow,instruction.amount.isLt]
+      ScalarInstructions.evaluate (tisa instruction) ((tisa instruction).reads.map values) := by
+  simp [effect,tisa,Scalar.evaluate,SourceSyntax.Instr.reads,ScalarInstructions.evaluate,ScalarInstructions.shiftWord,
+    ScalarInstructions.narrow,instruction.amount.isLt]
 
 theorem writes_data (instruction : Instruction) : writes instruction ⊆ dataRegisters :=
   X86BinBlock.clobbers_data _

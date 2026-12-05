@@ -352,6 +352,67 @@ abbrev Determined (dispatch : GroundedDispatch) (policy : Policy) (atoms : List 
     (L : List Atom) : Prop :=
   DeterminedUnder dispatch Completed.rawLookup policy atoms t L
 
+/-- A raw producer passes its exact value and frame to the return relation. -/
+theorem raw_body_return {lookup : CastLookup} {space : Space} {live : List Atom}
+    {scope : List String} {original value : Entry.Value} {E : Atom} {output : Frame}
+    {produced results : List Result} (plain : ¬ Completed.FunctionPending policy value)
+    (producer : Completed.BoundaryRel space dispatch lookup (E :: live) scope
+      (some original.erase) .producer value output produced (policy := policy))
+    (batch : Completed.BoundaryBatchRel space dispatch lookup live scope none
+      (.returned original E) produced results (policy := policy)) :
+    Completed.ReturnRel space dispatch lookup live scope original E value output results
+      (policy := policy) := by
+  cases producer with
+  | producerFunction pending _ => exact absurd pending plain
+  | producerRaw _ =>
+      cases batch with
+      | cons returned tail =>
+          cases tail
+          cases returned with
+          | returned result => simpa only [List.append_nil] using result
+
+/-- In the ordinary body fragment, evaluation determines the return's answer word. -/
+theorem evaluated_body_return {lookup : CastLookup} {space : Space} {live : List Atom}
+    {scope : List String} {original value : Entry.Value} {E : Atom} {output : Frame} {L : List Atom}
+    (facts : BodyFacts value.erase)
+    (determined : ∀ {children}, Completed.AtomRel space dispatch lookup live scope value E
+      output children (policy := policy) → children.map (fun r => r.1.erase) = L)
+    {results : List Result} (returned : Completed.ReturnRel space dispatch lookup live scope
+      original E value output results (policy := policy)) :
+    results.map (fun r => r.1.erase) = L := by
+  cases returned with
+  | notReducible same => exact absurd same facts.notRefused
+  | stopped stopped => exact absurd stopped facts.notStopped
+  | evaluate _ _ evaluated => exact determined evaluated
+
+/-- Source returns compose in equation order. Each row is checked in the actual frame
+of its unifier and can account separately for evaluation, stopping or refusal. -/
+theorem bodies_source_from_returns {lookup : CastLookup} {atoms : List Atom} {live : List Atom}
+    {scope : List String} {original : Entry.Value} {frame : Frame} {E : Atom} :
+    ∀ (works : List EquationWork) (Ls : List (List Atom)),
+      List.Forall₂ (fun work L => ∀ output : Frame, output.bindings = work.bindings →
+        Entry.Value.UnifyRel policy.rebuilding frame.environment original
+          (Entry.Value.ofAtom work.pattern) output.environment →
+        let value := output.read policy (Entry.Value.ofAtom work.body)
+        ¬ Completed.FunctionPending policy value ∧
+          ∀ {children}, Completed.ReturnRel (Space.ofList atoms) dispatch lookup live scope
+            original E value output children (policy := policy) →
+            children.map (fun r => r.1.erase) = L) works Ls →
+      ∀ {results : List Result}, Completed.EquationBodiesRel (Space.ofList atoms) dispatch lookup
+        live scope original E frame works results (policy := policy) →
+        results.map (fun r => r.1.erase) = Ls.flatten
+  | [], _, related, _, derived => by
+      cases related
+      cases derived
+      rfl
+  | work :: works, _, related, _, derived => by
+      obtain ⟨L, tail, here, later, rfl⟩ := List.forall₂_cons_left_iff.mp related
+      cases derived with
+      | cons sameBindings unified produced batch rest =>
+          obtain ⟨plain, observes⟩ := here _ sameBindings unified
+          rw [List.map_append, observes (raw_body_return plain produced batch),
+            bodies_source_from_returns works tail later rest, List.flatten_cons]
+
 /-- **The equation bodies**: each body's results are the atoms its own derivations determine. -/
 theorem bodies_source {lookup : CastLookup} {atoms : List Atom} {live : List Atom}
     {scope : List String} {original : Entry.Value} {frame : Frame} :
@@ -361,34 +422,16 @@ theorem bodies_source {lookup : CastLookup} {atoms : List Atom} {live : List Ato
       ∀ {results : List Result},
         Completed.EquationBodiesRel (Space.ofList atoms) dispatch lookup live scope
           original Atom.undefinedType frame works results (policy := policy) →
-        results.map (fun r => r.1.erase) = Ls.flatten
-  | [], _, related, _, derived => by
-      cases related
-      cases derived
-      rfl
-  | w :: ws, _, related, _, derived => by
-      obtain ⟨L, Ls', ⟨determined, facts⟩, rest, rfl⟩ := List.forall₂_cons_left_iff.mp related
-      cases derived with
-      | cons _ _ boundary batch later =>
-          rw [HERuns.read_closed policy _ facts.closed] at boundary
-          cases boundary with
-          | producerFunction pending _ => exact absurd pending (facts.notFunction policy)
-          | producerRaw _ =>
-              cases batch with
-              | cons returned tail =>
-                  cases tail
-                  cases returned with
-                  | returned answered =>
-                      cases answered with
-                      | notReducible same =>
-                          exact absurd (by simpa only [Entry.Value.erase_ofAtom] using same)
-                            facts.notRefused
-                      | stopped stopped =>
-                          exact absurd (by simpa only [Entry.Value.erase_ofAtom] using stopped)
-                            facts.notStopped
-                      | evaluate _ _ evaluated =>
-                          rw [List.append_nil, List.map_append, determined _ _ _ _ evaluated,
-                            bodies_source ws Ls' rest later, List.flatten_cons]
+        results.map (fun r => r.1.erase) = Ls.flatten := by
+  intro works Ls related
+  refine bodies_source_from_returns works Ls (related.imp ?_)
+  intro work L row output _ _
+  obtain ⟨determines, facts⟩ := row
+  rw [HERuns.read_closed policy output facts.closed]
+  have ordinary : BodyFacts (Entry.Value.ofAtom work.body).erase := by
+    simpa only [Entry.Value.erase_ofAtom] using facts
+  exact ⟨HERuns.body_not_pending ordinary,
+    evaluated_body_return ordinary (fun evaluated => determines _ _ _ _ evaluated)⟩
 
 /-- A batch selected from the call itself publishes the call. -/
 theorem single_call_published {f : String} {args : List Atom}
@@ -466,27 +509,20 @@ theorem refused_determined {lookup : CastLookup} (contract : LookupContract look
     | cons _ _ boundary batch later =>
         cases later
         rw [body, HERuns.read_closed policy _ (answerable_of_data refusedData).closed] at boundary
-        cases boundary with
-        | producerFunction pending _ =>
-            obtain ⟨⟨_, same⟩, _⟩ := pending
-            rw [Entry.Value.erase_ofAtom] at same
-            simp [Atom.notReducible] at same
-        | producerRaw _ =>
-            cases batch with
-            | cons returned tail =>
-                cases tail
-                cases returned with
-                | returned answered =>
-                    cases answered with
-                    | notReducible _ =>
-                        simp only [List.append_nil] at chosen
-                        exact single_call_published (call_answerable ordinary.head
-                          ordinary.arguments) chosen erased
-                    | stopped stopped =>
-                        exact absurd (by simpa only [Entry.Value.erase_ofAtom] using stopped)
-                          refusedData.not_stopped
-                    | evaluate differs _ _ =>
-                        exact absurd (Entry.Value.erase_ofAtom _) differs
+        have plain : ¬ Completed.FunctionPending policy (Entry.Value.ofAtom Atom.notReducible) := by
+          rintro ⟨⟨_, same⟩, _⟩
+          rw [Entry.Value.erase_ofAtom] at same
+          simp [Atom.notReducible] at same
+        cases raw_body_return plain boundary batch with
+        | notReducible _ =>
+            simp only [List.append_nil] at chosen
+            exact single_call_published (call_answerable ordinary.head
+              ordinary.arguments) chosen erased
+        | stopped stopped =>
+            exact absurd (by simpa only [Entry.Value.erase_ofAtom] using stopped)
+              refusedData.not_stopped
+        | evaluate differs _ _ =>
+            exact absurd (Entry.Value.erase_ofAtom _) differs
 
 /-- **On the fragment, HE's source semantics determines the published atoms.** For every term that
 settles in a program of symbol-headed, `cons`-free equations, and every lookup meeting the

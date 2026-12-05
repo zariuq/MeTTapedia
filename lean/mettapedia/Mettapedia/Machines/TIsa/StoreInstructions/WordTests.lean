@@ -7,7 +7,7 @@ import Mettapedia.Machines.TIsa.X86PlacedScalar
 A reversible codebook allows exact equality on the two code words.
 Without such a representation, equality on codes is not a test of the
 values. The source test retains all bindings on success and writes a
-usual p1 boolean. The native block materializes that same boolean
+usual t-ISA boolean. The native block materializes that same boolean
 with checked comparison, literal and join instructions.
 -/
 
@@ -42,7 +42,7 @@ private theorem unchanged_level (st : StoreInstructions.State V B) (level : ℕ)
   rw [Function.update_eq_self]
 
 theorem equal_test_words [DecidableEq V] (matcher : Matcher T V B) (codes : PackedOccurrences.Codes V)
-    (st : StoreInstructions.State V B) (level : ℕ) (dst : P1Source.Reg) (lhs rhs : T)
+    (st : StoreInstructions.State V B) (level : ℕ) (dst : SourceSyntax.Reg) (lhs rhs : T)
     (v w : V) (left right : Word)
     (readLeft : matcher.instantiate (st.levels level).bindings lhs = some v)
     (readRight : matcher.instantiate (st.levels level).bindings rhs = some w)
@@ -50,7 +50,7 @@ theorem equal_test_words [DecidableEq V] (matcher : Matcher T V B) (codes : Pack
     executeInstruction matcher st (.transform (.test (.check (.equal lhs rhs)) level dst)) =
       .ok (st.write dst (booleanWord (Comparison.equal.evaluate left right))) := by
   have encoded := code_equality codes encodedLeft encodedRight
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, StoreProfile.ground, Determinate.apply, passes,
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, StoreProfile.ground, Determinate.apply, passes,
     agree, readLeft, readRight, Comparison.evaluate]
   by_cases equalValue : v = w
   · have equal := encoded.mpr equalValue
@@ -126,7 +126,7 @@ theorem lower_compare_x86 (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
     (jumpFrame.lookup dst (rip_not_result dst)).trans value, done⟩
 
 theorem lower_equal_test_x86 [DecidableEq V] (matcher : Matcher T V B) (codes : PackedOccurrences.Codes V)
-    (st : StoreInstructions.State V B) (level : ℕ) (result : P1Source.Reg) (lhs rhs : T)
+    (st : StoreInstructions.State V B) (level : ℕ) (result : SourceSyntax.Reg) (lhs rhs : T)
     (v w : V) (a b : Word)
     (readLeft : matcher.instantiate (st.levels level).bindings lhs = some v)
     (readRight : matcher.instantiate (st.levels level).bindings rhs = some w)
@@ -148,7 +148,7 @@ theorem lower_equal_test_x86 [DecidableEq V] (matcher : Matcher T V B) (codes : 
   refine ⟨after, st.write result (booleanWord (Comparison.equal.evaluate a b)), ran,
     equal_test_words matcher codes st level result lhs rhs v w a b readLeft readRight encodedLeft encodedRight,
     ?_, placed⟩
-  simpa [StoreInstructions.State.write, P1WordExecution.State.write] using asWord
+  simpa [StoreInstructions.State.write, WordExecution.State.write] using asWord
 
 namespace Examples
 

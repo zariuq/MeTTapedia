@@ -1,6 +1,8 @@
-import Mathlib.ModelTheory.Semantics
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.ModelTheory.Semantics
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic
 
 /-!
 # Unrestricted equational rewriting
@@ -16,6 +18,8 @@ for the Rw-only term fragment. Equations are required to hold in the model;
 membership in a rule set alone is not a claim of validity. Reduction-order
 restrictions, the full clausal ReC calculus, and its completeness are not modeled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -63,7 +63,7 @@ def storeEdge (activation offset : Nat) (instruction : X86BoundedStore.Instructi
     X86BoundedStoreSource.recipe instruction dataAddress⟩
 
 theorem load_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
-    (vector : VectorOpcodeHandlers) (activation : Nat) (sourceOp : P1Source.Instr)
+    (vector : VectorOpcodeHandlers) (activation : Nat) (sourceOp : SourceSyntax.Instr)
     (instruction : X86BoundedLoad.Instruction)
     (lowered : X86BoundedLoadSource.lower? sourceOp instruction.reject = some instruction)
     (view : View) (before : Location → Word) (native : State)
@@ -77,7 +77,7 @@ theorem load_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
       (encode (scopedKeys activation view.keys) before) following) :
     letI : OtherOpcodeHandlers := X86BoundedLoad.handlers other extra
     letI : VectorOpcodeHandlers := vector
-    X86BoundedLoadSource.p1 instruction = sourceOp ∧
+    X86BoundedLoadSource.tisa instruction = sourceOp ∧
     before (.inl activation) = BitVec.ofNat 64 entry.offset ∧
     ∃ afterValues : Location → Word,
       following = encode (scopedKeys activation view.keys) afterValues ∧
@@ -108,7 +108,7 @@ theorem load_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
     after, flags, run, frame, observed, rip, flagsRead, quiet, control, holds, prefixes⟩
 
 theorem store_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
-    (vector : VectorOpcodeHandlers) (activation : Nat) (sourceOp : P1Source.Instr)
+    (vector : VectorOpcodeHandlers) (activation : Nat) (sourceOp : SourceSyntax.Instr)
     (instruction : X86BoundedStore.Instruction)
     (lowered : X86BoundedStoreSource.lower? sourceOp instruction.reject = some instruction)
     (view : View) (before : Location → Word) (native : State)
@@ -124,7 +124,7 @@ theorem store_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
       (X86DataStore.writes instruction.wide (X86MemoryStore.target dataAddress))) :
     letI : OtherOpcodeHandlers := X86BoundedStore.handlers other extra
     letI : VectorOpcodeHandlers := vector
-    X86BoundedStoreSource.p1 instruction = sourceOp ∧
+    X86BoundedStoreSource.tisa instruction = sourceOp ∧
     before (.inl activation) = BitVec.ofNat 64 entry.offset ∧
     ∃ afterValues : Location → Word,
       following = encode (scopedKeys activation view.keys) afterValues ∧
@@ -159,14 +159,14 @@ theorem store_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandle
   exact ⟨X86BoundedStoreSource.lower?_source lowered, point, afterValues, endpoint, next,
     after, flags, run, frame, observed, stored, rip, flagsRead, quiet, control, holds, prefixes⟩
 
-def failureEdge (activation offset : Nat) (write : Bool) (width : P1Source.Width)
+def failureEdge (activation offset : Nat) (write : Bool) (width : SourceSyntax.Width)
     (layout : X86Bounds.Layout) (pointer : Fin 12) : Edge Key :=
   ⟨activation, BitVec.ofNat 64 offset, BitVec.ofNat 64 (offset + layout.reject),
     X86MemoryFailure.recipe write width layout pointer⟩
 
 theorem failure_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     (vector : VectorOpcodeHandlers) (activation offset : Nat) (base : Int) (write : Bool)
-    (width : P1Source.Width) (layout : X86Bounds.Layout) (pointer : Fin 12)
+    (width : SourceSyntax.Width) (layout : X86Bounds.Layout) (pointer : Fin 12)
     (sized : width.bytes = layout.count.val) (keys : Finset Key) (modes : Fin 9 → Word)
     (before : Location → Word) (native : State)
     (entry : X86MemoryFailure.Entry layout pointer keys modes (dataValues before) native)

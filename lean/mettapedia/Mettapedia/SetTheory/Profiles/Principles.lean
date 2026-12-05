@@ -1,3 +1,5 @@
+module
+
 /-!
 # Membership structures
 
@@ -5,6 +7,8 @@ A set profile is a carrier with a membership relation. Lean equality is the
 equality of the carrier, so it substitutes. Each set principle is a proposition
 about that relation. Nothing here chooses a set theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

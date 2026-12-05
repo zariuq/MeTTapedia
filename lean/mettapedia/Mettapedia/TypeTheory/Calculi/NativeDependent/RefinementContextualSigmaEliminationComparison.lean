@@ -497,11 +497,8 @@ theorem pack_presentation {context : QuotientCwf.QContext D}
     (domain : QuotientCwf.Ty context) (codomain : QuotientCwf.Ty (QuotientCwf.ext context domain)) :
     pack (SumElimination.stable D) domain codomain ≫ (sumPresentation domain codomain).hom =
       QuotientCwf.project (rawPack (QuotientCwf.typeRepresentative domain)
-        (QuotientCwf.typeRepresentative codomain)) := by
-  rw [← pack_comparison]
-  change (QuotientCwf.project (rawPack _ _) ≫ (sumPresentation domain codomain).inv) ≫
-    (sumPresentation domain codomain).hom = _
-  rw [Category.assoc, (sumPresentation domain codomain).inv_hom_id, Category.comp_id]
+        (QuotientCwf.typeRepresentative codomain)) :=
+  (sumPresentation domain codomain).eq_comp_inv.mp (pack_comparison domain codomain).symm
 
 noncomputable def nativeMotive {context : QuotientCwf.QContext D}
     (domain : QuotientCwf.Ty context) (codomain : QuotientCwf.Ty (QuotientCwf.ext context domain))
@@ -629,20 +626,11 @@ noncomputable def packPresentationIso {context : QuotientCwf.QContext D}
     (domain : QuotientCwf.Ty context) (codomain : QuotientCwf.Ty (QuotientCwf.ext context domain)) :
     QuotientCwf.ext (QuotientCwf.ext context domain) codomain ≅
       (quotientProjection D).obj (extend context.as
-        (rawSigma (QuotientCwf.typeRepresentative domain) (QuotientCwf.typeRepresentative codomain))) where
-  hom := pack (SumElimination.stable D) domain codomain ≫ (sumPresentation domain codomain).hom
-  inv := (sumPresentation domain codomain).inv ≫ unpack (SumElimination.stable D) domain codomain
-  hom_inv_id := by
-    erw [Category.assoc, ← Category.assoc (sumPresentation domain codomain).hom,
-      (sumPresentation domain codomain).hom_inv_id, Category.id_comp]
-    exact unpack_pack (SumElimination.stable D) domain codomain
-  inv_hom_id := by
-    erw [Category.assoc, ← Category.assoc (unpack (SumElimination.stable D) domain codomain)]
-    have middle : unpack (SumElimination.stable D) domain codomain ≫
-        pack (SumElimination.stable D) domain codomain = 𝟙 _ :=
-      pack_unpack (SumElimination.stable D) domain codomain
-    erw [middle, Category.id_comp]
-    exact (sumPresentation domain codomain).inv_hom_id
+        (rawSigma (QuotientCwf.typeRepresentative domain) (QuotientCwf.typeRepresentative codomain))) :=
+  (Iso.mk (pack (SumElimination.stable D) domain codomain)
+    (unpack (SumElimination.stable D) domain codomain)
+    (unpack_pack (SumElimination.stable D) domain codomain)
+    (pack_unpack (SumElimination.stable D) domain codomain)).trans (sumPresentation domain codomain)
 
 theorem packPresentationIso_hom {context : QuotientCwf.QContext D}
     (domain : QuotientCwf.Ty context) (codomain : QuotientCwf.Ty (QuotientCwf.ext context domain)) :

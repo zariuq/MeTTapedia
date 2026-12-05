@@ -251,11 +251,7 @@ def blockedSettled : ContextualDependentDecisiveDriver.Settled inPlaceTower :=
 for the executables and for the rounds, the in-place solver reaches the same outcome, a principal
 answer or a certified refutation. -/
 theorem blocked_decided :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (inPlaceTower.solver larger) blockedStore larger = run (inPlaceTower.solver budget) blockedStore budget ∧
-      ((∃ state finished, run (inPlaceTower.solver larger) blockedStore larger = .solved state finished ∧
-          (frames setting.levels).Principal blockedStore state.answer) ∨
-        (∃ absent, run (inPlaceTower.solver larger) blockedStore larger = .refuted absent)) :=
+    inPlaceTower.DecidesAtJointBudget blockedStore :=
   blockedSettled.decided (Or.inr rfl)
 
 /-- **The witness is decided with a principal answer**, since it is solvable. -/

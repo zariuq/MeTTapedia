@@ -578,33 +578,31 @@ def Witness.reindexRules (rename : Nat → Nat) : Witness → Witness
   | .rule index initial premises => .rule (rename index) initial (reindexWitnesses rename premises)
   | .forAll bodies => .forAll (reindexWitnesses rename bodies)
 termination_by witness => sizeOf witness
-decreasing_by all_goals simp_wf; all_goals omega
 
 def reindexWitnesses (rename : Nat → Nat) : List Witness → List Witness
   | [] => []
   | head :: tail => head.reindexRules rename :: reindexWitnesses rename tail
 termination_by witnesses => sizeOf witnesses
-decreasing_by all_goals simp_wf; all_goals omega
 end
 
 mutual
-/-- A real indexed embedding of rules, with the same matched side, premises and reduct, transports the full
-literal reference derivation; rule annotations do not select a new matcher. -/
+/-- A real indexed embedding of rules, with the same matched side read the same way, premises and reduct,
+transports the full literal reference derivation. -/
 theorem stepValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ ruleReduct? rule = ruleReduct? other ∧ rule.premises = other.premises)
+        rule.left = other.left ∧ matchRule rule = matchRule other ∧ ruleReduct? rule = ruleReduct? other ∧
+          rule.premises = other.premises)
     (relEnv : Engine.RelationEnv) {source target : Pattern} {witness : Witness}
     (valid : StepValid relEnv first source witness target) :
     StepValid relEnv second source (witness.reindexRules rename) target :=
   match valid with
   | .rule (index := index) (rule := rule) (initial := initial) (final := final) (witnesses := witnesses)
       declared matched premises reduced => by
-      obtain ⟨other, selected, left, reduct, samePremises⟩ := rows index rule declared
+      obtain ⟨other, selected, left, reading, reduct, samePremises⟩ := rows index rule declared
       have sites : captureSites rule = captureSites other := by
         simp only [captureSites, left, samePremises]
-      have matched' : initial ∈ ReflectiveCanonical.matchPatternForRule second other source := by
-        simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, ← left] using matched
+      have matched' : initial ∈ matchRule other source := reading ▸ matched
       have transported := premisesValid_reindex rename rows relEnv premises
       have premises' : PremisesValid relEnv second (captureSites other) initial other.premises
           (reindexWitnesses rename witnesses) final := by
@@ -612,12 +610,13 @@ theorem stepValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
       have stepped := StepValid.rule selected matched' premises' (reduct ▸ reduced)
       simpa only [Witness.reindexRules] using stepped
 termination_by sizeOf witness
-decreasing_by all_goals simp_wf
+decreasing_by simp_wf
 
 theorem premisesValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ ruleReduct? rule = ruleReduct? other ∧ rule.premises = other.premises)
+        rule.left = other.left ∧ matchRule rule = matchRule other ∧ ruleReduct? rule = ruleReduct? other ∧
+          rule.premises = other.premises)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {initial final : Match.Bindings}
     {premises : List Premise} {witnesses : List Witness}
     (valid : PremisesValid relEnv first sites initial premises witnesses final) :
@@ -630,12 +629,12 @@ theorem premisesValid_reindex {first second : LanguageDef} (rename : Nat → Nat
       simpa only [reindexWitnesses] using PremisesValid.cons
         (premiseValid_reindex rename rows relEnv head) (premisesValid_reindex rename rows relEnv tail)
 termination_by sizeOf witnesses
-decreasing_by all_goals simp_wf; all_goals omega
 
 theorem premiseValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ ruleReduct? rule = ruleReduct? other ∧ rule.premises = other.premises)
+        rule.left = other.left ∧ matchRule rule = matchRule other ∧ ruleReduct? rule = ruleReduct? other ∧
+          rule.premises = other.premises)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {initial final : Match.Bindings}
     {premise : Premise} {witness : Witness}
     (valid : PremiseValid relEnv first sites initial premise witness final) :
@@ -656,12 +655,12 @@ theorem premiseValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
       simpa only [Witness.reindexRules] using PremiseValid.forAll selected
         (forAllValid_reindex rename rows relEnv bodies)
 termination_by sizeOf witness
-decreasing_by all_goals simp_wf; all_goals omega
 
 theorem forAllValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
     (rows : ∀ index rule, first.rewrites[index]? = some rule →
       ∃ other, second.rewrites[rename index]? = some other ∧
-        rule.left = other.left ∧ ruleReduct? rule = ruleReduct? other ∧ rule.premises = other.premises)
+        rule.left = other.left ∧ matchRule rule = matchRule other ∧ ruleReduct? rule = ruleReduct? other ∧
+          rule.premises = other.premises)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {bindings : Match.Bindings}
     {parameter : String} {body : Premise} {items : List Pattern} {witnesses : List Witness}
     (valid : ForAllValid relEnv first sites bindings parameter body items witnesses) :
@@ -675,7 +674,6 @@ theorem forAllValid_reindex {first second : LanguageDef} (rename : Nat → Nat)
       simpa only [reindexWitnesses] using ForAllValid.cons
         (premiseValid_reindex rename rows relEnv head) (forAllValid_reindex rename rows relEnv tail)
 termination_by sizeOf witnesses
-decreasing_by all_goals simp_wf; all_goals omega
 end
 
 #print axioms stepValid_reindex
@@ -729,28 +727,66 @@ theorem compiled_rule_reduct {snapshot : Snapshot} {permissions : Permissions} {
     rw [ReferenceStep.ruleReduct?_of_readsByCapture byCapture, ReferenceStep.ruleReduct?_of_undeclared undeclared]
     rfl
 
+/-- **Reading by capture without a declaration depends on the left side only**: a rule without a declaration reads
+its left side by capture whenever some rule with the same left side does. -/
+theorem ReferenceStep.leftByCapture_of_undeclared {first second : RewriteRule} (left : first.left = second.left)
+    (undeclared : second.bindings = none) (byCapture : ReferenceStep.leftByCapture first = true) :
+    ReferenceStep.leftByCapture second = true := by
+  have sameCapture : ReferenceStep.leftCapture first = ReferenceStep.leftCapture second := by
+    funext name
+    simp only [ReferenceStep.leftCapture, left]
+  simp only [ReferenceStep.leftByCapture, List.all_eq_true, Bool.and_eq_true, beq_iff_eq] at byCapture ⊢
+  intro entry inside
+  rw [← left, ← sameCapture] at inside
+  rw [← left]
+  exact ⟨(byCapture entry inside).1, by simp only [undeclared]⟩
+
+/-- A compiled rule whose left side reads by capture is matched as its authored rule: an authored declaration is
+kept, and an authored rule without one reads the same left side by capture. -/
+theorem compiled_rule_match {snapshot : Snapshot} {permissions : Permissions} {ordinal : Nat}
+    {declaration : RulePlan} (position : (compile snapshot permissions).rules[ordinal]? = some declaration)
+    (byCapture : ReferenceStep.leftByCapture declaration.rule = true) :
+    ReferenceStep.matchRule declaration.rule = ReferenceStep.matchRule declaration.authored := by
+  obtain ⟨authored, index, _, _, checked⟩ := compiled_rule_origin (List.mem_of_getElem? position)
+  obtain ⟨_, originalRule, compiled, _⟩ := rulePlan_readout checked
+  subst originalRule
+  rcases GeneralRuleBindingInference.compile_origin compiled with ⟨_, kept⟩ | ⟨_, undeclared, _⟩ |
+      ⟨undeclared, _⟩
+  · exact ReferenceStep.matchRule_congr rfl rfl rfl kept.symm
+  all_goals
+    funext source
+    rw [ReferenceStep.matchRule_eq_matchPattern byCapture,
+      ReferenceStep.matchRule_eq_matchPattern (ReferenceStep.leftByCapture_of_undeclared
+        (first := declaration.rule) (second := declaration.authored) rfl undeclared byCapture)]
+    rfl
+
 /-- Every selected rule read by the capture convention is embedded at its actual source ordinal, with its matched
-side, premises and reduct. This is a source-row fact, not an assumption about whole execution. -/
+side read the same way, premises and reduct. This is a source-row fact, not an assumption about whole execution. -/
 theorem compiled_rule_embedding (snapshot : Snapshot) (permissions : Permissions)
     (byCapture : ∀ rule ∈ (environment (compile snapshot permissions)).language.rewrites,
-      ReferenceStep.readsByCapture rule = true) :
+      ReferenceStep.readsByCapture rule = true)
+    (leftByCapture : ∀ rule ∈ (environment (compile snapshot permissions)).language.rewrites,
+      ReferenceStep.leftByCapture rule = true) :
     ∀ ordinal rule, (environment (compile snapshot permissions)).language.rewrites[ordinal]? =
       some rule →
       ∃ authored, snapshot.language.rewrites[sourceRuleIndex (compile snapshot permissions) ordinal]? =
         some authored ∧ rule.left = authored.left ∧
+          ReferenceStep.matchRule rule = ReferenceStep.matchRule authored ∧
           ReferenceStep.ruleReduct? rule = ReferenceStep.ruleReduct? authored ∧
           rule.premises = authored.premises := by
   intro ordinal rule selectedRule
   have reads := byCapture rule (List.mem_of_getElem? selectedRule)
+  have plain := leftByCapture rule (List.mem_of_getElem? selectedRule)
   simp only [environment, List.getElem?_map] at selectedRule
   obtain ⟨declaration, position, same⟩ := Option.map_eq_some_iff.mp selectedRule
   obtain ⟨sourceRow, _, sourceIndex⟩ := compiled_rule_readout snapshot permissions position
   refine ⟨declaration.authored, sourceIndex ▸ sourceRow, ?_⟩
   subst rule
-  exact ⟨rfl, compiled_rule_reduct position reads, rfl⟩
+  exact ⟨rfl, compiled_rule_match position plain, compiled_rule_reduct position reads, rfl⟩
 
 #print axioms compiled_rule_readout
 #print axioms compiled_rule_reduct
+#print axioms compiled_rule_match
 #print axioms compiled_rule_embedding
 
 end Mettapedia.OSLF.MeTTaIL.GeneralPlanEnvironment
@@ -853,7 +889,8 @@ theorem Receipt.original_reference_focus {Schema : Pattern → Prop} [BinderFree
     GeneralPlanEnvironment.compiled_rule_readout snapshot permissions position
   have original := ReferenceStep.stepValid_reindex
     (GeneralPlanEnvironment.sourceRuleIndex (GeneralExecutionAdmission.compile snapshot permissions))
-    (GeneralPlanEnvironment.compiled_rule_embedding snapshot permissions profile.byCapture) relEnv focused
+    (GeneralPlanEnvironment.compiled_rule_embedding snapshot permissions profile.byCapture profile.leftByCapture)
+    relEnv focused
   refine ⟨selected, authored, originalPermitted, permitted, typed, filled, target,
     bindings, ReferenceStep.reindexWitnesses
       (GeneralPlanEnvironment.sourceRuleIndex (GeneralExecutionAdmission.compile snapshot permissions)) witnesses, ?_⟩

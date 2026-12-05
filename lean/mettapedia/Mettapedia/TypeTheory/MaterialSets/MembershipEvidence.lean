@@ -1,5 +1,7 @@
-import Mathlib.Data.Sigma.Basic
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mathlib.Data.Sigma.Basic
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Membership evidence of material sets
@@ -32,6 +34,8 @@ for one membership are equal. The results:
 
 No set operation is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

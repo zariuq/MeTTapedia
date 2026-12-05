@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.MonoArrowFibration
-import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
+module
+
+public import Mettapedia.CategoryTheory.MonoArrowFibration
+public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 
 /-!
 # The action on predicate displays
@@ -11,6 +13,8 @@ Finite-limit preservation then supplies preservation of every Cartesian
 arrow. The comprehension and projection squares use the same functor and
 the same components, rather than unrelated maps of fibre carriers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

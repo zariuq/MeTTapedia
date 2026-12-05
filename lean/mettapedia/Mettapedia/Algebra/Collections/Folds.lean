@@ -1,10 +1,12 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Algebra.Group.Idempotent
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.List.Dedup
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Algebra.Group.Idempotent
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.List.Dedup
 
 /-!
 # Finite collection folds and their binary algebras
@@ -19,6 +21,8 @@ The universal folds of lists, bags and sets, the free structures they come
 from, and the exact conditions under which a list fold consumes bags or sets
 are in `Algebra.Collections.Free`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

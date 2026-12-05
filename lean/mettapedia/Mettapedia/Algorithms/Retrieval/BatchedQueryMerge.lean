@@ -1,3 +1,5 @@
+module
+
 /-!
 # Fair merging of batched query results
 
@@ -12,6 +14,8 @@ URL, say) and drops later results with a key already kept.
   among the first `n * r` merged results. So truncating the merge to a budget
   of `n * r` results starves no query of its top `r`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

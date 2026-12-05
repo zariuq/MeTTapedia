@@ -1,3 +1,6 @@
+module
+
+meta import Mettapedia.Tools.ExposedRepr
 /-!
 # Self-applicable specialization and the Futamura projections
 
@@ -23,6 +26,8 @@ References:
 - V. Turchin, *Program Transformation with Metasystem Transitions* (1993), for
   the distinct interpreter-mediated supercompilation construction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -122,7 +127,8 @@ inductive Code where
   | residual : Code → Code → Code
   | specializer : Code
   | result : Code → Code → Code
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Computability.PartialEvaluation.ResidualSyntaxCanary.Code
 
 /-- Executing residual code supplies its stored static input.  Executing the
 represented specializer on a pair constructs residual syntax. -/

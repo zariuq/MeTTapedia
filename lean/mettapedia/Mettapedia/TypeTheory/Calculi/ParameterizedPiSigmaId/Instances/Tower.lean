@@ -1,5 +1,6 @@
 import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Normalization.AlgorithmSoundness
 import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseProfiles
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseHeadTransport
 
 /-!
 # The cumulative tower
@@ -158,24 +159,22 @@ theorem roots : RootPreserving (LevelTower.rules L) := by
   intro n Γ l r A _ step
   exact step.elim
 
+/-- Root equations and constant declarations do not enter head preservation.
+Only the three head relations of the rule package are used. -/
+theorem heads_of_level_policy {R : Rules (LevelTower.Head L)}
+    (headTyping_eq : R.headTyping = LevelTower.HeadTyping)
+    (headEq_eq : R.headEq = LevelTower.HeadEq)
+    (cumulative_eq : R.cumulative = LevelTower.Cumulative) : HeadPreserving R := by
+  intro n Γ left right A equal typed
+  obtain ⟨oldType, headTyping, le⟩ := Typed.generation typed
+  obtain ⟨newType, headTyping', _, raise⟩ :=
+    LevelTower.HeadTyping.transport (headTyping_eq ▸ headTyping) (headEq_eq ▸ equal)
+  exact Typed.subsume (.cumul (.headType (headTyping_eq.symm ▸ headTyping'))
+    (cumulative_eq.symm ▸ raise)) le
+
 /-- Head equality steps preserve typing: equal levels are cumulative both ways. -/
-theorem heads : HeadPreserving (LevelTower.rules L) := by
-  intro n Γ h h' A same typing
-  obtain ⟨u, headTyping, le⟩ := Typed.generation typing
-  cases headTyping with
-  | legacyGround =>
-      cases h' with
-      | legacyGround => exact Typed.subsume (.headType .legacyGround) le
-      | sort _ => exact same.elim
-  | sort l =>
-      cases h' with
-      | legacyGround => exact same.elim
-      | sort r =>
-          have raise : (LevelTower.rules L).cumulative (.sort (.succ r)) (.sort (.succ l)) := by
-            intro ν
-            show LevelOrder.succ (LevelExpr.eval ν r) ≤ LevelOrder.succ (LevelExpr.eval ν l)
-            exact LevelOrder.succ_le_succ (le_of_eq (same ν).symm)
-          exact Typed.subsume (.cumul (.headType (.sort r)) raise) le
+theorem heads : HeadPreserving (LevelTower.rules L) :=
+  heads_of_level_policy rfl rfl rfl
 
 /-- Cumulativity of the tower is a preorder compatible with head equality, with
 least upper bounds. -/

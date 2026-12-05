@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # The loose-relation equipment core
@@ -20,6 +22,8 @@ A proof-relevant loose arrow is representable precisely when every source has
 one contractible target/evidence fibre.  Functionality alone is insufficient:
 a partial deterministic relation is still not a companion.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LooseRelationEquipment
 

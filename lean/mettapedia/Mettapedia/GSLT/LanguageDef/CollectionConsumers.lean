@@ -48,8 +48,12 @@ theorem petri_core : (petriSource.toCore.toOption).map (·.language) = some petr
 theorem reachability_core : (reachabilitySource.toCore.toOption).map (·.language) = some reachability := by
   decide +kernel
 
-theorem petri_loaded : petri? = .ok petriSource := by rfl
-theorem reachability_loaded : reachability? = .ok reachabilitySource := by rfl
+private theorem loaded {reading : Except ModuleSource.Error LanguageDef}
+    (present : reading.toOption.isSome = true) : reading = .ok (reading.toOption.getD emptyLanguage) := by
+  cases reading <;> first | rfl | contradiction
+
+theorem petri_loaded : petri? = .ok petriSource := loaded (by decide +kernel)
+theorem reachability_loaded : reachability? = .ok reachabilitySource := loaded (by decide +kernel)
 
 example : petriSource.toCore.isOk = true := by cbv
 example : reachabilitySource.toCore.isOk = true := by cbv

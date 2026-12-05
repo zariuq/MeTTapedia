@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.AbstractSeparationLogic
+module
+
+public import Mettapedia.GSLT.Logic.AbstractSeparationLogic
 
 /-!
 # Weakest preconditions for programs over local actions
@@ -39,6 +41,8 @@ particular `wp_call_framed` is `triple_frame` read backwards.
   `AbstractSeparationLogic` is not framed: framing it would give a result no
   execution produces (`Controls.probe_wp_frame_fails`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

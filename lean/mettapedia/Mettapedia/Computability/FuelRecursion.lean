@@ -1,4 +1,6 @@
-import Mathlib.Computability.Partrec
+module
+
+public import Mathlib.Computability.Partrec
 
 /-!
 # Recursion within a fuel is computable
@@ -14,6 +16,8 @@ calls left on top of the value stack. Each step is computable, and the machine r
 step, which is partial recursive (`Partrec.fix`). From a task that evaluates, the machine leaves exactly the value of
 the recursion on the value stack (`fix_evaluate`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

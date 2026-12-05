@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+module
+
+public import Mathlib.CategoryTheory.FiberedCategory.Grothendieck
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 
 /-!
 # The contravariant Grothendieck construction of a strict functor
@@ -8,6 +10,8 @@ For a functor `F : 𝒮ᵒᵖ ⥤ Cat`, the pseudofunctor coherences of `∫ᶜ 
 equalities of functors. Identities and composites then have their fibre
 components given by the fibre arrows followed by a single `eqToHom`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

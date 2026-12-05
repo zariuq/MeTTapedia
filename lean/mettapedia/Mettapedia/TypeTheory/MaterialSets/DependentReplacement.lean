@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.MembershipEvidence
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.MembershipEvidence
 
 /-!
 # Dependent replacement over members with evidence
@@ -29,6 +31,8 @@ With propositional membership:
 membership has two witnesses; there descent, `image_members`, `image_reindex` and
 transport of families all fail.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

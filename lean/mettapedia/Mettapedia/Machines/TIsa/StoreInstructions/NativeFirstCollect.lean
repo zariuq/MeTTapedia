@@ -74,8 +74,8 @@ structure Source (σ : LPSignature.{u,u,p,u}) where
   state : SymbolicExecution.Frame σ
   facts : SymbolicExecution.Equations σ
   level : ℕ
-  resolution : P1Source.Reg
-  destination : P1Source.Reg
+  resolution : SourceSyntax.Reg
+  destination : SourceSyntax.Reg
   patterns : List (Term σ)
   pattern : Fin patterns.length
 

@@ -271,27 +271,9 @@ theorem ElimSpines.reducts (empty : S.R.computation = RootComputation.empty) {ch
       ∀ piece ∈ pieces, ContextualDependentCumulativeClosure.MarkedReduct S.R mark piece.left ∧
         ContextualDependentCumulativeClosure.MarkedReduct S.R mark piece.right := by
   induction read with
-  | @under n locals D T l r inner reading ih =>
-      intro mark localsRigid leftReduct rightReduct
-      have lifted : ∀ j : Fin (n + 1),
-          j.val < (Presentation.rename wk D :: locals.map (Presentation.rename wk)).length →
-            ContextualDependentGeneralPattern.liftFlexible mark j = false := by
-        intro j
-        refine Fin.cases (motive := fun j : Fin (n + 1) =>
-          j.val < (Presentation.rename wk D :: locals.map (Presentation.rename wk)).length →
-            ContextualDependentGeneralPattern.liftFlexible mark j = false) ?_ (fun j small => ?_) j
-        · intro _
-          rfl
-        · change mark j = false
-          simp only [List.length_cons, List.length_map, Fin.val_succ] at small
-          exact localsRigid j (by omega)
-      intro piece member
-      obtain ⟨original, inInner, rfl⟩ := List.mem_map.mp member
-      obtain ⟨pl, pr⟩ := ih (ContextualDependentGeneralPattern.liftFlexible mark) lifted
-        (ContextualDependentCumulativeClosure.MarkedReduct.of_lam empty leftReduct)
-        (ContextualDependentCumulativeClosure.MarkedReduct.of_lam empty rightReduct) original inInner
-      exact ⟨ContextualDependentCumulativeClosure.MarkedReduct.lam empty pl,
-        ContextualDependentCumulativeClosure.MarkedReduct.lam empty pr⟩
+  | @under n locals D T l r inner _ ih =>
+      exact SpineReading.marked_under empty (locals := locals) (D := D) fun mark rigid =>
+        ih mark (by simpa only [List.length_cons, List.length_map] using rigid)
   | @base n locals C left right h T TL TR pieces _ small _ read =>
       intro mark localsRigid leftReduct rightReduct
       exact read.reducts empty (localsRigid h small) leftReduct rightReduct

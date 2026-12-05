@@ -37,6 +37,7 @@ inductive OpenSortedEquationInstanceAt
         finalBindings →
       SortedBindings language free [] BinderScope.empty equation.typeContext finalBindings →
       applyBindings finalBindings equation.right = target →
+      (plain : keepsPlace equation = true := by decide +kernel) →
       OpenSortedEquationInstanceAt free base language fuel source target
   | reverse
       {fuel : Nat} {equation : Equation} {source target : Pattern}
@@ -47,6 +48,7 @@ inductive OpenSortedEquationInstanceAt
         finalBindings →
       SortedBindings language free [] BinderScope.empty equation.typeContext finalBindings →
       applyBindings finalBindings equation.left = target →
+      (plain : keepsPlace equation = true := by decide +kernel) →
       OpenSortedEquationInstanceAt free base language fuel source target
 
 def OpenSortedEquationInstance
@@ -63,10 +65,10 @@ theorem equationInstance_of_openSortedEquationInstance
   obtain ⟨fuel, instance'⟩ := sorted
   refine ⟨fuel, ?_⟩
   cases instance' with
-  | forward member raw matched premises _ applied =>
-      exact EquationInstanceAt.forward member raw matched premises applied
-  | reverse member raw matched premises _ applied =>
-      exact EquationInstanceAt.reverse member raw matched premises applied
+  | forward member raw matched premises _ applied plain =>
+      exact EquationInstanceAt.forward member raw matched premises applied plain
+  | reverse member raw matched premises _ applied plain =>
+      exact EquationInstanceAt.reverse member raw matched premises applied plain
 
 /-- A type-checked open instance is a generator of the canonical authored
 equation theory; this is inclusion, not an identification of the relations. -/

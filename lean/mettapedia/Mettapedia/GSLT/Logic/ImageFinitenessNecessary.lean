@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 
 /-!
 # A counterexample to unconditional finitary HML adequacy
@@ -26,6 +28,8 @@ for every individual adequate system. No theorem here realizes this example
 with the source's full minimal-context and higher-order-label hypotheses, so it
 does not refute that stronger source-specific statement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.HennessyMilner
 

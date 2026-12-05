@@ -1,6 +1,8 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # PU-Style Weak-Negative Calibration Lemmas
@@ -17,6 +19,8 @@ We prove three foundational facts:
 2. increasing penalty weight only decreases adjusted scores (for nonnegative signal)
 3. perturbation magnitude is bounded by `λ * B` when `|z| ≤ B`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 

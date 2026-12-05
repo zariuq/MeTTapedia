@@ -60,12 +60,14 @@ theorem equationInstanceAt_forward
     (evidence : EquationInstanceAt sourceBase source fuel left right) :
     EquationInstanceAt targetBase target fuel left right := by
   cases evidence with
-  | forward member raw matched premises result =>
+  | forward member raw matched premises result plain =>
       exact .forward (equations ▸ member) raw matched
-        ((agreement _ member _ _ _).mp premises) result
-  | reverse member raw matched premises result =>
+        ((agreement _ member _ _ _).mp premises) result plain
+  | reverse member raw matched premises result plain =>
       exact .reverse (equations ▸ member) raw matched
-        ((agreement _ member _ _ _).mp premises) result
+        ((agreement _ member _ _ _).mp premises) result plain
+  | moving member notPlain read matched premises result =>
+      exact .moving (equations ▸ member) notPlain read matched ((agreement _ member _ _ _).mp premises) result
   | declared member notRaw produced =>
       obtain ⟨spec, captured, final, declared, admitted, sourceScoped, matched, premises, applied,
         targetScoped⟩ := produced
@@ -403,6 +405,10 @@ theorem before_no_equation_instance (left right : Pattern) :
       subst same
       rw [readsRaw_of_none rfl] at notRaw
       cases notRaw
+  | moving member _ _ _ premises _ =>
+      have same : _ = conditionalEquation := List.mem_singleton.mp member
+      subst same
+      exact before_no_premises _ _ _ premises
 
 private theorem before_no_derived (left right : Pattern) :
     ¬ DerivedInstance before left right :=

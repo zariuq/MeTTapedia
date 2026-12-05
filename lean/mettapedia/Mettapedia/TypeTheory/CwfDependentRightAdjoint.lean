@@ -1,5 +1,7 @@
-import Mathlib.Logic.Equiv.Basic
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
+module
+
+public import Mathlib.Logic.Equiv.Basic
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
 
 /-!
 # Dependent right adjoints between categories with families
@@ -12,6 +14,8 @@ This is the CwF formulation used by modal dependent type theory.  It is
 strictly weaker than an ordinary right adjoint on context categories and does
 not require an arbitrary type over `Gamma` to arise from the right action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

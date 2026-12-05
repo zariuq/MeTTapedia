@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AntiFoundation
 
 /-!
 # The well-founded part of the hypersets
@@ -21,6 +23,8 @@ path of edges from the node is finite (`wf_decorate_iff`).
 well-founded part (`WellFoundedPart.ne_quineAtom`); no node of the two-node cycle is accessible
 (`not_acc_twoCycle`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

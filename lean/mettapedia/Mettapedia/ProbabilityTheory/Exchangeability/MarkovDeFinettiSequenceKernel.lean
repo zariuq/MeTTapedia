@@ -1,7 +1,9 @@
-import Mathlib.Data.List.OfFn
-import Mathlib.Probability.Kernel.IonescuTulcea.Traj
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
-import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiHardBase
+public import Mettapedia.ProbabilityTheory.Exchangeability.MarkovDeFinettiRecurrence
 
 /-!
 # Canonical Sequence Law of a Markov Parameter
@@ -10,6 +12,8 @@ For a fixed `θ : MarkovParam k`, this file builds the canonical sequence law on
 `ℕ → Fin k` using `ProbabilityTheory.Kernel.trajMeasure`, and proves that its
 finite-prefix cylinder probabilities are exactly `wordProb θ`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

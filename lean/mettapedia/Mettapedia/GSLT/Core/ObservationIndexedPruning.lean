@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.ObservedVariety
-import Mathlib.Data.Finsupp.Basic
+module
+
+public import Mettapedia.Cybernetics.ObservedVariety
+public import Mathlib.Data.Finsupp.Basic
 
 /-!
 # Observation-indexed scheduling, aggregation, and pruning
@@ -26,6 +28,8 @@ redundancy rejects pruning without turning the branch into a refutation.
 This is suitable for higher-order settings where redundancy itself need not
 be decidable.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,10 @@
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
-import Mathlib.Algebra.Order.Sub.Basic
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Filter
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+public import Mathlib.Algebra.Order.Sub.Basic
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Filter
 
 /-!
 # The quantifiers of a transform: `each`, `every` and `unique`
@@ -48,6 +51,8 @@ Over a read source, `each` stays enabled when the store grows (`eachEnabled_mono
 second match disables it (`Controls.unique_not_monotone`). It is `each` together with the absence of a
 second row (`uniqueEnabled_iff`), so it reads the whole match set, as an absence condition does.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -280,7 +285,8 @@ namespace Controls
 /-- Atoms of the controls. -/
 inductive Atom where
   | a | b | k | tok
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.TransformQuantifiers.Controls.Atom
 
 open Atom
 

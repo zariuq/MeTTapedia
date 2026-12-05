@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalProductDivision
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalProductDivision
 
 /-!
 # Structural comparison of evaluated data
@@ -8,6 +10,8 @@ order and multiplicity of children. It performs no evaluation, unification or
 guest conversion. Its realization must preserve this exact data equality.
 All previously available primitives remain unchanged outside its own name.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

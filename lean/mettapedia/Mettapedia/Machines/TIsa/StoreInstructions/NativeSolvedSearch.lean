@@ -125,7 +125,7 @@ theorem reaches (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (geometry : Geometry w short root common uses image base)
     (positive : 0 < ac) (agendaExtent : 24 * ac ≤ 2 ^ 31)
     (bank : shared.bank = NativeEquationAgenda.bank w.agenda positive agendaExtent)
-    (machine : P1WordExecution.State) (target : P1Source.Reg)
+    (machine : WordExecution.State) (target : SourceSyntax.Reg)
     (symbols : UnifierHeaders.Symbols σ) {interned : Array (Term σ)}
     (decode : PackedTerms.decode symbols w.terms = some interned) (codebook : shared.codes = PackedTerms.codebook interned)
     (original : List (Term σ)) (readRoots : PackedRootedMeaning.roots symbols w.terms w.values = some original)
@@ -198,7 +198,7 @@ theorem closing (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (geometry : Geometry w short root common uses image base)
     (positive : 0 < ac) (agendaExtent : 24 * ac ≤ 2 ^ 31)
     (bank : shared.bank = NativeEquationAgenda.bank w.agenda positive agendaExtent)
-    (machine : P1WordExecution.State) (target : P1Source.Reg)
+    (machine : WordExecution.State) (target : SourceSyntax.Reg)
     (symbols : UnifierHeaders.Symbols σ) {interned : Array (Term σ)}
     (decode : PackedTerms.decode symbols w.terms = some interned) (codebook : shared.codes = PackedTerms.codebook interned)
     (original : List (Term σ)) (readRoots : PackedRootedMeaning.roots symbols w.terms w.values = some original)
@@ -250,7 +250,7 @@ theorem fetched {K : Type*} [BEq K] [Hashable K] [LawfulBEq K]
     (sized : w.agendaSize = plan.finalSize) (same : origin.size = size)
     (positive : 0 < ac) (agendaExtent : 24 * ac ≤ 2 ^ 31)
     (bank : shared.bank = NativeEquationAgenda.bank w.agenda positive agendaExtent)
-    (machine : P1WordExecution.State) (target : P1Source.Reg)
+    (machine : WordExecution.State) (target : SourceSyntax.Reg)
     (symbols : UnifierHeaders.Symbols σ) {interned : Array (Term σ)}
     (decode : PackedTerms.decode symbols w.terms = some interned) (codebook : shared.codes = PackedTerms.codebook interned)
     (original : List (Term σ)) (readRoots : PackedRootedMeaning.roots symbols w.terms w.values = some original)

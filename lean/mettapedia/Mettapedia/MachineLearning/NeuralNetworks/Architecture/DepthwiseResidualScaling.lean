@@ -1,4 +1,6 @@
-import Mathlib.Analysis.InnerProductSpace.Orthonormal
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Orthonormal
 
 /-!
 # Depthwise residual scaling: orthogonal and aligned branch geometries
@@ -24,6 +26,8 @@ dynamics, optimizer scaling, finite-size convergence rate, and empirical
 hyperparameter transfer are not formalized here.  Runtime use requires a
 trace of residual-branch scale and cross-branch geometry.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

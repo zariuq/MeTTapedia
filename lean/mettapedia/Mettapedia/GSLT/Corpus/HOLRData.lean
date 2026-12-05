@@ -4,10 +4,9 @@ import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 import Mettapedia.GSLT.Corpus.ByteRecords
 
 /-!
-# The data of the HOL reader: the source view of `HOLRData.module`
+# The data of the HOL reader
 
-`HOLRData.module` read from its module source once, for the modules that import it. Its language does not elaborate, so
-no language is quoted.
+The data theory inherits the prefix, schema and byte-equality declarations over a shared record-reader interface.
 -/
 
 set_option autoImplicit false
@@ -20,5 +19,18 @@ namespace Mettapedia.GSLT.Corpus
 section
 #module_file "../../../../../metta/gslt/module/readers/hol/HOLRData.module"
 end
+
+open Mettapedia.OSLF.MeTTaIL.Syntax
+open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+
+def holRData : LanguageDef := module_language_view% HOLRData.language.toOption
+
+theorem holRData_loaded : HOLRData.language.toOption = some holRData := by decide +kernel
+
+theorem holRData_signatures : HOLRData.relations.toOption = some [] := by decide +kernel
+
+theorem holRData_static : holRData.equations = [] ∧ holRData.rewrites = [] := by decide +kernel
+
+theorem holRData_canonical : holRData.eraseBinderMetadata = holRData := by decide_cbv
 
 end Mettapedia.GSLT.Corpus

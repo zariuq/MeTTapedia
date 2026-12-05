@@ -40,7 +40,7 @@ abbrev continuations := ConstructiveObservedMaterialFamilies.continuations world
 
 def parameter (point : Stagesᵒᵖ) (state : (states languages policies).obj point) :
     (parameters languages policies read coding).Elements :=
-  ⟨⟨point⟩, (interpretation languages policies read coding).app point state⟩
+  { obj := ⟨point⟩, val := (interpretation languages policies read coding).app point state }
 
 theorem continuation_iff (point : Stagesᵒᵖ)
     (parent : (states languages policies).obj point)

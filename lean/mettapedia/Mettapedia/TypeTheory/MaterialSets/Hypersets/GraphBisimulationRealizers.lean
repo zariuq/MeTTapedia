@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AccessiblePointedGraph
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AccessiblePointedGraph
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Small proof-relevant graph bisimulations
@@ -16,6 +18,8 @@ used. The construction is the indexed finite-approximation limit of
 Ahrens, Capriotti and Spadotti, *Non-Wellfounded Trees in Homotopy Type
 Theory*, TLCA 2015, specialized to two-sided graph matching.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

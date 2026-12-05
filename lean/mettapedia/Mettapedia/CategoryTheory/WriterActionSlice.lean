@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.WriterActionObservation
-import Mathlib.CategoryTheory.Comma.Over.Basic
+module
+
+public import Mettapedia.CategoryTheory.WriterActionObservation
+public import Mathlib.CategoryTheory.Comma.Over.Basic
 
 /-!
 # Free accounts over a fixed observation
@@ -14,6 +16,8 @@ The resulting monad multiplies account coordinates and keeps the generator's
 observation.  These fixed-fibre models do not construct the authored Cost
 transformer, substitution actions, or retained-language iteration.
 -/
+
+@[expose] public section
 
 open CategoryTheory CategoryTheory.Category
 

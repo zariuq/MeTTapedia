@@ -92,21 +92,25 @@ open Eval
 
 namespace Administration
 
-theorem premises_in_extension_returns (program : Program)
+/-- Transfer a checked, typed premise evaluation through a program extension.
+The aliases retain the four captured values in their original order. -/
+private theorem machine_evaluation_captured_in_extension_returns (program : Program)
     (agreement : ProgramAgreementOn premiseExecutionHeads premiseRuntimeProgram program)
-    (caller : Subst) (state : State) (environment : Environment) (outer : Execution.Goal)
-    (free : List (String × TypeExpr))
-    (context : GeneralPremise.Context) (premises : List Premise) (initial : Assignment)
-    (tail : Execution.Continuation environment (.premises context premises initial) outer)
+    (caller : Subst) (state : State) (environment : Environment)
+    (free : List (String × TypeExpr)) {goal outer : Execution.Goal}
+    (tail : Execution.Continuation environment goal outer)
     (one two three four : Atom)
     (captured : [one, two, three, four].map (applySubst caller) =
-      [encoded (DeclarationTyping.declarationsTerm environment.language.terms), encoded (DeclarationTyping.freeContextTerm free),
-        goalValue (.premises context premises initial), continuationValue tail]) :
+      [encoded (DeclarationTyping.declarationsTerm environment.language.terms),
+        encoded (DeclarationTyping.freeContextTerm free), goalValue goal, continuationValue tail])
+    (returned : PureReturns Base.runtime [] state (a "gslt:premise:machine-evaluate"
+      [encoded (DeclarationTyping.declarationsTerm environment.language.terms),
+        encoded (DeclarationTyping.freeContextTerm free), goalValue goal, continuationValue tail]) state
+      (expansionValue (Execution.evaluate environment outer goal tail))) :
     PureReturns program caller state (a "gslt:premise:machine-evaluate" [one, two, three, four]) state
-      (expansionValue (Execution.evaluate environment outer (.premises context premises initial) tail)) := by
-
+      (expansionValue (Execution.evaluate environment outer goal tail)) := by
   let values := [encoded (DeclarationTyping.declarationsTerm environment.language.terms),
-    encoded (DeclarationTyping.freeContextTerm free), goalValue (.premises context premises initial), continuationValue tail]
+    encoded (DeclarationTyping.freeContextTerm free), goalValue goal, continuationValue tail]
   let aliases : Subst := [("one", values[0]!), ("two", values[1]!), ("three", values[2]!), ("four", values[3]!)]
   have aliased := captured_call_returns _ [] aliases state state "gslt:premise:machine-evaluate"
     values [v "one", v "two", v "three", v "four"] _ (by decide +kernel) (by decide) (by
@@ -121,13 +125,13 @@ theorem premises_in_extension_returns (program : Program)
         simp only [List.length_cons, List.length_nil] at bounded; omega
       rcases small with rfl | rfl | rfl | rfl <;> simp at selected <;> subst argument <;> exact Or.inr rfl) (by
       simp [values, aliases, applySubst, Subst.lookup])
-    (evaluate_premises_free_returns state environment outer free context premises initial tail)
+    returned
   have lifted := premise_previous_returns (by
     simp only [v, codeWithin, expressionHeadWithin, atomsWithin_eq_all, List.all_cons,
       List.all_nil, Bool.and_true]; decide +kernel) aliased
   have transported : PureReturns program aliases state
       (a "gslt:premise:machine-evaluate" [v "one", v "two", v "three", v "four"]) state
-      (expansionValue (Execution.evaluate environment outer (.premises context premises initial) tail)) :=
+      (expansionValue (Execution.evaluate environment outer goal tail)) :=
     premise_returns_in_extension program agreement (by
       simp only [v, codeWithin, expressionHeadWithin, atomsWithin_eq_all, List.all_cons,
         List.all_nil, Bool.and_true]; decide +kernel) lifted
@@ -146,6 +150,21 @@ theorem premises_in_extension_returns (program : Program)
     rcases small with rfl | rfl | rfl | rfl
     all_goals apply Or.inl; rw [← agreement.demand "gslt:premise:machine-evaluate" _ (by decide)]; decide +kernel
   · simpa [aliases, values, applySubst, Subst.lookup] using captured.symm
+
+theorem premises_in_extension_returns (program : Program)
+    (agreement : ProgramAgreementOn premiseExecutionHeads premiseRuntimeProgram program)
+    (caller : Subst) (state : State) (environment : Environment) (outer : Execution.Goal)
+    (free : List (String × TypeExpr))
+    (context : GeneralPremise.Context) (premises : List Premise) (initial : Assignment)
+    (tail : Execution.Continuation environment (.premises context premises initial) outer)
+    (one two three four : Atom)
+    (captured : [one, two, three, four].map (applySubst caller) =
+      [encoded (DeclarationTyping.declarationsTerm environment.language.terms), encoded (DeclarationTyping.freeContextTerm free),
+        goalValue (.premises context premises initial), continuationValue tail]) :
+    PureReturns program caller state (a "gslt:premise:machine-evaluate" [one, two, three, four]) state
+      (expansionValue (Execution.evaluate environment outer (.premises context premises initial) tail)) := by
+  exact machine_evaluation_captured_in_extension_returns program agreement caller state environment free tail
+    one two three four captured (evaluate_premises_free_returns state environment outer free context premises initial tail)
 
 
 theorem quantified_nil_in_extension_returns (program : Program)
@@ -160,48 +179,8 @@ theorem quantified_nil_in_extension_returns (program : Program)
         goalValue (.quantified context parameter body index [] initial), continuationValue tail]) :
     PureReturns program caller state (a "gslt:premise:machine-evaluate" [one, two, three, four]) state
       (expansionValue (Execution.evaluate environment outer (.quantified context parameter body index [] initial) tail)) := by
-
-  let values := [encoded (DeclarationTyping.declarationsTerm environment.language.terms),
-    encoded (DeclarationTyping.freeContextTerm free), goalValue (.quantified context parameter body index [] initial), continuationValue tail]
-  let aliases : Subst := [("one", values[0]!), ("two", values[1]!), ("three", values[2]!), ("four", values[3]!)]
-  have aliased := captured_call_returns _ [] aliases state state "gslt:premise:machine-evaluate"
-    values [v "one", v "two", v "three", v "four"] _ (by decide +kernel) (by decide) (by
-      intro offset argument selected
-      have bounded : offset < values.length := (List.getElem?_eq_some_iff.mp selected).1
-      have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-        simp only [values, List.length_cons, List.length_nil] at bounded; omega
-      rcases small with rfl | rfl | rfl | rfl <;> exact Or.inl (by decide +kernel)) (by
-      intro offset argument selected
-      have bounded := (List.getElem?_eq_some_iff.mp selected).1
-      have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-        simp only [List.length_cons, List.length_nil] at bounded; omega
-      rcases small with rfl | rfl | rfl | rfl <;> simp at selected <;> subst argument <;> exact Or.inr rfl) (by
-      simp [values, aliases, applySubst, Subst.lookup])
-    (evaluate_quantified_nil_free_returns state environment outer free context parameter body index initial tail)
-  have lifted := premise_previous_returns (by
-    simp only [v, codeWithin, expressionHeadWithin, atomsWithin_eq_all, List.all_cons,
-      List.all_nil, Bool.and_true]; decide +kernel) aliased
-  have transported : PureReturns program aliases state
-      (a "gslt:premise:machine-evaluate" [v "one", v "two", v "three", v "four"]) state
-      (expansionValue (Execution.evaluate environment outer (.quantified context parameter body index [] initial) tail)) :=
-    premise_returns_in_extension program agreement (by
-      simp only [v, codeWithin, expressionHeadWithin, atomsWithin_eq_all, List.all_cons,
-        List.all_nil, Bool.and_true]; decide +kernel) lifted
-  apply captured_call_returns program aliases caller state state "gslt:premise:machine-evaluate"
-    [v "one", v "two", v "three", v "four"] [one, two, three, four] _ _ (by decide) _ _ _ transported
-  · rw [← agreement.dispatch "gslt:premise:machine-evaluate" (by decide)]; decide +kernel
-  · intro offset argument selected
-    have bounded := (List.getElem?_eq_some_iff.mp selected).1
-    have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-      simp only [List.length_cons, List.length_nil] at bounded; omega
-    rcases small with rfl | rfl | rfl | rfl <;> simp at selected <;> subst argument <;> exact Or.inr rfl
-  · intro offset argument selected
-    have bounded := (List.getElem?_eq_some_iff.mp selected).1
-    have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-      simp only [List.length_cons, List.length_nil] at bounded; omega
-    rcases small with rfl | rfl | rfl | rfl
-    all_goals apply Or.inl; rw [← agreement.demand "gslt:premise:machine-evaluate" _ (by decide)]; decide +kernel
-  · simpa [aliases, values, applySubst, Subst.lookup] using captured.symm
+  exact machine_evaluation_captured_in_extension_returns program agreement caller state environment free tail
+    one two three four captured (evaluate_quantified_nil_free_returns state environment outer free context parameter body index initial tail)
 
 
 theorem steps_in_extension_returns (program : Program)
@@ -216,48 +195,8 @@ theorem steps_in_extension_returns (program : Program)
         goalValue (.steps bound type source limit), continuationValue tail]) :
     PureReturns program caller state (a "gslt:premise:machine-evaluate" [one, two, three, four]) state
       (expansionValue (Execution.evaluate environment outer (.steps bound type source limit) tail)) := by
-
-  let values := [encoded (DeclarationTyping.declarationsTerm environment.language.terms),
-    encoded (DeclarationTyping.freeContextTerm free), goalValue (.steps bound type source limit), continuationValue tail]
-  let aliases : Subst := [("one", values[0]!), ("two", values[1]!), ("three", values[2]!), ("four", values[3]!)]
-  have aliased := captured_call_returns _ [] aliases state state "gslt:premise:machine-evaluate"
-    values [v "one", v "two", v "three", v "four"] _ (by decide +kernel) (by decide) (by
-      intro offset argument selected
-      have bounded : offset < values.length := (List.getElem?_eq_some_iff.mp selected).1
-      have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-        simp only [values, List.length_cons, List.length_nil] at bounded; omega
-      rcases small with rfl | rfl | rfl | rfl <;> exact Or.inl (by decide +kernel)) (by
-      intro offset argument selected
-      have bounded := (List.getElem?_eq_some_iff.mp selected).1
-      have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-        simp only [List.length_cons, List.length_nil] at bounded; omega
-      rcases small with rfl | rfl | rfl | rfl <;> simp at selected <;> subst argument <;> exact Or.inr rfl) (by
-      simp [values, aliases, applySubst, Subst.lookup])
-    (evaluate_steps_free_returns state environment outer free bound type source limit tail)
-  have lifted := premise_previous_returns (by
-    simp only [v, codeWithin, expressionHeadWithin, atomsWithin_eq_all, List.all_cons,
-      List.all_nil, Bool.and_true]; decide +kernel) aliased
-  have transported : PureReturns program aliases state
-      (a "gslt:premise:machine-evaluate" [v "one", v "two", v "three", v "four"]) state
-      (expansionValue (Execution.evaluate environment outer (.steps bound type source limit) tail)) :=
-    premise_returns_in_extension program agreement (by
-      simp only [v, codeWithin, expressionHeadWithin, atomsWithin_eq_all, List.all_cons,
-        List.all_nil, Bool.and_true]; decide +kernel) lifted
-  apply captured_call_returns program aliases caller state state "gslt:premise:machine-evaluate"
-    [v "one", v "two", v "three", v "four"] [one, two, three, four] _ _ (by decide) _ _ _ transported
-  · rw [← agreement.dispatch "gslt:premise:machine-evaluate" (by decide)]; decide +kernel
-  · intro offset argument selected
-    have bounded := (List.getElem?_eq_some_iff.mp selected).1
-    have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-      simp only [List.length_cons, List.length_nil] at bounded; omega
-    rcases small with rfl | rfl | rfl | rfl <;> simp at selected <;> subst argument <;> exact Or.inr rfl
-  · intro offset argument selected
-    have bounded := (List.getElem?_eq_some_iff.mp selected).1
-    have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-      simp only [List.length_cons, List.length_nil] at bounded; omega
-    rcases small with rfl | rfl | rfl | rfl
-    all_goals apply Or.inl; rw [← agreement.demand "gslt:premise:machine-evaluate" _ (by decide)]; decide +kernel
-  · simpa [aliases, values, applySubst, Subst.lookup] using captured.symm
+  exact machine_evaluation_captured_in_extension_returns program agreement caller state environment free tail
+    one two three four captured (evaluate_steps_free_returns state environment outer free bound type source limit tail)
 
 
 theorem forall_in_extension_returns (program : Program)
@@ -272,48 +211,8 @@ theorem forall_in_extension_returns (program : Program)
         goalValue (.premise context (.forAll collection parameter body) initial), continuationValue tail]) :
     PureReturns program caller state (a "gslt:premise:machine-evaluate" [one, two, three, four]) state
       (expansionValue (Execution.evaluate environment outer (.premise context (.forAll collection parameter body) initial) tail)) := by
-
-  let values := [encoded (DeclarationTyping.declarationsTerm environment.language.terms),
-    encoded (DeclarationTyping.freeContextTerm free), goalValue (.premise context (.forAll collection parameter body) initial), continuationValue tail]
-  let aliases : Subst := [("one", values[0]!), ("two", values[1]!), ("three", values[2]!), ("four", values[3]!)]
-  have aliased := captured_call_returns _ [] aliases state state "gslt:premise:machine-evaluate"
-    values [v "one", v "two", v "three", v "four"] _ (by decide +kernel) (by decide) (by
-      intro offset argument selected
-      have bounded : offset < values.length := (List.getElem?_eq_some_iff.mp selected).1
-      have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-        simp only [values, List.length_cons, List.length_nil] at bounded; omega
-      rcases small with rfl | rfl | rfl | rfl <;> exact Or.inl (by decide +kernel)) (by
-      intro offset argument selected
-      have bounded := (List.getElem?_eq_some_iff.mp selected).1
-      have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-        simp only [List.length_cons, List.length_nil] at bounded; omega
-      rcases small with rfl | rfl | rfl | rfl <;> simp at selected <;> subst argument <;> exact Or.inr rfl) (by
-      simp [values, aliases, applySubst, Subst.lookup])
-    (evaluate_forall_free_returns state environment outer free context collection parameter body initial tail)
-  have lifted := premise_previous_returns (by
-    simp only [v, codeWithin, expressionHeadWithin, atomsWithin_eq_all, List.all_cons,
-      List.all_nil, Bool.and_true]; decide +kernel) aliased
-  have transported : PureReturns program aliases state
-      (a "gslt:premise:machine-evaluate" [v "one", v "two", v "three", v "four"]) state
-      (expansionValue (Execution.evaluate environment outer (.premise context (.forAll collection parameter body) initial) tail)) :=
-    premise_returns_in_extension program agreement (by
-      simp only [v, codeWithin, expressionHeadWithin, atomsWithin_eq_all, List.all_cons,
-        List.all_nil, Bool.and_true]; decide +kernel) lifted
-  apply captured_call_returns program aliases caller state state "gslt:premise:machine-evaluate"
-    [v "one", v "two", v "three", v "four"] [one, two, three, four] _ _ (by decide) _ _ _ transported
-  · rw [← agreement.dispatch "gslt:premise:machine-evaluate" (by decide)]; decide +kernel
-  · intro offset argument selected
-    have bounded := (List.getElem?_eq_some_iff.mp selected).1
-    have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-      simp only [List.length_cons, List.length_nil] at bounded; omega
-    rcases small with rfl | rfl | rfl | rfl <;> simp at selected <;> subst argument <;> exact Or.inr rfl
-  · intro offset argument selected
-    have bounded := (List.getElem?_eq_some_iff.mp selected).1
-    have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-      simp only [List.length_cons, List.length_nil] at bounded; omega
-    rcases small with rfl | rfl | rfl | rfl
-    all_goals apply Or.inl; rw [← agreement.demand "gslt:premise:machine-evaluate" _ (by decide)]; decide +kernel
-  · simpa [aliases, values, applySubst, Subst.lookup] using captured.symm
+  exact machine_evaluation_captured_in_extension_returns program agreement caller state environment free tail
+    one two three four captured (evaluate_forall_free_returns state environment outer free context collection parameter body initial tail)
 
 
 theorem quantified_cons_in_extension_returns (program : Program)
@@ -331,48 +230,8 @@ theorem quantified_cons_in_extension_returns (program : Program)
         goalValue (.quantified context parameter body index (element :: elements) initial), continuationValue tail]) :
     PureReturns program caller state (a "gslt:premise:machine-evaluate" [one, two, three, four]) state
       (expansionValue (Execution.evaluate environment outer (.quantified context parameter body index (element :: elements) initial) tail)) := by
-
-  let values := [encoded (DeclarationTyping.declarationsTerm environment.language.terms),
-    encoded (DeclarationTyping.freeContextTerm free), goalValue (.quantified context parameter body index (element :: elements) initial), continuationValue tail]
-  let aliases : Subst := [("one", values[0]!), ("two", values[1]!), ("three", values[2]!), ("four", values[3]!)]
-  have aliased := captured_call_returns _ [] aliases state state "gslt:premise:machine-evaluate"
-    values [v "one", v "two", v "three", v "four"] _ (by decide +kernel) (by decide) (by
-      intro offset argument selected
-      have bounded : offset < values.length := (List.getElem?_eq_some_iff.mp selected).1
-      have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-        simp only [values, List.length_cons, List.length_nil] at bounded; omega
-      rcases small with rfl | rfl | rfl | rfl <;> exact Or.inl (by decide +kernel)) (by
-      intro offset argument selected
-      have bounded := (List.getElem?_eq_some_iff.mp selected).1
-      have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-        simp only [List.length_cons, List.length_nil] at bounded; omega
-      rcases small with rfl | rfl | rfl | rfl <;> simp at selected <;> subst argument <;> exact Or.inr rfl) (by
-      simp [values, aliases, applySubst, Subst.lookup])
-    (evaluate_quantified_cons_free_returns state environment outer free context parameter body index element elements initial tail same)
-  have lifted := premise_previous_returns (by
-    simp only [v, codeWithin, expressionHeadWithin, atomsWithin_eq_all, List.all_cons,
-      List.all_nil, Bool.and_true]; decide +kernel) aliased
-  have transported : PureReturns program aliases state
-      (a "gslt:premise:machine-evaluate" [v "one", v "two", v "three", v "four"]) state
-      (expansionValue (Execution.evaluate environment outer (.quantified context parameter body index (element :: elements) initial) tail)) :=
-    premise_returns_in_extension program agreement (by
-      simp only [v, codeWithin, expressionHeadWithin, atomsWithin_eq_all, List.all_cons,
-        List.all_nil, Bool.and_true]; decide +kernel) lifted
-  apply captured_call_returns program aliases caller state state "gslt:premise:machine-evaluate"
-    [v "one", v "two", v "three", v "four"] [one, two, three, four] _ _ (by decide) _ _ _ transported
-  · rw [← agreement.dispatch "gslt:premise:machine-evaluate" (by decide)]; decide +kernel
-  · intro offset argument selected
-    have bounded := (List.getElem?_eq_some_iff.mp selected).1
-    have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-      simp only [List.length_cons, List.length_nil] at bounded; omega
-    rcases small with rfl | rfl | rfl | rfl <;> simp at selected <;> subst argument <;> exact Or.inr rfl
-  · intro offset argument selected
-    have bounded := (List.getElem?_eq_some_iff.mp selected).1
-    have small : offset = 0 ∨ offset = 1 ∨ offset = 2 ∨ offset = 3 := by
-      simp only [List.length_cons, List.length_nil] at bounded; omega
-    rcases small with rfl | rfl | rfl | rfl
-    all_goals apply Or.inl; rw [← agreement.demand "gslt:premise:machine-evaluate" _ (by decide)]; decide +kernel
-  · simpa [aliases, values, applySubst, Subst.lookup] using captured.symm
+  exact machine_evaluation_captured_in_extension_returns program agreement caller state environment free tail
+    one two three four captured (evaluate_quantified_cons_free_returns state environment outer free context parameter body index element elements initial tail same)
 
 
 end Administration

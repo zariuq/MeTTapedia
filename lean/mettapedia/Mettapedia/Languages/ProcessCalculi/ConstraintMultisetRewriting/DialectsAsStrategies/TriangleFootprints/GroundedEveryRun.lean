@@ -366,6 +366,46 @@ theorem callRel_source_W {lookup : CastLookup} {atoms : List Atom} (program : Bo
   | groundedDone shaped executable => exact absurd executable (notExecutable shaped)
   | groundedResume shaped executable => exact absurd executable (notExecutable shaped)
 
+/-- The stateful source return keeps the intermediate world of the raw producer. -/
+theorem world_bodies_source_from_evaluation {Context World : Type}
+    {environment : WorldEnvironment Context World} {context : Context} {live : List Atom}
+    {scope : List String} {original : Entry.Value} {frame : Frame} {E : Atom} :
+    ∀ (works : List EquationWork) (Ls : List (List Atom)),
+      List.Forall₂ (fun work L => ∀ output : Frame, output.bindings = work.bindings →
+        Entry.Value.UnifyRel policy.rebuilding frame.environment original
+          (Entry.Value.ofAtom work.pattern) output.environment →
+        let value := output.read policy (Entry.Value.ofAtom work.body)
+        BodyFacts value.erase ∧ ∀ {w₀ w₁ : World} {children : List Result},
+          Completed.Stateful.AtomRel environment context w₀ live scope value E output children
+            w₁ (policy := policy) → children.map (fun r => r.1.erase) = L) works Ls →
+      ∀ {results : List Result} {w₀ w₁ : World},
+        Completed.Stateful.EquationBodiesRel environment context w₀ live scope original E frame
+          works results w₁ (policy := policy) →
+        results.map (fun r => r.1.erase) = Ls.flatten
+  | [], _, related, _, _, _, derived => by
+      cases related
+      cases derived
+      rfl
+  | work :: works, _, related, _, _, _, derived => by
+      obtain ⟨L, tail, here, later, rfl⟩ := List.forall₂_cons_left_iff.mp related
+      cases derived with
+      | cons sameBindings unified producer batch rest =>
+          obtain ⟨facts, determines⟩ := here _ sameBindings unified
+          cases producer with
+          | producerFunction pending _ => exact absurd pending (HERuns.body_not_pending facts)
+          | producerRaw _ =>
+              cases batch with
+              | cons returned tailEmpty =>
+                  cases tailEmpty
+                  cases returned with
+                  | returned result =>
+                      cases result with
+                      | notReducible same => exact absurd same facts.notRefused
+                      | stopped stopped => exact absurd stopped facts.notStopped
+                      | evaluate _ _ evaluated =>
+                          rw [List.append_nil, List.map_append, determines evaluated,
+                            world_bodies_source_from_evaluation works tail later rest, List.flatten_cons]
+
 /-- **The equation bodies on the world machine, read as instances.** -/
 theorem bodies_source_W {lookup : CastLookup} {atoms : List Atom} {live : List Atom}
     {scope : List String} {original : Entry.Value} {frame : Frame}
@@ -382,35 +422,14 @@ theorem bodies_source_W {lookup : CastLookup} {atoms : List Atom} {live : List A
       ∀ {results : List Result} {w₀ w₁ : Unit},
         Completed.Stateful.EquationBodiesRel (worldEnv minimal T lookup) (Space.ofList atoms) w₀ live
           scope original Atom.undefinedType frame works results w₁ (policy := policy) →
-        results.map (fun r => r.1.erase) = Ls.flatten
-  | [], _, related, _, _, _, derived => by
-      cases related
-      cases derived
-      rfl
-  | w :: ws, _, related, _, _, _, derived => by
-      obtain ⟨L, Ls', ⟨i, readsAs, determinedI, facts⟩, rest, rfl⟩ :=
-        List.forall₂_cons_left_iff.mp related
-      cases derived with
-      | cons sameBindings _ boundary batch later =>
-          rw [readsAs _ sameBindings] at boundary
-          cases boundary with
-          | producerFunction pending _ => exact absurd pending (facts.notFunction policy)
-          | producerRaw _ =>
-              cases batch with
-              | cons returned tail =>
-                  cases tail
-                  cases returned with
-                  | returned answered =>
-                      cases answered with
-                      | notReducible same =>
-                          exact absurd (by simpa only [Entry.Value.erase_ofAtom] using same)
-                            facts.notRefused
-                      | stopped stopped =>
-                          exact absurd (by simpa only [Entry.Value.erase_ofAtom] using stopped)
-                            facts.notStopped
-                      | evaluate _ _ evaluated =>
-                          rw [List.append_nil, List.map_append, sound determinedI evaluated,
-                            bodies_source_W determined sound ws Ls' rest later, List.flatten_cons]
+        results.map (fun r => r.1.erase) = Ls.flatten := by
+  intro works Ls related
+  refine world_bodies_source_from_evaluation works Ls (related.imp ?_)
+  intro work L row output same _
+  obtain ⟨instanceBody, readsAs, determines, facts⟩ := row
+  rw [readsAs output same]
+  exact ⟨by simpa only [Entry.Value.erase_ofAtom] using facts,
+    fun evaluated => sound determines evaluated⟩
 
 /-- **A call the table answers, on the world source semantics**: the host service and the table fix
 the outcome; only `callGroundedResume` applies, and its native boundary returns the value, evaluated

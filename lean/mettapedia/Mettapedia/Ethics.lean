@@ -15,6 +15,9 @@ import Mettapedia.Ethics.NativeParadigmCapabilities
 import Mettapedia.Ethics.VirtuePossessionUndecidability
 import Mettapedia.Ethics.HostVirtuePossession
 import Mettapedia.Ethics.ChoicePointParadigms
+import Mettapedia.Ethics.ChoicePolicySections
+import Mettapedia.Ethics.ReciprocalVisitChoice
+import Mettapedia.Ethics.AsymptoticChoice
 import Mettapedia.Ethics.VirtueLearning
 import Mettapedia.Ethics.LiberalParadox
 import Mettapedia.Ethics.EncodedEthicsLimits

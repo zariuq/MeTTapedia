@@ -115,8 +115,8 @@ theorem funded_step {bodySource payloadSource : Pattern}
   change CostStep (decodedReceiverSource nilChannelLocation body payload
       {AtomicSignatureInterpretation.canonical rhoCIGSLT
         (ClosedOriginAccountInterpretation.admitted original)} tail).components
-    nilChannelLocation {AtomicSignatureInterpretation.canonical rhoCIGSLT
-      (ClosedOriginAccountInterpretation.admitted original)} _ at fired
+    nilChannelLocation {(AtomicSignatureInterpretation.canonical rhoCIGSLT
+      (ClosedOriginAccountInterpretation.admitted original))} _ at fired
   rw [associated] at fired
   exact fired
 

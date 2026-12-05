@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.AccessiblePointedGraph
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.AccessiblePointedGraph
 
 /-!
 # Hypersets
@@ -27,6 +29,8 @@ final coalgebras of polynomial functors, and their use for non-well-founded sets
 B. van den Berg and F. De Marchi, *Non-well-founded trees in categories*, Annals of Pure and
 Applied Logic, 2007.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

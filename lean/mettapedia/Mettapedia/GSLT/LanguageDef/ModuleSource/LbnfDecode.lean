@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategyLbnfDecode
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Syntax
 import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
 import Mettapedia.Languages.MeTTa.PeTTa.SpaceSemantics
@@ -19,43 +20,6 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom GroundedValue)
-
-abbrev Decode := Except String
-
-/-- Scalar text: `(bnf-v1:text-cons codepoint rest)` ending in `(bnf-v1:text-nil)`. -/
-partial def text : Atom → Decode String
-  | .expression [.symbol "bnf-v1:text-cons", .grounded (.int point), rest] => do
-      pure (String.singleton (Char.ofNat point.toNat) ++ (← text rest))
-  | .expression [.symbol "bnf-v1:text-nil"] => pure ""
-  | .symbol "bnf-v1:text-nil" => pure ""
-  | other => throw s!"not scalar text: {repr other}"
-
-/-- A finite list `(LCons item rest)` ending in `LNil`. -/
-partial def items : Atom → Decode (List Atom)
-  | .expression [.symbol "LCons", item, rest] => do pure (item :: (← items rest))
-  | .symbol "LNil" => pure []
-  | other => throw s!"not a list: {repr other}"
-
-/-- A node: its production label and children. -/
-def node : Atom → Decode (String × List Atom)
-  | .expression [.symbol "LbnfAstNodeV1", _, .grounded (.string label), _, children] => do
-      pure (label, ← items children)
-  | other => throw s!"not a node: {repr other}"
-
-/-- A list node's items. -/
-def list : Atom → Decode (List Atom)
-  | .expression [.symbol "LbnfAstListV1", _, _, children] => items children
-  | other => throw s!"not a list node: {repr other}"
-
-/-- A token's decoded text. -/
-def token : Atom → Decode String
-  | .expression [.symbol "LbnfAstTokenV1", .grounded (.string "QuotedName"), _, value, _, _, _] => do
-      let spelling ← text value
-      match QuotedIdentifier.decode spelling with
-      | some label => pure label
-      | none => throw s!"invalid delimited identifier {spelling}"
-  | .expression [.symbol "LbnfAstTokenV1", _, _, value, _, _, _] => text value
-  | other => throw s!"not a token: {repr other}"
 
 partial def path (atom : Atom) : Decode Path := do
   match ← node atom with
@@ -90,6 +54,21 @@ def inductiveFamily (atom : Atom) : Decode InductiveSyntax.Family := do
         ← (← list indices).mapM inductiveBinder, ← inductiveTerm sort,
         ← (← list constructors).mapM inductiveConstructor⟩
   | (label, _) => throw s!"unexpected inductive family {label}"
+
+def operationParam (atom : Atom) : Decode ContextualOperationDeclarations.Argument := do
+  match ← node atom with
+  | ("OPSimple", [row]) =>
+      let binder ← inductiveBinder row
+      pure ⟨binder.name, [], binder.type⟩
+  | ("OPLocals", [name, binders, result]) =>
+      pure ⟨← token name, ← (← list binders).mapM inductiveBinder, ← inductiveTerm result⟩
+  | (label, _) => throw s!"unexpected operation argument {label}"
+
+def operationRow (atom : Atom) : Decode ContextualOperationDeclarations.Operation := do
+  match ← node atom with
+  | ("ORow", [name, fields, result]) =>
+      pure ⟨← token name, ← (← list fields).mapM operationParam, ← inductiveTerm result⟩
+  | (label, _) => throw s!"unexpected operation declaration {label}"
 
 partial def typeExpr (atom : Atom) : Decode TypeExpr := do
   match ← node atom with
@@ -130,18 +109,16 @@ def syntaxItemsOf (atoms : List Atom) : Decode (List SyntaxItem) := do
 
 /-- A rule row's items: each category becomes the next parameter, `argument:0`, `argument:1`, …, as `languageDef!`
 names them. -/
+def presentationPart (atom : Atom) : Decode PresentationRows.Part := do
+  match ← node atom with
+  | ("RITerminal", [v]) => return .literal (← token v)
+  | ("RICategory", [c]) => return .category (← token c)
+  | ("RIList", [c]) => return .listCategory (← token c)
+  | (label, _) => throw s!"unexpected rule item {label}"
+
 def ruleItems (atoms : List Atom) : Decode (List TermParam × List SyntaxItem) := do
-  let mut params : Array TermParam := #[]
-  let mut syntaxItems : Array SyntaxItem := #[]
-  for item in atoms do
-    match ← node item with
-    | ("RITerminal", [lexeme]) => syntaxItems := syntaxItems.push (.terminal (← token lexeme))
-    | ("RICategory", [sort]) =>
-        let name := s!"argument:{params.size}"
-        params := params.push (.simple name (.base (← token sort)))
-        syntaxItems := syntaxItems.push (.nonTerminal name)
-    | (label, _) => throw s!"unexpected rule item {label}"
-  pure (params.toList, syntaxItems.toList)
+  let row := PresentationRows.production "" "" (← atoms.mapM presentationPart)
+  pure (row.params, row.syntaxPattern)
 
 def evalPolicy (atom : Atom) : Decode TermEvalPolicy := do
   match ← node atom with
@@ -334,6 +311,10 @@ def rewriteRow (atom : Atom) : Decode RewriteRule := do
   | ("RwPlain", [label, left, right]) =>
       pure { name := ← token label, typeContext := [], premises := [],
              left := ← pattern [] left, right := ← pattern [] right }
+  | ("RwLet", [label, source, target, left, right]) =>
+      pure { name := ← token label, typeContext := [],
+             premises := [.congruence (← pattern [] source) (← pattern [] target)],
+             left := ← pattern [] left, right := ← pattern [] right }
   | ("RwIf", [label, premises, left, right]) =>
       pure { name := ← token label, typeContext := [], premises := ← (← list premises).mapM premise,
              left := ← pattern [] left, right := ← pattern [] right }
@@ -351,8 +332,56 @@ def rewriteRow (atom : Atom) : Decode RewriteRule := do
              left := ← pattern [] left, right := ← pattern [] right }
   | (label, _) => throw s!"unexpected rewrite {label}"
 
+private def regexItem (atom : Atom) : Decode PresentationRows.RegexItem := do
+  match ← node atom with
+  | ("RegChar", [c]) =>
+      let [value] := (← token c).toList | throw "expected one regex character"
+      return .character value
+  | ("RegString", [t]) => return .stringLit (← token t)
+  | ("RegName", [n]) => return .name (← token n)
+  | ("RegOpen", []) => return .punctuation "("
+  | ("RegClose", []) => return .punctuation ")"
+  | ("RegBar", []) => return .punctuation "|"
+  | ("RegMinus", []) => return .punctuation "-"
+  | ("RegStar", []) => return .punctuation "*"
+  | ("RegPlus", []) => return .punctuation "+"
+  | ("RegOption", []) => return .punctuation "?"
+  | ("RegSetOpen", []) => return .punctuation "["
+  | ("RegSetClose", []) => return .punctuation "]"
+  | ("RegSeqOpen", []) => return .punctuation "{"
+  | ("RegSeqClose", []) => return .punctuation "}"
+  | (label,_) => throw s!"unexpected regex item {label}"
+
+private def nonempty (atom : Atom) : Decode Bool := do
+  match ← node atom with
+  | ("MEmpty", []) => pure false
+  | ("MNonempty", []) => pure true
+  | (label,_) => throw s!"unexpected list minimum {label}"
+
+def presentationRow (atom : Atom) : Decode PresentationRows.Row := do
+  match ← node atom with
+  | ("TRule", [name,category,rhs]) => return .production (← token name) (← token category) (← (← list rhs).mapM presentationPart)
+  | ("TComment", [start]) => return .directive (.comment (← token start) none)
+  | ("TComments", [start,stop]) => return .directive (.comment (← token start) (some (← token stop)))
+  | ("TToken", [n,items]) => return .directive (.token (← token n) (← (← list items).mapM regexItem))
+  | ("TSeparator", [min,c,sep]) => return .directive (.separator (← nonempty min) (← token c) (← token sep))
+  | ("TTerminator", [min,c,sep]) => return .directive (.terminator (← nonempty min) (← token c) (← token sep))
+  | ("TCoercions", [c,k]) =>
+      let some levels := (← token k).toNat? | throw "expected a natural coercion level"
+      return .directive (.coercions (← token c) levels)
+  | ("TLayout", [words]) => return .directive (.layout (← (← list words).mapM token))
+  | ("TLayoutStop", [words]) => return .directive (.layoutStop (← (← list words).mapM token))
+  | ("TLayoutTop", []) => return .directive .layoutToplevel
+  | _ =>
+      let (r,bare) ← termDeclWithBare atom
+      return .constructor r bare
+
 def block (atom : Atom) : Numbered Block := do
   match ← node atom with
+  | ("BOperations", [keyword, rows]) =>
+      let word ← token keyword
+      unless word == "Operations" do throw s!"expected Operations, found {word}"
+      pure (.operations (← ((← list rows).mapM operationRow : Decode _)))
   | ("BTypes", [rows]) =>
       pure (.types (← (← list rows).mapM fun row => do
         match ← node row with
@@ -376,8 +405,9 @@ def block (atom : Atom) : Numbered Block := do
         | ("ERename", [name, target]) => pure ⟨← token name, some (← token target)⟩
         | (label, _) => throw s!"unexpected export {label}"))
   | ("BTerms", [rows]) =>
-      let rows ← ((← list rows).mapM termDeclWithBare : Decode _)
-      pure (.terms (rows.map (·.1)) (rows.filterMap fun (rule, bare) => if bare then some rule.label else none))
+      let rows ← ((← list rows).mapM presentationRow : Decode _)
+      if rows.any PresentationRows.Row.specific then return .presentation rows
+      return .terms (rows.filterMap PresentationRows.Row.rule?) (rows.filterMap PresentationRows.Row.bare?)
   | ("BReplacements", [rows]) =>
       pure (.replacements (← (← list rows).mapM fun row => do
         match ← node row with
@@ -414,22 +444,34 @@ def theory (atom : Atom) : Decode Theory := do
       pure { name, params, body }
   | (label, _) => throw s!"unexpected theory {label}"
 
-/-- **A parsed `.module` file as module data.** -/
-def decode (atom : Atom) : Decode Module := do
+/-- The presentation fields, shared by bare and strategy-bearing files. -/
+private def decodePresentation (imports name theories entry : Atom) : Decode Module := do
+  let imports ← (← list imports).mapM fun item => do
+    match ← node item with
+    | ("MImport", [file, qualifier]) => pure ⟨← token file, ← token qualifier⟩
+    | (label, _) => throw s!"unexpected import {label}"
+  let entry ← match ← node entry with
+    | ("MEntry", [target, args]) => do
+        let (args, _) ← ((← list args).mapM expr).run ("entry", 0)
+        pure (some (← path target, args))
+    | ("MNoEntry", []) => pure none
+    | (label, _) => throw s!"unexpected entry {label}"
+  pure { imports, name := ← token name, theories := ← (← list theories).mapM theory, entry }
+
+/-- The ordered local strategy subtrees and the presentation come from the
+same accepted module tree. The import algebra consumes only the latter. -/
+def documentParts (atom : Atom) : Decode (Module × List Atom) := do
   match ← node atom with
-  | ("MFile", [imports, name, theories, entry]) =>
-      let imports ← (← list imports).mapM fun item => do
-        match ← node item with
-        | ("MImport", [file, qualifier]) => pure ⟨← token file, ← token qualifier⟩
-        | (label, _) => throw s!"unexpected import {label}"
-      let entry ← match ← node entry with
-        | ("MEntry", [target, args]) => do
-            let (args, _) ← ((← list args).mapM expr).run ("entry", 0)
-            pure (some (← path target, args))
-        | ("MNoEntry", []) => pure none
-        | (label, _) => throw s!"unexpected entry {label}"
-      pure { imports, name := ← token name, theories := ← (← list theories).mapM theory, entry }
-  | (label, _) => throw s!"unexpected module file {label}"
+  | ("MFile",[im, n, ts, entry]) => return (← decodePresentation im n ts entry,[])
+  | ("MFileAttached",[im, n, ts, first, rest, entry]) =>
+    return (← decodePresentation im n ts entry,first :: (← list rest))
+  | (label,_) => throw s!"unexpected module file {label}"
+
+def decodeDocument (atom : Atom) : Decode Document := do
+  let (presentation,blocks) ← documentParts atom
+  return ⟨presentation,← blocks.mapM Control.AuthoredEvaluation.Named.decodeAttached⟩
+
+def decode (atom : Atom) : Decode Module := (decodeDocument atom).map Document.presentation
 
 /-- The trees of a `(LangDef:AuthoredParseAccepted …)` result. -/
 def acceptedTrees : Atom → Decode (List Atom)

@@ -42,27 +42,27 @@ theorem Resident.can_append {state : Native} (here : Resident context first stat
   have bound := context.short
   omega
 
-def logical (store : Derivation.Store (Term σ)) (cursor : Cursor σ slot) (machine : P1WordExecution.State)
+def logical (store : Derivation.Store (Term σ)) (cursor : Cursor σ slot) (machine : WordExecution.State)
     (index : Word) : SymbolicExecution.Frame σ :=
   (⟨machine, store, fun _ => SymbolicExecution.initial σ⟩ : SymbolicExecution.Frame σ).setLevel cursor.level cursor.entry
     |>.write SymbolicPortCode.indexReg index
 
 @[simp] theorem logical_level (store : Derivation.Store (Term σ)) (cursor : Cursor σ slot)
-    (machine : P1WordExecution.State) (index : Word) :
+    (machine : WordExecution.State) (index : Word) :
     (logical store cursor machine index).levels cursor.level = cursor.entry := by
   simp [logical, StoreInstructions.State.setLevel, StoreInstructions.State.write]
 
 @[simp] theorem logical_index (store : Derivation.Store (Term σ)) (cursor : Cursor σ slot)
-    (machine : P1WordExecution.State) (index : Word) :
+    (machine : WordExecution.State) (index : Word) :
     (logical store cursor machine index).machine.registers SymbolicPortCode.indexReg = index := by
-  simp [logical, StoreInstructions.State.setLevel, StoreInstructions.State.write, P1WordExecution.State.write]
+  simp [logical, StoreInstructions.State.setLevel, StoreInstructions.State.write, WordExecution.State.write]
 
 noncomputable abbrev handlers := X86IndexedAddress.handlers
 
 variable [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols]
 
 theorem step (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (knowledge : SymbolicExecution.Equations σ) (machine : P1WordExecution.State) (instruction : Step context first last)
+    (knowledge : SymbolicExecution.Equations σ) (machine : WordExecution.State) (instruction : Step context first last)
     {start refused invalid : ℕ} {before : Native}
     (point : At image before base start) (controls : Controls before)
     (extent : instruction.instruction.finish start ≤ image.size)
@@ -124,7 +124,7 @@ theorem step (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vecto
     exact ⟨after, 12, ran, written, remains, endpoint⟩
 
 theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (knowledge : SymbolicExecution.Equations σ) (machine : P1WordExecution.State) (tape : Tape context first last)
+    (knowledge : SymbolicExecution.Equations σ) (machine : WordExecution.State) (tape : Tape context first last)
     {start refused invalid : ℕ} {before : Native}
     (point : At image before base start) (controls : Controls before)
     (extent : tapeEnd tape.instructions start ≤ image.size)

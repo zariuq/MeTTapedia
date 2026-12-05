@@ -1,4 +1,6 @@
-import Mettapedia.Languages.MM0.Presentation.Data
+module
+
+public import Mettapedia.Languages.MM0.Presentation.Data
 
 /-!
 # Authored MM0 substitution equations
@@ -16,6 +18,8 @@ Linearity, separation and the concrete controls below do not constitute the
 universal substitution correspondence theorem, which is a further obligation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.MM0.Presentation
@@ -23,13 +27,12 @@ namespace Mettapedia.Languages.MM0.Presentation
 open Kernel
 open Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
-private def call (head : String) (arguments : List Term) : Term :=
-  .expr (.sym head :: arguments)
+local notation "call" =>
+  (fun (head : String) (arguments : List Term) => Term.expr (Term.sym head :: arguments))
 
-private def slot (name : String) : Term := .var name
+local notation "slot" => Term.var
 
-private def equation (name head : String) (arguments : List Term) (body : Term) : Equation :=
-  ⟨name, head, arguments, body⟩
+local notation "equation" => Equation.mk
 
 def substitutionProgram : Program := [
   equation "subst-var" "mm0:subst" [call "MM0:Var" [slot "i"], slot "values"]
@@ -71,14 +74,14 @@ def encodeResult : Option Preterm → Term
   | some term => .expr [.sym "Some", encode term]
 
 theorem substitutionProgram_leftLinear : LeftLinear substitutionProgram := by
-  simp [LeftLinear, substitutionProgram, equation, call, slot, patternVarsList, patternVars]
+  simp [LeftLinear, substitutionProgram, patternVarsList, patternVars]
 
 theorem substitutionProgram_dataSeparated : DataSeparated substitutionProgram naturalHost where
   undefined := by
     intro head member
     simp [constructorHeads] at member
     rcases member with rfl | rfl | rfl <;>
-      simp [Program.defines, substitutionProgram, equation]
+      simp [Program.defines, substitutionProgram]
   unhandled := by
     intro head member arguments
     simp [constructorHeads] at member

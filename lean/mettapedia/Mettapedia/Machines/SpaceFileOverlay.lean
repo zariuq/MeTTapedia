@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A space over a file: the live layer, tombstones and compaction
@@ -23,6 +25,8 @@ This file proves, over facts with decidable equality:
   file facts afresh reads back exactly the surviving facts, and their old
   numbers increase, so the fresh numbering keeps their order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

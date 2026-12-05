@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianChain
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.Dynamics
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianChain
 
 /-!
 # Kalman correspondence for one workspace correction
@@ -16,6 +18,8 @@ The one-step and gain-risk algebra below are new workspace adapters.  The
 posterior-mean equilibrium theorem is a direct lift of
 `LinearGaussianOperatorModel.equilibrium_iff_eq_posteriorMean`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

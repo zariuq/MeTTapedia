@@ -1,6 +1,8 @@
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mettapedia.Logic.MarkovLogicAbstract
+module
+
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mettapedia.Logic.MarkovLogicAbstract
 
 /-!
 # Countable MLN Semantics
@@ -18,6 +20,8 @@ We also provide the standard log-weight wrapper
 as an ENNReal clause potential. This keeps the core semantics positive and
 factor-graph-friendly while preserving the classical MLN reading.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicCountable
 

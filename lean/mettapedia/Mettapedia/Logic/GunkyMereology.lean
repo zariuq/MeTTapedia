@@ -1,10 +1,12 @@
-import Mathlib.Order.Atoms
-import Mathlib.Data.NNReal.Defs
-import Mathlib.Topology.Sets.Opens
-import Mathlib.Topology.Sets.Closeds
-import Mathlib.Topology.MetricSpace.Pseudo.Defs
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Tactic
+module
+
+public import Mathlib.Order.Atoms
+public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Topology.Sets.Opens
+public import Mathlib.Topology.Sets.Closeds
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Tactic
 
 /-!
 # Gunky (atomless) mereology — an infinite-native foundation
@@ -23,6 +25,8 @@ fact that the *atoms* of a powerset are exactly its singletons, i.e. the support
 reals are the paradigm gunky individual (`isGunky_nnreal`); a two-valued algebra is the
 paradigm non-gunky one (`not_isGunky_bool`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Foundations.Gunk
 

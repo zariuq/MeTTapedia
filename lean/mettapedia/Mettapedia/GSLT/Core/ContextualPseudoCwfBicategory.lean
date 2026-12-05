@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualPseudoCwfTransformation
-import Mathlib.CategoryTheory.Products.Basic
+module
+
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfTransformation
+public import Mathlib.CategoryTheory.Products.Basic
 
 /-!
 # Horizontal composition for corrected pseudo-CwF transformations
@@ -14,6 +16,8 @@ the outer pseudo morphism's substitution comparison, whereas left
 whiskering is pointwise on the already translated type.  Their composite is
 the genuine horizontal composite.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -18,9 +18,9 @@ local instance : MemoryPrimitives := X86Memory.ordinary
 
 variable {slot candidate : Word} {capacity : ℕ} {arena : Arena}
 
-def clobbers (dst : P1Source.Reg) : Finset Register := NativeCandidateLookup.clobbers ∪ NativeSymbolicPremise.clobbers dst
+def clobbers (dst : SourceSyntax.Reg) : Finset Register := NativeCandidateLookup.clobbers ∪ NativeSymbolicPremise.clobbers dst
 
-theorem clobbers_data (dst : P1Source.Reg) : clobbers dst ⊆ dataRegisters :=
+theorem clobbers_data (dst : SourceSyntax.Reg) : clobbers dst ⊆ dataRegisters :=
   Finset.union_subset NativeCandidateLookup.clobbers_data (NativeSymbolicPremise.clobbers_data dst)
 
 structure Context {V B : Type*} (layout : NativeSymbolicPremise.Layout slot candidate capacity arena)
@@ -49,7 +49,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (knowledge : SymbolicExecution.Equations σ) (codes : PackedOccurrences.Codes (Term σ))
     (st : SymbolicExecution.Frame σ) {packed : PackedOccurrences.Layout}
     (formed : PackedOccurrences.pack codes st.store = some packed)
-    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : P1Source.Reg) (id : ℕ) (term : Term σ)
+    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : SourceSyntax.Reg) (id : ℕ) (term : Term σ)
     (selected : PackedOccurrences.at? codes packed (st.machine.registers index).toNat = some (id, term))
     (ready : NativePackedOccurrence.Prepared packed before)
     (header : lookup before 7 = some ready.lookupCode.header)
@@ -129,7 +129,7 @@ theorem invalid_ordinal (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
     (knowledge : SymbolicExecution.Equations σ) (codes : PackedOccurrences.Codes (Term σ))
     (st : SymbolicExecution.Frame σ) {packed : PackedOccurrences.Layout}
     (formed : PackedOccurrences.pack codes st.store = some packed)
-    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : P1Source.Reg)
+    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : SourceSyntax.Reg)
     (ready : NativePackedOccurrence.Prepared packed before)
     (header : lookup before 7 = some ready.lookupCode.header)
     (directory : lookup before 2 = some ready.lookupCode.directory.pointer)
@@ -151,6 +151,6 @@ theorem invalid_ordinal (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
   have invalidPacked : PackedOccurrences.at? codes packed (st.machine.registers index).toNat = none := by
     simp only [PackedOccurrences.at?, Array.getElem?_eq_none_iff.mpr (Nat.le_of_not_gt outside), Option.bind_none]
   rw [PackedOccurrences.at_exact codes formed] at invalidPacked
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, invalidPacked]
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, invalidPacked]
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeSymbolicLookup

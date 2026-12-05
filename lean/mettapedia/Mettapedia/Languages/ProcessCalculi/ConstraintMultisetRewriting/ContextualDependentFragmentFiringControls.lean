@@ -262,11 +262,7 @@ one is in the dynamic pattern fragment and unsolvable, yet at no joint budget do
 reach a principal answer or a refutation. -/
 theorem rigid_not_decisive_on_fragment :
     InFragmentStore idStore ∧ ¬ (frames setting.levels).Solvable idStore ∧
-      ¬ ∃ budget, ∀ larger, budget ≤ larger →
-        run (rigidTower.solver larger) idStore larger = run (rigidTower.solver budget) idStore budget ∧
-        ((∃ state finished, run (rigidTower.solver larger) idStore larger = .solved state finished ∧
-            (frames setting.levels).Principal idStore state.answer) ∨
-          (∃ absent, run (rigidTower.solver larger) idStore larger = .refuted absent)) := by
+      ¬ rigidTower.DecidesAtJointBudget idStore := by
   refine ⟨idStore_in_fragment, idStore_unsolvable, ?_⟩
   rintro ⟨budget, decided⟩
   have never := (id_never_decided budget budget).1

@@ -1,8 +1,11 @@
-import Mathlib.Logic.Equiv.Defs
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.BitVec
-import Mathlib.Data.List.Perm.Subperm
-import Lean.Elab.Tactic.Omega
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Logic.Equiv.Defs
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.BitVec
+public import Mathlib.Data.List.Perm.Subperm
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Values do not determine occurrences
@@ -20,6 +23,8 @@ identities without wrapping, including across resumed batches. Refusal slots
 remain in the result list. Atomic implementation and caller-retention laws are
 separate from these completed-reservation laws.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra
 
@@ -303,7 +308,9 @@ inductive Control where
   | unloaded
   | checking (expected : Nat)
   | returned (identity : Option Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Algebra.OccurrenceIdentity.WeakReservation.Control
 
 structure State (Caller : Type*) where
   counter : Nat
@@ -312,7 +319,9 @@ structure State (Caller : Type*) where
 inductive Request (Caller : Type*) where
   | load (caller : Caller)
   | attempt (caller : Caller) (permitSuccess : Bool)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.Algebra.OccurrenceIdentity.WeakReservation.Request
 
 def initial (counter : Nat) : State Caller := ⟨counter, fun _ => .unloaded⟩
 
@@ -321,11 +330,16 @@ spurious failure refreshes the expected value without issuing an identity.
 A finished invocation retains its result and cannot issue a second identity. -/
 def step (maximum : Nat) (state : State Caller) :
     Request Caller → State Caller × Option (Caller × Nat)
-  | .load caller => match state.invocation caller with
+  | .load a =>
+    let caller := a
+    match state.invocation caller with
       | .unloaded =>
           ({ state with invocation := Function.update state.invocation caller (.checking state.counter) }, none)
       | _ => (state, none)
-  | .attempt caller permitSuccess => match state.invocation caller with
+  | .attempt a a_1 =>
+    let caller := a
+    let permitSuccess := a_1
+    match state.invocation caller with
       | .checking expected =>
           if expected = 0 ∨ maximum ≤ expected then
             ({ state with invocation := Function.update state.invocation caller (.returned none) }, none)

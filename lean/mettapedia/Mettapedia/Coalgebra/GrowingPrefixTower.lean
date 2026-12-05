@@ -20,7 +20,7 @@ theorem prefix_of_le {i j : ℕ} (h : i ≤ j) : words i <+: words j := by
 
 theorem lookup_eq {i j k : ℕ} (hi : k < (words i).length) (hj : k < (words j).length) :
     (words i)[k] = (words j)[k] := by
-  rcases le_total i j with h | h
+  rcases Nat.le_total i j with h | h
   · exact (prefix_of_le words grows h).getElem hi
   · exact ((prefix_of_le words grows h).getElem hj).symm
 
@@ -28,14 +28,14 @@ variable (covers : ∀ n, n ≤ (words n).length)
 include covers
 
 def Tower.ofGrowingLists : Tower A where
-  view n i := (words n)[i.val]'(lt_of_lt_of_le i.isLt (covers n))
+  view n i := (words n)[i.val]'(Nat.lt_of_lt_of_le i.isLt (covers n))
   coherent h := by
     funext i
-    exact ((prefix_of_le words grows h).getElem (lt_of_lt_of_le i.isLt (covers _))).symm
+    exact ((prefix_of_le words grows h).getElem (Nat.lt_of_lt_of_le i.isLt (covers _))).symm
 
 theorem Tower.ofGrowingLists_read (stage k : ℕ) (hk : k < (words stage).length) :
     (ofGrowingLists words grows covers).toStream k = (words stage)[k] :=
-  lookup_eq words grows (lt_of_lt_of_le (Nat.lt_succ_self k) (covers _)) hk
+  lookup_eq words grows (Nat.lt_of_lt_of_le (Nat.lt_succ_self k) (covers _)) hk
 
 theorem Tower.ofGrowingLists_word (stage : ℕ) :
     List.ofFn (fun i : Fin (words stage).length =>

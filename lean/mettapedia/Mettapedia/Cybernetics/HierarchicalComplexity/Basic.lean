@@ -1,5 +1,7 @@
-import Mathlib.GroupTheory.Perm.Basic
-import Mathlib.SetTheory.Ordinal.Family
+module
+
+public import Mathlib.GroupTheory.Perm.Basic
+public import Mathlib.SetTheory.Ordinal.Family
 
 /-!
 # Hierarchical complexity from schedule sensitivity
@@ -17,6 +19,8 @@ References:
   *Hierarchical Complexity of Tasks Shows the Existence of Developmental
   Stages* (1998), for the task-relative interpretation of hierarchical order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

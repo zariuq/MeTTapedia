@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.Finset.Range
-import Mathlib.Data.Finset.Union
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Finset.Range
+public import Mathlib.Data.Finset.Union
 
 /-!
 # Sinks that stream and sinks that need the whole batch
@@ -22,6 +24,8 @@ by any number of workers.
   the complete batch: they are finalized once, after every row is staged, as aggregation is stratified in
   Datalog.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

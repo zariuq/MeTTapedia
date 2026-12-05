@@ -1,6 +1,8 @@
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Exact finite choice and interval-certified comparisons
@@ -11,6 +13,8 @@ filter retains every undominated occurrence in input order, including ties.
 Interval comparisons have a separate checker: overlapping score intervals
 provide no rejection evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.CertifiedFiniteChoice
 

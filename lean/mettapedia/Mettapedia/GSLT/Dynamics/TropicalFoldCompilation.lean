@@ -11,7 +11,7 @@ and `max` (PeTTa's binary integer builtins), as recognized by `TropicalExpressio
 admitted extremum `e` is `min` or `max`. An accepted body denotes a constant step
 `acc ↦ c(row)` or a shift-cap step `acc ↦ e (acc + a(row)) b(row)`, where a missing cap `b` means
 `acc ↦ acc + a(row)`. Its row summaries are affine summaries over the min-plus semiring
-`Tropical (WithTop ℤ)`; for `max` the accumulator enters negated. The fold is therefore a list
+`MinTropical (WithTop ℤ)`; for `max` the accumulator enters negated. The fold is therefore a list
 homomorphism into that monoid.
 
 ## What is proved
@@ -96,7 +96,7 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.Dynamics.TropicalFoldCompilation
 
 open scoped RightActions
-open Tropical Mettapedia.Algebra Mettapedia.GSLT.TropicalExpression
+open MinTropical Mettapedia.Algebra Mettapedia.GSLT.TropicalExpression
 open Mettapedia.GSLT.Dynamics.AffineFoldCompilation (foldall foldall_nil foldall_cons trajectory
   Represents foldall_eq foldall_leaves foldall_perm trajectory_eq AffineStep foldall_affine_matrix)
 
@@ -221,8 +221,8 @@ theorem sourceFold_eq_foldall (body : Expr n) (rows : List (Fin n → ℤ)) (ini
   rfl
 
 /-- The min-plus step of a compiled form: act by the summary of the row. -/
-def tropicalStep (e : Extremum) (out : Form n) (row : Fin n → ℤ) (x : Tropical (WithTop ℤ)) :
-    Tropical (WithTop ℤ) :=
+def tropicalStep (e : Extremum) (out : Form n) (row : Fin n → ℤ) (x : MinTropical (WithTop ℤ)) :
+    MinTropical (WithTop ℤ) :=
   (out.summary e row).act x
 
 theorem tropicalStep_affine (e : Extremum) (out : Form n) :

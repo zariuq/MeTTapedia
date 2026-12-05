@@ -1,6 +1,9 @@
+import MeTTailCore.ArtifactText
 import MeTTailCore.MeTTaIL.RewriteIRV2
 
 namespace MeTTailCore.MeTTaIL.RewriteIR
+
+open MeTTailCore.ArtifactText (jsonStr jsonNat)
 
 open MeTTailCore.MeTTaIL.RewriteIRV2
 
@@ -71,25 +74,6 @@ private def normalizeArtifact (a : RewriteIRArtifact) : RewriteIRArtifact :=
   { a with
     rules := sortListByKey (a.rules.map normalizeRule)
       (fun r => s!"{r.sourceInstr}:{r.priority}:{r.ruleId}:{r.ruleName}") }
-
-private def jsonEscape (s : String) : String :=
-  s.foldl
-    (fun acc c =>
-      acc ++
-      match c with
-      | '"' => "\\\""
-      | '\\' => "\\\\"
-      | '\n' => "\\n"
-      | '\r' => "\\r"
-      | '\t' => "\\t"
-      | _ => String.singleton c)
-    ""
-
-private def jsonStr (s : String) : String :=
-  "\"" ++ jsonEscape s ++ "\""
-
-private def jsonNat (n : Nat) : String :=
-  toString n
 
 private def renderStringList (xs : List String) : String :=
   "[" ++ String.intercalate "," (xs.map jsonStr) ++ "]"
@@ -233,13 +217,7 @@ def RewriteIRArtifact.lintErrors (a : RewriteIRArtifact) : List String :=
 def RewriteIRArtifact.isLintClean (a : RewriteIRArtifact) : Bool :=
   a.lintErrors.isEmpty
 
-private def fnv64Offset : UInt64 := 14695981039346656037
-private def fnv64Prime : UInt64 := 1099511628211
-
-def checksumText (text : String) : UInt64 :=
-  text.toList.foldl
-    (fun h c => (h ^^^ (UInt64.ofNat c.toNat)) * fnv64Prime)
-    fnv64Offset
+def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
 
 def RewriteIRArtifact.checksum (a : RewriteIRArtifact) : UInt64 :=
   checksumText a.renderJson

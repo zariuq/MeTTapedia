@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.BooleanPresentation
-import Mettapedia.Enactive.SemanticClosure
+module
+
+public import Mettapedia.Enactive.BooleanPresentation
+public import Mettapedia.Enactive.SemanticClosure
 
 /-!
 # Bennett's 2023 finite presentation

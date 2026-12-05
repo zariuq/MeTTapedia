@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.Collections.Layouts
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.GSLT.LanguageDef.Collections.Layouts
+public import Mathlib.Tactic.Ring
 
 /-!
 # A persistent list layout: small arrays, a skew-binary forest of blocks, deltas
@@ -32,6 +34,8 @@ tree is complete by construction and holds `block * treeBlocks r` elements,
 The costs of these operations are a separate model (`SkewLayoutCost`); nothing
 here concerns memory, ownership or lifetimes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -29,6 +29,11 @@ abbrev listPolynomial : PFunctor.{0, 0} :=
 def listOfShape {α : Type} (shape : listPolynomial α) : List α :=
   List.ofFn shape.2
 
+private theorem listOfShape_map {α β : Type} (f : α → β) (shape : listPolynomial α) :
+    listOfShape (listPolynomial.map f shape) = (listOfShape shape).map f := by
+  obtain ⟨n, positions⟩ := shape
+  exact List.ofFn_comp' positions f
+
 /-- The multiset presented by a list-polynomial shape. Order is forgotten. -/
 def multisetAbs {α : Type} (shape : listPolynomial α) : Multiset α :=
   listOfShape shape
@@ -47,11 +52,7 @@ theorem multiset_abs_repr {α : Type} (elements : Multiset α) :
 
 theorem multiset_abs_map {α β : Type} (f : α → β) (shape : listPolynomial α) :
     multisetAbs (listPolynomial.map f shape) = f <$> multisetAbs shape := by
-  cases shape with
-  | mk length positions =>
-      rw [PFunctor.map_eq]
-      simp only [multisetAbs, listOfShape, Multiset.fmap_def, Function.comp_def]
-      rw [List.ofFn_comp' positions f, ← Multiset.map_coe]
+  simp only [multisetAbs, listOfShape_map, Multiset.fmap_def, Multiset.map_coe]
 
 /-- The multiset functor is the list polynomial modulo permutation. -/
 noncomputable instance multisetQPF : QPF.{0, 0, 0} Multiset where
@@ -86,12 +87,8 @@ theorem finset_abs_repr {α : Type} (elements : Finset α) :
 
 theorem finset_abs_map {α β : Type} (f : α → β) (shape : listPolynomial α) :
     finsetAbs (listPolynomial.map f shape) = f <$> finsetAbs shape := by
-  cases shape with
-  | mk length positions =>
-      rw [PFunctor.map_eq]
-      simp only [finsetAbs, listOfShape, Finset.fmap_def, Function.comp_def]
-      rw [List.ofFn_comp' positions f, ← List.toFinset_coe, ← Multiset.map_coe,
-        Multiset.toFinset_map, List.toFinset_coe]
+  simp only [finsetAbs, listOfShape_map, Finset.fmap_def, ← List.toFinset_coe, ← Multiset.map_coe,
+    Multiset.toFinset_map]
 
 /-- The finite-set functor is the list polynomial modulo permutation and
 duplicates. -/

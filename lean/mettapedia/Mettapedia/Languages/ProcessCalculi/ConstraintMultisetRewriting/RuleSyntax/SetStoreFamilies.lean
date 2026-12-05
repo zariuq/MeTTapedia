@@ -181,7 +181,7 @@ theorem exists_every_bag (slots : signature.vars ≃ ℕ) (rows : Finset (Term s
     (pure : ∀ rule ∈ P, Propagates rule) (rules : List (Rule (Terms (Term signature))))
     (covers : ∀ rule ∈ P, rule ∈ rules) :
     ∃ bag : SetStore.Candidate P,
-      bag.AdmitsEveryBy X (SetStore.represent rows) SymmetricMatches.identity Set.univ := by
+      bag.AdmitsEveryBy X (SetStore.represent rows) SymmetricMatches.identity (· ∈ (Set.univ : Set _)) := by
   obtain ⟨representatives, distinct, admitted, complete⟩ :=
     SymmetricMatches.finite_admitted_representatives (SetStore.represent rows) rules covers
   refine ⟨reopenBag slots representatives, reopenBag_own slots rows ground pure representatives admitted,

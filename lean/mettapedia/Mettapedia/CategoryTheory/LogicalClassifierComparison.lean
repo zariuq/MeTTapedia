@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Subobject.Classifier.Defs
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
-import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mathlib.CategoryTheory.Subobject.Classifier.Defs
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
+public import Mathlib.CategoryTheory.Limits.Constructions.EpiMono
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Canonical classifier comparisons for finite-limit functors
@@ -12,6 +14,8 @@ Pullback pasting proves preservation of every characteristic map and fixes
 the comparison for identities and composites. Invertibility is an extra
 logical condition; finite-limit preservation alone does not provide it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallelSubstitution
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveBeta
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallelSubstitution
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveBeta
 
 /-!
 # Conversion coherence for presentations without declared root equations
@@ -18,6 +20,8 @@ are not covered by the empty-root hypothesis. Church--Rosser is not strong
 normalization, and this result neither chooses a runtime evaluation strategy
 nor adopts this rule package as a global profile.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

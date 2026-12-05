@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mathlib.Data.List.Basic
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mathlib.Data.List.Basic
 
 /-!
 # Small-step execution of an ordered list fold
@@ -9,6 +11,8 @@ Completion agrees with the independent `List.foldl` evaluator. Every complete
 path has exactly one transition per entry and one finalization transition.
 No commutativity or associativity of the supplied operation is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

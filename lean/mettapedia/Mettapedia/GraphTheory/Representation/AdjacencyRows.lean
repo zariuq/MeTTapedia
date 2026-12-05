@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Representation.Basic
+module
+
+public import Mettapedia.GraphTheory.Representation.Basic
 
 /-!
 # Adjacency-row presentation
@@ -7,6 +9,8 @@ An adjacency-row representation stores the neighbours of each vertex.  It is
 the natural sparse presentation for vertex-local traversal.  Membership inside
 one row is still linear unless the row itself is given an additional index.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.AdjacencyRows
 

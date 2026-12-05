@@ -250,7 +250,6 @@ theorem typed_body_bag (ops : Operations World Fault Effect) (head : String) (re
     _ = (answers : Multiset (Reached World)).filter (fun result => accepted result = true) := by
       rw [Multiset.filter_coe]
       congr 1
-      exact List.filter_congr (fun _ _ => by simp)
     _ = _ := Multiset.filter_congr fun _ _ => return_accepted_iff _ _ _
 
 theorem typed_body_keeps_effects_and_fault (ops : Operations World Fault Effect)

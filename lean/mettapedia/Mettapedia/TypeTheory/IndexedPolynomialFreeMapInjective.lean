@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedPolynomialFree
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialFree
 
 /-!
 # Injective relabeling of typed holes
@@ -6,6 +8,8 @@ import Mettapedia.TypeTheory.IndexedPolynomialFree
 A free indexed tree remembers each constructor, recursive position and typed
 hole. Injectively relabeling the holes therefore preserves the entire tree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 open Mettapedia.TypeTheory

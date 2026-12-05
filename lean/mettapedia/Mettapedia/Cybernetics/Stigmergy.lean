@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Stigmergic media
@@ -23,6 +25,8 @@ References:
   theorie de la stigmergie: essai d'interpretation du comportement des
   termites constructeurs* (1959).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

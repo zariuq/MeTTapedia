@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Perm.Basic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Perm.Basic
 
 /-!
 # Error observation coherence: which error policies can make sense together
@@ -37,6 +39,8 @@ lossless two-channel observation, a value projection with a proved local
 fusion law, and boundary-scoped error-free transactions.  The treatment of
 dead error sites remains a separate semantic choice.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ErrorObservationCoherence
 

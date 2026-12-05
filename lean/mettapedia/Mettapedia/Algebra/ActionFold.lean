@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Group.Action.Opposite
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-import Mathlib.Algebra.Free
+module
+
+public import Mathlib.Algebra.Group.Action.Opposite
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import Mathlib.Algebra.Free
 
 /-!
 # Ordered folds of a right monoid action
@@ -35,6 +37,8 @@ parallel evaluation strategies are then exact.
 This file proves no statement about evaluation cost, machine arithmetic,
 errors or effects. These are laws of the exact monoid action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Chain
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Chain
 
 /-!
 # Whole runs over a resumable search
@@ -16,6 +18,8 @@ holds for every number of ticks; none assumes that a run terminates.
 
 Instances: the PeTTa program driver (`GeneralLiveRunnerExecution.Spec.search`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

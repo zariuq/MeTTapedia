@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Propositions.Comparison
-import Mettapedia.Logic.TheoryModel.Basic
+module
+
+public import Mettapedia.Logic.Propositions.Comparison
+public import Mettapedia.Logic.TheoryModel.Basic
 
 /-!
 # Scrutability
@@ -35,6 +37,8 @@ the sentence", so the Galois connection between theories and model classes of
   class agree with it on every sentence (`scrutabilityBase_truthsIn_iff`): the
   class discerns as much as the whole language does.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

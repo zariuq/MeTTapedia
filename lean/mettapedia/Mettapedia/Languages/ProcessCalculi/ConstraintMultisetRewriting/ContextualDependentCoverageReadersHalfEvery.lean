@@ -228,11 +228,7 @@ theorem tower_every_decided_of_everyReads
     (reads : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)}, PermutedMiller setting.levels problem →
       problem ≠ [] → ∃ bound, ∀ larger, bound ≤ larger → TowerEveryReads larger problem)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (everyTower.solver larger) problem larger = run (everyTower.solver budget) problem budget ∧
-      ((∃ state finished, run (everyTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (everyTower.solver larger) problem larger = .refuted absent)) :=
+    everyTower.DecidesAtJointBudget problem :=
   tower_every_decided_of_firing
     (fun permuted nonempty => firing_of_everyReads (S := setting) TowerModel.facts TowerModel.roots TowerModel.heads
       TowerModel.algebra ContextualDependentPiSpine.Controls.rigid TowerModel.complete

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.DDLPlus.Core
+module
+
+public import Mettapedia.Logic.DDLPlus.Core
 
 /-!
 # Carmo-Jones DDL+ Theorems
@@ -13,6 +15,8 @@ results from Carmo & Jones (2002), pp. 293ff.
 - §2 CJ axiomatic characterisation (CJ_3–CJ_15)
 - §3 Bridge relations (conditional ↔ actual/ideal obligation)
 -/
+
+public section
 
 namespace Mettapedia.Logic.DDLPlus.Theorems
 

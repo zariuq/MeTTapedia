@@ -1,3 +1,5 @@
+module
+
 /-!
 # GF Authority Audit
 
@@ -10,6 +12,8 @@ to the real `GFCore.check` / PGF-witness lane, which ones remain legacy
 semantic research, and which ones are plausible purge candidates if we decide
 to simplify the tree further.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.GF.GFAuthorityAudit
 

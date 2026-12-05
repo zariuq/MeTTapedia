@@ -1,11 +1,13 @@
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Data.Fintype.Perm
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Algebra.BigOperators.Finprod
-import Mathlib.Combinatorics.Colex
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Finset.Powerset
-import Mettapedia.PLN.Evidence.EvidenceCounts
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Data.Fintype.Perm
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.Combinatorics.Colex
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Finset.Powerset
+public import Mettapedia.PLN.Evidence.EvidenceCounts
 
 /-!
 # Exchangeability for Binary Sequences
@@ -44,6 +46,8 @@ This means for exchangeable binary data:
 - Goertzel et al., PLN and νPLN documents
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Exchangeability
 

@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Limits.Types.Coproducts
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
+module
+
+public import Mathlib.CategoryTheory.Limits.Types.Coproducts
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
 
 /-!
 # Gluing a disjoint extension by coproduct
@@ -22,6 +24,8 @@ particular list merge, syntax translation, operational semantics, or model
 interpretation realizes the displayed coproducts; those are separate
 obligations for each application.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

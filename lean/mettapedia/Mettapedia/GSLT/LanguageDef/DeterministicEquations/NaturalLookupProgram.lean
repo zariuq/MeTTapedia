@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
 # Authored natural-key table lookup
@@ -8,6 +10,8 @@ The first matching row supplies its value. Values remain inert data, including
 call-shaped expressions. The host supplies list views and natural comparison;
 lookup and ordered selection are performed by equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

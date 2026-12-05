@@ -37,46 +37,6 @@ open Mettapedia.GSLT.LanguageDef.SortedRewriting
 
 /-! ## Sites represent the capture context -/
 
-/-- Two site patterns **capture alike** when every metavariable has the same capture depth in both. -/
-def CaptureAlike (first second : Pattern) : Prop :=
-  ∀ name, captureDepth name 0 first = captureDepth name 0 second
-
-theorem restSplice_congr {first second : Pattern} (alike : CaptureAlike first second) (bindings : Bindings)
-    (depth : Nat) (kind : CollType) (rest : Option String) :
-    restSplice first bindings depth kind rest = restSplice second bindings depth kind rest := by
-  cases rest with
-  | none => rfl
-  | some name => simp only [restSplice, alike name]
-
-mutual
-/-- **The applier reads binding sites only through their capture depths.** -/
-theorem applyBindingsScoped_congr {first second : Pattern} (alike : CaptureAlike first second)
-    (bindings : Bindings) : ∀ (depth : Nat) (pattern : Pattern),
-      applyBindingsScoped first bindings depth pattern = applyBindingsScoped second bindings depth pattern
-  | _, .fvar name => by simp only [applyBindingsScoped, alike name]
-  | _, .bvar _ => rfl
-  | depth, .apply label arguments => by
-      simp only [applyBindingsScoped, applyBindingsScopedList_congr alike bindings depth arguments]
-  | depth, .lambda name body => by
-      simp only [applyBindingsScoped, applyBindingsScoped_congr alike bindings (depth + 1) body]
-  | depth, .multiLambda arity names body => by
-      simp only [applyBindingsScoped, applyBindingsScoped_congr alike bindings (depth + arity) body]
-  | depth, .subst body replacement => by
-      simp only [applyBindingsScoped, applyBindingsScoped_congr alike bindings (depth + 1) body,
-        applyBindingsScoped_congr alike bindings depth replacement]
-  | depth, .collection kind elements rest => by
-      simp only [applyBindingsScoped, applyBindingsScopedList_congr alike bindings depth elements,
-        restSplice_congr alike bindings depth kind rest]
-
-theorem applyBindingsScopedList_congr {first second : Pattern} (alike : CaptureAlike first second)
-    (bindings : Bindings) : ∀ (depth : Nat) (patterns : List Pattern),
-      applyBindingsScopedList first bindings depth patterns = applyBindingsScopedList second bindings depth patterns
-  | _, [] => rfl
-  | depth, pattern :: patterns => by
-      simp only [applyBindingsScopedList, applyBindingsScoped_congr alike bindings depth pattern,
-        applyBindingsScopedList_congr alike bindings depth patterns]
-end
-
 /-- **The depth of a step premise reads binding sites only through their capture depths.** -/
 theorem stepDepth_congr {first second : Pattern} (alike : CaptureAlike first second) (premise : Premise) :
     stepDepth first premise = stepDepth second premise := by

@@ -1,9 +1,13 @@
-import Mettapedia.Machines.ReadOnlyAlternativeClosure
+module
+
+public import Mettapedia.Machines.ReadOnlyAlternativeClosure
 
 /-! Convergence of positive read layers on a finite inventory. The
 inventory must bound the actual reads and newly witnessed answers; a
 stable-looking poll is not a convergence test. At sufficient depth the
 executable finite table check succeeds. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

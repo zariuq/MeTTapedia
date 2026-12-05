@@ -43,21 +43,16 @@ def Signature.instantiateLevels (theta : Nat → LevelExpr Nat)
     (computation : RootComputation Tower.Head) (name : DeclName) :
     (source.instantiateLevels theta computation).typeOf? name =
       (source.typeOf? name).map (substLevelsTm theta) := by
-  unfold Signature.typeOf? Signature.instantiateLevels
-    Entry.instantiateLevels
-  cases lookup : source.entries name <;> simp [lookup]
+  unfold Signature.typeOf? Signature.instantiateLevels Entry.instantiateLevels
+  simp only [Option.map_map, Function.comp_def]
 
 @[simp] theorem Signature.valueOf_instantiateLevels
     (theta : Nat → LevelExpr Nat) (source : Signature Tower.Head)
     (computation : RootComputation Tower.Head) (name : DeclName) :
     (source.instantiateLevels theta computation).valueOf? name =
       (source.valueOf? name).map (substLevelsTm theta) := by
-  unfold Signature.valueOf? Signature.instantiateLevels
-    Entry.instantiateLevels
-  cases lookup : source.entries name with
-  | none => simp [lookup]
-  | some entry =>
-      cases valueLookup : entry.value? <;> simp [lookup, valueLookup]
+  unfold Signature.valueOf? Signature.instantiateLevels Entry.instantiateLevels
+  simp only [Option.bind_map, Option.map_bind, Function.comp_def]
 
 theorem Signature.typeOf_instantiateLevels_iff
     (theta : Nat → LevelExpr Nat) (source : Signature Tower.Head)

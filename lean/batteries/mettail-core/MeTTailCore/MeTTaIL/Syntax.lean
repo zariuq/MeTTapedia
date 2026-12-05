@@ -1,4 +1,7 @@
+import MeTTailCore.ArtifactText
 namespace MeTTailCore.MeTTaIL.Syntax
+
+open MeTTailCore.ArtifactText (jsonStr jsonNat)
 
 inductive CollType where
   | vec
@@ -179,36 +182,17 @@ These produce JSON matching the Rust `PatternNode` / `PremiseNode` enums
 which use `#[serde(tag = "kind", rename_all = "snake_case")]`.
 The format is language-agnostic — any `LanguageDef` can use it. -/
 
-private def jsonEscapeSyntax (s : String) : String :=
-  s.foldl
-    (fun acc c =>
-      acc ++
-      match c with
-      | '"' => "\\\""
-      | '\\' => "\\\\"
-      | '\n' => "\\n"
-      | '\r' => "\\r"
-      | '\t' => "\\t"
-      | _ => String.singleton c)
-    ""
-
-private def jsonStrSyntax (s : String) : String :=
-  "\"" ++ jsonEscapeSyntax s ++ "\""
-
-private def jsonNatSyntax (n : Nat) : String :=
-  toString n
-
 mutual
   def Pattern.renderJson : Pattern → String
-    | .bvar n => "{\"kind\":\"bvar\",\"index\":" ++ jsonNatSyntax n ++ "}"
-    | .fvar name => "{\"kind\":\"fvar\",\"name\":" ++ jsonStrSyntax name ++ "}"
+    | .bvar n => "{\"kind\":\"bvar\",\"index\":" ++ jsonNat n ++ "}"
+    | .fvar name => "{\"kind\":\"fvar\",\"name\":" ++ jsonStr name ++ "}"
     | .apply ctor args =>
-        "{\"kind\":\"apply\",\"ctor\":" ++ jsonStrSyntax ctor
+        "{\"kind\":\"apply\",\"ctor\":" ++ jsonStr ctor
           ++ ",\"args\":[" ++ String.intercalate "," (renderJsonPatternList args) ++ "]}"
     | .lambda body =>
         "{\"kind\":\"lambda\",\"body\":" ++ body.renderJson ++ "}"
     | .multiLambda arity body =>
-        "{\"kind\":\"multi_lambda\",\"arity\":" ++ jsonNatSyntax arity
+        "{\"kind\":\"multi_lambda\",\"arity\":" ++ jsonNat arity
           ++ ",\"body\":" ++ body.renderJson ++ "}"
     | .subst body repl =>
         "{\"kind\":\"subst\",\"body\":" ++ body.renderJson
@@ -220,9 +204,9 @@ mutual
           | .hashSet => "hash_set"
         let restJson := match rest with
           | none => "null"
-          | some r => jsonStrSyntax r
+          | some r => jsonStr r
         "{\"kind\":\"collection\",\"collection_type\":"
-          ++ jsonStrSyntax ctStr
+          ++ jsonStr ctStr
           ++ ",\"elements\":[" ++ String.intercalate "," (renderJsonPatternList elements)
           ++ "],\"rest\":" ++ restJson ++ "}"
   def renderJsonPatternList : List Pattern → List String
@@ -243,13 +227,13 @@ deriving Repr, DecidableEq, BEq
 
 def Premise.renderJson : Premise → String
   | .freshness fc =>
-      "{\"kind\":\"freshness\",\"var_name\":" ++ jsonStrSyntax fc.varName
+      "{\"kind\":\"freshness\",\"var_name\":" ++ jsonStr fc.varName
         ++ ",\"term\":" ++ fc.term.renderJson ++ "}"
   | .congruence lhs rhs =>
       "{\"kind\":\"congruence\",\"lhs\":" ++ lhs.renderJson
         ++ ",\"rhs\":" ++ rhs.renderJson ++ "}"
   | .relationQuery rel args =>
-      "{\"kind\":\"relation_query\",\"relation\":" ++ jsonStrSyntax rel
+      "{\"kind\":\"relation_query\",\"relation\":" ++ jsonStr rel
         ++ ",\"args\":[" ++ String.intercalate "," (args.map Pattern.renderJson) ++ "]}"
 
 structure Equation where

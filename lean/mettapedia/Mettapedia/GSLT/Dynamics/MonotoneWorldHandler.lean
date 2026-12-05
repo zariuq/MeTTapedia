@@ -1,8 +1,11 @@
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Multiset.MapFold
-import Mathlib.Order.Lattice
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Multiset.MapFold
+public import Mathlib.Order.Lattice
 
 /-!
 # Monotone join handler for cooperative worlds
@@ -17,6 +20,8 @@ delta, not to answer multiplicity.  A second additive construction provides
 the negative control: duplicate resource or evidence occurrences count twice
 under monoid addition and therefore must not be silently interpreted as join.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.MonotoneWorldHandler
 
@@ -161,12 +166,14 @@ inductive Fact where
   | q
   | r
   | s
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.MonotoneWorldHandler.Canary.Fact
 
 inductive Answer where
   | left
   | right
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.MonotoneWorldHandler.Canary.Answer
 
 def leftBranch : Contribution Answer (Finset Fact) :=
   { answer := .left, delta := {.q, .r} }

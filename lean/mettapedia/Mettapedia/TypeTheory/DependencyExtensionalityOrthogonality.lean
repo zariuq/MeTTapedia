@@ -1,4 +1,6 @@
-import Mathlib.Logic.Equiv.Basic
+module
+
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Dependency and function extensionality are independent
@@ -20,6 +22,8 @@ extensional behavior.  Thus an extensional readout may be useful and sound
 without being a faithful account of proof routes, occurrences, provenance, or
 cost receipts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -46,7 +46,9 @@ theorem equation_step {language : LanguageDef} {nu unit : String}
   obtain ⟨c, rfl, rfl⟩ := move
   apply EquationContextStep.inContext c
   apply Or.inl
-  refine ⟨0, EquationInstanceAt.reverse (initialBindings := []) (finalBindings := []) present rfl ?_ (.nil _) ?_⟩
+  refine ⟨0, EquationInstanceAt.reverse (initialBindings := []) (finalBindings := []) present rfl ?_ (.nil _) ?_
+    (keepsPlace_of_closed rfl (by simp [restrictionNil, Pattern.freeFvarNames])
+      (by simp [restrictionNil, Pattern.freeFvarNames]))⟩
   · simp [restrictionNil, matchPattern, matchArgs]
   · simp [restrictionNil, applyBindings]
 
@@ -166,7 +168,7 @@ theorem rho_quoteDrop_gap (base : BasePremiseEvaluator) :
   constructor
   · apply EquationInstanceAt.forward (equation := row)
       (initialBindings := [("N", .apply "NQuote" [.apply "PZero" []])])
-      (finalBindings := [("N", .apply "NQuote" [.apply "PZero" []])])
+      (finalBindings := [("N", .apply "NQuote" [.apply "PZero" []])]) (plain := by decide +kernel)
     · exact List.getElem_mem _
     · decide +kernel
     · decide +kernel

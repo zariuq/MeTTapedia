@@ -1,5 +1,7 @@
-import Mathlib.Logic.Function.Iterate
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Logic.Function.Iterate
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Finite stabilization of dependency-local iteration
@@ -9,6 +11,8 @@ rounds than a node's natural-number rank, further iteration leaves that node
 unchanged. This is independent of the value type and the initial assignment;
 no monotonicity, lattice structure or finiteness of the node carrier is needed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

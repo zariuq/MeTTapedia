@@ -69,20 +69,8 @@ theorem shape (J : DeclName) (u v : Tower.Head) : RootShape (rules J u v) (roles
 
 /-- The tower's level model, for the extended rule package. -/
 def levels (J : DeclName) (u v : Tower.Head) (valuation : Nat → Nat) :
-    LevelModel (rules J u v) ℕ where
-  level := (TowerModel.levels valuation).level
-  successor := (TowerModel.levels valuation).successor
-  universe_typing := (TowerModel.levels valuation).universe_typing
-  ground_typing := (TowerModel.levels valuation).ground_typing
-  cumulative_universe := (TowerModel.levels valuation).cumulative_universe
-  headEq_level := (TowerModel.levels valuation).headEq_level
-  join_level := (TowerModel.levels valuation).join_level
-  join_exists := (TowerModel.levels valuation).join_exists
-  join_upper := (TowerModel.levels valuation).join_upper
-  cumulative_refl := (TowerModel.levels valuation).cumulative_refl
-  headEq_symm := (TowerModel.levels valuation).headEq_symm
-  headEq_trans := (TowerModel.levels valuation).headEq_trans
-  universe_decided := (TowerModel.levels valuation).universe_decided
+    LevelModel (rules J u v) ℕ :=
+  { TowerModel.levels (L := Nat) valuation with }
 
 /-- The normalization setting. -/
 def setting (J : DeclName) (u v : Tower.Head) (valuation : Nat → Nat) : Setting Tower.Head ℕ where
@@ -211,31 +199,11 @@ theorem roots : RootPreserving (rules J (.sort lu) (.sort lv)) := by
       typing
 
 /-- Head equality steps preserve typing. -/
-theorem heads : HeadPreserving (rules J (.sort lu) (.sort lv)) := by
-  intro n Γ h h' A same typing
-  obtain ⟨u, headTyping, le⟩ := Typed.generation typing
-  cases headTyping with
-  | legacyGround =>
-      cases h' with
-      | legacyGround => exact Typed.subsume (.headType .legacyGround) le
-      | sort _ => exact same.elim
-  | sort l =>
-      cases h' with
-      | legacyGround => exact same.elim
-      | sort r =>
-          have raise : (rules J (.sort lu) (.sort lv)).cumulative (.sort (.succ r))
-              (.sort (.succ l)) := by
-            intro ν
-            show LevelExpr.eval ν r + 1 ≤ LevelExpr.eval ν l + 1
-            have := same ν
-            omega
-          exact Typed.subsume (.cumul (.headType (.sort r)) raise) le
+theorem heads : HeadPreserving (rules J (.sort lu) (.sort lv)) :=
+  TowerModel.heads_of_level_policy rfl rfl rfl
 
-theorem algebra : CumulativeAlgebra (rules J (.sort lu) (.sort lv)) where
-  trans := TowerModel.algebra.trans
-  same_left := TowerModel.algebra.same_left
-  same_right := TowerModel.algebra.same_right
-  join_least := TowerModel.algebra.join_least
+theorem algebra : CumulativeAlgebra (rules J (.sort lu) (.sort lv)) :=
+  { TowerModel.algebra (L := Nat) with }
 
 end Hypotheses
 

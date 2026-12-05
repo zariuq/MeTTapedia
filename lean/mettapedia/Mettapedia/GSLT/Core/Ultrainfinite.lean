@@ -1,9 +1,11 @@
-import Mathlib.CategoryTheory.Filtered.Basic
-import Mathlib.CategoryTheory.Limits.ConeCategory
-import Mathlib.CategoryTheory.Presentable.Finite
-import Mettapedia.GSLT.Core.GSLT
-import Mettapedia.GSLT.Meredith.Bisimulation
-import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
+module
+
+public import Mathlib.CategoryTheory.Filtered.Basic
+public import Mathlib.CategoryTheory.Limits.ConeCategory
+public import Mathlib.CategoryTheory.Presentable.Finite
+public import Mettapedia.GSLT.Core.GSLT
+public import Mettapedia.GSLT.Meredith.Bisimulation
+public import Mettapedia.Logic.Metaphysics.UltrainfinitismCore
 
 /-!
 # Ambient-first and proof-relevant structure beyond filtered GSLT growth
@@ -39,6 +41,8 @@ the first nontrivial reason the two-dimensional layer is useful: a witness can
 be transported, compared, costed, and executed, while the quotient equality
 is only its shadow.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Ultrainfinite
 

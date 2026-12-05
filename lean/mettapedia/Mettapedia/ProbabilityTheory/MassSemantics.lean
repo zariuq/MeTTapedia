@@ -1,9 +1,11 @@
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Inv
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.NormNum
-import Mettapedia.Logic.WorldModel.Basic
+module
+
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.ENNReal.Inv
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.NormNum
+public import Mettapedia.Logic.WorldModel.Basic
 
 /-!
 # Query masses, normalization and mixture revision
@@ -13,6 +15,8 @@ masses. It does not interpret total mass as an observation count. Mixture
 revision adds masses; factor composition and program union are different
 operations. Normalization is a readout and is not additive.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory
 

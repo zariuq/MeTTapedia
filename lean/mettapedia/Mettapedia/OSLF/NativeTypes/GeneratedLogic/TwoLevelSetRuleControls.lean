@@ -49,6 +49,7 @@ theorem picking_twoLevel : TwoLevelSetLanguage picking hfRule 2 2 where
       subst member
       exact Or.inl ⟨"y", rfl, by simp⟩
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev pickingForms : CanonicalForms RelationEnv.empty picking 2 := twoLevelForms picking_twoLevel 2
 

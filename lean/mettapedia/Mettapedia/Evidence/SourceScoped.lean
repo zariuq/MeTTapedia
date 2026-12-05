@@ -1,4 +1,6 @@
-import Mettapedia.Evidence.SourceScope
+module
+
+public import Mettapedia.Evidence.SourceScope
 
 /-!
 # Evidence objects with retained source scope
@@ -12,6 +14,8 @@ NARS path-scoped beliefs and PLN stamped evidence are instances.  Their common
 independence test is therefore a theorem about retained source identity rather
 than an identification of the two reasoning systems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Evidence
 

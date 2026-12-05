@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Logic.Relation
 
 /-!
 # Copy groups
@@ -16,6 +18,8 @@ a copy keeps or loses that status when a copy inside it is absorbed — removing
 from the copy groups (`removed_copies`). So every way of removing copy groups until none is left removes the same
 components: those of some copy group (`copies`), and absorption has one result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

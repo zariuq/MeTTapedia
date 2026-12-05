@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementBinderSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementBinderSubstitution
 
 /-!
 # Assumption positions and dependent suffix substitution
@@ -12,6 +14,8 @@ The comprehension projection replaces the original newest variable by the
 forgetting of a refined variable. The substitution traverses every dependent
 type and proposition in the remaining suffix.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -225,9 +225,9 @@ def stablePredicateEquiv : ContextualSeparationCollection.StablePredicate domain
       have transported := predicate.map step.1 first.2 available
       exact step.2 ▸ transported }
   invFun predicate := {
-    holds point argument := predicate.holds ⟨point, argument⟩
+    holds point argument := predicate.holds { obj := point, val := argument }
     map step argument available := predicate.closed
-      (CategoryOfElements.homMk _ _ step rfl) available }
+      (Functor.Elements.homMk step rfl) available }
   left_inv predicate := by
     cases predicate
     rfl

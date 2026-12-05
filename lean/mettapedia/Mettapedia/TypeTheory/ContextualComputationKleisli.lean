@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Category.Basic
-import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
-import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
+module
+
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
+public import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
 
 /-!
 # Kleisli category of contextual computations
@@ -16,6 +18,8 @@ choice is commutative, that alternatives share state, that intents execute
 immediately, or that a computation has only one result.  The separating
 examples exhibit computations which are not pure value maps.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

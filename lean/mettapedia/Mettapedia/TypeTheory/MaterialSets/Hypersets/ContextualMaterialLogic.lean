@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ContextualWitnessCover
+module
+
+public import Mettapedia.TypeTheory.ContextualWitnessCover
 
 /-!
 # Contextual first-order material logic
@@ -8,6 +10,8 @@ Implication and universal quantification retain every future context and
 arrow. Formula substitution commutes with the interpretation, including
 under binders. Logical soundness does not select a material foundation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

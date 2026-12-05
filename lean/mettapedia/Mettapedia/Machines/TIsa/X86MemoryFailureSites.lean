@@ -18,14 +18,14 @@ local instance : MemoryPrimitives := X86Memory.ordinary
 abbrev Location := Control.Location Key
 abbrev ControlledWorld := Multiset (Cell Location)
 
-def edge (activation : Nat) (program : P1Capture.Program) (span : P1Capture.Span)
-    (write : Bool) (width : P1Source.Width) (layout : X86Bounds.Layout) (pointer : Fin 12) : Edge Key :=
+def edge (activation : Nat) (program : ProgramCapture.Program) (span : ProgramCapture.Span)
+    (write : Bool) (width : SourceSyntax.Width) (layout : X86Bounds.Layout) (pointer : Fin 12) : Edge Key :=
   ⟨activation,BitVec.ofNat 64 span.offset,BitVec.ofNat 64 (X86AssemblerCapture.invalidAt program),
     X86MemoryFailure.recipe write width layout pointer⟩
 
-theorem load_edge_in_source (activation address : Nat) (program : P1Capture.Program) (span : P1Capture.Span)
+theorem load_edge_in_source (activation address : Nat) (program : ProgramCapture.Program) (span : ProgramCapture.Span)
     (instruction : X86BoundedLoad.Instruction) :
-    ∃ edges, P1Memory.memoryEdges? (X86BoundedLoadSource.p1 instruction) address activation
+    ∃ edges, MemoryInstructions.memoryEdges? (X86BoundedLoadSource.tisa instruction) address activation
       (BitVec.ofNat 64 span.offset) (BitVec.ofNat 64 (span.offset + span.length))
       (BitVec.ofNat 64 (X86AssemblerCapture.invalidAt program)) = some edges ∧
       edge activation program span false (X86BoundedLoadSource.width instruction.wide)
@@ -33,9 +33,9 @@ theorem load_edge_in_source (activation address : Nat) (program : P1Capture.Prog
   refine ⟨_,rfl,?_⟩
   simp [edge,X86MemoryFailure.recipe,X86BoundedLoad.layout,X86BoundedLoad.displacement]
 
-theorem store_edge_in_source (activation address : Nat) (program : P1Capture.Program) (span : P1Capture.Span)
+theorem store_edge_in_source (activation address : Nat) (program : ProgramCapture.Program) (span : ProgramCapture.Span)
     (instruction : X86BoundedStore.Instruction) :
-    ∃ edges, P1Memory.memoryEdges? (X86BoundedStoreSource.p1 instruction) address activation
+    ∃ edges, MemoryInstructions.memoryEdges? (X86BoundedStoreSource.tisa instruction) address activation
       (BitVec.ofNat 64 span.offset) (BitVec.ofNat 64 (span.offset + span.length))
       (BitVec.ofNat 64 (X86AssemblerCapture.invalidAt program)) = some edges ∧
       edge activation program span true (X86StoreRepresentation.width instruction.wide)
@@ -43,15 +43,15 @@ theorem store_edge_in_source (activation address : Nat) (program : P1Capture.Pro
   refine ⟨_,rfl,?_⟩
   simp [edge,X86MemoryFailure.recipe,X86BoundedStore.layout,X86BoundedStore.displacement]
 
-structure Site (program : P1Capture.Program) (span : P1Capture.Span) (layout : X86Bounds.Layout)
+structure Site (program : ProgramCapture.Program) (span : ProgramCapture.Span) (layout : X86Bounds.Layout)
     (pointer : Fin 12) (keys : Finset Key) (modes : Fin 9 → Word) (values : Key → Word) (native : State) where
   base : Int
   entry : X86MemoryFailure.Entry layout pointer keys modes values native
   placed : entry.origin.address.toInt = base + span.offset
   target : span.offset + layout.reject = X86AssemblerCapture.invalidAt program
-  image : X86P1LoadCapture.Loaded program native base
+  image : X86LoadCapture.Loaded program native base
 
-def Rejected (activation : Nat) (program : P1Capture.Program) (span : P1Capture.Span) (layout : X86Bounds.Layout)
+def Rejected (activation : Nat) (program : ProgramCapture.Program) (span : ProgramCapture.Span) (layout : X86Bounds.Layout)
     (pointer : Fin 12) (keys : Finset Key) (modes : Fin 9 → Word) (before : Location → Word)
     (native : State) (base : Int) (profile : X86Readiness.Profile) (following : ControlledWorld)
     [OtherOpcodeHandlers] [VectorOpcodeHandlers] : Prop :=
@@ -65,12 +65,12 @@ def Rejected (activation : Nat) (program : P1Capture.Program) (span : P1Capture.
       (∀ key, readback modes after key = readback modes native key) ∧
       after.regs.get? .rip = some ((address base (X86AssemblerCapture.invalidAt program)).signExtend 64) ∧
       after.regs.get? .rflags = some nextFlags ∧ after.regs.get? .log_register_writes = some false ∧
-      X86ControlFlags.Preserved native after ∧ profile.Holds after ∧ X86P1LoadCapture.Loaded program after base ∧
+      X86ControlFlags.Preserved native after ∧ profile.Holds after ∧ X86LoadCapture.Loaded program after base ∧
       ∀ prefixCount ≤ X86MemoryFailure.count layout pointer (dataValues before), ∀ observed,
         (X86FuelPrefix.fetches prefixCount).run native = .ok () observed → RegisterFrame X86Bounds.writes native observed
 
 theorem controlled_at (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (activation : Nat) (program : P1Capture.Program) (span : P1Capture.Span) (write : Bool) (width : P1Source.Width)
+    (activation : Nat) (program : ProgramCapture.Program) (span : ProgramCapture.Span) (write : Bool) (width : SourceSyntax.Width)
     (layout : X86Bounds.Layout) (pointer : Fin 12) (sized : width.bytes = layout.count.val)
     (keys : Finset Key) (modes : Fin 9 → Word) (before : Location → Word) (native : State)
     (site : Site program span layout pointer keys modes (dataValues before) native) (following : ControlledWorld)
@@ -98,7 +98,7 @@ theorem controlled_at (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
     rw [frame.memory]
     exact site.image offset within
 
-def load_site (program : P1Capture.Program) (span : P1Capture.Span) (instruction : X86BoundedLoad.Instruction)
+def load_site (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : X86BoundedLoad.Instruction)
     (member : (program,span) ∈ X86BoundedLoadCapture.sites)
     (decoded : X86BoundedLoadCapture.decode? program span = some instruction)
     (view : View) (values : Key → Word) (native : State)
@@ -129,7 +129,7 @@ def load_site (program : P1Capture.Program) (span : P1Capture.Span) (instruction
     image := input.loaded }
 
 theorem load_refuses (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (activation : Nat) (program : P1Capture.Program) (span : P1Capture.Span) (instruction : X86BoundedLoad.Instruction)
+    (activation : Nat) (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : X86BoundedLoad.Instruction)
     (member : (program,span) ∈ X86BoundedLoadCapture.sites)
     (decoded : X86BoundedLoadCapture.decode? program span = some instruction)
     (view : View) (before : Location → Word) (native : State)
@@ -140,19 +140,19 @@ theorem load_refuses (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers
         (encode (scopedKeys activation view.keys) before) following) :
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
-    (∃ path, span.path = some path ∧ program.source.body.atPath path = some (.instruction (X86BoundedLoadSource.p1 instruction))) ∧
+    (∃ path, span.path = some path ∧ program.source.body.atPath path = some (.instruction (X86BoundedLoadSource.tisa instruction))) ∧
     Rejected activation program span (X86BoundedLoad.layout instruction) instruction.base view.keys view.modes
       before native input.base input.profile following := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
   refine ⟨X86BoundedLoadCapture.decoded_source program span instruction decoded,?_⟩
   have sized : (X86BoundedLoadSource.width instruction.wide).bytes = (X86BoundedLoad.layout instruction).count.val := by
-    cases selected : instruction.wide <;> simp [X86BoundedLoadSource.width,X86BoundedLoad.layout,selected,P1Source.Width.bytes]
+    cases selected : instruction.wide <;> simp [X86BoundedLoadSource.width,X86BoundedLoad.layout,selected,SourceSyntax.Width.bytes]
   exact controlled_at other extra vector activation program span false (X86BoundedLoadSource.width instruction.wide)
     (X86BoundedLoad.layout instruction) instruction.base sized view.keys view.modes before native
     (load_site program span instruction member decoded view (dataValues before) native input) following source
 
-def store_site (program : P1Capture.Program) (span : P1Capture.Span) (instruction : X86BoundedStore.Instruction)
+def store_site (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : X86BoundedStore.Instruction)
     (member : (program,span) ∈ X86BoundedStoreCapture.sites)
     (decoded : X86BoundedStoreCapture.decode? program span = some instruction)
     (view : View) (values : Key → Word) (native : State)
@@ -183,7 +183,7 @@ def store_site (program : P1Capture.Program) (span : P1Capture.Span) (instructio
     image := input.loaded }
 
 theorem store_refuses (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (activation : Nat) (program : P1Capture.Program) (span : P1Capture.Span) (instruction : X86BoundedStore.Instruction)
+    (activation : Nat) (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : X86BoundedStore.Instruction)
     (member : (program,span) ∈ X86BoundedStoreCapture.sites)
     (decoded : X86BoundedStoreCapture.decode? program span = some instruction)
     (view : View) (before : Location → Word) (native : State)
@@ -194,14 +194,14 @@ theorem store_refuses (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
         (encode (scopedKeys activation view.keys) before) following) :
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
-    (∃ path, span.path = some path ∧ program.source.body.atPath path = some (.instruction (X86BoundedStoreSource.p1 instruction))) ∧
+    (∃ path, span.path = some path ∧ program.source.body.atPath path = some (.instruction (X86BoundedStoreSource.tisa instruction))) ∧
     Rejected activation program span (X86BoundedStore.layout instruction) instruction.base view.keys view.modes
       before native input.base input.profile following := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
   refine ⟨X86BoundedStoreCapture.decoded_source program span instruction decoded,?_⟩
   have sized : (X86StoreRepresentation.width instruction.wide).bytes = (X86BoundedStore.layout instruction).count.val := by
-    cases selected : instruction.wide <;> simp [X86StoreRepresentation.width,X86BoundedLoadSource.width,X86BoundedStore.layout,selected,P1Source.Width.bytes]
+    cases selected : instruction.wide <;> simp [X86StoreRepresentation.width,X86BoundedLoadSource.width,X86BoundedStore.layout,selected,SourceSyntax.Width.bytes]
   exact controlled_at other extra vector activation program span true (X86StoreRepresentation.width instruction.wide)
     (X86BoundedStore.layout instruction) instruction.base sized view.keys view.modes before native
     (store_site program span instruction member decoded view (dataValues before) native input) following source

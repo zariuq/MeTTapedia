@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.PropositionalChainer
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Fintype.Sets
+module
+
+public import Mettapedia.Logic.LP.PropositionalChainer
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Sets
 
 /-!
 # Computed least closure of finite dependencies
@@ -15,6 +17,8 @@ discarded under that hypothesis.
 Least syntactic closure is not a minimal dynamic read set. A checker may visit
 only some of these dependencies on a particular execution path.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

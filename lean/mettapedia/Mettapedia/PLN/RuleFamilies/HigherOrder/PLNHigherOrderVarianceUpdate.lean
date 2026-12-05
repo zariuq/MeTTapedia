@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedEstimates
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNHigherOrderCertifiedEstimates
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Higher-Order Variance Update
@@ -11,6 +13,8 @@ reading of reveal:
 - between-regime variance is the part reveal can remove,
 - expected within-regime variance is the irreducible post-reveal remainder.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

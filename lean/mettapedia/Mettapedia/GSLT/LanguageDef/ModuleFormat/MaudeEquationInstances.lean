@@ -45,7 +45,9 @@ theorem unconditional_sorted_instance (base : BasePremiseEvaluator) (prepared : 
     (usedContext_distinct checked) (fun _ _ member => usedContext_bound inputs member) typed
   obtain ⟨left, right, premises, raw⟩ := equation_unconditional empty produced
   refine ⟨0, OpenSortedEquationInstanceAt.forward (initialBindings := bindings) (finalBindings := bindings)
-    declared (readsRaw_of_none raw) ?_ ?_ ?_ ?_⟩
+    declared (readsRaw_of_none raw) ?_ ?_ ?_ ?_
+    (keepsPlace_of_binderFree (by rw [left]; exact (encode_firstOrder row.left).binderFree)
+      (by rw [right]; exact (encode_firstOrder row.right).binderFree))⟩
   · rw [left]
     exact matched
   · rw [premises]

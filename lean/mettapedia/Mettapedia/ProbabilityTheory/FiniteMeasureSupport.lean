@@ -1,5 +1,7 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+module
+
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
 /-!
 # Finite Measure Support Lemmas
@@ -8,6 +10,8 @@ Small shared lemmas for finite measurable spaces.  Several probability and
 exchangeability bridges need the same fact: finitely many singleton events
 partition the universe, so a finite measure is determined by singleton masses.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.FiniteMeasureSupport
 

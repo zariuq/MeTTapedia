@@ -1,6 +1,8 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Pairing
-import Mettapedia.Combinatorics.Matching.Amplitude
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Pairing
+public import Mettapedia.Combinatorics.Matching.Amplitude
 
 /-!
 # The matching sum over a vertex subset
@@ -17,6 +19,8 @@ changes, so a recursion that deletes two vertices stays in the same setting.
 
 Everything below is uniform in the vertex set and in the subset.
 -/
+
+@[expose] public section
 
 namespace MatchingSum
 

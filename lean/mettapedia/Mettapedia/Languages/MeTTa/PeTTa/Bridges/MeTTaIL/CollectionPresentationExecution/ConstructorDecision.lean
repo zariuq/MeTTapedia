@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorReadiness
+import Mettapedia.GSLT.LanguageDef.BagEquationDecision.SourceMatching
 
 /-! Constructor header checks compose with target/schema argument checking.
 The observed Boolean is the actual retained producer's readiness predicate. -/

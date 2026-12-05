@@ -230,6 +230,28 @@ theorem matchDecodedInput_exact
     DerivationCheckMachineLanguageDef.a, v, matchPattern, matchArgs,
     mergeBindings, inputDecodeMatchExtension]
 
+/-- A matching identifier publishes the next index in the authored decision language. -/
+theorem indexDecision_self (id : Nat) :
+    indexDecision id id =
+      DerivationCheckMachineLanguageDef.a "dcm:decision-index" [indexPattern (id + 1)] :=
+  ite_eq_left rfl
+
+theorem indexDecision_of_ne {expected actual : Nat} (different : expected ≠ actual) :
+    indexDecision expected actual =
+      DerivationCheckMachineLanguageDef.decisionFault (faultPattern (.badNodeId expected actual)) :=
+  ite_eq_right different
+
+theorem relevanceDecision_of_wellFormed {id : Nat} {relevance : RelevanceWitness}
+    (valid : relevance.wellFormedFor id = true) :
+    relevanceDecision id relevance = DerivationCheckMachineLanguageDef.a "dcm:decision-accept" :=
+  ite_eq_left valid
+
+theorem relevanceDecision_of_malformed {id : Nat} {relevance : RelevanceWitness}
+    (invalid : relevance.wellFormedFor id = false) :
+    relevanceDecision id relevance =
+      DerivationCheckMachineLanguageDef.decisionFault (faultPattern (.malformedRelevance id)) :=
+  ite_eq_right fun accepted => Bool.noConfusion (invalid.symm.trans accepted)
+
 theorem matchDecisionIndex_exact (advanced : Pattern) :
     matchPattern
       (DerivationCheckMachineLanguageDef.a "dcm:decision-index"
@@ -350,6 +372,61 @@ theorem generic_record_left_match_exact
 
 #print axioms generic_record_left_match_exact
 
+def sourceRecordLeft (instruction : Pattern) : Pattern :=
+  DerivationCheckMachineLanguageDef.run
+    (DerivationCheckMachineLanguageDef.instructionsCons instruction (v "rest"))
+    (v "nodes") (v "nextId") (v "root") (v "serviceState")
+
+def liftRecordPremises (instruction : Pattern) (earlier : List Premise) : List Premise :=
+  query "DWMDecodeRecord" [v "record", decoded instruction] :: earlier.map liftPremise
+
+/-- Every generic source record introduces this decoder and lifts its premises in order. -/
+theorem lift_record_shape {row : RewriteRule} {instruction : Pattern}
+    (unannotated : row.bindings = none) (left : row.left = sourceRecordLeft instruction) :
+    (liftRewrite row unannotated).left =
+        run (recordsCons (v "record") (v "rest")) (v "nodes") (v "nextId") (v "root") (v "serviceState") ∧
+      (liftRewrite row unannotated).premises = liftRecordPremises instruction row.premises := by
+  simp [liftRewrite, left, sourceRecordLeft, liftRecordPremises, sourceInstruction?, liftLeft,
+    liftPattern, DerivationCheckMachineLanguageDef.run, DerivationCheckMachineLanguageDef.instructionsCons,
+    DerivationCheckMachineLanguageDef.a, v]
+
+/-- Check source rows before lifting. The separate lifting law certifies the target prefix. -/
+def checkRecordPrefix (instruction : Pattern) (earlier : List Premise) (source : RewriteRule) : Bool :=
+  source.bindings.isNone && decide
+    (source.left = sourceRecordLeft instruction ∧ source.premises.take earlier.length = earlier)
+
+theorem recordPrefix_of_mem {rows : List RewriteRule} {source : RewriteRule} {instruction : Pattern}
+    {earlier stages : List Premise}
+    (member : source ∈ rows) (checked : rows.all (checkRecordPrefix instruction earlier) = true)
+    (unannotated : source.bindings = none) (transported : liftRecordPremises instruction earlier = stages) :
+    (liftRewrite source unannotated).left =
+        run (recordsCons (v "record") (v "rest")) (v "nodes") (v "nextId") (v "root") (v "serviceState") ∧
+      (liftRewrite source unannotated).premises.take stages.length = stages := by
+  have confirmed : source.left = sourceRecordLeft instruction ∧
+      source.premises.take earlier.length = earlier := by
+    simpa [checkRecordPrefix, unannotated] using (List.all_eq_true.mp checked source member)
+  obtain ⟨left, prefixExact⟩ := confirmed
+  have shaped := lift_record_shape unannotated left
+  refine ⟨shaped.1, ?_⟩
+  rw [← transported, shaped.2]
+  simp only [liftRecordPremises, List.length_cons, List.length_map, List.take_succ_cons,
+    ← List.map_take, prefixExact]
+
+/-- An authored row cannot fire at a matching record when its certified prefix rejects. -/
+theorem apply_lifted_record_of_rejected_prefix
+    {base : BasePremiseEvaluator} {recur : Pattern → List Pattern}
+    {rows : List RewriteRule} {source : RewriteRule} {instruction : Pattern} {earlier stages : List Premise}
+    {record rest nodes nextId root serviceState : Pattern}
+    (member : source ∈ rows) (checked : rows.all (checkRecordPrefix instruction earlier) = true)
+    (unannotated : source.bindings = none) (transported : liftRecordPremises instruction earlier = stages)
+    (plan : PremisePlan base language recur (inputStartBindings record rest nodes nextId root serviceState)
+      stages none) :
+    applyRuleUsing base language recur (liftRewrite source unannotated)
+      (run (recordsCons record rest) nodes nextId root serviceState) = [] :=
+  let facts := recordPrefix_of_mem member checked unannotated transported
+  applyRuleUsing_eq_nil_of_rejected_prefix
+    (generic_record_left_match_exact _ _ _ _ _ _ _ facts.1) facts.2 plan
+
 private theorem singleFieldReply_step_eq
     {env : RelationEnv} {lang : LanguageDef} {seed : Bindings} {relation : String}
     {names : List String} {values : List Pattern} {constructor outputName : String}
@@ -469,6 +546,10 @@ theorem relevanceAccept_premise_empty_of_fault
   · simp [DerivationCheckMachineLanguageDef.decisionFault, matchRelationArgument,
       DerivationCheckMachineLanguageDef.a, matchPattern]
 
+private def inputSourceInstruction : Pattern :=
+  DerivationCheckMachineLanguageDef.a "dcm:input"
+    [v "id", v "formula", v "provenance", v "relevance"]
+
 private def inputDecodeQuery : Premise :=
   query "DWMDecodeRecord" [v "record", decoded
     (DerivationCheckMachineLanguageDef.a "dcm:input"
@@ -511,7 +592,7 @@ private theorem input_index_premise_exact
   exact indexAdvance_premise_field_eq host _ (tag := "dcm:decision-index") (binding := "advanced")
     rfl rfl rfl nextIdDecoded idDecoded indexAccepted
 
-private theorem applyInputFaultRow_eq
+theorem apply_lifted_record_fault_eq
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
     {rule : RewriteRule} {record rest nodes nextId root state fault : Pattern} {final : Bindings}
     (left : rule.left =
@@ -1015,7 +1096,7 @@ theorem input_index_fault_applyRule_exact
     · simp [rightShape, halted, DerivationCheckMachineLanguageDef.outcomeFault,
         DerivationCheckMachineLanguageDef.a, DerivationWordMachineLanguageDef.a,
         v, binderFree, binderFreeList]
-  refine applyInputFaultRow_eq host (final := ("fault", faultPatternValue) :: prior)
+  refine apply_lifted_record_fault_eq host (final := ("fault", faultPatternValue) :: prior)
     leftShape rightShape aligned ?_ ?_ ?_
   · simp [liftRewrite, DerivationCheckMachineLanguageDef.inputIndexFaultTransition, sourceInstruction?, liftPremise,
       liftPattern, DerivationCheckMachineLanguageDef.run,
@@ -1076,30 +1157,10 @@ theorem input_index_fault_excludes_later_rule
         rfl
         rfl
         nextIdDecoded idDecoded indexFaulted))
-  simp only [inputIndexSuccessSourceRules, List.mem_cons, List.mem_nil_iff,
-    or_false] at membership
-  rcases membership with rfl | rfl | rfl
-  all_goals
-    refine applyRuleUsing_eq_nil_of_rejected_prefix
-      (generic_record_left_match_exact _ _ _ _ _ _ _ ?_) ?_ rejected
-    · simp [liftRewrite, liftLeft, liftPattern,
-        DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition,
-        DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
-        DerivationCheckMachineLanguageDef.inputAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.v, DerivationCheckMachineLanguageDef.a,
-        run, recordsCons, v, DerivationWordMachineLanguageDef.a]
-    · simp [inputDecodeQuery, advanceIndexQuery, liftRewrite,
-        sourceInstruction?, liftPremise, liftPattern,
-        DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition,
-        DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
-        DerivationCheckMachineLanguageDef.inputAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.v, DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.query, query, v, decoded,
-        DerivationWordMachineLanguageDef.a]
+  refine apply_lifted_record_of_rejected_prefix (instruction := inputSourceInstruction) (earlier := [advanceIndexQuery])
+    membership (by decide +kernel) unannotated ?_ rejected
+  simp [liftRecordPremises, inputSourceInstruction, inputDecodeQuery, advanceIndexQuery,
+    liftPremise, liftPattern, query, v, DerivationCheckMachineLanguageDef.a]
 
 #print axioms input_index_fault_excludes_later_rule
 
@@ -1220,7 +1281,7 @@ theorem input_relevance_fault_applyRule_exact
     · simp [rightShape, halted, DerivationCheckMachineLanguageDef.outcomeFault,
         DerivationCheckMachineLanguageDef.a, DerivationWordMachineLanguageDef.a,
         v, binderFree, binderFreeList]
-  refine applyInputFaultRow_eq host (final := ("fault", faultPatternValue) :: prior)
+  refine apply_lifted_record_fault_eq host (final := ("fault", faultPatternValue) :: prior)
     leftShape rightShape aligned ?_ ?_ ?_
   · simp [liftRewrite, DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition, sourceInstruction?, liftPremise,
       liftPattern, DerivationCheckMachineLanguageDef.run,
@@ -1289,30 +1350,25 @@ theorem input_relevance_fault_excludes_later_rule
           rfl
           rfl
           idDecoded relevanceDecoded relevanceFaulted)))
-  simp only [inputRelevanceSuccessSourceRules, List.mem_cons, List.mem_nil_iff,
-    or_false] at membership
-  rcases membership with rfl | rfl
-  all_goals
-    refine applyRuleUsing_eq_nil_of_rejected_prefix
-      (generic_record_left_match_exact _ _ _ _ _ _ _ ?_) ?_ rejected
-    · simp [liftRewrite, liftLeft, liftPattern,
-        DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
-        DerivationCheckMachineLanguageDef.inputAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.v, DerivationCheckMachineLanguageDef.a,
-        run, recordsCons, v, DerivationWordMachineLanguageDef.a]
-    · simp [inputDecodeQuery, advanceIndexQuery, acceptRelevanceQuery, liftRewrite,
-        sourceInstruction?, liftPremise, liftPattern,
-        DerivationCheckMachineLanguageDef.inputDecisionFaultTransition,
-        DerivationCheckMachineLanguageDef.inputAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.v, DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.query, query, v, decoded,
-        DerivationWordMachineLanguageDef.a]
+  refine apply_lifted_record_of_rejected_prefix (instruction := inputSourceInstruction) (earlier := [advanceIndexQuery, acceptRelevanceQuery])
+    membership (by decide +kernel) unannotated ?_ rejected
+  simp [liftRecordPremises, inputSourceInstruction, inputDecodeQuery, advanceIndexQuery,
+    acceptRelevanceQuery, liftPremise, liftPattern, query, v, DerivationCheckMachineLanguageDef.a]
 
 #print axioms input_relevance_fault_excludes_later_rule
+
+-- The later rows must carry both checks in their actual order.
+example : inputRelevanceSuccessSourceRules.all
+    (checkRecordPrefix inputSourceInstruction [advanceIndexQuery, acceptRelevanceQuery]) = true := by
+  decide +kernel
+
+example : inputRelevanceSuccessSourceRules.all
+    (checkRecordPrefix inputSourceInstruction [acceptRelevanceQuery, advanceIndexQuery]) = false := by
+  decide +kernel
+
+example : checkRecordPrefix inputSourceInstruction []
+    { DerivationCheckMachineLanguageDef.inputAcceptTransition with bindings := some ⟨[], []⟩ } = false := by
+  decide +kernel
 
 theorem input_decision_fault_applyRule_empty
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
@@ -1457,7 +1513,7 @@ theorem input_decision_fault_applyRule_exact
     · simp [rightShape, halted, DerivationCheckMachineLanguageDef.outcomeFault,
         DerivationCheckMachineLanguageDef.a, DerivationWordMachineLanguageDef.a,
         v, binderFree, binderFreeList]
-  refine applyInputFaultRow_eq host (final := ("fault", faultPatternValue) :: prior)
+  refine apply_lifted_record_fault_eq host (final := ("fault", faultPatternValue) :: prior)
     leftShape rightShape aligned ?_ ?_ ?_
   · simp [liftRewrite, DerivationCheckMachineLanguageDef.inputDecisionFaultTransition, sourceInstruction?, liftPremise,
       liftPattern, DerivationCheckMachineLanguageDef.run,
@@ -2098,15 +2154,7 @@ theorem input_index_fault_semantic_square
   dsimp only
   have recordDecoded := decode_input_words_exact host record actualId formula provenance relevance
     formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
-  have expectedIdDiffers : expectedId ≠ actualId := Ne.symm idsDiffer
-  have indexFaulted :
-      indexDecision expectedId actualId =
-        DerivationCheckMachineLanguageDef.decisionFault
-          (faultPattern (.badNodeId expectedId actualId)) := by
-    simp [indexDecision, expectedIdDiffers, decisionFault,
-      DerivationCheckMachineLanguageDef.decisionFault,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  have indexFaulted := indexDecision_of_ne (Ne.symm idsDiffer)
   constructor
   · exact record_source_encodes_running host none DerivationCheckMachineLanguageDef.rootNone record
       remainingRecords (.input actualId formula provenance relevance) remainingInstructions
@@ -2251,20 +2299,8 @@ theorem input_relevance_fault_semantic_square
   dsimp only
   have recordDecoded := decode_input_words_exact host record id formula provenance relevance
     formulaPattern provenancePattern formulaEncoded provenanceEncoded recordInstructionDecoded
-  have indexAccepted :
-      indexDecision id id =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-index"
-          [indexPattern (id + 1)] := by
-    simp [indexDecision, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have relevanceFaulted :
-      relevanceDecision id relevance =
-        DerivationCheckMachineLanguageDef.decisionFault
-          (faultPattern (.malformedRelevance id)) := by
-    simp [relevanceDecision, relevanceMalformed, decisionFault,
-      DerivationCheckMachineLanguageDef.decisionFault,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  have indexAccepted := indexDecision_self id
+  have relevanceFaulted := relevanceDecision_of_malformed relevanceMalformed
   constructor
   · exact record_source_encodes_running host none DerivationCheckMachineLanguageDef.rootNone record
       remainingRecords (.input id formula provenance relevance) remainingInstructions
@@ -2431,18 +2467,8 @@ theorem input_decision_fault_semantic_square
   have provenanceDecoded :=
     decodeProvenance_encodeProvenance host provenance provenancePattern
       provenanceEncoded
-  have indexAccepted :
-      indexDecision id id =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-index"
-          [indexPattern (id + 1)] := by
-    simp [indexDecision, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have relevanceAccepted :
-      relevanceDecision id relevance =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-accept" := by
-    simp [relevanceDecision, relevanceWellFormed,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  have indexAccepted := indexDecision_self id
+  have relevanceAccepted := relevanceDecision_of_wellFormed relevanceWellFormed
   have inputFaulted :
       inputDecision host id serviceState provenance formula =
         DerivationCheckMachineLanguageDef.decisionFault
@@ -2742,18 +2768,8 @@ theorem input_accept_semantic_square
   have provenanceDecoded :=
     decodeProvenance_encodeProvenance host provenance provenancePattern
       provenanceEncoded
-  have indexAccepted :
-      indexDecision id id =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-index"
-          [indexPattern (id + 1)] := by
-    simp [indexDecision, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have relevanceAccepted :
-      relevanceDecision id relevance =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-accept" := by
-    simp [relevanceDecision, relevanceWellFormed,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  have indexAccepted := indexDecision_self id
+  have relevanceAccepted := relevanceDecision_of_wellFormed relevanceWellFormed
   have inputAccepted :
       inputDecision host id serviceState provenance formula =
         DerivationCheckMachineLanguageDef.decisionState

@@ -1,8 +1,10 @@
-import Mettapedia.Machines.MachineRefinement
-import Mathlib.Data.List.Enum
-import Mathlib.Data.List.Perm.Basic
-import Mathlib.Data.Multiset.Bind
-import Mathlib.Data.Multiset.FinsetOps
+module
+
+public import Mettapedia.Machines.MachineRefinement
+public import Mathlib.Data.List.Enum
+public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.Multiset.Bind
+public import Mathlib.Data.Multiset.FinsetOps
 
 /-!
 # Occurrence-preserving finite-branching machines
@@ -21,6 +23,8 @@ into a zero-or-one successor list. The embedding is proved equivalent to the
 existing reachability-based `Produces` relation; no correspondence with the
 native CeTTa evaluator is claimed here.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines
 

@@ -1,4 +1,6 @@
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Principal completion fibres in preorders
@@ -12,6 +14,8 @@ Compatibility or interaction is additional data.  A coupled fibre is a
 subtype of the independent product, and is equivalent to the whole product
 exactly when every pair is compatible.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,3 +1,4 @@
+import Mettapedia.Logic.Relation.RankedReachability
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.Terms
 
 /-!
@@ -802,23 +803,18 @@ theorem heats_to_primes {C : Store} {P : RhoProcess} {meaning : Occ → Pattern}
     (represented : RepresentsBy C P meaning) :
     ∃ (C' : Store) (meaning' : Occ → Pattern), Relation.ReflTransGen Administers C C' ∧
       RepresentsBy C' P meaning' ∧ Heated C' meaning' := by
-  classical
-  induction hw : storeWeight C.present meaning using Nat.strong_induction_on
-    generalizing C meaning with
-  | _ w earlier =>
-    by_cases heated : Heated C meaning
-    · exact ⟨C, meaning, .refl, represented, heated⟩
-    · simp only [Heated, not_forall] at heated
-      obtain ⟨o, member, notPrime⟩ := heated
-      obtain ⟨C₁, fires⟩ : ∃ C₁, Administers C C₁ := by
-        rcases row_cases (represented.rows o member) with zero | ⟨elements, bag⟩ | prime
-        · exact clear_exists represented member zero
-        · exact heat_exists represented member bag
-        · exact absurd prime notPrime
-      obtain ⟨meaning₁, represented₁, lighter⟩ := administration_decreases represented fires
-      obtain ⟨C', meaning', run, represented', heated'⟩ :=
-        earlier _ (hw ▸ lighter) represented₁ rfl
-      exact ⟨C', meaning', .head fires run, represented', heated'⟩
+  refine Mettapedia.Logic.Relation.reaches_with_witness_of_rank
+    (fun C meaning => storeWeight C.present meaning) ?_ represented
+  intro C meaning represented heated
+  simp only [Heated, not_forall] at heated
+  obtain ⟨o, member, notPrime⟩ := heated
+  obtain ⟨C₁, fires⟩ : ∃ C₁, Administers C C₁ := by
+    rcases row_cases (represented.rows o member) with zero | ⟨elements, bag⟩ | prime
+    · exact clear_exists represented member zero
+    · exact heat_exists represented member bag
+    · exact absurd prime notPrime
+  obtain ⟨nextWitness, retained, drops⟩ := administration_decreases represented fires
+  exact ⟨C₁, nextWitness, fires, retained, drops⟩
 
 /-- On a store of primes, the inventory is the bag of row meanings. -/
 theorem inventory_heated {C : Store} {meaning : Occ → Pattern} (heated : Heated C meaning) :

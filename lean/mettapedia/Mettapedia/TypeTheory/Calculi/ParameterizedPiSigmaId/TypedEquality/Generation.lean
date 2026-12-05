@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
 
 /-!
 # Generation for typed equality
@@ -14,6 +16,8 @@ Nothing here depends on normalization: inverting a `TypeLe` step, for
 instance between two dependent function types, needs injectivity, which comes
 from the normalization model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

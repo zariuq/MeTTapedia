@@ -28,7 +28,7 @@ def context : LabelledContext Stages where
   labels := {
     graph point := OutcomeLabels.chainGraph (stageIndex point.1)
     injective := by
-      rintro ⟨first, firstValue⟩ ⟨second, secondValue⟩ same
+      rintro @⟨first, firstValue⟩ @⟨second, secondValue⟩ same
       dsimp only at same
       rw [OutcomeLabels.mk_chainGraph, OutcomeLabels.mk_chainGraph] at same
       have numbers := OutcomeLabels.chainValue_injective same
@@ -38,10 +38,10 @@ def context : LabelledContext Stages where
       cases secondValue
       rfl }
 
-def point (level : Nat) : context.base.Elements := ⟨world level, PUnit.unit⟩
+def point (level : Nat) : context.base.Elements := { obj := world level, val := PUnit.unit }
 
 def advance (level : Nat) : point level ⟶ point (level + 1) :=
-  CategoryOfElements.homMk (F := context.base) (point level) (point (level + 1))
+  Functor.Elements.homMk (F := context.base) (x := point level) (y := point (level + 1))
     (homOfLE (Nat.le_succ level)).op.op rfl
 
 def payloadGraph (number : Nat) : AccessiblePointedGraph :=
@@ -131,11 +131,11 @@ def representedSection : (representedTotal domain operation change enumeration).
     apply congrArg (fun code =>
       (⟨PUnit.unit, code⟩ : (representedTotal domain operation change enumeration).obj second))
     change smallMap domain operation change enumeration
-      (CategoryOfElements.homMk (F := parameters) (parameterPoint first)
-        (parameterPoint second) step rfl) (zeroCode first) = zeroCode second
+      (Functor.Elements.homMk (F := parameters) (x := parameterPoint first)
+        (y := parameterPoint second) step rfl) (zeroCode first) = zeroCode second
     apply (fibreDecoder domain operation change enumeration (parameterPoint second)).injective
-    have raw := CategoryOfElements.homMk (F := parameters)
-      (parameterPoint first) (parameterPoint second) step rfl
+    have raw := Functor.Elements.homMk (F := parameters)
+      (x := parameterPoint first) (y := parameterPoint second) step rfl
     refine (smallMap_decode domain operation change enumeration raw (zeroCode first)).trans ?_
     refine (congrArg (fibreRestriction domain operation change raw) (zeroCode_decode first)).trans ?_
     exact (Subtype.ext (Subtype.ext rfl)).trans (zeroCode_decode second).symm⟩
@@ -205,7 +205,7 @@ theorem newCode_decode (level : Nat) :
 def smallAdvance (level : Nat) :
     ((parameterPoint (point level)) : parameters.Elements) ⟶
       ((parameterPoint (point (level + 1))) : parameters.Elements) :=
-  CategoryOfElements.homMk (F := parameters) _ _ (advance level) rfl
+  Functor.Elements.homMk (F := parameters) (advance level) rfl
 
 theorem new_code_not_transported (level : Nat) :
     ¬ ∃ old : small.obj (parameterPoint (point level)), small.map (smallAdvance level) old = newCode level := by
@@ -239,7 +239,7 @@ theorem cyclic_payload_is_retained (position : context.base.Elements) :
 /-! ## A complete natural section through both actual classification pullbacks -/
 
 def fromInitial (position : context.base.Elements) : point 0 ⟶ position :=
-  CategoryOfElements.homMk (F := context.base) (point 0) position
+  Functor.Elements.homMk (F := context.base) (x := point 0) (y := position)
     (homOfLE (Nat.zero_le (stageIndex position.1))).op.op
     (Subsingleton.elim (α := PUnit.{1}) _ _)
 
@@ -251,7 +251,7 @@ def futureReceipt (position : context.base.Elements) : (futureParameters domain 
 
 theorem futureReceipt_natural {first second : context.base.Elements} (step : first ⟶ second) :
     (futureParameters domain operation).map step (futureReceipt first) = futureReceipt second :=
-  congrArg (Sigma.mk initialGenerator) (Subtype.ext (Subsingleton.elim _ _))
+  congrArg (Sigma.mk initialGenerator) (Functor.Elements.hom_ext (Subsingleton.elim _ _))
 
 def futurePairSection : (pullback operation (futureChange domain operation)).sections :=
   ⟨fun position => ⟨(member position ⟨0, Nat.zero_lt_succ _⟩, futureReceipt position), rfl⟩, by

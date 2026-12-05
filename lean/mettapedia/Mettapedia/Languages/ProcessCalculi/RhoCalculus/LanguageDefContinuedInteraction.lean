@@ -325,7 +325,8 @@ theorem rhoContinuationRetyping_equationsRetypable :
       leftMatchCorrect := rfl
       rightMatchCorrect := rfl
       baseWellSorted := ?_
-      wrappedWellSorted := ?_ }
+      wrappedWellSorted := ?_
+      keepsPlace := by decide +kernel }
   · refine ⟨.base (costBaseSortName "Name"), ?_, ?_⟩
     · simp only [costBaseEquation, Mettapedia.GSLT.LanguageDef.mapEquation,
         mapTypeContext,

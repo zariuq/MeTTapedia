@@ -1,5 +1,7 @@
-import Mathlib.Order.FixedPoints
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # Quantified predicate encodings of least and greatest fixed points
@@ -13,6 +15,8 @@ An order isomorphism that intertwines the operators transports their fixed
 points. The transport law below works on arbitrary complete lattices; the
 quantified predicate encodings are its powerset instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

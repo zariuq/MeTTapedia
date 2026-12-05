@@ -1,6 +1,8 @@
-import Mathlib.Logic.Relation
-import Mathlib.Data.Set.Lattice
-import Mathlib.Order.GaloisConnection.Basic
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.Set.Lattice
+public import Mathlib.Order.GaloisConnection.Basic
 
 /-!
 # Forward and backward cones over a production relation
@@ -32,6 +34,8 @@ from `Y` meets `X`.
 
 No project-specific axioms are introduced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines
 

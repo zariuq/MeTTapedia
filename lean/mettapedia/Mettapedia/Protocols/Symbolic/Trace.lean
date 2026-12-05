@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Traces, reachability and trace invariants
@@ -25,6 +27,8 @@ erases it to recover the execution trace; this keeps specifications free of proo
 execution can be matched by a step of the proof trace that keeps the invariant, every reachable
 execution trace is the erasure of a proof trace satisfying the invariant.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic
 

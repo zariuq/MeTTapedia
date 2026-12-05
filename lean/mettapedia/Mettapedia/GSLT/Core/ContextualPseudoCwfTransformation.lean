@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualPseudoCwfMorphism
-import Mathlib.CategoryTheory.Functor.FullyFaithful
+module
+
+public import Mettapedia.GSLT.Core.ContextualPseudoCwfMorphism
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
 
 /-!
 # Corrected transformations between pseudo CwF morphisms
@@ -28,6 +30,8 @@ the substitution-coherence theorem and horizontal/vertical composition are
 proved in the subsequent layer before this data is installed as the hom
 category of a bicategory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

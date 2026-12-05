@@ -55,7 +55,7 @@ theorem fetched (M : Matcher T V B) (codes : PackedOccurrences.Codes V)
     (st : StoreInstructions.State V B) (classify : V → Fin keys)
     {snapshot : StorePublication.Snapshot} (packed : StorePublication.encode codes classify st.store = some snapshot)
     (value : V) (exactBucket : ExactBucket classify st.store value)
-    (level : ℕ) (dst : P1Source.Reg) (query : Query) (targetFits : query.target < 2 ^ 64)
+    (level : ℕ) (dst : SourceSyntax.Reg) (query : Query) (targetFits : query.target < 2 ^ 64)
     (pattern : T) (instantiated : M.instantiate (st.levels level).bindings pattern = some value)
     (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {image : NativeImage.View} {base : BitVec 48} {start refused finish : ℕ}
@@ -114,6 +114,6 @@ theorem fetched (M : Matcher T V B) (codes : PackedOccurrences.Codes V)
   refine ⟨after, abstract, X86FuelPrefix.fetches_then 2 4 before withTarget after prefixRun compared,
     clean, IndexedGuard.execute_count_read M st level dst query pattern value instantiated, ?_, done⟩
   rw [nativeExact] at satisfied
-  simpa [abstract, StoreInstructions.State.write, P1WordExecution.State.write] using satisfied
+  simpa [abstract, StoreInstructions.State.write, WordExecution.State.write] using satisfied
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeIndexedGuard

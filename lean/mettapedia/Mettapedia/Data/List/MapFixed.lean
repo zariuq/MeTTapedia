@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Lists a map fixes
@@ -6,6 +8,8 @@ import Mathlib.Data.List.Basic
 A map fixes a list exactly when it fixes each of its elements (`List.map_eq_self_iff`), and an operation with a second
 list fixes a list when it fixes each element with the element at its place (`List.zipWith_eq_self`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

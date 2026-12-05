@@ -66,7 +66,7 @@ theorem accumulator_selected_iff {length : Nat} (pattern : Pattern) (checked : G
   have actual := (Authored.accumulator_returned_program_iff pattern checked.program).mp produced
   have lowered := RepetitionExecution.canonical_source_lowers pattern
   have authored : Applies program host "re:compile-authored" [source pattern] (code checked.program) :=
-    (RepetitionExecution.compile_authored_result_exact lowered (code checked.program)).mpr (congrArg code actual)
+    (RepetitionExecution.compile_authored_result_exact lowered (code checked.program)).mpr (congrArg EquationExecution.code actual)
   exact returned_selected_iff lowered checked authored probe eligible first last closureFuel inputFuel
     closureEnough inputEnough
 

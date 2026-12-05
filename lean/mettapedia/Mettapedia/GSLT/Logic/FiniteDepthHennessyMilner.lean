@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Finite.Prod
+module
+
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Finite.Prod
 
 /-!
 # Finite-depth behavior and complete observation profiles
@@ -15,6 +17,8 @@ many possible readings even if a state has infinitely many successors. This
 condition concerns the actual labels, rather than a list of constructors or
 instruments. Modal depth does not by itself specify an execution cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

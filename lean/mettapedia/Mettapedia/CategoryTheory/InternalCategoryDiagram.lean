@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.InternalCategory
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+module
+
+public import Mettapedia.CategoryTheory.InternalCategory
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.Limits.FunctorCategory.Shapes.Pullbacks
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
 
 /-!
 # Internal categories from complete category-valued diagrams
@@ -11,6 +13,8 @@ composition arrow is constructed on the chosen presheaf pullback; matching
 endpoints are read from its complete cone equation. All internal category
 laws follow from the supplied diagram's ordinary categorical laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

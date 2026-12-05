@@ -2,6 +2,8 @@ import Mettapedia.GSLT.LanguageDef.CostContinued
 import Mettapedia.GSLT.LanguageDef.CostGeneratorHereditaryAlignment
 import Mettapedia.GSLT.LanguageDef.CostSemanticErasure
 import Mettapedia.GSLT.LanguageDef.OrderedContinued
+import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
+import Mettapedia.GSLT.LanguageDef.SchemaNamePlaces
 
 /-!
 # The declaration-derived Cost construction
@@ -1852,7 +1854,11 @@ theorem costEquationsRetypable (source : WrappableIGSLT) :
             .base .base equation sourceMembership
         wrappedWellSorted :=
           source.costStaticEquationDecl_mapCostStaticGenerated_wellSorted
-            .base .wrapped equation sourceMembership }
+            .base .wrapped equation sourceMembership
+        keepsPlace := by
+          rw [costBaseEquationDecl, SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective,
+            costBaseEquation, SymbolMapPlaces.keepsPlace_mapEquation]
+          exact sourceRetypable.keepsPlace }
     · simp [costBaseEquationDecl_premises, sourceRetypable.premiseFree]
     · simpa [costBaseEquationDecl, mapEquationSchemaNames,
         costBaseEquation, mapEquation] using
@@ -1882,7 +1888,11 @@ theorem costEquationsRetypable (source : WrappableIGSLT) :
             .wrapped .base equation sourceMembership
         wrappedWellSorted :=
           source.costStaticEquationDecl_mapCostStaticGenerated_wellSorted
-            .wrapped .wrapped equation sourceMembership }
+            .wrapped .wrapped equation sourceMembership
+        keepsPlace := by
+          rw [costWrappedEquationDecl, SchemaNamePlaces.keepsPlace_mapEquationSchemaNames costSourceSchemaName_injective,
+            costWrappedEquation, SymbolMapPlaces.keepsPlace_mapEquation]
+          exact sourceRetypable.keepsPlace }
     · simp [costWrappedEquationDecl_premises,
         sourceRetypable.premiseFree]
     · simpa [costWrappedEquationDecl, mapEquationSchemaNames,

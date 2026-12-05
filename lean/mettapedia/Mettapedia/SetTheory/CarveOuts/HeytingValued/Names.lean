@@ -1,5 +1,7 @@
-import Mathlib.Order.CompleteBooleanAlgebra
-import Mathlib.Data.Fin.Tuple.Basic
+module
+
+public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mathlib.Data.Fin.Tuple.Basic
 
 /-!
 # Heyting-valued sets over a frame: names, equality, membership
@@ -38,6 +40,8 @@ laws are the ones it must satisfy.
 
 Nothing in this module uses a choice principle.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

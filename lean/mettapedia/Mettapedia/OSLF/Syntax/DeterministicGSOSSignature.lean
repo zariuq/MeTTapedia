@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.IndexedPolynomialAdjunction
-import Mettapedia.TypeTheory.IndexedPolynomialFreeMapInjective
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finite.Defs
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialAdjunction
+public import Mettapedia.TypeTheory.IndexedPolynomialFreeMapInjective
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finite.Defs
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
 
 /-!
 # First-order signatures for deterministic operational rules
@@ -13,6 +15,8 @@ are the existing indexed polynomial construction. Variables range over
 arbitrary families; neither variable sets nor action sets are finite here.
 The empty family is initial, and terms over it are the closed terms.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

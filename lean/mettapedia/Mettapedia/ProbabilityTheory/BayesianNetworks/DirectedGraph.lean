@@ -17,14 +17,17 @@ We define:
 - Pearl, "Probabilistic Reasoning in Intelligent Systems" (1988)
 - Koller & Friedman, "Probabilistic Graphical Models" (2009)
 -/
+module
 
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Logic.Relation
-import Mathlib.Order.RelClasses
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Relation
+public import Mathlib.Order.RelClasses
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Fintype.Card
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.BayesianNetworks
 

@@ -60,28 +60,28 @@ variable {Δ : List (HOL.Formula Const Γ)}
 def atPosition (predicate : HOL.Term Const Γ (original.element ⇒ evidence ⇒ .prop))
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
     (position : HOL.Term Const Γ original.number) (element : HOL.Term Const Γ original.element)
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
     HOL.ProofSyntax Const Δ (.imp (HOL.IndexedVectorPositions.lookup (signature original) index vector position element)
       (existsValue [] (.app predicate element))) := by
   apply HOL.ProofSyntax.castIndices rfl ?_
-    (forallArguments_elim _ _ (body_natural original predicate index vector) (position, element, PUnit.unit) given)
+    (forallArguments_elim _ _ (body_natural original predicate index vector) (position, element, PUnit.unit) provided)
   simp only [body, HOL.subst_id]
 
 theorem atPosition_free (predicate : HOL.Term Const Γ (original.element ⇒ evidence ⇒ .prop))
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
     (position : HOL.Term Const Γ original.number) (element : HOL.Term Const Γ original.element)
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector))
-    (free : given.FunctionExtensionalityFree) :
-    (atPosition original predicate index vector position element given).FunctionExtensionalityFree := by
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector))
+    (free : provided.FunctionExtensionalityFree) :
+    (atPosition original predicate index vector position element provided).FunctionExtensionalityFree := by
   unfold atPosition
   apply (HOL.ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-  exact forallArguments_elim_free _ _ _ _ given free
+  exact forallArguments_elim_free _ _ _ _ provided free
 
 def guardedPoint (A : HOL.Term Const Γ original.elementPredicate)
     (predicate : HOL.Term Const Γ (original.element ⇒ evidence ⇒ .prop))
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
     (position : HOL.Term Const Γ original.number) (element : HOL.Term Const Γ original.element)
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
     HOL.ProofSyntax Const Δ (.imp (HOL.IndexedVectorPositions.lookup (signature original) index vector position element)
       (.imp (.app A element) (.app (Existence.lifted original A predicate) element))) := by
   let found := HOL.IndexedVectorPositions.lookup (signature original) index vector position element
@@ -90,16 +90,16 @@ def guardedPoint (A : HOL.Term Const Γ original.elementPredicate)
   refine .impI (.impI ?_)
   exact .impE (.eqPropER (Existence.lifted_apply original A predicate element))
     (.andI (.hyp (Δ := hypotheses) ⟨0, by simp [hypotheses]⟩)
-      (.impE (atPosition original predicate index vector position element ((given.prepend found).prepend guard))
+      (.impE (atPosition original predicate index vector position element ((provided.prepend found).prepend guard))
         (.hyp (Δ := hypotheses) ⟨1, by simp [hypotheses]⟩)))
 
 theorem guardedPoint_free (A : HOL.Term Const Γ original.elementPredicate)
     (predicate : HOL.Term Const Γ (original.element ⇒ evidence ⇒ .prop))
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
     (position : HOL.Term Const Γ original.number) (element : HOL.Term Const Γ original.element)
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector))
-    (free : given.FunctionExtensionalityFree) :
-    (guardedPoint original A predicate index vector position element given).FunctionExtensionalityFree := by
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector))
+    (free : provided.FunctionExtensionalityFree) :
+    (guardedPoint original A predicate index vector position element provided).FunctionExtensionalityFree := by
   unfold guardedPoint
   refine ⟨Existence.lifted_apply_free original A predicate element, True.intro, ?_, True.intro⟩
   apply atPosition_free
@@ -108,13 +108,13 @@ theorem guardedPoint_free (A : HOL.Term Const Γ original.elementPredicate)
 def liftingBranch (A : HOL.Term Const Γ original.elementPredicate)
     (predicate : HOL.Term Const Γ (original.element ⇒ evidence ⇒ .prop))
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
     ArgumentProof Δ (Fields original)
       (HOL.IndexedVectorPredicateLifting.pointBody (signature original) A (Existence.lifted original A predicate) index vector) := by
   intro Ξ images fields
   have mapped : HOL.ProofSyntax Const (Δ.map (HOL.subst images))
       (condition original (HOL.subst images predicate) (HOL.subst images index) (HOL.subst images vector)) :=
-    HOL.ProofSyntax.castIndices rfl (condition_subst original images predicate index vector) (given.subst images)
+    HOL.ProofSyntax.castIndices rfl (condition_subst original images predicate index vector) (provided.subst images)
   apply HOL.ProofSyntax.castIndices rfl ?_
     (guardedPoint original (HOL.subst images A) (HOL.subst images predicate)
       (HOL.subst images index) (HOL.subst images vector) fields.1 fields.2.1 mapped)
@@ -123,10 +123,10 @@ def liftingBranch (A : HOL.Term Const Γ original.elementPredicate)
 theorem liftingBranch_free (A : HOL.Term Const Γ original.elementPredicate)
     (predicate : HOL.Term Const Γ (original.element ⇒ evidence ⇒ .prop))
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector))
-    (free : given.FunctionExtensionalityFree) (images : HOL.Subst Const Γ Ξ)
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector))
+    (free : provided.FunctionExtensionalityFree) (images : HOL.Subst Const Γ Ξ)
     (fields : Arguments Const Ξ (Fields original)) :
-    (liftingBranch original A predicate index vector given images fields).FunctionExtensionalityFree := by
+    (liftingBranch original A predicate index vector provided images fields).FunctionExtensionalityFree := by
   unfold liftingBranch
   apply (HOL.ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
   apply guardedPoint_free
@@ -135,37 +135,37 @@ theorem liftingBranch_free (A : HOL.Term Const Γ original.elementPredicate)
 def liftingCondition (A : HOL.Term Const Γ original.elementPredicate)
     (predicate : HOL.Term Const Γ (original.element ⇒ evidence ⇒ .prop))
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
     HOL.ProofSyntax Const Δ (HOL.IndexedVectorPredicateLifting.condition (signature original)
       A (Existence.lifted original A predicate) index vector) :=
-  forallArguments_intro _ _ (liftingBranch original A predicate index vector given)
+  forallArguments_intro _ _ (liftingBranch original A predicate index vector provided)
 
 theorem liftingCondition_free (A : HOL.Term Const Γ original.elementPredicate)
     (predicate : HOL.Term Const Γ (original.element ⇒ evidence ⇒ .prop))
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector)) (free : given.FunctionExtensionalityFree) :
-    (liftingCondition original A predicate index vector given).FunctionExtensionalityFree :=
-  forallArguments_intro_free _ _ _ (liftingBranch_free original A predicate index vector given free)
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector)) (free : provided.FunctionExtensionalityFree) :
+    (liftingCondition original A predicate index vector provided).FunctionExtensionalityFree :=
+  forallArguments_intro_free _ _ _ (liftingBranch_free original A predicate index vector provided free)
 
 def liftedMember (A : HOL.Term Const Γ original.elementPredicate)
     (predicate : HOL.Term Const Γ (original.element ⇒ evidence ⇒ .prop))
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
     (member : HOL.ProofSyntax Const Δ ((signature original).member A index vector))
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
     HOL.ProofSyntax Const Δ ((signature original).member (Existence.lifted original A predicate) index vector) :=
   HOL.IndexedVectorPredicateLifting.relationalLift (signature original) A (Existence.lifted original A predicate)
-    index vector member (liftingCondition original A predicate index vector given)
+    index vector member (liftingCondition original A predicate index vector provided)
 
 theorem liftedMember_free (A : HOL.Term Const Γ original.elementPredicate)
     (predicate : HOL.Term Const Γ (original.element ⇒ evidence ⇒ .prop))
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
     (member : HOL.ProofSyntax Const Δ ((signature original).member A index vector))
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector))
-    (memberFree : member.FunctionExtensionalityFree) (givenFree : given.FunctionExtensionalityFree) :
-    (liftedMember original A predicate index vector member given).FunctionExtensionalityFree :=
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector))
+    (memberFree : member.FunctionExtensionalityFree) (givenFree : provided.FunctionExtensionalityFree) :
+    (liftedMember original A predicate index vector member provided).FunctionExtensionalityFree :=
   HOL.IndexedVectorPredicateLifting.relationalLift_free (signature original) A (Existence.lifted original A predicate)
-    index vector member (liftingCondition original A predicate index vector given) memberFree
-    (liftingCondition_free original A predicate index vector given givenFree)
+    index vector member (liftingCondition original A predicate index vector provided) memberFree
+    (liftingCondition_free original A predicate index vector provided givenFree)
 
 def produce (pairs : HOL.PredicateSigma.Operations Const evidence) (witness : HOL.ClosedTerm Const evidence)
     (selection : HOL.ClosedTerm Const
@@ -175,12 +175,12 @@ def produce (pairs : HOL.PredicateSigma.Operations Const evidence) (witness : HO
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
     (premises : Existence.ComputationPremises original selection Δ)
     (member : HOL.ProofSyntax Const Δ ((signature original).member A index vector))
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector)) :
     HOL.ProofSyntax Const Δ (Existence.query original pairs witness selection A predicate index vector) :=
   let lifted := (signature original).member (Existence.lifted original A predicate) index vector
   .impE (.impI (Existence.produce original pairs witness selection A predicate index vector
     (premises.prepend lifted) (.hyp 0)))
-    (liftedMember original A predicate index vector member given)
+    (liftedMember original A predicate index vector member provided)
 
 theorem produce_free (pairs : HOL.PredicateSigma.Operations Const evidence) (witness : HOL.ClosedTerm Const evidence)
     (selection : HOL.ClosedTerm Const
@@ -190,16 +190,16 @@ theorem produce_free (pairs : HOL.PredicateSigma.Operations Const evidence) (wit
     (index : HOL.Term Const Γ original.number) (vector : HOL.Term Const Γ original.vector)
     (premises : Existence.ComputationPremises original selection Δ)
     (member : HOL.ProofSyntax Const Δ ((signature original).member A index vector))
-    (given : HOL.ProofSyntax Const Δ (condition original predicate index vector))
+    (provided : HOL.ProofSyntax Const Δ (condition original predicate index vector))
     (premisesFree : premises.FunctionExtensionalityFree)
-    (memberFree : member.FunctionExtensionalityFree) (givenFree : given.FunctionExtensionalityFree) :
-    (produce original pairs witness selection A predicate index vector premises member given).FunctionExtensionalityFree := by
+    (memberFree : member.FunctionExtensionalityFree) (givenFree : provided.FunctionExtensionalityFree) :
+    (produce original pairs witness selection A predicate index vector premises member provided).FunctionExtensionalityFree := by
   unfold produce
   constructor
   · apply Existence.produce_free
     · exact premises.prepend_free _ premisesFree
     · trivial
-  · exact liftedMember_free original A predicate index vector member given memberFree givenFree
+  · exact liftedMember_free original A predicate index vector member provided memberFree givenFree
 
 #print axioms liftedMember_free
 #print axioms produce_free

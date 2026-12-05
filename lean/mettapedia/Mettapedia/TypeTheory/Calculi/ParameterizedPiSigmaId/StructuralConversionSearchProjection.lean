@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchCertification
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearchCertification
 
 /-!
 # Exact projection of a bounded conversion candidate
@@ -11,18 +13,22 @@ The actual producer and its certificate checker retain their recipes.
 This is a bounded candidate projection, not a normal-form algorithm or a
 typed normalization theorem. Its result can depend on the supplied fuel.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.StructuralConversionSearch
 variable {Head : Type} {RootCode : Nat → Type} [DecidableEq Head]
 variable (decodeRoot : {n : Nat} → RootCode n → Option (Tm Head n × Tm Head n))
     (searchRoot : {n : Nat} → Tm Head n → Option (RootCode n))
 
-private def rootTarget {n : Nat} (term : Tm Head n) : Option (Tm Head n) := do
+/-- Inspect a proposed root code and project its target at the exact source. -/
+def rootTarget {n : Nat} (term : Tm Head n) : Option (Tm Head n) := do
   let proposed ← searchRoot term
   let (left,right) ← decodeRoot proposed
   if left = term then some right else none
 
-private def stepTarget {n : Nat} (term : Tm Head n) : Option (Tm Head n) :=
+/-- Project the target of an intrinsic beta step or a verified root proposal. -/
+def stepTarget {n : Nat} (term : Tm Head n) : Option (Tm Head n) :=
   match term with
   | .app (.lam body) argument => some (inst0 argument body)
   | .fst (.pair first _) => some first

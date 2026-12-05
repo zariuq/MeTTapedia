@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TheoryModel.Universe
-import Mathlib.Data.Setoid.Basic
+module
+
+public import Mettapedia.Logic.TheoryModel.Universe
+public import Mathlib.Data.Setoid.Basic
 
 /-!
 # Forgetting as weakening
@@ -36,6 +38,8 @@ subsingletons validates every identification, so it hosts an equational theory
 faithfully only when the equivalence closure of the theory relates all
 objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

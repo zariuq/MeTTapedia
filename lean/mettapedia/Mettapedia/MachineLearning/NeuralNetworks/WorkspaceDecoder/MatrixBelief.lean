@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
 
 /-!
 # Matrix-valued Gaussian beliefs in natural coordinates
@@ -14,6 +16,8 @@ The operator adapter transports the existing predictive-coding
 re-derived here.  All statements are finite-dimensional linear-Gaussian and
 make no claim about nonlinear learned belief updates.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

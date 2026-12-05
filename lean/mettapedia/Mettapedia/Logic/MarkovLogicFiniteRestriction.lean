@@ -1,6 +1,8 @@
-import Mettapedia.Logic.MarkovLogicCountable
-import Mathlib.Data.Finset.Basic
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+module
+
+public import Mettapedia.Logic.MarkovLogicCountable
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 /-!
 # Finite Restriction for Countable MLNs
@@ -10,6 +12,8 @@ This module proves the first exact reduction theorem for the infinite-first MLN 
 if the countable semantics has finite live support, then the full countable query
 probability equals the probability of the finite restriction induced by that support.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicFiniteRestriction
 

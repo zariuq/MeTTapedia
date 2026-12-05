@@ -1,7 +1,9 @@
-import Mathlib.Data.ENNReal.BigOperators
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
-import Mathlib.Topology.Instances.ENNReal.Lemmas
+module
+
+public import Mathlib.Data.ENNReal.BigOperators
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
+public import Mathlib.Topology.Instances.ENNReal.Lemmas
 
 /-!
 # Universal Prediction Core (Finite Alphabet)
@@ -17,6 +19,8 @@ The existing `Mettapedia.UniversalAI.UniversalPrediction` development is binary-
 (`α := Bool`).  This file is the "Option (2)" extensible core: future conjugate
 predictors (Dirichlet/Markov-Dirichlet, etc.) should target this API.
  -/
+
+@[expose] public section
 
 noncomputable section
 

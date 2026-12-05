@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Finset.Image
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Finset.Image
 
 /-!
 # Ordered union by a retained representation key
@@ -9,6 +11,8 @@ present keeps its existing representative. Mapping the keys commutes with
 this operation. A logical readout preserves union precisely when equal keys
 identify equal readouts on the admitted inputs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

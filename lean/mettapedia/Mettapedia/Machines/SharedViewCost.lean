@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Views of hash-consed terms: one node per path, or one per distinct subterm
@@ -28,6 +30,8 @@ This file proves:
 * `doubling_views`: on the doubling family the plain build makes `2 ^ n - 1`
   nodes and the remembering build `n`, reading the same tree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

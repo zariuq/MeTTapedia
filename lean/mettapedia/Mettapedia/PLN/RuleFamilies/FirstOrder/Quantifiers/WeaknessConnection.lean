@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
 
 /-!
 # Explicit Connection to Goertzel's Weakness Theory
@@ -23,6 +25,8 @@ This is the bridge between:
 - Goertzel, "Weakness and Its Quantale"
 - Plan file (hashed-baking-bumblebee.md), Section "Critical Theorems"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
-import Mettapedia.Logic.WorldModel.Generative
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.CompressiveFeature
+public import Mettapedia.Logic.WorldModel.Generative
 
 /-!
 # Algorithmic generative world models
@@ -13,6 +15,8 @@ Strict compression and additive-slack compression remain separate semantics.
 This prevents a logarithmic-overhead containment result from being used as an
 exact feature implication without an independently proved margin.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.WorldModel.Algorithmic
 

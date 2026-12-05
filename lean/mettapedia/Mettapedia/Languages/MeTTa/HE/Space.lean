@@ -1,4 +1,5 @@
 import Mettapedia.Languages.MeTTa.HE.Matching
+import Mettapedia.Data.List.EraseDups
 import Mettapedia.OSLF.MeTTaIL.DecimalNames
 
 /-!
@@ -407,19 +408,6 @@ private theorem chooseFreshNameLoop_all_candidates_mem_of_mem_avoid
         have hmem' := hmem
         simp [chooseFreshNameLoop, cand, hcur] at hmem'
 
-private theorem nodup_eraseDups : (xs : List String) → xs.eraseDups.Nodup
-  | [] => by
-      simp
-  | x :: xs => by
-      rw [List.eraseDups_cons]
-      refine List.Nodup.cons ?_ (nodup_eraseDups _)
-      intro hx
-      have : x ∈ List.filter (fun b => !b == x) xs := List.mem_eraseDups.mp hx
-      simp at this
-termination_by xs => xs.length
-decreasing_by
-  simpa using Nat.lt_succ_of_le (List.length_filter_le (fun b => !b == x) xs)
-
 /-- The repaired visible-avoid chooser really avoids the caller-supplied visible
 names: the returned `base#k` spelling is never already present in `avoid`. -/
 theorem chooseFreshName_not_mem_avoid
@@ -448,7 +436,7 @@ theorem chooseFreshName_not_mem_avoid
         (candidateWindow_nodup base avoid.eraseDups.length counter)
   have hright :
       avoid.eraseDups.toFinset.card = avoid.eraseDups.length := by
-    exact List.toFinset_card_of_nodup (nodup_eraseDups avoid)
+    exact List.toFinset_card_of_nodup (List.nodup_eraseDups avoid)
   rw [hleft, hright, candidateWindow_length] at hcard
   omega
 

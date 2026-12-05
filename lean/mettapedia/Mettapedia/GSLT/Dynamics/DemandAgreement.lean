@@ -1,6 +1,9 @@
-import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Union
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Union
 
 /-!
 # When eager, lazy, and resampling evaluation agree
@@ -43,6 +46,8 @@ deterministic map is one that can be copied, and a normalized map is one that
 can be discarded (Fritz 2020; Führmann 1999). This module does not build that
 layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.DemandAgreement
 
@@ -647,7 +652,8 @@ end Supports
 inductive Coin where
   | heads
   | tails
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.Dynamics.DemandAgreement.Coin
 
 open Multiset
 

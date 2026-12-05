@@ -1,8 +1,10 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Analysis.SpecificLimits.Basic
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # Rational enclosures for natural logarithms
@@ -12,6 +14,8 @@ odd-power expansion of `log ((1+x)/(1-x))`, after the change of variable
 `x = (r-1)/(r+1)`. A positive rational input produces an enclosing interval for
 the real logarithm. No numerical oracle is trusted.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.CertifiedLogarithm
 

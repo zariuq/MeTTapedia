@@ -1,4 +1,7 @@
-import Init
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Init
 
 /-!
 Adapted from godelclaw/MeTTapedia commit
@@ -15,20 +18,24 @@ Network delivery and durable atomic journaling are host
 assumptions; this model asserts neither remote exactly-once execution nor
 recovery of an HTTP connection after process death.
 -/
+
+@[expose] public section
 namespace Mettapedia.Machines.AsyncWait
 
 structure Identity where
   owner : Nat
   generation : Nat
   serial : Nat
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.AsyncWait.Identity
+deriving instance DecidableEq for _root_.Mettapedia.Machines.AsyncWait.Identity
 
 inductive Terminal where
   | answer (value : Nat)
   | transportFailure
   | cancelled
   | interruptedUnknown
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.AsyncWait.Terminal
+deriving instance DecidableEq for _root_.Mettapedia.Machines.AsyncWait.Terminal
 
 structure Call where
   id : Identity
@@ -38,7 +45,8 @@ structure Call where
   bytes : Nat := 0
   terminal : Option Terminal := none
   adopted : Bool := false
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.AsyncWait.Call
+deriving instance DecidableEq for _root_.Mettapedia.Machines.AsyncWait.Call
 
 def softWait (call : Call) : Call := { call with waiting := false }
 def progress (call : Call) (bytes : Nat) : Call := { call with bytes := bytes }

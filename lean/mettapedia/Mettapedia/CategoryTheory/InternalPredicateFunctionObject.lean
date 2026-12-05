@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalConjunctiveObject
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+module
+
+public import Mettapedia.CategoryTheory.InternalConjunctiveObject
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
 
 /-!
 # Internal predicate functions with their actual conjunctive structure
@@ -10,6 +12,8 @@ original diagrams and the exponential adjunction. Complete evaluation
 identifies the order on function sections with the predicate order on the
 whole value/parameter context; substitution retains that complete context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

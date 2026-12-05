@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Descent
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.GHZ.CharacteristicTwo.Descent
 
 /-!
 # Four-site rigidity and its consequences
@@ -18,6 +20,8 @@ rigidity at every valid cap becomes a statement about the four-point matching su
 themselves (`rigid_pair`): the live pair colours the matchings of its complement
 bijectively, and pins every pair of them in every nonzero four-point sum.
 -/
+
+@[expose] public section
 
 namespace GHZ.CharacteristicTwo
 

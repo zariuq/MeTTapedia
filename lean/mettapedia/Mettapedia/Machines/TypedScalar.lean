@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Scalar values and predicate results
@@ -8,6 +10,8 @@ Arithmetic may refuse a symbol; it never interprets a predicate as 0 or 1.
 Conditionals evaluate only their selected branch. The parameterized read
 environment is deliberately separate from any source language's bindings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,14 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 The small trusted boundary used to reflect a strict polynomial certificate:
 a unit combination of selected parent generators extends by zero to the full
 family, and therefore rules out a common zero of that family.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.Polynomial.Certificate.UnitCombination
 

@@ -1,3 +1,4 @@
+import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorConversionRecipes
 import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorAllCommonRecursorProfile
 import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralReplayRows
 import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax
@@ -111,14 +112,8 @@ private def e1456 : decoder.Code 10 :=
 private def e1457 : S 10 :=
 .root (e1456)
 
-private def e1460 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_8e89dd299081fb77d3c3 e1457
-
-private def e1463 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e1460
-
 private def e1465 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_2c1c6474647ed38b1abe e1463
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_bd2725ccdb78bd08d6b1 e1457
 
 declare_private_scoped_replay [
   e1466 : C 5 := .single (e1465),
@@ -280,11 +275,8 @@ declare_private_scoped_replay [
   e2668 : S 11 := .congPiDom (e2667) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_b02738bed1f938162bff)
 ]
 
-private def e2671 : S 8 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_cf81173829721d0a9eca e2668
-
 private def e2674 : S 7 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_4bc08b21e6986633f543 e2671
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_a33d3999bc27d6ad7f6b e2668
 
 declare_private_scoped_replay [
   e2675 : C 7 := .single (e2674),
@@ -292,11 +284,8 @@ declare_private_scoped_replay [
   e2677 : S 11 := .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_df96c216643bb607dff9) (e2676)
 ]
 
-private def e2680 : S 8 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_cf81173829721d0a9eca e2677
-
 private def e2682 : S 7 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_4bc08b21e6986633f543 e2680
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_a33d3999bc27d6ad7f6b e2677
 
 declare_private_scoped_replay [
   e2683 : C 7 := .single (e2682),
@@ -357,39 +346,30 @@ declare_private_scoped_replay [
   e2868 : C 9 := .single (e2867),
   e2869 : C 9 := .trans (replay_cf451debd08fef0d077a) (replay_cf451debd08fef0d077a),
   e2870 : C 9 := .trans (e2869) (replay_cf451debd08fef0d077a),
-  e2871 : S 13 := .head (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840),
-  e2872 : S 13 := .congPiDom (e2871) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_1755ffb068082f657e2d)
+  e2871 : S 13 := .head (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840)
 ]
 
-private def e2875 : S 10 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_e621f309f62d71d0df1e e2872
-
 private def e2878 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_da0eddd3fba96fe2e693 e2875
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_63d20f48f7afdf836c6a e2871
 
 declare_private_scoped_replay [
   e2879 : C 9 := .single (e2878),
-  e2880 : S 14 := .head (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840),
-  e2881 : S 13 := .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_7fc116f81de1ab38c052) (e2880)
+  e2880 : S 14 := .head (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840)
 ]
 
-private def e2884 : S 10 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_e621f309f62d71d0df1e e2881
-
 private def e2886 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_da0eddd3fba96fe2e693 e2884
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_e8fd493b1ebe1720c820 e2880
 
 declare_private_scoped_replay [
   e2887 : C 9 := .single (e2886),
   e2888 : C 9 := .trans (e2879) (e2887),
   e2889 : C 9 := .trans (e2870) (e2888),
   e2890 : C 9 := .trans (replay_cf451debd08fef0d077a) (e2889),
-  e2891 : C 9 := .trans (replay_cf451debd08fef0d077a) (e2890),
-  e2892 : S 12 := .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_816cb872a33609e1650e) (e2871)
+  e2891 : C 9 := .trans (replay_cf451debd08fef0d077a) (e2890)
 ]
 
 private def e2895 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_ecb5423d47ad61f4ad61 e2892
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_4f641afabd99a7f0460e e2871
 
 declare_private_scoped_replay [
   e2896 : C 9 := .single (e2895),
@@ -438,27 +418,19 @@ declare_private_scoped_replay [
   e3062 : C 11 := .single (e3061),
   e3063 : C 11 := .trans (replay_cc681c77d3378ef56658) (replay_cc681c77d3378ef56658),
   e3064 : C 11 := .trans (e3063) (replay_cc681c77d3378ef56658),
-  e3065 : S 15 := .head (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840),
-  e3066 : S 15 := .congPiDom (e3065) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_7eb4228d3dadaeed7e12)
+  e3065 : S 15 := .head (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840)
 ]
 
-private def e3069 : S 12 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_2e5f8d0ebf94833ed3e1 e3066
-
 private def e3072 : S 11 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_3198a4413518b9016171 e3069
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_5463c6bca6b2998825f1 e3065
 
 declare_private_scoped_replay [
   e3073 : C 11 := .single (e3072),
-  e3074 : S 16 := .head (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840),
-  e3075 : S 15 := .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_895bebae4ae10a54af4f) (e3074)
+  e3074 : S 16 := .head (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840)
 ]
 
-private def e3078 : S 12 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_2e5f8d0ebf94833ed3e1 e3075
-
 private def e3080 : S 11 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_3198a4413518b9016171 e3078
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_40d974d0bb78f202a3c6 e3074
 
 declare_private_scoped_replay [
   e3081 : C 11 := .single (e3080),
@@ -500,11 +472,6 @@ declare_private_scoped_replay [
   e3128 : T 8 := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorTypingContexts.assemble_8704404f73c273f28b55 8 (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_08ae2de3ec478e9612f9) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_897db4146fa986a8835c) (replay_3e07c8af8123696e3523) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9dcfb49953f0cbf1e6dd) (e3126) (replay_38dd6b1b76e4eaa10164),
   e3129 : T 7 := .piForm (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_2006796238039c1078f5) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_8ff6182553f1ec326b3b) (replay_0432db7c6e4e1e541d38) (e3128),
   e3131 : T 5 := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorTypingContexts.assemble_8704404f73c273f28b55 5 (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_4e574fe3584e51e8790c) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_67fb8ebf2fd6a553e857) (replay_f5a306917e0471b25969) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_62ce3f6e3cb9391001b3) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_51eec7f52bc4a38ae682) (e3125) (e3129),
-  e3132 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5d67cfcb07287039b7d1),
-  e3133 : C 5 := .trans (e3132) (e3132),
-  e3134 : C 5 := .trans (e3133) (e3132),
-  e3135 : C 5 := .trans (e3132) (e3133),
-  e3136 : C 5 := .trans (e3134) (e3135),
   e3138 : S 7 := .congAppArg (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_0fd1ab2c612ba05dfde8) (replay_a7166dcc5716894cac92)
 ]
 
@@ -519,45 +486,11 @@ Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepC
 
 declare_private_scoped_replay [
   e3147 : S 5 := .congPiDom (e3145) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_02650a2f1a5c4254ec3a),
-  e3148 : C 5 := .single (e3147),
-  e3150 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_e43d05fd9270db6f85e6),
-  e3151 : C 5 := .trans (e3148) (e3150),
-  e3152 : C 5 := .trans (e3133) (e3151),
-  e3153 : C 5 := .trans (e3152) (e3150),
-  e3154 : C 5 := .trans (e3136) (e3153),
-  e3155 : C 5 := .trans (e3154) (e3150),
-  e3156 : C 5 := .trans (e3155) (e3150),
-  e3157 : C 5 := .trans (e3150) (e3150),
-  e3158 : C 5 := .trans (e3157) (e3150),
-  e3159 : C 5 := .trans (e3156) (e3158),
-  e3160 : C 5 := .trans (e3159) (e3150),
   e3162 : S 5 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_aa6e286003837724b7d0) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_10a09856ff4a49f9d49f),
   e3163 : S 5 := .congAppFun (e3162) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_673e4ecc26f1f0b1d4b3),
   e3164 : S 5 := .congPiDom (e3163) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_02650a2f1a5c4254ec3a),
-  e3165 : C 5 := .single (e3164),
-  e3167 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_8bd98f7656b7241c834a),
-  e3168 : C 5 := .trans (e3167) (e3167),
-  e3169 : C 5 := .trans (e3168) (e3167),
-  e3170 : C 5 := .trans (e3167) (e3168),
-  e3171 : C 5 := .trans (e3169) (e3170),
-  e3172 : C 5 := .trans (e3171) (e3168),
-  e3173 : C 5 := .trans (e3172) (e3167),
-  e3174 : C 5 := .trans (e3173) (e3167),
-  e3175 : C 5 := .trans (e3174) (e3169),
-  e3176 : C 5 := .trans (e3165) (e3175),
-  e3177 : C 5 := .trans (e3160) (e3176),
-  e3178 : C 5 := .trans (e3177) (e3168),
   e3180 : S 5 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_1b8af5f6aedf76943d1c) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_673e4ecc26f1f0b1d4b3),
-  e3181 : S 5 := .congPiDom (e3180) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_02650a2f1a5c4254ec3a),
-  e3182 : C 5 := .single (e3181),
-  e3184 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ef4e9f6a88f73d610bec),
-  e3185 : C 5 := .trans (e3184) (e3184),
-  e3186 : C 5 := .trans (e3185) (e3184),
-  e3187 : C 5 := .trans (e3184) (e3185),
-  e3188 : C 5 := .trans (e3186) (e3187),
-  e3189 : C 5 := .trans (e3188) (e3185),
-  e3190 : C 5 := .trans (e3189) (e3184),
-  e3191 : C 5 := .trans (e3190) (e3185)
+  e3181 : S 5 := .congPiDom (e3180) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_02650a2f1a5c4254ec3a)
 ]
 
 private def e3192 : decoder.Code 5 :=
@@ -587,17 +520,6 @@ declare_private_scoped_replay [
   e3193 : S 5 := .root (e3192),
   e3194 : S 5 := .congPiDom (e3193) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_e588931236a24b22cb84),
   e3195 : S 5 := .congPiDom (e3194) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_02650a2f1a5c4254ec3a),
-  e3196 : C 5 := .single (e3195),
-  e3198 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_d69ad532c87328c963d4),
-  e3199 : C 5 := .trans (e3198) (e3198),
-  e3200 : C 5 := .trans (e3198) (e3199),
-  e3201 : C 5 := .trans (e3196) (e3200),
-  e3202 : C 5 := .trans (e3191) (e3201),
-  e3203 : C 5 := .trans (e3199) (e3198),
-  e3204 : C 5 := .trans (e3202) (e3203),
-  e3205 : C 5 := .trans (e3182) (e3204),
-  e3206 : C 5 := .trans (e3178) (e3205),
-  e3207 : C 5 := .trans (e3203) (e3200),
   e3209 : S 11 := .congAppArg (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_71a063c10e6e7dac9080) (replay_f8fdfa6d753c6546dd68)
 ]
 
@@ -616,75 +538,28 @@ Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepC
 private def e3218 : S 9 :=
 .congPiDom (e3216) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5bb14551c26d604bb7ba)
 
-private def e3221 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3218
-
 private def e3224 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3221
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_99cc859a5b4fc477cbba e3218
 
 declare_private_scoped_replay [
-  e3225 : C 5 := .single (e3224),
-  e3227 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_dcbbd7a36afcc221fc2d),
-  e3228 : C 5 := .trans (e3225) (e3227),
-  e3229 : C 5 := .trans (e3199) (e3228),
-  e3230 : C 5 := .trans (e3229) (e3227),
-  e3231 : C 5 := .trans (e3207) (e3230),
-  e3232 : C 5 := .trans (e3231) (e3227),
-  e3233 : C 5 := .trans (e3232) (e3227),
-  e3234 : C 5 := .trans (e3227) (e3227),
-  e3235 : C 5 := .trans (e3234) (e3227),
-  e3236 : C 5 := .trans (e3233) (e3235),
-  e3237 : C 5 := .trans (e3236) (e3227),
   e3239 : S 9 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_b25a9976144614fdfa10) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_6ec5fb851516271acc72),
   e3240 : S 9 := .congAppFun (e3239) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_46822c41966942c14476),
   e3241 : S 9 := .congPiDom (e3240) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5bb14551c26d604bb7ba)
 ]
 
-private def e3244 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3241
-
 private def e3246 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3244
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_99cc859a5b4fc477cbba e3241
 
 declare_private_scoped_replay [
-  e3247 : C 5 := .single (e3246),
-  e3249 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ad888a838d2e04c10098),
-  e3250 : C 5 := .trans (e3249) (e3249),
-  e3251 : C 5 := .trans (e3250) (e3249),
-  e3252 : C 5 := .trans (e3249) (e3250),
-  e3253 : C 5 := .trans (e3251) (e3252),
-  e3254 : C 5 := .trans (e3253) (e3250),
-  e3255 : C 5 := .trans (e3254) (e3249),
-  e3256 : C 5 := .trans (e3255) (e3249),
-  e3257 : C 5 := .trans (e3256) (e3251),
-  e3258 : C 5 := .trans (e3247) (e3257),
-  e3259 : C 5 := .trans (e3237) (e3258),
-  e3260 : C 5 := .trans (e3259) (e3249),
   e3262 : S 9 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_bfc8cd772055f91c51cc) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_46822c41966942c14476),
   e3263 : S 9 := .congPiDom (e3262) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5bb14551c26d604bb7ba)
 ]
 
-private def e3266 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3263
-
 private def e3268 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3266
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_99cc859a5b4fc477cbba e3263
 
-declare_private_scoped_replay [
-  e3269 : C 5 := .single (e3268),
-  e3271 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_d67f067b5c9237ee0c38),
-  e3272 : C 5 := .trans (e3271) (e3271),
-  e3273 : C 5 := .trans (e3272) (e3271),
-  e3274 : C 5 := .trans (e3271) (e3272),
-  e3275 : C 5 := .trans (e3273) (e3274),
-  e3276 : C 5 := .trans (e3275) (e3272),
-  e3277 : C 5 := .trans (e3276) (e3271),
-  e3278 : C 5 := .trans (e3277) (e3271),
-  e3279 : C 5 := .trans (e3278) (e3273),
-  e3280 : C 5 := .trans (e3269) (e3279),
-  e3281 : C 5 := .trans (e3260) (e3280),
-  e3284 : S 12 := .congAppArg (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_77439998c1ea258aa6a7) (replay_7f179bd421058f0c5720)
-]
+private def e3284 : S 12 :=
+.congAppArg (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_77439998c1ea258aa6a7) (replay_7f179bd421058f0c5720)
 
 private def e3286 : S 12 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_6e08ba02a3e98eac0c7d e3284
@@ -698,76 +573,26 @@ Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepC
 private def e3292 : S 9 :=
 .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_32d7363bbdbfcfe1ca44) (e3291)
 
-private def e3295 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3292
-
 private def e3297 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3295
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_99cc859a5b4fc477cbba e3292
 
 declare_private_scoped_replay [
-  e3298 : C 5 := .single (e3297),
-  e3300 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_62cf78336494e73250c6),
-  e3301 : C 5 := .trans (e3298) (e3300),
-  e3302 : C 5 := .trans (e3272) (e3301),
-  e3303 : C 5 := .trans (e3302) (e3300),
-  e3304 : C 5 := .trans (e3275) (e3303),
-  e3305 : C 5 := .trans (e3304) (e3300),
-  e3306 : C 5 := .trans (e3305) (e3300),
-  e3307 : C 5 := .trans (e3300) (e3300),
-  e3308 : C 5 := .trans (e3307) (e3300),
-  e3309 : C 5 := .trans (e3306) (e3308),
-  e3310 : C 5 := .trans (e3309) (e3307),
   e3312 : S 10 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_df8be4d84f7b358aba0c) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_29e6362be00331af1526),
   e3313 : S 10 := .congAppFun (e3312) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_fd8f671c52437c194141),
   e3314 : S 9 := .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_32d7363bbdbfcfe1ca44) (e3313)
 ]
 
-private def e3317 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3314
-
 private def e3319 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3317
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_99cc859a5b4fc477cbba e3314
 
 declare_private_scoped_replay [
-  e3320 : C 5 := .single (e3319),
-  e3322 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9e2421ff6cceaf61875f),
-  e3323 : C 5 := .trans (e3322) (e3322),
-  e3324 : C 5 := .trans (e3323) (e3322),
-  e3325 : C 5 := .trans (e3322) (e3323),
-  e3326 : C 5 := .trans (e3324) (e3325),
-  e3327 : C 5 := .trans (e3326) (e3323),
-  e3328 : C 5 := .trans (e3327) (e3323),
-  e3329 : C 5 := .trans (e3328) (e3322),
-  e3330 : C 5 := .trans (e3323) (e3323),
-  e3331 : C 5 := .trans (e3329) (e3330),
-  e3332 : C 5 := .trans (e3320) (e3331),
-  e3333 : C 5 := .trans (e3310) (e3332),
-  e3334 : C 5 := .trans (e3324) (e3322),
-  e3335 : C 5 := .trans (e3334) (e3322),
-  e3336 : C 5 := .trans (e3333) (e3335),
   e3338 : S 10 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ca548d26943b7f7a8aae) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_fd8f671c52437c194141),
   e3339 : S 9 := .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_32d7363bbdbfcfe1ca44) (e3338)
 ]
 
-private def e3342 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3339
-
 private def e3344 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3342
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_99cc859a5b4fc477cbba e3339
 
-declare_private_scoped_replay [
-  e3345 : C 5 := .single (e3344),
-  e3347 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_87634c48e75f3f484cf7),
-  e3348 : C 5 := .trans (e3347) (e3347),
-  e3349 : C 5 := .trans (e3348) (e3347),
-  e3350 : C 5 := .trans (e3347) (e3348),
-  e3351 : C 5 := .trans (e3349) (e3350),
-  e3352 : C 5 := .trans (e3351) (e3348),
-  e3353 : C 5 := .trans (e3352) (e3348),
-  e3354 : C 5 := .trans (e3349) (e3347),
-  e3355 : C 5 := .trans (e3354) (e3347),
-  e3356 : C 5 := .trans (e3353) (e3355)
-]
 
 private def e3357 : decoder.Code 10 :=
 .declared (.inl ⟨3, [Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.Tm.var 1,
@@ -798,142 +623,42 @@ private def e3357 : decoder.Code 10 :=
 private def e3358 : S 10 :=
 .root (e3357)
 
-private def e3360 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_bfed9793403326fbdc4b e3358
-
-private def e3363 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3360
-
 private def e3365 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3363
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_1de4d387616e8d459a5a e3358
 
-declare_private_scoped_replay [
-  e3366 : C 5 := .single (e3365),
-  e3368 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_55cd9130d63378310cf6),
-  e3369 : C 5 := .trans (e3368) (e3368),
-  e3370 : C 5 := .trans (e3369) (e3368),
-  e3372 : S 10 := .congAppFun (replay_38be617160f7961c96f0) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_682b315439e5d7928d4f)
-]
-
-private def e3374 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_bfed9793403326fbdc4b e3372
-
-private def e3377 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3374
+private def e3372 : S 10 :=
+.congAppFun (replay_38be617160f7961c96f0) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_682b315439e5d7928d4f)
 
 private def e3379 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3377
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_1de4d387616e8d459a5a e3372
 
-declare_private_scoped_replay [
-  e3380 : C 5 := .single (e3379),
-  e3382 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ecd84fa96d7db328c838),
-  e3383 : C 5 := .trans (e3382) (e3382),
-  e3384 : C 5 := .trans (e3380) (e3383),
-  e3385 : C 5 := .trans (e3370) (e3384),
-  e3386 : C 5 := .trans (e3385) (e3382),
-  e3387 : S 10 := .congAppFun (replay_79a11045a45411335904) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_682b315439e5d7928d4f)
-]
-
-private def e3389 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_bfed9793403326fbdc4b e3387
-
-private def e3392 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3389
+private def e3387 : S 10 :=
+.congAppFun (replay_79a11045a45411335904) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_682b315439e5d7928d4f)
 
 private def e3394 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3392
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_1de4d387616e8d459a5a e3387
 
-declare_private_scoped_replay [
-  e3395 : C 5 := .single (e3394),
-  e3397 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_f55e9499755ce9855999),
-  e3398 : C 5 := .trans (e3397) (e3397),
-  e3399 : C 5 := .trans (e3395) (e3398),
-  e3400 : C 5 := .trans (e3386) (e3399),
-  e3401 : C 5 := .trans (e3400) (e3397),
-  e3402 : S 10 := .congAppFun (replay_cd5863f9d0cc42ba0adf) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_682b315439e5d7928d4f)
-]
-
-private def e3404 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_bfed9793403326fbdc4b e3402
-
-private def e3407 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3404
+private def e3402 : S 10 :=
+.congAppFun (replay_cd5863f9d0cc42ba0adf) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_682b315439e5d7928d4f)
 
 private def e3409 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3407
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_1de4d387616e8d459a5a e3402
 
-declare_private_scoped_replay [
-  e3410 : C 5 := .single (e3409),
-  e3412 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_fbeb361cdd347dafb879),
-  e3413 : C 5 := .trans (e3412) (e3412),
-  e3414 : C 5 := .trans (e3410) (e3413),
-  e3415 : C 5 := .trans (e3401) (e3414),
-  e3416 : C 5 := .trans (e3413) (e3412),
-  e3417 : C 5 := .trans (e3412) (e3413),
-  e3418 : C 5 := .trans (e3416) (e3417),
-  e3419 : C 5 := .trans (e3418) (e3413),
-  e3420 : C 5 := .trans (e3419) (e3412),
-  e3421 : C 5 := .trans (e3420) (e3412),
-  e3422 : C 5 := .trans (e3415) (e3421),
-  e3423 : S 10 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_434c2b4d730eca9e660b) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_682b315439e5d7928d4f)
-]
-
-private def e3425 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_bfed9793403326fbdc4b e3423
-
-private def e3428 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e3425
+private def e3423 : S 10 :=
+.betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_434c2b4d730eca9e660b) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_682b315439e5d7928d4f)
 
 private def e3430 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_07a20ad1d6b69ebc2444 e3428
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_1de4d387616e8d459a5a e3423
 
-declare_private_scoped_replay [
-  e3431 : C 5 := .single (e3430),
-  e3433 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_33ac2b9d30a2bfc3e6f1),
-  e3434 : C 5 := .trans (e3433) (e3433),
-  e3435 : C 5 := .trans (e3434) (e3433),
-  e3436 : C 5 := .trans (e3433) (e3434),
-  e3437 : C 5 := .trans (e3435) (e3436),
-  e3438 : C 5 := .trans (e3437) (e3434),
-  e3439 : C 5 := .trans (e3438) (e3433),
-  e3440 : C 5 := .trans (e3439) (e3433),
-  e3441 : C 5 := .trans (e3433) (e3440),
-  e3442 : C 5 := .trans (e3431) (e3441),
-  e3443 : C 5 := .trans (e3422) (e3442),
-  e3444 : C 5 := .trans (e3366) (e3443),
-  e3445 : C 5 := .trans (e3356) (e3444),
-  e3446 : C 5 := .trans (e3434) (e3434),
-  e3447 : C 5 := .trans (e3445) (e3446),
-  e3448 : C 5 := .trans (e3345) (e3447),
-  e3449 : C 5 := .trans (e3336) (e3448),
-  e3450 : C 5 := .trans (e3281) (e3449),
-  e3451 : C 5 := .trans (e3203) (e3450),
-  e3452 : C 5 := .trans (e3198) (e3451),
-  e3453 : C 5 := .trans (e3198) (e3452),
-  e3455 : S 9 := .congAppFun (e3214) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9dcc403caa19d1550c37)
-]
 
 private def e3458 : S 7 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_bfbd3b0df1143ac672b1 e3455
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_8843c0b0c7952f281bc4 e3214
 
 private def e3460 : S 5 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_854bbd2e9591b3621be9 e3458
 
-declare_private_scoped_replay [
-  e3461 : C 5 := .single (e3460),
-  e3463 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_6de73c1e7d04e9432a38),
-  e3464 : C 5 := .trans (e3461) (e3463),
-  e3465 : C 5 := .trans (e3434) (e3464),
-  e3466 : C 5 := .trans (e3465) (e3463),
-  e3467 : C 5 := .trans (e3437) (e3466),
-  e3468 : C 5 := .trans (e3467) (e3463),
-  e3469 : C 5 := .trans (e3468) (e3463),
-  e3470 : C 5 := .trans (e3463) (e3463),
-  e3471 : C 5 := .trans (e3470) (e3463),
-  e3472 : C 5 := .trans (e3469) (e3471),
-  e3473 : C 5 := .trans (e3472) (e3463),
-  e3474 : S 9 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_b25a9976144614fdfa10) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9dcc403caa19d1550c37)
-]
+private def e3474 : S 9 :=
+.betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_b25a9976144614fdfa10) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9dcc403caa19d1550c37)
 
 private def e3477 : S 7 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_bfbd3b0df1143ac672b1 e3474
@@ -941,22 +666,8 @@ Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepC
 private def e3479 : S 5 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_854bbd2e9591b3621be9 e3477
 
-declare_private_scoped_replay [
-  e3480 : C 5 := .single (e3479),
-  e3482 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_108e9efefede7d29761d),
-  e3483 : C 5 := .trans (e3482) (e3482),
-  e3484 : C 5 := .trans (e3483) (e3482),
-  e3485 : C 5 := .trans (e3482) (e3483),
-  e3486 : C 5 := .trans (e3484) (e3485),
-  e3487 : C 5 := .trans (e3486) (e3483),
-  e3488 : C 5 := .trans (e3487) (e3482),
-  e3489 : C 5 := .trans (e3488) (e3482),
-  e3490 : C 5 := .trans (e3489) (e3484),
-  e3491 : C 5 := .trans (e3480) (e3490),
-  e3492 : C 5 := .trans (e3473) (e3491),
-  e3493 : C 5 := .trans (e3492) (e3482),
-  e3495 : S 9 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_78e57016293ecccd25c5) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_46822c41966942c14476)
-]
+private def e3495 : S 9 :=
+.betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_78e57016293ecccd25c5) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_46822c41966942c14476)
 
 private def e3497 : S 7 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_e39639aceda0a011f6f8 e3495
@@ -964,32 +675,9 @@ Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepC
 private def e3499 : S 5 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_854bbd2e9591b3621be9 e3497
 
-declare_private_scoped_replay [
-  e3500 : C 5 := .single (e3499),
-  e3502 : C 5 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_c7f4606974fe540cad20),
-  e3503 : C 5 := .trans (e3502) (e3502),
-  e3504 : C 5 := .trans (e3503) (e3502),
-  e3505 : C 5 := .trans (e3502) (e3503),
-  e3506 : C 5 := .trans (e3504) (e3505),
-  e3507 : C 5 := .trans (e3506) (e3503),
-  e3508 : C 5 := .trans (e3507) (e3502),
-  e3509 : C 5 := .trans (e3508) (e3502),
-  e3510 : C 5 := .trans (e3509) (e3504),
-  e3511 : C 5 := .trans (e3500) (e3510),
-  e3512 : C 5 := .trans (e3493) (e3511),
-  e3513 : C 5 := .trans (e3435) (e3512),
-  e3514 : C 5 := .trans (e3433) (e3513),
-  e3515 : C 5 := .trans (e3453) (e3514),
-  e3516 : C 5 := .trans (e3206) (e3515),
-  e3517 : C 5 := .trans (e3505) (e3504),
-  e3518 : S 10 := .congLam (e2667)
-]
-
-private def e3521 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_29d515306d2f9f715497 e3518
 
 private def e3522 : S 9 :=
-.congAppFun (e3521) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_04db8cb3622dab5d9613)
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_be660c67e52c567436fe e2667
 
 private def e3524 : S 9 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_b808939710aa4128aab5 e3522
@@ -1005,15 +693,6 @@ Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepC
 private def e3533 : S 5 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_cfd25c50fbe5892b76ac e3530
 
-declare_private_scoped_replay [
-  e3534 : C 5 := .single (e3533),
-  e3535 : C 5 := .trans (e3503) (e3534),
-  e3536 : C 5 := .trans (e3535) (e3505),
-  e3537 : C 5 := .trans (e3536) (e3503),
-  e3538 : C 5 := .trans (e3537) (e3502),
-  e3539 : C 5 := .trans (e3538) (e3502),
-  e3540 : C 5 := .trans (e3539) (e3504)
-]
 
 private def e3548 : S 10 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_d763a24c026fd86e50a2 e2871
@@ -1027,21 +706,6 @@ Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepC
 private def e3555 : S 5 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_cfd25c50fbe5892b76ac e3553
 
-declare_private_scoped_replay [
-  e3556 : C 5 := .single (e3555),
-  e3557 : C 5 := .trans (e3503) (e3556),
-  e3558 : C 5 := .trans (e3557) (e3505),
-  e3559 : C 5 := .trans (e3558) (e3503),
-  e3560 : C 5 := .trans (e3559) (e3502),
-  e3561 : C 5 := .trans (e3560) (e3502),
-  e3562 : C 5 := .trans (e3502) (e3561),
-  e3563 : C 5 := .trans (e3503) (e3503),
-  e3564 : C 5 := .trans (e3562) (e3563),
-  e3565 : C 5 := .trans (e3540) (e3564),
-  e3566 : C 5 := .trans (e3504) (e3565),
-  e3567 : C 5 := .trans (e3502) (e3566),
-  e3568 : C 5 := .trans (e3502) (e3567)
-]
 
 private def e3570 : S 9 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_5dc1ff5555d7cf650440 e3522
@@ -1055,38 +719,59 @@ Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepC
 private def e3575 : S 5 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_854bbd2e9591b3621be9 e3573
 
+private def e3599 : C 5 :=
+  Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorConversionRecipes.recipe_ab284f8f6b742779fff4
+    ⟨#[
+      (e3147),
+      (e3164),
+      (e3181),
+      (e3195),
+      (e3224),
+      (e3246),
+      (e3268),
+      (e3297),
+      (e3319),
+      (e3344),
+      (e3365),
+      (e3379),
+      (e3394),
+      (e3409),
+      (e3430),
+      (e3460),
+      (e3479),
+      (e3499),
+      (e3533),
+      (e3555),
+      (e3575)
+    ], rfl⟩
+    ⟨#[
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5d67cfcb07287039b7d1),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_e43d05fd9270db6f85e6),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_8bd98f7656b7241c834a),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ef4e9f6a88f73d610bec),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_d69ad532c87328c963d4),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_dcbbd7a36afcc221fc2d),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ad888a838d2e04c10098),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_d67f067b5c9237ee0c38),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_62cf78336494e73250c6),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9e2421ff6cceaf61875f),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_87634c48e75f3f484cf7),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_55cd9130d63378310cf6),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ecd84fa96d7db328c838),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_f55e9499755ce9855999),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_fbeb361cdd347dafb879),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_33ac2b9d30a2bfc3e6f1),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_6de73c1e7d04e9432a38),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_108e9efefede7d29761d),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_c7f4606974fe540cad20)
+    ], rfl⟩
+
 declare_private_scoped_replay [
-  e3576 : C 5 := .single (e3575),
-  e3577 : C 5 := .trans (e3503) (e3576),
-  e3578 : C 5 := .trans (e3577) (e3505),
-  e3579 : C 5 := .trans (e3578) (e3503),
-  e3580 : C 5 := .trans (e3579) (e3502),
-  e3581 : C 5 := .trans (e3580) (e3502),
-  e3582 : C 5 := .trans (e3581) (e3504),
-  e3583 : C 5 := .trans (e3504) (e3582),
-  e3584 : C 5 := .trans (e3502) (e3583),
-  e3585 : C 5 := .trans (e3568) (e3584),
-  e3586 : C 5 := .trans (e3517) (e3585),
-  e3587 : C 5 := .trans (e3502) (e3509),
-  e3588 : C 5 := .trans (e3587) (e3563),
-  e3589 : C 5 := .trans (e3510) (e3588),
-  e3590 : C 5 := .trans (e3504) (e3589),
-  e3591 : C 5 := .trans (e3502) (e3590),
-  e3592 : C 5 := .trans (e3502) (e3591),
-  e3593 : C 5 := .trans (e3504) (e3510),
-  e3594 : C 5 := .trans (e3502) (e3593),
-  e3595 : C 5 := .trans (e3592) (e3594),
-  e3596 : C 5 := .trans (e3517) (e3595),
-  e3597 : C 5 := .symm (e3596),
-  e3598 : C 5 := .trans (e3586) (e3597),
-  e3599 : C 5 := .trans (e3516) (e3598),
   e3600 : T 5 := .convert (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5d67cfcb07287039b7d1) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_653c0268351a89d140f5) (e2726) (e3131) (e3599),
   e3606 : T 8 := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorTypingContexts.assemble_a951cfdc4e886c32b0c9 8 (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_c7c74dd6d73ced3b4686) (e1749) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_0b123886a2f1ca52dc20) (e1748) (replay_b7b0d4f9c05076ab70ae),
   e3607 : T 8 := .appElim (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_974c57d820d6c588f1a1) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_bbb562d49f45bcf2e8b9) (e1747) (e3606),
   e3609 : T 10 := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorTypingContexts.assemble_8704404f73c273f28b55 10 (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_2006796238039c1078f5) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_8d299427678534d5d57c) (replay_eefbc4c5a14843258e0d) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_08ae2de3ec478e9612f9) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_b4f93e456b4620d589d9) (replay_cb03996b2dc3b9d2f1d4) (replay_bbeadd6fb074304dde2a),
   e3611 : T 8 := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorTypingContexts.assemble_8704404f73c273f28b55 8 (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_b4f93e456b4620d589d9) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_6aabb8dd5a1429128d77) (replay_364e906c32a1fece265a) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_fafdfa0063130741b0e7) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_196d73933a2b663cb491) (replay_8478c25f21b5e72000e4) (e3609),
-  e3612 : C 8 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9bd29f86e1463753a9b8),
-  e3613 : C 8 := .trans (e3612) (e3612),
   e3614 : S 8 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ae5f11a052ebd24548e7) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ebb2efb119c00b5515c4)
 ]
 
@@ -1094,98 +779,43 @@ private def e3617 : S 8 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_cc3be089fc8af3adfa4d e3614
 
 declare_private_scoped_replay [
-  e3618 : C 8 := .single (e3617),
-  e3620 : C 8 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_7aa4834f7ac072b7c998),
-  e3621 : C 8 := .trans (e3618) (e3620),
-  e3622 : C 8 := .trans (e3613) (e3621),
-  e3623 : C 8 := .trans (e3620) (e3620),
-  e3624 : C 8 := .trans (e3622) (e3623),
   e3625 : S 8 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_23593caaab521d12b976) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_c8d46f627f24dac493a4),
   e3626 : S 8 := .congPiDom (e3625) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_e3b2551c732f9e0a5e08),
-  e3627 : C 8 := .single (e3626),
-  e3629 : C 8 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ad8aad78414f25d3768d),
-  e3630 : C 8 := .trans (e3627) (e3629),
-  e3631 : C 8 := .trans (e3624) (e3630),
-  e3632 : C 8 := .trans (e3629) (e3629),
-  e3633 : C 8 := .trans (e3632) (e3629),
   e3634 : S 12 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_53c1d43eac36ac100e78) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_a36b44bb92e10ccaf8b4)
 ]
 
 private def e3637 : S 12 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_ce26bd544b5ee64d811f e3634
 
-private def e3640 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_91b17bdd81d69d6027e8 e3637
-
 private def e3643 : S 8 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_dfbb220245820792c5af e3640
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_306d36e94c5b8cc89155 e3637
 
 declare_private_scoped_replay [
-  e3644 : C 8 := .single (e3643),
-  e3646 : C 8 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_99626ced2b8967c6618d),
-  e3647 : C 8 := .trans (e3644) (e3646),
-  e3648 : C 8 := .trans (e3632) (e3647),
-  e3649 : C 8 := .trans (e3648) (e3646),
   e3650 : S 12 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_7fc116f81de1ab38c052) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_f6020bec2f79974210d6),
   e3651 : S 12 := .congPiDom (e3650) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_73f995e3d5728ec5fa67)
 ]
 
-private def e3654 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_91b17bdd81d69d6027e8 e3651
-
 private def e3656 : S 8 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_dfbb220245820792c5af e3654
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_306d36e94c5b8cc89155 e3651
 
-declare_private_scoped_replay [
-  e3657 : C 8 := .single (e3656),
-  e3659 : C 8 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_b10d2810a08f147a021c),
-  e3660 : C 8 := .trans (e3657) (e3659),
-  e3661 : C 8 := .trans (e3649) (e3660),
-  e3662 : C 8 := .trans (e3659) (e3659),
-  e3663 : C 8 := .trans (e3659) (e3662),
-  e3664 : S 13 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_d7da9e387767e5c47303) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_da372274329b48c552e1)
-]
+private def e3664 : S 13 :=
+.betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_d7da9e387767e5c47303) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_da372274329b48c552e1)
 
 private def e3666 : S 12 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_aefbf283d068eae9da33 e3664
 
-private def e3669 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_91b17bdd81d69d6027e8 e3666
-
 private def e3671 : S 8 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_dfbb220245820792c5af e3669
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_306d36e94c5b8cc89155 e3666
 
 declare_private_scoped_replay [
-  e3672 : C 8 := .single (e3671),
-  e3674 : C 8 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_af471bc3146205b9cf9d),
-  e3675 : C 8 := .trans (e3672) (e3674),
-  e3676 : C 8 := .trans (e3663) (e3675),
-  e3677 : C 8 := .trans (e3674) (e3674),
-  e3678 : C 8 := .trans (e3677) (e3674),
-  e3679 : C 8 := .trans (e3678) (e3674),
-  e3680 : C 8 := .trans (e3679) (e3674),
-  e3681 : C 8 := .trans (e3676) (e3680),
   e3682 : S 13 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_1755ffb068082f657e2d) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_adda655474ce61997111),
   e3683 : S 12 := .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_b02738bed1f938162bff) (e3682)
 ]
 
-private def e3686 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_91b17bdd81d69d6027e8 e3683
-
 private def e3688 : S 8 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_dfbb220245820792c5af e3686
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_306d36e94c5b8cc89155 e3683
 
 declare_private_scoped_replay [
-  e3689 : C 8 := .single (e3688),
-  e3691 : C 8 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_a4d9c9a52f2d4b0df2c0),
-  e3692 : C 8 := .trans (e3689) (e3691),
-  e3693 : C 8 := .trans (e3681) (e3692),
-  e3694 : C 8 := .trans (e3661) (e3693),
-  e3695 : C 8 := .trans (e3633) (e3694),
-  e3696 : C 8 := .trans (e3629) (e3695),
-  e3697 : C 8 := .trans (e3629) (e3696),
-  e3698 : C 8 := .trans (e3691) (e3691),
-  e3699 : C 8 := .trans (e3698) (e3691),
   e3700 : S 12 := .betaPi (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_53c1d43eac36ac100e78) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_2f252033ccef6a6a834a),
   e3701 : S 12 := .congAppFun (e3700) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_f6020bec2f79974210d6)
 ]
@@ -1193,77 +823,53 @@ declare_private_scoped_replay [
 private def e3705 : S 8 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_fe8de8df716ad6c12e0f e3701
 
-declare_private_scoped_replay [
-  e3706 : C 8 := .single (e3705),
-  e3708 : C 8 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_463c4b12c25c7ef810f1),
-  e3709 : C 8 := .trans (e3706) (e3708),
-  e3710 : C 8 := .trans (e3698) (e3709),
-  e3711 : C 8 := .trans (e3710) (e3708)
-]
 
 private def e3715 : S 8 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_fe8de8df716ad6c12e0f e3650
 
-declare_private_scoped_replay [
-  e3716 : C 8 := .single (e3715),
-  e3718 : C 8 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ccf3865b4a3a183587e7),
-  e3719 : C 8 := .trans (e3716) (e3718),
-  e3720 : C 8 := .trans (e3711) (e3719),
-  e3721 : C 8 := .trans (e3699) (e3720),
-  e3722 : C 8 := .trans (e3691) (e3721),
-  e3723 : C 8 := .trans (e3697) (e3722),
-  e3724 : C 8 := .trans (e3631) (e3723),
-  e3725 : S 8 := .congPiDom (e2456) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_66c79b412540cefedf76),
-  e3726 : C 8 := .single (e3725),
-  e3727 : C 8 := .trans (e3718) (e3718),
-  e3728 : C 8 := .trans (e3727) (e3718),
-  e3729 : S 12 := .congPiDom (e2676) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_7fc116f81de1ab38c052)
-]
-
-private def e3732 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_91b17bdd81d69d6027e8 e3729
+private def e3725 : S 8 :=
+.congPiDom (e2456) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_66c79b412540cefedf76)
 
 private def e3734 : S 8 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_0240a748dbf98cecd55d e3732
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_007bf533829560530540 e2676
 
-declare_private_scoped_replay [
-  e3735 : C 8 := .single (e3734),
-  e3736 : S 12 := .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_b02738bed1f938162bff) (e2871)
-]
-
-private def e3739 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_91b17bdd81d69d6027e8 e3736
 
 private def e3741 : S 8 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_0240a748dbf98cecd55d e3739
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_782910e8eb1b0fca5af6 e2871
 
-declare_private_scoped_replay [
-  e3742 : C 8 := .single (e3741),
-  e3743 : C 8 := .trans (e3735) (e3742),
-  e3744 : C 8 := .trans (e3728) (e3743),
-  e3745 : C 8 := .trans (e3718) (e3744),
-  e3746 : C 8 := .trans (e3718) (e3745)
-]
 
 private def e3750 : S 8 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_fe8de8df716ad6c12e0f e2676
 
+private def e3765 : C 8 :=
+  Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorConversionRecipes.recipe1
+    ⟨#[
+      (e3617),
+      (e3626),
+      (e3643),
+      (e3656),
+      (e3671),
+      (e3688),
+      (e3705),
+      (e3715),
+      (e3725),
+      (e3734),
+      (e3741),
+      (e3750)
+    ], rfl⟩
+    ⟨#[
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9bd29f86e1463753a9b8),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_7aa4834f7ac072b7c998),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ad8aad78414f25d3768d),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_99626ced2b8967c6618d),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_b10d2810a08f147a021c),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_af471bc3146205b9cf9d),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_a4d9c9a52f2d4b0df2c0),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_463c4b12c25c7ef810f1),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_ccf3865b4a3a183587e7)
+    ], rfl⟩
+
 declare_private_scoped_replay [
-  e3751 : C 8 := .single (e3750),
-  e3752 : C 8 := .trans (e3728) (e3751),
-  e3753 : C 8 := .trans (e3718) (e3752),
-  e3754 : C 8 := .trans (e3746) (e3753),
-  e3755 : C 8 := .trans (e3726) (e3754),
-  e3756 : C 8 := .trans (e3728) (e3727),
-  e3757 : C 8 := .trans (e3718) (e3756),
-  e3758 : C 8 := .trans (e3718) (e3757),
-  e3759 : C 8 := .trans (e3728) (e3718),
-  e3760 : C 8 := .trans (e3718) (e3759),
-  e3761 : C 8 := .trans (e3758) (e3760),
-  e3762 : C 8 := .trans (e3718) (e3761),
-  e3763 : C 8 := .symm (e3762),
-  e3764 : C 8 := .trans (e3755) (e3763),
-  e3765 : C 8 := .trans (e3724) (e3764),
   e3766 : T 8 := .convert (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9bd29f86e1463753a9b8) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_404b5de2e790e15a378c) (e3607) (e3611) (e3765),
   e3769 : T 12 := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorTypingContexts.assemble_a73411227240aec8ed52 12 (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_50d54f6ca4190fd6bc72) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5d3e7b0e50ed7249e009) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (replay_c1e92b3aeffe2c000a2a) (replay_8dab544be16d5febf71b),
   e3772 : T 9 := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorTypingContexts.assemble_3d4333af0ad21e3b2bf8 9 (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_45e80a32c899dfd6b11b) (replay_fea732b0351ba1443978) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_c6b51e3ba4892036cdb0) (replay_3fd2a33de6868b69da98) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_d3bc479f5fb249b99ac2) (replay_3ca4f3b8d8be70e10845) (e3769),
@@ -1295,23 +901,17 @@ declare_private_scoped_replay [
   e3903 : S 10 := .congPiDom (e3902) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5d3bf7bc4937b4a8d675),
   e3904 : C 10 := .single (e3903),
   e3905 : C 10 := .trans (replay_847a0844b4a9dc6e9de0) (replay_847a0844b4a9dc6e9de0),
-  e3906 : C 10 := .trans (e3905) (replay_847a0844b4a9dc6e9de0),
-  e3907 : S 14 := .congPiDom (e2880) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_895bebae4ae10a54af4f)
+  e3906 : C 10 := .trans (e3905) (replay_847a0844b4a9dc6e9de0)
 ]
-
-private def e3910 : S 11 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_29478d3e00a87fc3cba1 e3907
 
 private def e3912 : S 10 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_09d4d5b801e53c8f878c e3910
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_d0fa58d55c8a0da5a81d e2880
 
-declare_private_scoped_replay [
-  e3913 : C 10 := .single (e3912),
-  e3914 : S 14 := .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_1755ffb068082f657e2d) (e3065)
-]
+private def e3913 : C 10 :=
+.single (e3912)
 
 private def e3917 : S 11 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_29478d3e00a87fc3cba1 e3914
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_0e9a392ea7a73c1576a1 e3065
 
 private def e3919 : S 10 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_09d4d5b801e53c8f878c e3917
@@ -1369,24 +969,9 @@ declare_private_scoped_replay [
   e3992 : T 3 := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorTypingContexts.assemble_8704404f73c273f28b55 3 (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_08ae2de3ec478e9612f9) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_897db4146fa986a8835c) (replay_be261adb759aa3486f8c) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_9dcfb49953f0cbf1e6dd) (e3990) (replay_ab222404a1b298e073e0),
   e3994 : T 1 := Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorTypingContexts.assemble_8704404f73c273f28b55 1 (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_fd68df30b6526d2aba98) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_51eec7f52bc4a38ae682) (replay_2ec113d8b40f7f163a79) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_2006796238039c1078f5) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_8ff6182553f1ec326b3b) (replay_2a0decba183f967a7699) (e3992),
   e3995 : T 0 := .piForm (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_d9099ae41a1c6a1cb998) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_7aa05895bba95790d433) (replay_7a268c731e7a9afff236) (e3994),
-  e3996 : C 0 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5afdb78e79672b3f70ab),
-  e3997 : C 0 := .trans (e3996) (e3996),
-  e3998 : C 0 := .trans (e3997) (e3996),
-  e3999 : C 0 := .trans (e3996) (e3997),
-  e4000 : C 0 := .trans (e3998) (e3999),
-  e4001 : C 0 := .trans (e4000) (e3997),
-  e4002 : C 0 := .trans (e4001) (e3996),
-  e4003 : C 0 := .trans (e4002) (e3996),
-  e4004 : C 0 := .trans (e4003) (e3998),
-  e4005 : C 0 := .trans (e3998) (e4004),
-  e4006 : C 0 := .trans (e3996) (e4005),
-  e4007 : C 0 := .trans (e3996) (e4006),
-  e4008 : C 0 := .trans (e3996) (e4007),
   e4010 : S 0 := .congPiDom (replay_d3fdf373d646bc19b901) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_3c77fca7b098952471ac),
-  e4011 : C 0 := .single (e4010),
   e4013 : S 1 := .congPiDom (replay_17e09b6a3292f2cd311a) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5ac8c579832a903da892),
   e4014 : S 0 := .congPiCod (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_003f1c1bfee893c3d4f3) (e4013),
-  e4015 : C 0 := .single (e4014),
   e4016 : S 6 := .head (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_182c33fe793f56022840)
 ]
 
@@ -1399,47 +984,27 @@ private def e4021 : S 4 :=
 private def e4028 : S 0 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_2feebfe69abf5a1512ab e4021
 
-declare_private_scoped_replay [
-  e4029 : C 0 := .single (e4028),
-  e4030 : C 0 := .trans (e3997) (e4029),
-  e4031 : C 0 := .trans (e4030) (e3999),
-  e4032 : C 0 := .trans (e4031) (e3997),
-  e4033 : C 0 := .trans (e4032) (e3996),
-  e4034 : C 0 := .trans (e4033) (e3996),
-  e4035 : C 0 := .trans (e4034) (e3998),
-  e4036 : C 0 := .trans (e3998) (e4035),
-  e4037 : C 0 := .trans (e3996) (e4036),
-  e4038 : C 0 := .trans (e4015) (e4037),
-  e4039 : C 0 := .trans (e4011) (e4038),
-  e4041 : C 0 := .refl (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_8a78b561c3c5c96b43a5),
-  e4042 : C 0 := .trans (e4041) (e4041),
-  e4043 : C 0 := .trans (e4042) (e4041),
-  e4044 : C 0 := .trans (e4041) (e4042),
-  e4045 : C 0 := .trans (e4043) (e4044),
-  e4047 : S 4 := .congAppArg (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_c27e553ab59740a5b8fe) (replay_076dc27a5d647e2567a7)
-]
+private def e4047 : S 4 :=
+.congAppArg (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_c27e553ab59740a5b8fe) (replay_076dc27a5d647e2567a7)
 
 private def e4054 : S 0 :=
 Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_2feebfe69abf5a1512ab e4047
 
-declare_private_scoped_replay [
-  e4055 : C 0 := .single (e4054),
-  e4056 : C 0 := .trans (e4055) (e3996),
-  e4057 : C 0 := .trans (e4042) (e4056),
-  e4058 : C 0 := .trans (e4057) (e3996),
-  e4059 : C 0 := .trans (e4045) (e4058),
-  e4060 : C 0 := .trans (e4059) (e3996),
-  e4061 : C 0 := .trans (e4060) (e3996),
-  e4062 : C 0 := .trans (e4061) (e3998),
-  e4063 : C 0 := .trans (e4043) (e4062),
-  e4064 : C 0 := .trans (e4041) (e4063),
-  e4065 : C 0 := .trans (e4041) (e4064),
-  e4066 : C 0 := .trans (e4041) (e4065),
-  e4067 : C 0 := .symm (e4066),
-  e4068 : C 0 := .trans (e4039) (e4067),
-  e4069 : C 0 := .trans (e4008) (e4068),
-  e4070 : T 0 := .convert (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5afdb78e79672b3f70ab) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_fd72d6a3055c3dc99790) (e3981) (e3995) (e4069)
-]
+private def e4069 : C 0 :=
+  Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorConversionRecipes.recipe_ae06eb3cd1462ce30943
+    ⟨#[
+      (e4010),
+      (e4014),
+      (e4028),
+      (e4054)
+    ], rfl⟩
+    ⟨#[
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5afdb78e79672b3f70ab),
+      (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_8a78b561c3c5c96b43a5)
+    ], rfl⟩
+
+private def e4070 : T 0 :=
+.convert (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_5afdb78e79672b3f70ab) (Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorEvidenceSyntax.syntax_fd72d6a3055c3dc99790) (e3981) (e3995) (e4069)
 
 def lowerSubmission : FormationSensitiveElaboration.Submission Tower.Head decoder.Code 0 :=
 { context := replay_844b001091b2055dfd9d, term := e2305 }

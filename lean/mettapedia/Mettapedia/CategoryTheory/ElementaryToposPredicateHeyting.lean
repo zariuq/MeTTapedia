@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ElementaryToposPredicateAdjoints
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPredicateAdjoints
 
 /-!
 # Heyting fibres from an elementary subobject classifier
@@ -9,6 +11,8 @@ proofs establish their order universal properties before assembling the
 Heyting algebra; no initial object, coproduct, or pre-existing logical
 lattice is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

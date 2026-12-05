@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!+# Origin-retaining presheaves of independently supplied arrows
 
@@ -8,6 +10,8 @@ in that index's domain. Restriction precomposes that argument. Evaluation
 uses the independently supplied indexed arrows; its naturality retains the
 entire argument and origin before projecting to the resulting arrow.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

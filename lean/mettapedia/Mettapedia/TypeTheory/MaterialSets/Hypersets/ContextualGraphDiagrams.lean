@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
-import Mettapedia.TypeTheory.ContextualWitnessCover
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.GraphSetRealization
+public import Mettapedia.TypeTheory.ContextualWitnessCover
 
 /-!
 # Small contextual graphs and their actual rooted-value universe
@@ -13,6 +15,8 @@ The carrier of each diagram is original-small. The untyped universe of
 all such diagrams is one level wider. Current-fibre graph observations
 are deliberately separate from future-indexed matching evidence.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

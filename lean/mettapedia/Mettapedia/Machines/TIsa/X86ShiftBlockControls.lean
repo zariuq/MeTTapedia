@@ -11,7 +11,7 @@ local instance : MemoryPrimitives := X86Memory.ordinary
 def instruction : Instruction := ⟨.rightSigned,7,7,63,by decide⟩
 theorem compiled_bytes : bytes instruction = [0x49,0xc1,0xfb,63] := by decide
 theorem one_instruction : count instruction = 1 := by decide
-theorem positive_lowering : (lower? (p1 instruction)).isSome = true := by rw [lower?_roundtrip]; rfl
+theorem positive_lowering : (lower? (tisa instruction)).isSome = true := by rw [lower?_roundtrip]; rfl
 theorem count64_refused : lower? (.shift .rightSigned .u64 7 7 64) = none :=
   lower?_large_refused _ _ _ _ (by decide)
 theorem frame_pointer_refused : lower? (.shift .left .u64 0 7 1) = none := lower?_protected_refused _ _ _

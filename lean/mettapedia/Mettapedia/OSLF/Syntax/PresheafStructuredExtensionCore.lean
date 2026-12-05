@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Limits.Presheaf
-import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
-import Mathlib.CategoryTheory.Equivalence
+module
+
+public import Mathlib.CategoryTheory.Limits.Presheaf
+public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
+public import Mathlib.CategoryTheory.Equivalence
 
 /-!
 # Cocomplete extensions along the lifted Yoneda embedding
@@ -10,6 +12,8 @@ and functors on its presheaves preserving the colimits used by density.
 The morphisms are all natural transformations, including noninvertible ones.
 The universe bounds expose the size of the category-of-elements colimits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 noncomputable section

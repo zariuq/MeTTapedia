@@ -169,12 +169,12 @@ private theorem impossible_target (query : Query) (tags : List Observation) (fit
   | count target => exact count_false_of_fewer_occurrences tags target (fits.trans_le (Nat.le_of_not_gt wide))
 
 theorem test_bit (base : SymbolicExecution.Equations σ) (state : SymbolicExecution.Frame σ) (level : ℕ)
-    (destination : P1Source.Reg) (query : Query) (pattern : Term σ) (answer : Subst σ)
+    (destination : SourceSyntax.Reg) (query : Query) (pattern : Term σ) (answer : Subst σ)
     (resolved : (state.levels level).bindings.answer = some answer) :
     executeInstructionWith (SymbolicExecution.profile base).step state
         (.transform (.test (.perform (.check (query.check pattern))) level destination)) =
       .ok (state.write destination (booleanWord (SymbolicExecution.guard answer state.store.occurrences (query.check pattern)))) := by
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, SymbolicExecution.profile,
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, SymbolicExecution.profile,
     SymbolicExecution.test, resolved]
   cases SymbolicExecution.guard answer state.store.occurrences (query.check pattern) <;>
     simp [StoreInstructions.State.setLevel, Function.update_eq_self, booleanWord]
@@ -204,7 +204,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (space : Geometry term map frame agenda trail table image base) (room : 0 < ac)
     (symbols : UnifierHeaders.Symbols σ) (source : PackedTerms.Arena) (needle : Word) (handles : Array Word)
     (state : SymbolicExecution.Frame σ) (knowledge : SymbolicExecution.Equations σ)
-    (level : ℕ) (destination : P1Source.Reg) (pattern : Term σ) (answer : Subst σ)
+    (level : ℕ) (destination : SourceSyntax.Reg) (pattern : Term σ) (answer : Subst σ)
     (resolved : (state.levels level).bindings.answer = some answer)
     (width : handles.size = state.store.occurrences.length)
     (ready : Stable term map frame agenda trail table source needle handles before)
@@ -230,7 +230,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
   have checked := test_bit knowledge state level destination query pattern answer resolved
   have known : scan query tags = bit := scan_grounded answer atoms pattern width query
   have virtual : abstract.machine.registers destination = booleanWord bit := by
-    simp [abstract, StoreInstructions.State.write, P1WordExecution.State.write]
+    simp [abstract, StoreInstructions.State.write, WordExecution.State.write]
   cases code with
   | normal fit entry body =>
     obtain ⟨a, entered, entryFrame, initial, ⟨atLoop⟩⟩ := NativeGuardEntry.fetched other extra vector point controls

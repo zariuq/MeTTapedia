@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.FootprintQuantale
-import Mathlib.Algebra.Group.Basic
+module
+
+public import Mettapedia.Algebra.FootprintQuantale
+public import Mathlib.Algebra.Group.Basic
 
 /-!
 # Reversible transport in quantale-valued temporal logic
@@ -16,6 +18,8 @@ special case. Reversible reindexing and irreversible confidence decay have
 different laws. In particular, ordering strength-confidence pairs solely by
 strength does not define a partial order on those pairs.
 -/
+
+@[expose] public section
 
 open Mettapedia.Algebra.QuantaleWeakness
 

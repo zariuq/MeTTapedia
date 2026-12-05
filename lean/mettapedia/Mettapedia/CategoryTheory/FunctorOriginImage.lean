@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Equivalence
+module
+
+public import Mathlib.CategoryTheory.Equivalence
 
 /-!
 # The image of a functor with retained arrow origins
@@ -9,6 +11,8 @@ category. Keeping it instead gives a category equivalent to the source,
 even when the functor itself is neither full nor faithful. This does not
 assert that arbitrary target arrows admit such origins.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

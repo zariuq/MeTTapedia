@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Dependency-directed recompilation
@@ -8,6 +10,8 @@ bookkeeping. A compiler states which keys it reads. Refreshing precisely the
 sources whose keys changed restores the same code as recompiling everything.
 This theorem does not assume that an unverified emitter tracks every dependency.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSoundnessInf
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSoundnessInf
 
 /-!
 # Arbitrary-Domain Fuzzy Quantifier Canary Suite
@@ -6,6 +8,8 @@ import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSoundne
 Concrete canaries for the infinitary fuzzy quantifier layer over a genuinely
 infinite domain (`Nat`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

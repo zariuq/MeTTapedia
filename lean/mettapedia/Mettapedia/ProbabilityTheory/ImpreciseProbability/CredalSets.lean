@@ -1,7 +1,9 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Real.Archimedean
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Real.Archimedean
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # Credal Sets: Interval Semantics from Families of Completions
@@ -28,6 +30,8 @@ not tied to any particular K&S proof path.
 4. `collapse_theorem`: shrinking nested intervals collapse to point values in
    classical `ℝ`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.ImpreciseProbability.CredalSets
 

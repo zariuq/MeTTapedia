@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Support-directed reachability for fresh binding frames
@@ -15,6 +17,8 @@ boundary: a new epoch alone is insufficient once one of its variables has
 already been bound to the target.  This is an admission law for an optimized
 observer, not a model of every physical detail of a production matcher.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -51,8 +51,8 @@ theorem fires (code : Presentation Context World) (env : WorldEnvironment Contex
     (compiled : HEBodyOffers.compile retained (env.view world label) p (task live scope caller original expected value after)
       allowance = some catalogue)
     (stack : List Continuation) (parents : List (Parent Context)) (seen : List Result) {physical : Store Expr}
-    (ready : physical.WellFormed) (shown : Rows.bagOf physical = {HEControlOnTransform.encodeFocus code
-      ⟨world, label, .work (task live scope caller original expected value after), stack, parents, seen⟩}) :
+    (ready : physical.WellFormed) (shown : Rows.bagOf physical = {(HEControlOnTransform.encodeFocus code
+      ⟨world, label, .work (task live scope caller original expected value after), stack, parents, seen⟩)}) :
     ∃ names : Equiv.Perm String, Fixes retained names ∧ ∃ results,
       Results (values.map (Result.rename names)) results ∧
       HEExecutablePorts.EncodedFiring code (HEBodyOffers.offers code env lookup p
@@ -102,8 +102,8 @@ theorem realizes_move (code : Presentation Context World) (env : WorldEnvironmen
       (env.view world' label) p (task live scope caller original expected value after) allowance = some catalogue)
     {sourceNext : Focus Context World} (source : HEExecutablePorts.Move env p
       ⟨world, label, .work (task live scope caller original expected value before), stack, parents, seen⟩ sourceNext)
-    {physical : Store Expr} (ready : physical.WellFormed) (shown : Rows.bagOf physical = {HEControlOnTransform.encodeFocus code
-      ⟨world', label, .work (task live scope caller original expected value after), stack', parents', seen'⟩}) :
+    {physical : Store Expr} (ready : physical.WellFormed) (shown : Rows.bagOf physical = {(HEControlOnTransform.encodeFocus code
+      ⟨world', label, .work (task live scope caller original expected value after), stack', parents', seen'⟩)}) :
     let entered : Focus Context World := ⟨world', label, .work (task live scope caller original expected value after), stack', parents', seen'⟩
     ∃ names : Equiv.Perm String, Fixes (nameFence entered past visible) names ∧ Batches (names * prior) earlier past ∧
       ∃ reached, HEExecutablePorts.EncodedFiring code (HEBodyOffers.offers code env lookup p

@@ -86,18 +86,38 @@ def countMissRule (kind : CollType) : RewriteRule :=
 def countingRules (signature : List (String × Nat)) (kind : CollType) : List RewriteRule :=
   disequalityRules signature ++ [countEmptyRule kind, countHitRule kind, countMissRule kind]
 
+theorem countEmptyRule_leftByCapture (kind : CollType) : leftByCapture (countEmptyRule kind) = true :=
+  leftByCapture_of_binderFree rfl rfl
+
+theorem countHitRule_leftByCapture (kind : CollType) : leftByCapture (countHitRule kind) = true :=
+  leftByCapture_of_binderFree rfl rfl
+
+theorem countMissRule_leftByCapture (kind : CollType) : leftByCapture (countMissRule kind) = true :=
+  leftByCapture_of_binderFree rfl rfl
+
+/-- **The rules of counting read their left sides by capture**: they have no declaration and no binders. -/
+theorem leftByCapture_of_mem_countingRules {signature : List (String × Nat)} {kind : CollType} {rule : RewriteRule}
+    (member : rule ∈ countingRules signature kind) : leftByCapture rule = true := by
+  simp only [countingRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
+  rcases member with generated | rfl | rfl | rfl
+  · exact leftByCapture_of_mem_disequalityRules generated
+  · exact countEmptyRule_leftByCapture kind
+  · exact countHitRule_leftByCapture kind
+  · exact countMissRule_leftByCapture kind
+
 /-- **The language's other rules do not apply to the three judgments.** -/
 def CountingPrivate (language : LanguageDef) (signature : List (String × Nat)) (kind : CollType) : Prop :=
   ∀ rule ∈ language.rewrites, rule ∉ countingRules signature kind →
     ∀ judgment ∈ [equalJudgment, unequalJudgment, countJudgment], ∀ arguments,
-      matchPattern rule.left (.apply judgment arguments) = []
+      matchRule rule (.apply judgment arguments) = []
 
 /-- Privacy of the three judgments gives privacy of equality and disequality. -/
 theorem CountingPrivate.toPrivate {language : LanguageDef} {signature : List (String × Nat)} {kind : CollType}
     (privacy : CountingPrivate language signature kind) : Private language signature := by
   intro rule member notGenerated arguments
   by_cases inRules : rule ∈ countingRules signature kind
-  · simp only [countingRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at inRules
+  · simp only [matchRule_eq_matchPattern (leftByCapture_of_mem_countingRules inRules)]
+    simp only [countingRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at inRules
     rcases inRules with generated | rfl | rfl | rfl
     · exact absurd generated notGenerated
     · simp [countEmptyRule, matchPattern, countJudgment, equalJudgment, unequalJudgment]
@@ -362,10 +382,11 @@ variable {relEnv : RelationEnv} {language : LanguageDef} {signature : List (Stri
 /-- The only rules applying to a count judgment are the three counting rules. -/
 theorem eq_countRule {rule : RewriteRule} (privacy : CountingPrivate language signature kind)
     (member : rule ∈ language.rewrites) {arguments : List Pattern} {bindings : Bindings}
-    (matched : bindings ∈ matchPattern rule.left (.apply countJudgment arguments)) :
+    (matched : bindings ∈ matchRule rule (.apply countJudgment arguments)) :
     rule = countEmptyRule kind ∨ rule = countHitRule kind ∨ rule = countMissRule kind := by
   by_cases generated : rule ∈ countingRules signature kind
-  · simp only [countingRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at generated
+  · rw [matchRule_eq_matchPattern (leftByCapture_of_mem_countingRules generated)] at matched
+    simp only [countingRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at generated
     rcases generated with equality | same | same | same
     · rw [matchPattern_disequality_other equality (by decide) (by decide)] at matched
       simp at matched
@@ -388,10 +409,12 @@ theorem count_eq_of_derives (privacy : CountingPrivate language signature kind) 
   obtain ⟨rule, member, initial, final, witnesses, matched, premises⟩ := stepValid_yes_cases step
   have elementsFirst : ∀ value ∈ elements, FirstOrder value := fun value member => (elementsOver value member).firstOrder
   rcases eq_countRule privacy member matched with rfl | rfl | rfl
-  · obtain ⟨rfl, zero⟩ := countEmpty_matched matched
+  · rw [matchRule_eq_matchPattern (countEmptyRule_leftByCapture kind)] at matched
+    obtain ⟨rfl, zero⟩ := countEmpty_matched matched
     rw [numeral_eq_zero_iff.mp zero]
     rfl
-  · obtain ⟨index, inside, found, smaller, numeralSame, rfl⟩ := countHit_matched notVector matched
+  · rw [matchRule_eq_matchPattern (countHitRule_leftByCapture kind)] at matched
+    obtain ⟨index, inside, found, smaller, numeralSame, rfl⟩ := countHit_matched notVector matched
     obtain ⟨previous, rfl, rfl⟩ := numeral_eq_succ_iff.mp numeralSame
     cases premises with
     | cons premise rest =>
@@ -404,7 +427,8 @@ theorem count_eq_of_derives (privacy : CountingPrivate language signature kind) 
         (by rw [List.length_eraseIdx_of_lt inside]; omega)
         (fun value member => elementsOver value (List.mem_of_mem_eraseIdx member)) previous restDerived
       rw [← (List.getElem_cons_eraseIdx_perm inside).count_eq, found, List.count_cons_self, smallerCount]
-  · obtain ⟨index, inside, rfl⟩ := countMiss_matched notVector matched
+  · rw [matchRule_eq_matchPattern (countMissRule_leftByCapture kind)] at matched
+    obtain ⟨index, inside, rfl⟩ := countMiss_matched notVector matched
     cases premises with
     | cons different rest =>
       cases rest with
@@ -431,7 +455,8 @@ theorem derives_count (rules : ∀ rule ∈ countingRules signature kind, rule �
     (elementOver : TermOf signature element) :
     ∀ elements : List Pattern, (∀ value ∈ elements, TermOf signature value) →
       Derives relEnv language countJudgment [element, .collection kind elements none, numeral (elements.count element)]
-  | [], _ => stepValid_of_rule (rules _ (by simp [countingRules])) (countEmpty_matches notVector element) (.nil _) rfl
+  | [], _ => stepValid_of_rule (rules _ (by simp [countingRules])) (countEmptyRule_leftByCapture kind)
+      (countEmpty_matches notVector element) (.nil _) rfl
   | value :: values, valuesOver => by
     have tailOver : ∀ other ∈ values, TermOf signature other :=
       fun other member => valuesOver other (List.mem_cons_of_mem _ member)
@@ -446,7 +471,7 @@ theorem derives_count (rules : ∀ rule ∈ countingRules signature kind, rule �
         (instantiate_countRest elementOver.firstOrder (numeral_firstOrder _) valuesFirst
           (by simp [applyBindings, List.find?]) (by simp [applyBindings, List.find?]) (by simp [List.find?]))
         restDerived
-      exact stepValid_of_rule (rules _ (by simp [countingRules]))
+      exact stepValid_of_rule (rules _ (by simp [countingRules])) (countHitRule_leftByCapture kind)
         (countHit_matches notVector value (numeral (values.count value)) values) (.cons restPremise (.nil _)) rfl
     · rw [List.count_cons_of_ne same]
       have unequal := derives_unequal_of_ne (relEnv := relEnv)
@@ -466,7 +491,7 @@ theorem derives_count (rules : ∀ rule ∈ countingRules signature kind, rule �
         (instantiate_countRest elementOver.firstOrder (numeral_firstOrder _) valuesFirst
           (by simp [applyBindings, List.find?]) (by simp [applyBindings, List.find?]) (by simp [List.find?]))
         restDerived
-      exact stepValid_of_rule (rules _ (by simp [countingRules]))
+      exact stepValid_of_rule (rules _ (by simp [countingRules])) (countMissRule_leftByCapture kind)
         (countMiss_matches notVector element value (numeral (values.count element)) values)
         (.cons differentPremise (.cons restPremise (.nil _))) rfl
 

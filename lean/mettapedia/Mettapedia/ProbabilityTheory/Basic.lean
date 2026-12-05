@@ -5,12 +5,15 @@ Refactored to use mathlib's probability infrastructure.
 We work with `Measure` and `ProbabilityMeasure` directly instead of bespoke
 structures.
 -/
+module
 
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mathlib.MeasureTheory.Measure.Real
-import Mathlib.Probability.ConditionalProbability
-import Mathlib.Data.Real.Basic
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.MeasureTheory.Measure.Real
+public import Mathlib.Probability.ConditionalProbability
+public import Mathlib.Data.Real.Basic
+
+@[expose] public section
 
 
 noncomputable section

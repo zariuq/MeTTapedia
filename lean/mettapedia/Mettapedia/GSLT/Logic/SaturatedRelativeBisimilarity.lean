@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.AdmissibleContextCongruence
-import Mettapedia.GSLT.Logic.ObserverRefinement
-import Mathlib.Order.CompleteLattice.Defs
-import Mathlib.Order.GaloisConnection.Defs
+module
+
+public import Mettapedia.GSLT.Logic.AdmissibleContextCongruence
+public import Mettapedia.GSLT.Logic.ObserverRefinement
+public import Mathlib.Order.CompleteLattice.Defs
+public import Mathlib.Order.GaloisConnection.Defs
 
 /-!
 # Saturated bisimilarity relative to an admissible class of contexts
@@ -35,6 +37,8 @@ least-enabler bisimilarity.
 Admissible classes form a complete lattice, and `generatedBy` is left adjoint
 to reading off the set of admissible contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

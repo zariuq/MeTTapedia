@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualTypeCategory
+module
+
+public import Mettapedia.GSLT.Core.ContextualTypeCategory
 
 /-!
 # Reindexing types and display maps
@@ -12,6 +14,8 @@ The raw object and arrow actions are separated from the functor-law proof.
 That separation exposes the exact cartesian-lifting equations instead of
 hiding them behind an assumed pullback operation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

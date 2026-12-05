@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
-import Mettapedia.TypeTheory.JudgmentDerivation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
+public import Mettapedia.TypeTheory.JudgmentDerivation
 
 /-!
 # Proof-retaining rules for the existing formation-sensitive judgments
@@ -13,6 +15,8 @@ Its initiality concerns local typing-rule algebras. Interpretation into an
 arbitrary category with families still needs its context/type interpretation,
 conversion laws and substitution comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

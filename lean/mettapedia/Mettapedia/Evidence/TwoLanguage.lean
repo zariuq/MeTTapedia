@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Tactic
 
 /-!
 # Belief and evidence languages
@@ -18,6 +20,8 @@ finiteness, or single-language premise is installed in the foundation.
 Reference: P. Wang, *Formalization of Evidence: A Comparative Study*, Journal
 of Artificial General Intelligence 1 (2009), 25--53.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

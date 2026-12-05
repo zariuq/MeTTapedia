@@ -15,7 +15,7 @@ set_option Elab.async false
 namespace Mettapedia.Machines.TIsa.X86BoundedLoadCapture
 open _root_.X86Registers X86RegisterRefinement X86Execution X86BoundedLoad
 
-def loadPaths : P1Source.Stmt → List (List Nat)
+def loadPaths : SourceSyntax.Stmt → List (List Nat)
   | .instruction (.load ..) => [[]]
   | .seq first second => (loadPaths first).map (0 :: ·) ++ (loadPaths second).map (1 :: ·)
   | .branch _ yes no => (loadPaths yes).map (1 :: ·) ++ (loadPaths no).map (2 :: ·)
@@ -23,7 +23,7 @@ def loadPaths : P1Source.Stmt → List (List Nat)
   | _ => []
 
 
-def decode? (program : P1Capture.Program) (span : P1Capture.Span) : Option Instruction := do
+def decode? (program : ProgramCapture.Program) (span : ProgramCapture.Span) : Option Instruction := do
   let path ← span.path
   let statement ← program.source.body.atPath path
   match statement with
@@ -31,7 +31,7 @@ def decode? (program : P1Capture.Program) (span : P1Capture.Span) : Option Instr
       if span.offset ≤ X86AssemblerCapture.invalidAt program then X86BoundedLoadSource.lower? source (X86AssemblerCapture.invalidAt program - span.offset) else none
   | _ => none
 
-def Valid (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction) : Prop :=
+def Valid (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction) : Prop :=
   span.offset + (bytes instruction).length ≤ program.size ∧ span.length = (bytes instruction).length ∧
   span.offset + instruction.reject = X86AssemblerCapture.invalidAt program ∧
   (X86Bounds.branchDelta (layout instruction) 23).toInt = (instruction.reject : Int) - 23 ∧
@@ -40,45 +40,45 @@ def Valid (program : P1Capture.Program) (span : P1Capture.Span) (instruction : I
   (X86Bounds.branchDelta (layout instruction) (X86Bounds.exitAt (layout instruction))).toInt =
     (instruction.reject : Int) - X86Bounds.exitAt (layout instruction)
 
-instance (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction) :
+instance (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction) :
     Decidable (Valid program span instruction) := inferInstanceAs (Decidable (_ ∧ _))
 
-def bytesMatch (span : P1Capture.Span) (instruction : Instruction) (view : NativeImage.View) : Bool :=
+def bytesMatch (span : ProgramCapture.Span) (instruction : Instruction) (view : NativeImage.View) : Bool :=
   (List.finRange span.length).all fun index =>
     view.read (span.offset + index.val) == ((bytes instruction)[index.val]?).map (BitVec.ofNat 8)
 
-def matchesOn (program : P1Capture.Program) (span : P1Capture.Span) (view : NativeImage.View) : Bool :=
+def matchesOn (program : ProgramCapture.Program) (span : ProgramCapture.Span) (view : NativeImage.View) : Bool :=
   match decode? program span with
   | none => false
   | some instruction => decide (Valid program span instruction) && bytesMatch span instruction view
 
-def siteMatches (program : P1Capture.Program) (span : P1Capture.Span) : Bool := matchesOn program span program.view
+def siteMatches (program : ProgramCapture.Program) (span : ProgramCapture.Span) : Bool := matchesOn program span program.view
 
-noncomputable def sites : List (P1Capture.Program × P1Capture.Span) :=
-  (ImportedP1.programs.take 13).flatMap fun program =>
+noncomputable def sites : List (ProgramCapture.Program × ProgramCapture.Span) :=
+  (ImportedBundle.programs.take 13).flatMap fun program =>
     (program.spans.filter fun span => span.kind == "LOAD").map fun span => (program,span)
 
-def covered (program : P1Capture.Program) : Bool :=
-  ((program.spans.filter fun span => span.kind == "LOAD").mapM P1Capture.Span.path) == some (loadPaths program.source.body)
+def covered (program : ProgramCapture.Program) : Bool :=
+  ((program.spans.filter fun span => span.kind == "LOAD").mapM ProgramCapture.Span.path) == some (loadPaths program.source.body)
 
 theorem site_count : sites.length = 125 := by kernel_reflexivity
-def programCheck (program : P1Capture.Program) : Bool :=
+def programCheck (program : ProgramCapture.Program) : Bool :=
   (program.spans.filter fun span => span.kind == "LOAD").all (siteMatches program)
 
-theorem all_programs_checked : (ImportedP1.programs.take 13).all programCheck = true := by kernel_reflexivity
+theorem all_programs_checked : (ImportedBundle.programs.take 13).all programCheck = true := by kernel_reflexivity
 
 theorem all_checked : sites.all (fun site => siteMatches site.1 site.2) = true := by
   simp only [sites,List.all_flatMap,List.all_map,Function.comp_def]
   exact all_programs_checked
-theorem all_covered : (ImportedP1.programs.take 13).all covered = true := by kernel_reflexivity
+theorem all_covered : (ImportedBundle.programs.take 13).all covered = true := by kernel_reflexivity
 
-theorem source_coverage (program : P1Capture.Program) (member : program ∈ ImportedP1.programs.take 13) :
-    (program.spans.filter fun span => span.kind == "LOAD").mapM P1Capture.Span.path = some (loadPaths program.source.body) :=
+theorem source_coverage (program : ProgramCapture.Program) (member : program ∈ ImportedBundle.programs.take 13) :
+    (program.spans.filter fun span => span.kind == "LOAD").mapM ProgramCapture.Span.path = some (loadPaths program.source.body) :=
   beq_iff_eq.mp (List.all_eq_true.mp all_covered program member)
 
-theorem decoded_source (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction)
+theorem decoded_source (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction)
     (decoded : decode? program span = some instruction) :
-    ∃ path, span.path = some path ∧ program.source.body.atPath path = some (.instruction (X86BoundedLoadSource.p1 instruction)) := by
+    ∃ path, span.path = some path ∧ program.source.body.atPath path = some (.instruction (X86BoundedLoadSource.tisa instruction)) := by
   unfold decode? at decoded
   obtain ⟨path,pathFound,following⟩ := Option.bind_eq_some_iff.mp decoded
   obtain ⟨statement,statementFound,built⟩ := Option.bind_eq_some_iff.mp following
@@ -92,7 +92,7 @@ theorem decoded_source (program : P1Capture.Program) (span : P1Capture.Span) (in
     · simp only [if_neg before] at built
       cases built
 
-theorem matched_info (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction)
+theorem matched_info (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction)
     (decoded : decode? program span = some instruction) (checked : siteMatches program span = true) :
     Valid program span instruction ∧ ∀ index : Fin span.length,
       program.view.read (span.offset + index.val) = ((bytes instruction)[index.val]?).map (BitVec.ofNat 8) := by
@@ -101,7 +101,7 @@ theorem matched_info (program : P1Capture.Program) (span : P1Capture.Span) (inst
   intro index
   exact beq_iff_eq.mp (List.all_eq_true.mp checked.2 index (by simp))
 
-theorem captured_site (program : P1Capture.Program) (span : P1Capture.Span) (member : (program,span) ∈ sites) :
+theorem captured_site (program : ProgramCapture.Program) (span : ProgramCapture.Span) (member : (program,span) ∈ sites) :
     ∃ instruction, decode? program span = some instruction ∧ Valid program span instruction ∧
       ∀ index : Fin span.length,
         program.view.read (span.offset + index.val) = ((bytes instruction)[index.val]?).map (BitVec.ofNat 8) := by
@@ -111,12 +111,12 @@ theorem captured_site (program : P1Capture.Program) (span : P1Capture.Span) (mem
   | some instruction => exact ⟨instruction,rfl,matched_info program span instruction decoded checked⟩
 
 /-- Every captured site rejects to the invalid-input entry `mov eax, 3` of its own image. -/
-theorem reject_targets_invalid (program : P1Capture.Program) (span : P1Capture.Span) (member : (program,span) ∈ sites) :
+theorem reject_targets_invalid (program : ProgramCapture.Program) (span : ProgramCapture.Span) (member : (program,span) ∈ sites) :
     ∃ instruction, decode? program span = some instruction ∧
       program.view.read (span.offset + instruction.reject) = some (0xb8#8) ∧
       program.view.read (span.offset + instruction.reject + 1) = some (3#8) := by
   obtain ⟨instruction,decoded,valid,_⟩ := captured_site program span member
-  have imported : program ∈ ImportedP1.programs := by
+  have imported : program ∈ ImportedBundle.programs := by
     obtain ⟨source,inSource,inSpans⟩ := List.mem_flatMap.mp member
     obtain ⟨_,_,same⟩ := List.mem_map.mp inSpans
     cases same
@@ -125,11 +125,11 @@ theorem reject_targets_invalid (program : P1Capture.Program) (span : P1Capture.S
   rw [← valid.2.2.1] at entry
   exact ⟨instruction,decoded,entry⟩
 
-theorem loaded_template (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction)
+theorem loaded_template (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction)
     (decoded : decode? program span = some instruction) (checked : siteMatches program span = true)
     (native : State) (base : Int) (origin : X86LegacyFetch.Basis native)
     (placed : origin.address.toInt = base + span.offset)
-    (loaded : X86P1LoadCapture.Loaded program native base) :
+    (loaded : X86LoadCapture.Loaded program native base) :
     codeLoaded native origin.address.toInt (bytes instruction) := by
   obtain ⟨valid,encoded⟩ := matched_info program span instruction decoded checked
   intro index byte present
@@ -141,7 +141,7 @@ theorem loaded_template (program : P1Capture.Program) (span : P1Capture.Span) (i
     simp only [address,Int.natCast_add,Int.add_assoc]
   simpa only [shifted] using (loaded (span.offset + index) (by have := valid.1;have := valid.2.1;omega)).trans read
 
-def geometry (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction)
+def geometry (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction)
     (valid : Valid program span instruction) (start : BitVec 48) (base : Int)
     (placed : start.toInt = base + span.offset) (upper : base + program.size + 3 < (2 ^ 47 : Int)) :
     X86Bounds.Context (layout instruction) start where
@@ -157,7 +157,7 @@ def geometry (program : P1Capture.Program) (span : P1Capture.Span) (instruction 
   shortDelta := valid.2.2.2.2.1
   rangeDelta := valid.2.2.2.2.2
 
-theorem geometry_tail (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction)
+theorem geometry_tail (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction)
     (valid : Valid program span instruction) (start : BitVec 48) (base : Int)
     (placed : start.toInt = base + span.offset) (upper : base + program.size + 3 < (2 ^ 47 : Int)) :
     X86Bounds.exitAt (layout instruction) + 10 ≤ (geometry program span instruction valid start base placed upper).extent := by
@@ -167,7 +167,7 @@ theorem geometry_tail (program : P1Capture.Program) (span : P1Capture.Span) (ins
   omega
 
 namespace Controls
-private noncomputable def firstSite : P1Capture.Program × P1Capture.Span := sites[0]'(by rw [site_count];decide)
+private noncomputable def firstSite : ProgramCapture.Program × ProgramCapture.Span := sites[0]'(by rw [site_count];decide)
 private def firstInstruction : Instruction := ⟨false,6,1,0,⟨0,by decide⟩,752,by decide,by decide,by decide⟩
 
 theorem first_decoded : decode? firstSite.1 firstSite.2 = some firstInstruction := by kernel_reflexivity

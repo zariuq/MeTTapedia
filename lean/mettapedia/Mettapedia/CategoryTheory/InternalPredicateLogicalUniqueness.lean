@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalPredicateExistential
-import Mettapedia.CategoryTheory.InternalPredicateImplication
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateExistential
+public import Mettapedia.CategoryTheory.InternalPredicateImplication
 
 /-!
 # Finite logical diagrams determine their complete operation arrows
@@ -9,6 +11,8 @@ the universal, existential and implication arrows uniquely. Evaluating
 at identity predicate functions and the two product projections recovers
 the complete operations, including both implication inputs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

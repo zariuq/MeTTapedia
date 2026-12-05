@@ -78,14 +78,14 @@ theorem comparisonMotive_beta_free (first : Term Const Γ number) :
     (comparisonMotive_beta (Δ := Δ) successor first).FunctionExtensionalityFree := by
   simp [comparisonMotive_beta, ProofSyntax.FunctionExtensionalityFree]
 
-def comparisonAt (first second : Term Const Γ number) (given : ProofSyntax Const Δ (comparisonAll successor first)) :
+def comparisonAt (first second : Term Const Γ number) (provided : ProofSyntax Const Δ (comparisonAll successor first)) :
     ProofSyntax Const Δ (comparisonCases successor first second) := by
   have cancel : HOL.subst (Subst.single second) (weaken first) = first := instantiate_weaken second first
-  apply ProofSyntax.castIndices rfl ?_ (.allE second given)
+  apply ProofSyntax.castIndices rfl ?_ (.allE second provided)
   simp only [instantiate, comparisonCases_subst, cancel, HOL.subst, Subst.single]
 
-theorem comparisonAt_free (first second : Term Const Γ number) (given : ProofSyntax Const Δ (comparisonAll successor first))
-    (free : given.FunctionExtensionalityFree) : (comparisonAt successor first second given).FunctionExtensionalityFree := by
+theorem comparisonAt_free (first second : Term Const Γ number) (provided : ProofSyntax Const Δ (comparisonAll successor first))
+    (free : provided.FunctionExtensionalityFree) : (comparisonAt successor first second provided).FunctionExtensionalityFree := by
   simpa only [comparisonAt, ProofSyntax.functionExtensionalityFree_castIndices, ProofSyntax.FunctionExtensionalityFree] using free
 
 def inductionRename (principle : ProofSyntax Const Δ
@@ -103,15 +103,15 @@ theorem inductionRename_free (principle : ProofSyntax Const Δ
     ProofSyntax.functionExtensionalityFree_rename] using free
 
 def comparisonAdvance (first second : Term Const Γ number)
-    (given : ProofSyntax Const Δ (comparisonCases successor first second)) :
+    (provided : ProofSyntax Const Δ (comparisonCases successor first second)) :
     ProofSyntax Const Δ (comparisonCases successor (.app (weakenCtx Γ successor) first) (.app (weakenCtx Γ successor) second)) :=
-  .orE given (.orIL (lessSuccessorMap successor first second (.hyp 0)))
+  .orE provided (.orIL (lessSuccessorMap successor first second (.hyp 0)))
     (.orE (.hyp 0) (.orIR (.orIL (.eqAppArg (weakenCtx Γ successor) (.hyp 0))))
       (.orIR (.orIR (lessSuccessorMap successor second first (.hyp 0)))))
 
 theorem comparisonAdvance_free (first second : Term Const Γ number)
-    (given : ProofSyntax Const Δ (comparisonCases successor first second)) (free : given.FunctionExtensionalityFree) :
-    (comparisonAdvance successor first second given).FunctionExtensionalityFree := by
+    (provided : ProofSyntax Const Δ (comparisonCases successor first second)) (free : provided.FunctionExtensionalityFree) :
+    (comparisonAdvance successor first second provided).FunctionExtensionalityFree := by
   simp [comparisonAdvance, ProofSyntax.FunctionExtensionalityFree, lessSuccessorMap_free, free]
 
 def comparisonZeroStep (principle : ProofSyntax Const Δ

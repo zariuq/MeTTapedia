@@ -1,8 +1,10 @@
-import Mathlib.Combinatorics.Enumerative.Stirling
-import Mathlib.Data.Fintype.CardEmbedding
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Tactic
+module
+
+public import Mathlib.Combinatorics.Enumerative.Stirling
+public import Mathlib.Data.Fintype.CardEmbedding
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Tactic
 
 /-!
 # Cardinalities of take/read selections over one eligible occurrence class
@@ -19,6 +21,8 @@ partition of open labels by an unsolved equation store is assumed.
 The rational control concerns a separately chosen match-uniform scheduler
 with one competing match; it is not a universal probability law.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

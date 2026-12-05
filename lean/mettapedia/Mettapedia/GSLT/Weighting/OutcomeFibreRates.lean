@@ -1,5 +1,7 @@
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.CharZero.Defs
+module
+
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.CharZero.Defs
 
 /-!
 # Finite outcome-fibre coefficients
@@ -15,6 +17,8 @@ These are coefficient comparisons for a supplied finite catalogue. They do
 not establish completeness or whole-term operational correspondence for a
 process translation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Combinatorics.Matching.SixVertexPotential
-import Mathlib
+module
+
+public import Mettapedia.Combinatorics.Matching.SixVertexPotential
+public import Mathlib
 
 /-!
 Uniform vertex-star endpoints for the K6 doily potential criterion.
@@ -10,6 +12,8 @@ non-collapse harvest argument: an adjugate slot already supplies two of the
 five incident kills, and a balanced-layer lemma need only supply the other
 three.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Combinatorics.Matching.SixVertexStars
 

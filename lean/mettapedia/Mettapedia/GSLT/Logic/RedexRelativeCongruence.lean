@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Logic.IPOSystem
-import Mettapedia.GSLT.Logic.HigherOrderContextClosure
-import Mathlib.CategoryTheory.SingleObj
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.GSLT.Logic.IPOSystem
+public import Mettapedia.GSLT.Logic.HigherOrderContextClosure
+public import Mathlib.CategoryTheory.SingleObj
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Context-labelled bisimilarity is a congruence
@@ -41,6 +43,8 @@ Relative pushouts are still a hypothesis to discharge in each context category.
 Labels are matched literally; behavioral comparison of higher-order label
 payloads is a separate obligation, not proved here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

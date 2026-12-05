@@ -410,10 +410,10 @@ theorem fires_packet (code : Presentation Context World) (env : WorldEnvironment
   refine ⟨atom (code.world outcome.next), .sym (HEWorkView.leafView outcome.body).1,
     fields (HEWorkView.leafView outcome.body).2, HEBodyReturnOnTransform.frameData outcome.front,
     (List.length_map _).trans size, answered, ?_⟩
-  change _ = {PureContinuationRules.outcome
+  change _ = {(PureContinuationRules.outcome
     (HEBodyReturnOnTransform.ambient code outcome.next scope stack parents emitted (atom (taskData task)))
     (.sym (HEWorkView.leafView outcome.body).1) (fields (HEWorkView.leafView outcome.body).2)
-    (HEBodyReturnOnTransform.frameData outcome.front)}
+    (HEBodyReturnOnTransform.frameData outcome.front))}
   rw [HEBodyReturnOnTransform.outcome_exact]
   cases outcome.body <;> rfl
 

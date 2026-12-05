@@ -1,3 +1,4 @@
+import Mettapedia.Logic.Relation.RankedReachability
 import Mathlib.Logic.Relation
 import Mettapedia.Logic.Arithmetic.BuchiAutomaton
 
@@ -73,7 +74,7 @@ theorem avoids_length_le_rank {α : Type} (rank : α → Nat) (step : α → α 
     exact Nat.succ_le_of_lt
       (Nat.lt_of_le_of_lt (ih next hrest) (descent start next hstep hoff))
 
-/-- Off the claim, a drop in rank and a successor put the claim on every path. -/
+/-- If every step off the claim lowers rank and can continue, the claim is reachable. -/
 theorem ranking_hits {α : Type} (rank : α → Nat) (step : α → α → Bool)
     (claim : α → Bool)
     (descent : ∀ source target, step source target = true → claim source = false →
@@ -82,35 +83,11 @@ theorem ranking_hits {α : Type} (rank : α → Nat) (step : α → α → Bool)
     (source : α) :
     ∃ target, Relation.ReflTransGen (stepRel step) source target ∧
       claim target = true := by
-  suffices ∀ n source, rank source ≤ n →
-      ∃ target, Relation.ReflTransGen (stepRel step) source target ∧
-        claim target = true from
-    this (rank source) source (Nat.le_refl _)
-  intro n
-  induction n with
-  | zero =>
-    intro source hs
-    have hz : rank source = 0 := Nat.eq_zero_of_le_zero hs
-    cases hclaim : claim source with
-    | true => exact ⟨source, Relation.ReflTransGen.refl, hclaim⟩
-    | false =>
-      obtain ⟨target, hstep⟩ := progress source hclaim
-      have hlt := descent source target hstep hclaim
-      rw [hz] at hlt
-      exact absurd hlt (Nat.not_lt_zero _)
-  | succ n ih =>
-    intro source hs
-    cases hclaim : claim source with
-    | true => exact ⟨source, Relation.ReflTransGen.refl, hclaim⟩
-    | false =>
-      obtain ⟨next, hstep⟩ := progress source hclaim
-      have hle : rank next ≤ n :=
-        Nat.le_of_lt_succ (lt_of_lt_of_le (descent source next hstep hclaim) hs)
-      obtain ⟨target, hreach, htarget⟩ := ih next hle
-      exact ⟨target,
-        Relation.ReflTransGen.trans
-          (Relation.ReflTransGen.tail Relation.ReflTransGen.refl hstep) hreach,
-        htarget⟩
+  refine Mettapedia.Logic.Relation.reaches_of_rank rank ?_ source
+  intro current unfinished
+  have off : claim current = false := Bool.eq_false_iff.mpr unfinished
+  obtain ⟨next, moved⟩ := progress current off
+  exact ⟨next, moved, descent current next moved off⟩
 
 /-- The listed states obey the ranking drop. -/
 def checkDescent {α : Type} (rank : α → Nat) (step : α → α → Bool) (claim : α → Bool)

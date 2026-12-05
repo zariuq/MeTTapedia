@@ -18,6 +18,7 @@ open Mettapedia.OSLF.MeTTaIL.ContextualStep
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.RelationQueryAdmission
 open Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
+open Mettapedia.GSLT.LanguageDef.DerivationWordMachineDispatch
 open Mettapedia.GSLT.LanguageDef.DerivationWordMachineLanguageDef
 open Mettapedia.GSLT.LanguageDef.DerivationWordMachineRelationEnv
 open Mettapedia.GSLT.LanguageDef.DerivationWordMachineSimulation
@@ -361,6 +362,28 @@ theorem applyRuleUsing_empty_of_unique_match
 
 #print axioms applyRuleUsing_empty_of_unique_match
 
+/-- If the complete ordered result comes from the inference block, the two
+outside blocks have total length zero. This applies to every root state. -/
+private theorem infer_outer_rows_silent
+    (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
+    (record rest nodes nextId root serviceState : Pattern)
+    {id rule parents evidence conclusion relevance : Pattern}
+    (read : decodeDecision host record = decoded
+      (DerivationCheckMachineLanguageDef.a "dcm:infer" [id, rule, parents, evidence, conclusion, relevance])) :
+    let emit := fun row => applyRuleUsing (engineBasePremises (relationEnv host)) language (fun _ => [])
+      row (run (recordsCons record rest) nodes nextId root serviceState)
+    beforeInferRows.flatMap emit = [] ∧ afterInferRows.flatMap emit = [] := by
+  intro emit
+  have middle : language.rewrites.flatMap emit = inferRows.flatMap emit := by
+    change rewriteAt (engineBasePremises (relationEnv host)) language 1
+      (run (recordsCons record rest) nodes nextId root serviceState) = _
+    rw [dispatchRows_exact host 0 _ _ _ _ _ _ _ read]
+    rfl
+  rw [language_rewrites_split_around_infer] at middle
+  have lengths := congrArg List.length middle
+  simp only [List.flatMap_append, List.length_append] at lengths
+  constructor <;> apply List.length_eq_zero_iff.mp <;> omega
+
 theorem before_infer_rows_empty
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
     (record : DerivationCheckMachineBinary.WordRecord)
@@ -379,41 +402,7 @@ theorem before_infer_rows_empty
         (run (recordsCons (wordsPattern record)
           (recordsPattern remainingRecords)) nodes nextIdPattern
           rootPatternValue serviceStatePattern)) = [] := by
-  simp only [beforeInferRows, List.flatMap_cons, List.flatMap_nil]
-  rw [malformed_record_applyRule_empty host (wordsPattern record)
-    (recordsPattern remainingRecords) nodes nextIdPattern rootPatternValue
-    serviceStatePattern
-    (DerivationCheckMachineLanguageDef.a "dcm:infer"
-      [idPattern, rulePattern, parentsPattern, evidencePattern,
-       conclusionPattern, relevancePatternValue]) recordDecoded]
-  rw [missing_finish_applyRule_empty host (wordsPattern record)
-    (recordsPattern remainingRecords) nodes nextIdPattern rootPatternValue
-    serviceStatePattern]
-  rw [generic_non_infer_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.inputIndexFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    rootPatternValue serviceStatePattern idPattern rulePattern parentsPattern
-    evidencePattern conclusionPattern relevancePatternValue
-    (by simp [genericNonInferSourceRules]) recordDecoded]
-  rw [generic_non_infer_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.inputRelevanceFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    rootPatternValue serviceStatePattern idPattern rulePattern parentsPattern
-    evidencePattern conclusionPattern relevancePatternValue
-    (by simp [genericNonInferSourceRules]) recordDecoded]
-  rw [generic_non_infer_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.inputDecisionFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    rootPatternValue serviceStatePattern idPattern rulePattern parentsPattern
-    evidencePattern conclusionPattern relevancePatternValue
-    (by simp [genericNonInferSourceRules]) recordDecoded]
-  rw [generic_non_infer_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.inputAcceptTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    rootPatternValue serviceStatePattern idPattern rulePattern parentsPattern
-    evidencePattern conclusionPattern relevancePatternValue
-    (by simp [genericNonInferSourceRules]) recordDecoded]
-  simp
+  exact (infer_outer_rows_silent host _ _ _ _ _ _ recordDecoded).1
 
 #print axioms before_infer_rows_empty
 
@@ -436,56 +425,7 @@ theorem after_infer_rows_empty_root_none
           (recordsPattern remainingRecords)) nodes nextIdPattern
           DerivationCheckMachineLanguageDef.rootNone
           serviceStatePattern)) = [] := by
-  simp only [afterInferRows, List.flatMap_cons, List.flatMap_nil]
-  rw [generic_non_infer_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.dropFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern idPattern
-    rulePattern parentsPattern evidencePattern conclusionPattern
-    relevancePatternValue (by simp [genericNonInferSourceRules])
-    recordDecoded]
-  rw [generic_non_infer_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.dropAcceptTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    DerivationCheckMachineLanguageDef.rootNone serviceStatePattern idPattern
-    rulePattern parentsPattern evidencePattern conclusionPattern
-    relevancePatternValue (by simp [genericNonInferSourceRules])
-    recordDecoded]
-  rw [duplicate_root_on_root_none_applyRule_empty host (wordsPattern record)
-    (recordsPattern remainingRecords) nodes nextIdPattern serviceStatePattern]
-  rw [root_rules_on_infer_record_root_none_empty host
-    DerivationCheckMachineLanguageDef.rootFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern idPattern rulePattern parentsPattern evidencePattern
-    conclusionPattern relevancePatternValue (by simp) recordDecoded]
-  rw [root_rules_on_infer_record_root_none_empty host
-    DerivationCheckMachineLanguageDef.rootAcceptTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern idPattern rulePattern parentsPattern evidencePattern
-    conclusionPattern relevancePatternValue (by simp) recordDecoded]
-  rw [finish_shape_rules_on_infer_record_root_none_empty host
-    DerivationCheckMachineLanguageDef.finishTrailingTransition record
-    remainingRecords nodes nextIdPattern serviceStatePattern idPattern
-    rulePattern parentsPattern evidencePattern conclusionPattern
-    relevancePatternValue (by simp) recordDecoded]
-  rw [finish_shape_rules_on_infer_record_root_none_empty host
-    DerivationCheckMachineLanguageDef.finishMissingRootTransition record
-    remainingRecords nodes nextIdPattern serviceStatePattern idPattern
-    rulePattern parentsPattern evidencePattern conclusionPattern
-    relevancePatternValue (by simp) recordDecoded]
-  rw [finish_root_some_rules_on_root_none_empty host
-    DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern (by simp)]
-  rw [finish_root_some_rules_on_root_none_empty host
-    DerivationCheckMachineLanguageDef.finishRootFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern (by simp)]
-  rw [finish_root_some_rules_on_root_none_empty host
-    DerivationCheckMachineLanguageDef.finishVerifiedTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern (by simp)]
-  simp
+  exact (infer_outer_rows_silent host _ _ _ _ _ _ recordDecoded).2
 
 #print axioms after_infer_rows_empty_root_none
 
@@ -510,69 +450,7 @@ theorem after_infer_rows_empty_root_some
           (DerivationCheckMachineLanguageDef.rootSome priorIdPattern
             priorFormulaPattern priorObligationPattern)
           serviceStatePattern)) = [] := by
-  simp only [afterInferRows, List.flatMap_cons, List.flatMap_nil]
-  rw [generic_non_infer_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.dropFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    (DerivationCheckMachineLanguageDef.rootSome priorIdPattern
-      priorFormulaPattern priorObligationPattern)
-    serviceStatePattern idPattern rulePattern parentsPattern evidencePattern
-    conclusionPattern relevancePatternValue
-    (by simp [genericNonInferSourceRules]) recordDecoded]
-  rw [generic_non_infer_lifted_rule_empty host
-    DerivationCheckMachineLanguageDef.dropAcceptTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    (DerivationCheckMachineLanguageDef.rootSome priorIdPattern
-      priorFormulaPattern priorObligationPattern)
-    serviceStatePattern idPattern rulePattern parentsPattern evidencePattern
-    conclusionPattern relevancePatternValue
-    (by simp [genericNonInferSourceRules]) recordDecoded]
-  rw [duplicate_root_on_infer_record_root_some_empty host
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern priorIdPattern priorFormulaPattern
-    priorObligationPattern idPattern rulePattern parentsPattern
-    evidencePattern conclusionPattern relevancePatternValue recordDecoded]
-  rw [root_rules_on_root_some_empty host
-    DerivationCheckMachineLanguageDef.rootFaultTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern priorIdPattern priorFormulaPattern
-    priorObligationPattern (by simp)]
-  rw [root_rules_on_root_some_empty host
-    DerivationCheckMachineLanguageDef.rootAcceptTransition
-    (wordsPattern record) (recordsPattern remainingRecords) nodes nextIdPattern
-    serviceStatePattern priorIdPattern priorFormulaPattern
-    priorObligationPattern (by simp)]
-  rw [finish_shape_rules_on_infer_record_root_some_empty host
-    DerivationCheckMachineLanguageDef.finishTrailingTransition record
-    remainingRecords nodes nextIdPattern serviceStatePattern priorIdPattern
-    priorFormulaPattern priorObligationPattern idPattern rulePattern
-    parentsPattern evidencePattern conclusionPattern relevancePatternValue
-    (by simp) recordDecoded]
-  rw [finish_shape_rules_on_infer_record_root_some_empty host
-    DerivationCheckMachineLanguageDef.finishMissingRootTransition record
-    remainingRecords nodes nextIdPattern serviceStatePattern priorIdPattern
-    priorFormulaPattern priorObligationPattern idPattern rulePattern
-    parentsPattern evidencePattern conclusionPattern relevancePatternValue
-    (by simp) recordDecoded]
-  rw [finish_root_some_rules_on_infer_record_root_some_empty host
-    DerivationCheckMachineLanguageDef.finishRelevanceFaultTransition record
-    remainingRecords nodes nextIdPattern serviceStatePattern priorIdPattern
-    priorFormulaPattern priorObligationPattern idPattern rulePattern
-    parentsPattern evidencePattern conclusionPattern relevancePatternValue
-    (by simp) recordDecoded]
-  rw [finish_root_some_rules_on_infer_record_root_some_empty host
-    DerivationCheckMachineLanguageDef.finishRootFaultTransition record
-    remainingRecords nodes nextIdPattern serviceStatePattern priorIdPattern
-    priorFormulaPattern priorObligationPattern idPattern rulePattern
-    parentsPattern evidencePattern conclusionPattern relevancePatternValue
-    (by simp) recordDecoded]
-  rw [finish_root_some_rules_on_infer_record_root_some_empty host
-    DerivationCheckMachineLanguageDef.finishVerifiedTransition record
-    remainingRecords nodes nextIdPattern serviceStatePattern priorIdPattern
-    priorFormulaPattern priorObligationPattern idPattern rulePattern
-    parentsPattern evidencePattern conclusionPattern relevancePatternValue
-    (by simp) recordDecoded]
-  simp
+  exact (infer_outer_rows_silent host _ _ _ _ _ _ recordDecoded).2
 
 #print axioms after_infer_rows_empty_root_some
 
@@ -599,22 +477,9 @@ theorem infer_record_rewriteAt_partition_root_none
         applyRuleUsing (engineBasePremises (relationEnv host)) language
           (fun _ => []) row source) := by
   dsimp only
-  change language.rewrites.flatMap (fun row =>
-      applyRuleUsing (engineBasePremises (relationEnv host)) language
-        (fun _ => []) row
-        (run (recordsCons (wordsPattern record)
-          (recordsPattern remainingRecords)) nodes nextIdPattern
-          DerivationCheckMachineLanguageDef.rootNone
-          serviceStatePattern)) = _
-  rw [language_rewrites_split_around_infer]
-  apply flatMap_middle_of_outer_empty
-  · exact before_infer_rows_empty host record remainingRecords nodes
-      nextIdPattern DerivationCheckMachineLanguageDef.rootNone
-      serviceStatePattern idPattern rulePattern parentsPattern evidencePattern
-      conclusionPattern relevancePatternValue recordDecoded
-  · exact after_infer_rows_empty_root_none host record remainingRecords nodes
-      nextIdPattern serviceStatePattern idPattern rulePattern parentsPattern
-      evidencePattern conclusionPattern relevancePatternValue recordDecoded
+  rw [dispatchRows_exact host 0 _ _ _ _ _ _ _ recordDecoded, dispatchRows_infer,
+    show rewriteAt (engineBasePremises (relationEnv host)) language 0 = (fun _ => []) from funext (fun _ => rfl)]
+  rfl
 
 #print axioms infer_record_rewriteAt_partition_root_none
 
@@ -644,24 +509,9 @@ theorem infer_record_rewriteAt_partition_root_some
         applyRuleUsing (engineBasePremises (relationEnv host)) language
           (fun _ => []) row source) := by
   dsimp only
-  let root := DerivationCheckMachineLanguageDef.rootSome priorIdPattern
-    priorFormulaPattern priorObligationPattern
-  change language.rewrites.flatMap (fun row =>
-      applyRuleUsing (engineBasePremises (relationEnv host)) language
-        (fun _ => []) row
-        (run (recordsCons (wordsPattern record)
-          (recordsPattern remainingRecords)) nodes nextIdPattern root
-          serviceStatePattern)) = _
-  rw [language_rewrites_split_around_infer]
-  apply flatMap_middle_of_outer_empty
-  · exact before_infer_rows_empty host record remainingRecords nodes
-      nextIdPattern root serviceStatePattern idPattern rulePattern
-      parentsPattern evidencePattern conclusionPattern relevancePatternValue
-      recordDecoded
-  · exact after_infer_rows_empty_root_some host record remainingRecords nodes
-      nextIdPattern serviceStatePattern priorIdPattern priorFormulaPattern
-      priorObligationPattern idPattern rulePattern parentsPattern
-      evidencePattern conclusionPattern relevancePatternValue recordDecoded
+  rw [dispatchRows_exact host 0 _ _ _ _ _ _ _ recordDecoded, dispatchRows_infer,
+    show rewriteAt (engineBasePremises (relationEnv host)) language 0 = (fun _ => []) from funext (fun _ => rfl)]
+  rfl
 
 #print axioms infer_record_rewriteAt_partition_root_some
 
@@ -1143,6 +993,10 @@ theorem infer_rule_fault_premise_empty_of_accept
 
 #print axioms infer_rule_fault_premise_empty_of_accept
 
+private def inferSourceInstruction : Pattern :=
+  DerivationCheckMachineLanguageDef.a "dcm:infer"
+    [v "id", v "rule", v "parents", v "evidence", v "conclusion", v "relevance"]
+
 private def inferDecodeQuery : Premise :=
   query "DWMDecodeRecord" [v "record", decoded
     (DerivationCheckMachineLanguageDef.a "dcm:infer"
@@ -1156,12 +1010,7 @@ private def acceptRelevanceQuery : Premise :=
   query "DCMRelevanceShapeDecision" [v "id", v "relevance",
     DerivationCheckMachineLanguageDef.a "dcm:decision-accept"]
 
-private def inferSourceLeft : Pattern :=
-  DerivationCheckMachineLanguageDef.run
-    (DerivationCheckMachineLanguageDef.instructionsCons
-      (DerivationCheckMachineLanguageDef.a "dcm:infer"
-        [v "id", v "rule", v "parents", v "evidence", v "conclusion", v "relevance"])
-      (v "rest")) (v "nodes") (v "nextId") (v "root") (v "serviceState")
+private def inferSourceLeft : Pattern := sourceRecordLeft inferSourceInstruction
 
 /-- Lifting an inference row supplies the same record matcher and decoder. -/
 private theorem lift_infer_record_shape
@@ -1170,14 +1019,8 @@ private theorem lift_infer_record_shape
     (liftRewrite source unannotated).left =
       run (recordsCons (v "record") (v "rest")) (v "nodes") (v "nextId") (v "root")
         (v "serviceState") ∧
-    (liftRewrite source unannotated).premises = inferDecodeQuery :: source.premises.map liftPremise := by
-  constructor
-  · simp [liftRewrite, left, inferSourceLeft, liftLeft, liftPattern,
-      DerivationCheckMachineLanguageDef.run, DerivationCheckMachineLanguageDef.instructionsCons,
-      DerivationCheckMachineLanguageDef.a, v]
-  · simp [liftRewrite, left, inferSourceLeft, sourceInstruction?, inferDecodeQuery,
-      DerivationCheckMachineLanguageDef.run, DerivationCheckMachineLanguageDef.instructionsCons,
-      DerivationCheckMachineLanguageDef.a, v]
+    (liftRewrite source unannotated).premises = inferDecodeQuery :: source.premises.map liftPremise :=
+  lift_record_shape unannotated left
 
 private theorem lift_infer_fault_output
     {source : RewriteRule} (unannotated : source.bindings = none)
@@ -1207,19 +1050,7 @@ private theorem apply_infer_fault_plan
     [halted (DerivationCheckMachineLanguageDef.outcomeFault fault) nodes] := by
   have aligned := ruleDepthAligned_of_binderFree rule
     (by rw [left]; decide +kernel) (by rw [right]; decide +kernel)
-  rw [applyRuleUsing_eq_of_plan (generic_record_left_match_exact _ _ _ _ _ _ _ left) plan]
-  simp only [Option.toList_some, List.map_cons, List.map_nil]
-  rw [Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution.applyBindingsForRule_eq_applyBindings
-    _ _ _ aligned, right]
-  have appBindings (constructor : String) (arguments : List Pattern) :
-      applyBindings final (.apply constructor arguments) =
-        .apply constructor (arguments.map (applyBindings final)) := by
-    rw [applyBindings]
-  change [applyBindings final (.apply "dwm:halted"
-    [.apply "dcm:outcome-fault" [.fvar "fault"], .fvar "nodes"])] = _
-  simp only [appBindings, List.map_cons, List.map_nil, applyBindings_boundVariable_eq faultBound,
-    applyBindings_boundVariable_eq nodesBound, halted, DerivationWordMachineLanguageDef.a,
-    DerivationCheckMachineLanguageDef.outcomeFault, DerivationCheckMachineLanguageDef.a]
+  exact apply_lifted_record_fault_eq host left right aligned plan nodesBound faultBound
 
 theorem infer_index_fault_applyRule_empty
     (host : Host Formula Rule Evidence Provenance Obligation ServiceState)
@@ -1351,32 +1182,10 @@ theorem infer_index_fault_excludes_later_rule
         nextIdPattern root serviceStatePattern idPattern rulePattern parentsPattern
         evidencePattern conclusionPattern relevancePatternValue (v "advanced")
         faultPatternValue expectedId actualId nextIdDecoded idDecoded indexFaulted))
-  simp only [inferIndexSuccessSourceRules, inferSourceRows, List.drop,
-    List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl | rfl
-  all_goals
-    refine applyRuleUsing_eq_nil_of_rejected_prefix
-      (generic_record_left_match_exact _ _ _ _ _ _ _ ?_) ?_ rejected
-    · simp [liftRewrite, sourceInstruction?, liftLeft, liftPattern,
-        DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition,
-        DerivationCheckMachineLanguageDef.inferParentFaultTransition,
-        DerivationCheckMachineLanguageDef.inferRuleFaultTransition,
-        DerivationCheckMachineLanguageDef.inferAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.v, DerivationCheckMachineLanguageDef.a,
-        run, recordsCons, v, DerivationWordMachineLanguageDef.a]
-    · simp [inferDecodeQuery, advanceIndexQuery, liftRewrite,
-        sourceInstruction?, liftPremise, liftPattern,
-        DerivationCheckMachineLanguageDef.inferRelevanceFaultTransition,
-        DerivationCheckMachineLanguageDef.inferParentFaultTransition,
-        DerivationCheckMachineLanguageDef.inferRuleFaultTransition,
-        DerivationCheckMachineLanguageDef.inferAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.v, DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.query, query, v, decoded,
-        DerivationWordMachineLanguageDef.a]
+  refine apply_lifted_record_of_rejected_prefix (instruction := inferSourceInstruction) (earlier := [advanceIndexQuery])
+    membership (by decide +kernel) unannotated ?_ rejected
+  simp [liftRecordPremises, inferSourceInstruction, inferDecodeQuery, advanceIndexQuery,
+    liftPremise, liftPattern, query, v, DerivationCheckMachineLanguageDef.a]
 
 #print axioms infer_index_fault_excludes_later_rule
 
@@ -1543,30 +1352,10 @@ theorem infer_relevance_fault_excludes_later_rule
           nextIdPattern root serviceStatePattern idPattern rulePattern parentsPattern
           evidencePattern conclusionPattern relevancePatternValue advancedPattern
           faultPatternValue actualId relevance idDecoded relevanceDecoded relevanceFaulted)))
-  simp only [inferRelevanceSuccessSourceRules, inferSourceRows, List.drop,
-    List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl | rfl
-  all_goals
-    refine applyRuleUsing_eq_nil_of_rejected_prefix
-      (generic_record_left_match_exact _ _ _ _ _ _ _ ?_) ?_ rejected
-    · simp [liftRewrite, sourceInstruction?, liftLeft, liftPattern,
-        DerivationCheckMachineLanguageDef.inferParentFaultTransition,
-        DerivationCheckMachineLanguageDef.inferRuleFaultTransition,
-        DerivationCheckMachineLanguageDef.inferAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.v, DerivationCheckMachineLanguageDef.a,
-        run, recordsCons, v, DerivationWordMachineLanguageDef.a]
-    · simp [inferDecodeQuery, advanceIndexQuery, acceptRelevanceQuery, liftRewrite,
-        sourceInstruction?, liftPremise, liftPattern,
-        DerivationCheckMachineLanguageDef.inferParentFaultTransition,
-        DerivationCheckMachineLanguageDef.inferRuleFaultTransition,
-        DerivationCheckMachineLanguageDef.inferAcceptTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.v, DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.query, query, v, decoded,
-        DerivationWordMachineLanguageDef.a]
+  refine apply_lifted_record_of_rejected_prefix (instruction := inferSourceInstruction) (earlier := [advanceIndexQuery, acceptRelevanceQuery])
+    membership (by decide +kernel) unannotated ?_ rejected
+  simp [liftRecordPremises, inferSourceInstruction, inferDecodeQuery, advanceIndexQuery,
+    acceptRelevanceQuery, liftPremise, liftPattern, query, v, DerivationCheckMachineLanguageDef.a]
 
 #print axioms infer_relevance_fault_excludes_later_rule
 
@@ -2012,74 +1801,27 @@ theorem infer_rule_with_parent_accept_empty_of_parent_fault
       (fun _ => []) (liftRewrite sourceRule unannotated)
       (run (recordsCons record rest) nodesPatternValue nextIdPattern root
         serviceStatePattern) = [] := by
-  apply applyRuleUsing_empty_of_unique_match
-    (initialBindings := inputStartBindings record rest nodesPatternValue
-      nextIdPattern root serviceStatePattern)
-  · apply generic_record_left_match_exact
-    exact leftExact
-  · rw [premisesExact]
-    simp only [List.cons_append, List.nil_append]
-    let afterDecode := inferDecodedBindings record rest nodesPatternValue
-      nextIdPattern root serviceStatePattern idPattern rulePattern
-      parentsPattern evidencePattern conclusionPattern relevancePatternValue
-    let afterIndex := inferIndexedBindings record rest nodesPatternValue
-      nextIdPattern root serviceStatePattern idPattern rulePattern
-      parentsPattern evidencePattern conclusionPattern relevancePatternValue
-      advancedPattern
-    have decodeStep :
-        premiseStepUsing (engineBasePremises (relationEnv host)) language
-          (fun _ => [])
-          (inputStartBindings record rest nodesPatternValue nextIdPattern root
-            serviceStatePattern)
-          (query "DWMDecodeRecord" [v "record", decoded
-            (DerivationCheckMachineLanguageDef.a "dcm:infer"
-              [v "id", v "rule", v "parents", v "evidence",
-               v "conclusion", v "relevance"])]) = [afterDecode] := by
-      simpa only [query, premiseStepUsing, engineBasePremises] using
-        infer_decode_premise_exact host record rest nodesPatternValue
-          nextIdPattern root serviceStatePattern idPattern rulePattern
-          parentsPattern evidencePattern conclusionPattern
-          relevancePatternValue recordDecoded
-    have indexStep :
-        premiseStepUsing (engineBasePremises (relationEnv host)) language
-          (fun _ => []) afterDecode
-          (query "DCMIndexAdvance" [v "nextId", v "id",
-            DerivationCheckMachineLanguageDef.a "dcm:decision-index"
-              [v "advanced"]]) = [afterIndex] := by
-      simpa only [query, premiseStepUsing, engineBasePremises] using
-        infer_index_premise_exact host record rest nodesPatternValue
-          nextIdPattern root serviceStatePattern idPattern rulePattern
-          parentsPattern evidencePattern conclusionPattern
-          relevancePatternValue advancedPattern expectedId actualId
-          nextIdDecoded idDecoded indexAccepted
-    have relevanceStep :
-        premiseStepUsing (engineBasePremises (relationEnv host)) language
-          (fun _ => []) afterIndex
-          (query "DCMRelevanceShapeDecision" [v "id", v "relevance",
-            DerivationCheckMachineLanguageDef.a
-              "dcm:decision-accept"]) = [afterIndex] := by
-      simpa only [query, premiseStepUsing, engineBasePremises] using
-        infer_relevance_premise_exact host record rest nodesPatternValue
-          nextIdPattern root serviceStatePattern idPattern rulePattern
-          parentsPattern evidencePattern conclusionPattern
-          relevancePatternValue advancedPattern actualId relevance idDecoded
-          relevanceDecoded relevanceAccepted
-    have parentStep :
-        premiseStepUsing (engineBasePremises (relationEnv host)) language
-          (fun _ => []) afterIndex
-          (query "DCMResolveParents" [v "nodes", v "id", v "relevance",
-            v "parents", DerivationCheckMachineLanguageDef.a
-              "dcm:decision-parents"
-              [v "parentFormulas", v "nextNodes"]]) = [] := by
-      simpa only [query, premiseStepUsing, engineBasePremises] using
-        infer_parent_accept_premise_empty_of_fault host record rest
-          nodesPatternValue nextIdPattern root serviceStatePattern idPattern
-          rulePattern parentsPattern evidencePattern conclusionPattern
-          relevancePatternValue advancedPattern (v "parentFormulas")
-          (v "nextNodes") faultPatternValue nodes actualId relevance parents
-          nodesDecoded idDecoded relevanceDecoded parentsDecoded parentFaulted
-    simp only [premisesUsing.eq_def, decodeStep, indexStep, relevanceStep,
-      parentStep, List.flatMap_singleton, List.flatMap_nil]
+  have plan : PremisePlan (engineBasePremises (relationEnv host)) language (fun _ => [])
+      (inputStartBindings record rest nodesPatternValue nextIdPattern root serviceStatePattern)
+      [inferDecodeQuery, advanceIndexQuery, acceptRelevanceQuery, resolveParentsQuery] none :=
+    .advance (infer_decode_premise_exact host record rest nodesPatternValue nextIdPattern root
+      serviceStatePattern idPattern rulePattern parentsPattern evidencePattern conclusionPattern
+      relevancePatternValue recordDecoded)
+    (.advance (infer_index_premise_exact host record rest nodesPatternValue nextIdPattern root
+      serviceStatePattern idPattern rulePattern parentsPattern evidencePattern conclusionPattern
+      relevancePatternValue advancedPattern expectedId actualId nextIdDecoded idDecoded indexAccepted)
+    (.advance (infer_relevance_premise_exact host record rest nodesPatternValue nextIdPattern root
+      serviceStatePattern idPattern rulePattern parentsPattern evidencePattern conclusionPattern
+      relevancePatternValue advancedPattern actualId relevance idDecoded relevanceDecoded relevanceAccepted)
+    (.reject (infer_parent_accept_premise_empty_of_fault host record rest nodesPatternValue
+      nextIdPattern root serviceStatePattern idPattern rulePattern parentsPattern evidencePattern
+      conclusionPattern relevancePatternValue advancedPattern (v "parentFormulas") (v "nextNodes")
+      faultPatternValue nodes actualId relevance parents nodesDecoded idDecoded relevanceDecoded
+      parentsDecoded parentFaulted))))
+  refine applyRuleUsing_eq_nil_of_rejected_prefix
+    (generic_record_left_match_exact _ _ _ _ _ _ _ leftExact) ?_ plan
+  rw [premisesExact]
+  rfl
 
 #print axioms infer_rule_with_parent_accept_empty_of_parent_fault
 
@@ -2120,68 +1862,28 @@ theorem infer_parent_fault_excludes_later_rule
       (fun _ => []) (liftRewrite sourceRule unannotated)
       (run (recordsCons record rest) nodesPatternValue nextIdPattern root
         serviceStatePattern) = [] := by
-  simp only [inferParentSuccessSourceRules, inferSourceRows, List.drop,
-    List.mem_cons, List.mem_nil_iff, or_false] at membership
-  rcases membership with rfl | rfl
-  · apply infer_rule_with_parent_accept_empty_of_parent_fault host
-      DerivationCheckMachineLanguageDef.inferRuleFaultTransition
-      [query "DCMRuleDecision" [v "id", v "serviceState", v "rule",
-        v "parentFormulas", v "evidence", v "conclusion",
-        DerivationCheckMachineLanguageDef.decisionFault (v "fault")]]
-      record rest nodesPatternValue nextIdPattern root serviceStatePattern
-      idPattern rulePattern parentsPattern evidencePattern conclusionPattern
-      relevancePatternValue advancedPattern faultPatternValue nodes expectedId
-      actualId relevance parents unannotated
-    · simp [liftRewrite,
-        DerivationCheckMachineLanguageDef.inferRuleFaultTransition,
-        sourceInstruction?, liftPremise, liftPattern,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.decisionFault,
-        DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.v,
-        DerivationCheckMachineLanguageDef.query,
-        DerivationWordMachineLanguageDef.query,
-        DerivationWordMachineLanguageDef.v,
-        DerivationWordMachineLanguageDef.decoded,
-        DerivationWordMachineLanguageDef.a]
-    · simp [liftRewrite, liftLeft, liftPattern,
-        DerivationCheckMachineLanguageDef.inferRuleFaultTransition,
-        DerivationCheckMachineLanguageDef.run,
-        DerivationCheckMachineLanguageDef.instructionsCons,
-        DerivationCheckMachineLanguageDef.a,
-        DerivationCheckMachineLanguageDef.v, run, recordsCons, v,
-        DerivationWordMachineLanguageDef.a]
-    · exact recordDecoded
-    · exact nodesDecoded
-    · exact nextIdDecoded
-    · exact idDecoded
-    · exact relevanceDecoded
-    · exact parentsDecoded
-    · exact indexAccepted
-    · exact relevanceAccepted
-    · exact parentFaulted
-  · apply infer_rule_with_parent_accept_empty_of_parent_fault host
-      DerivationCheckMachineLanguageDef.inferAcceptTransition
-      [query "DCMRuleDecision" [v "id", v "serviceState", v "rule",
-        v "parentFormulas", v "evidence", v "conclusion",
-        DerivationCheckMachineLanguageDef.decisionState
-          (v "nextServiceState")]]
-      record rest nodesPatternValue nextIdPattern root serviceStatePattern
-      idPattern rulePattern parentsPattern evidencePattern conclusionPattern
-      relevancePatternValue advancedPattern faultPatternValue nodes expectedId
-      actualId relevance parents unannotated
-    · exact liftedInferAccept_premises
-    · exact liftedInferAccept_left
-    · exact recordDecoded
-    · exact nodesDecoded
-    · exact nextIdDecoded
-    · exact idDecoded
-    · exact relevanceDecoded
-    · exact parentsDecoded
-    · exact indexAccepted
-    · exact relevanceAccepted
-    · exact parentFaulted
+  let stages := [inferDecodeQuery, advanceIndexQuery, acceptRelevanceQuery, resolveParentsQuery]
+  let earlier := [advanceIndexQuery, acceptRelevanceQuery, resolveParentsQuery]
+  have certified : inferParentSuccessSourceRules.all (checkRecordPrefix inferSourceInstruction earlier) =
+      true := by decide +kernel
+  have transported : liftRecordPremises inferSourceInstruction earlier = stages := by
+    simp [earlier, stages, liftRecordPremises, inferSourceInstruction, inferDecodeQuery, advanceIndexQuery,
+      acceptRelevanceQuery, resolveParentsQuery, liftPremise, liftPattern, query, v,
+      DerivationCheckMachineLanguageDef.a]
+  obtain ⟨left, prefixExact⟩ := recordPrefix_of_mem membership certified unannotated transported
+  have premisesExact : (liftRewrite sourceRule unannotated).premises =
+      stages ++ (liftRewrite sourceRule unannotated).premises.drop stages.length := by
+    calc
+      _ = (liftRewrite sourceRule unannotated).premises.take stages.length ++
+          (liftRewrite sourceRule unannotated).premises.drop stages.length :=
+        (List.take_append_drop stages.length (liftRewrite sourceRule unannotated).premises).symm
+      _ = _ := congrArg (· ++ (liftRewrite sourceRule unannotated).premises.drop stages.length) prefixExact
+  exact infer_rule_with_parent_accept_empty_of_parent_fault host sourceRule _
+    record rest nodesPatternValue nextIdPattern root serviceStatePattern
+    idPattern rulePattern parentsPattern evidencePattern conclusionPattern
+    relevancePatternValue advancedPattern faultPatternValue nodes expectedId actualId relevance parents
+    unannotated premisesExact left recordDecoded nodesDecoded nextIdDecoded idDecoded
+    relevanceDecoded parentsDecoded indexAccepted relevanceAccepted parentFaulted
 
 #print axioms infer_parent_fault_excludes_later_rule
 
@@ -2853,15 +2555,7 @@ theorem infer_index_fault_semantic_square_encoded_root
   dsimp only
   have recordDecoded := decode_infer_words_exact host record actualId rule parents evidence conclusion relevance
     rulePattern evidencePattern conclusionPattern ruleEncoded evidenceEncoded conclusionEncoded recordInstructionDecoded
-  have expectedIdDiffers : expectedId ≠ actualId := Ne.symm idsDiffer
-  have indexFaulted :
-      indexDecision expectedId actualId =
-        DerivationCheckMachineLanguageDef.decisionFault
-          (faultPattern (.badNodeId expectedId actualId)) := by
-    simp [indexDecision, expectedIdDiffers, decisionFault,
-      DerivationCheckMachineLanguageDef.decisionFault,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  have indexFaulted := indexDecision_of_ne (Ne.symm idsDiffer)
   constructor
   · exact infer_source_encodes_running host rootState rootPatternValue record
       remainingRecords remainingInstructions oldNodes expectedId actualId rule
@@ -2943,20 +2637,8 @@ theorem infer_relevance_fault_semantic_square_encoded_root
   dsimp only
   have recordDecoded := decode_infer_words_exact host record id rule parents evidence conclusion relevance
     rulePattern evidencePattern conclusionPattern ruleEncoded evidenceEncoded conclusionEncoded recordInstructionDecoded
-  have indexAccepted :
-      indexDecision id id =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-index"
-          [indexPattern (id + 1)] := by
-    simp [indexDecision, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have relevanceFaulted :
-      relevanceDecision id relevance =
-        DerivationCheckMachineLanguageDef.decisionFault
-          (faultPattern (.malformedRelevance id)) := by
-    simp [relevanceDecision, relevanceMalformed, decisionFault,
-      DerivationCheckMachineLanguageDef.decisionFault,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  have indexAccepted := indexDecision_self id
+  have relevanceFaulted := relevanceDecision_of_malformed relevanceMalformed
   constructor
   · exact infer_source_encodes_running host rootState rootPatternValue record
       remainingRecords remainingInstructions oldNodes id id rule parents
@@ -3084,18 +2766,8 @@ theorem infer_parent_fault_semantic_square_encoded_root
     rulePattern evidencePattern conclusionPattern ruleEncoded evidenceEncoded conclusionEncoded recordInstructionDecoded
   have nodesDecoded : decodeNodes? host nodesPatternValue = some oldNodes :=
     decodeNodes_nodesPattern host oldNodes nodesPatternValue nodesEncoded
-  have indexAccepted :
-      indexDecision id id =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-index"
-          [indexPattern (id + 1)] := by
-    simp [indexDecision, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have relevanceAccepted :
-      relevanceDecision id relevance =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-accept" := by
-    simp [relevanceDecision, relevanceWellFormed,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  have indexAccepted := indexDecision_self id
+  have relevanceAccepted := relevanceDecision_of_wellFormed relevanceWellFormed
   have parentFaulted :
       parentDecision host oldNodes id relevance parents =
         DerivationCheckMachineLanguageDef.decisionFault
@@ -3218,18 +2890,8 @@ theorem infer_rule_fault_semantic_square_encoded_root
       decodeFormula? host conclusionPattern = some conclusion :=
     decodeFormula_encodeFormula host conclusion conclusionPattern
       conclusionEncoded
-  have indexAccepted :
-      indexDecision id id =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-index"
-          [indexPattern (id + 1)] := by
-    simp [indexDecision, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have relevanceAccepted :
-      relevanceDecision id relevance =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-accept" := by
-    simp [relevanceDecision, relevanceWellFormed,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  have indexAccepted := indexDecision_self id
+  have relevanceAccepted := relevanceDecision_of_wellFormed relevanceWellFormed
   have parentAccepted :
       parentDecision host oldNodes id relevance parents =
         DerivationCheckMachineLanguageDef.a "dcm:decision-parents"
@@ -3377,18 +3039,8 @@ theorem infer_accept_semantic_square_encoded_root
       decodeFormula? host conclusionPattern = some conclusion :=
     decodeFormula_encodeFormula host conclusion conclusionPattern
       conclusionEncoded
-  have indexAccepted :
-      indexDecision id id =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-index"
-          [indexPattern (id + 1)] := by
-    simp [indexDecision, DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
-  have relevanceAccepted :
-      relevanceDecision id relevance =
-        DerivationCheckMachineLanguageDef.a "dcm:decision-accept" := by
-    simp [relevanceDecision, relevanceWellFormed,
-      DerivationCheckMachineLanguageDef.a,
-      DerivationWordMachineRelationEnv.a]
+  have indexAccepted := indexDecision_self id
+  have relevanceAccepted := relevanceDecision_of_wellFormed relevanceWellFormed
   have parentAccepted :
       parentDecision host oldNodes id relevance parents =
         DerivationCheckMachineLanguageDef.a "dcm:decision-parents"

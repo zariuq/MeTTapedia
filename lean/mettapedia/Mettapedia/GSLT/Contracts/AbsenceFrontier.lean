@@ -1,6 +1,8 @@
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.Insert
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.Insert
+public import Mathlib.Logic.Relation
 
 /-!
 # A frontier for absence in a self-modifying space
@@ -53,6 +55,8 @@ that contains no producer at all.  In a concurrent store the verdict carries
 its negative footprint, the gap of `Mettapedia.Machines.Cursor.GapObservation`,
 which a commit validates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

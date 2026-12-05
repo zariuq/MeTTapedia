@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.Recurrent
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.CarrierInstances.Recurrent
 
 /-!
 # Finite policy observations of state carriers
@@ -7,6 +9,8 @@ This module begins the carrier-equivalence ladder at its weakest finite levels.
 It distinguishes agreement after one command from agreement over every finite
 command schedule and supplies a concrete counterexample to the invalid converse.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

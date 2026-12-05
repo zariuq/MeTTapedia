@@ -1,4 +1,7 @@
-import Mathlib.Data.List.GetD
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.GetD
 
 /-!
 # Contextual choice and state handlers
@@ -19,6 +22,8 @@ produce observations `[0, 0]` under isolated worlds and `[0, 1]` under shared
 state.  The handlers are interpretations of the same computation, but they are
 not interchangeable.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.ContextualEffectHandlers
 
@@ -87,7 +92,8 @@ structure WorldResult (State : Type uState) (Answer : Type uAnswer)
   answer : Answer
   state : State
   intents : List Intent
-deriving Repr
+
+derive_exposed_repr WorldResult
 
 /-- Evaluate every alternative from its own parent state. -/
 def runWorldsAt {State : Type uState} {Answer : Type uAnswer}
@@ -120,7 +126,8 @@ structure SharedResult (State : Type uState) (Answer : Type uAnswer)
   answers : List Answer
   state : State
   intents : List Intent
-deriving Repr
+
+derive_exposed_repr SharedResult
 
 /-- Shared-state, left-to-right interpretation of the same free computation. -/
 def runShared {State : Type uState} {Answer : Type uAnswer}
@@ -147,7 +154,8 @@ structure Committed (State : Type uState) (Answer : Type uAnswer)
   answer : Answer
   state : State
   intents : List Intent
-deriving Repr
+
+derive_exposed_repr Committed
 
 namespace WorldResult
 

@@ -36,4 +36,5 @@ import Mettapedia.ProbabilityTheory.QuantumProbability.Basic
 import Mettapedia.ProbabilityTheory.Structures.Valuation.Basic
 import Mettapedia.ProbabilityTheory.TermLogic.Contexts
 import Mettapedia.ProbabilityTheory.TermLogic.LatentContexts
+import Mettapedia.ProbabilityTheory.TermLogic.LatentPartitions
 import Mettapedia.ProbabilityTheory.Unified

@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fin.VecNotation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ConversionCoherence
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Open algebraic schemas and their metavariable geometry
@@ -16,6 +18,8 @@ can state exactly whether they use it.  Non-left-linear schemas remain valid
 schemas; they simply require a residual theory that preserves the coherence
 of repeated metavariable occurrences.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 namespace AlgebraicSchema

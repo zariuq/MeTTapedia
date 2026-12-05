@@ -40,7 +40,7 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchArgsRel matchPattern_iff_matchRel matchRel_vectorRest_iff_split)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule_eq_syntactic)
+open Mettapedia.OSLF.MeTTaIL.CaptureBindingSpec (spineOccurrences spineOccurrencesList)
 open Mettapedia.GSLT.LanguageDef
 open Mettapedia.GSLT.LanguageDef.InferenceChecker
 open Mettapedia.GSLT.LanguageDef.CalculusAsLanguage (GoalState Resolves proofSearchGSLT)
@@ -103,6 +103,69 @@ theorem ModedResolves.resolves {definition : ValidatedCalculusLanguageDef} {sour
 def ProperGoal (goal : Pattern) : Prop :=
   goal.isGroundAt 0 = true ∧ goal.hasCanonicalBinderMetadata = true ∧ isObjectPattern goal = true
 
+/-! ## Metavariable occurrences of skeletons -/
+
+theorem mem_spineOccurrencesList {capture : String → ℕ} {site : RulePatternSite} :
+    ∀ {path : List ℕ} {depth index : ℕ} {patterns : List Pattern} {entry},
+      entry ∈ spineOccurrencesList capture site path depth index patterns →
+        ∃ pattern ∈ patterns, ∃ position,
+          entry ∈ spineOccurrences capture site (path ++ [position]) depth pattern
+  | _, _, _, [], _, inside => by simp [spineOccurrencesList] at inside
+  | _, _, index, pattern :: _, _, inside => by
+    simp only [spineOccurrencesList, List.mem_append] at inside
+    rcases inside with here | later
+    · exact ⟨pattern, List.mem_cons_self, index, here⟩
+    · obtain ⟨other, member, position, found⟩ := mem_spineOccurrencesList later
+      exact ⟨other, List.mem_cons_of_mem _ member, position, found⟩
+
+theorem patternsClosedSkeleton_iff : ∀ {patterns : List Pattern},
+    patternsClosedSkeleton patterns = true ↔ ∀ pattern ∈ patterns, patternClosedSkeleton pattern = true
+  | [] => by simp [patternsClosedSkeleton]
+  | _ :: _ => by simp [patternsClosedSkeleton, patternsClosedSkeleton_iff]
+
+theorem patternsHoleSkeleton_iff : ∀ {patterns : List Pattern},
+    patternsHoleSkeleton patterns = true ↔ ∀ pattern ∈ patterns, patternHoleSkeleton pattern = true
+  | [] => by simp [patternsHoleSkeleton]
+  | _ :: _ => by simp [patternsHoleSkeleton, patternsHoleSkeleton_iff]
+
+/-- **A closed skeleton has no metavariable occurrence, and every metavariable occurrence of a hole skeleton sits at
+the ambient depth**: binders stand only over closed bodies. -/
+theorem spineOccurrences_of_skeleton (capture : String → ℕ) (site : RulePatternSite) (pattern : Pattern) :
+    (patternClosedSkeleton pattern = true →
+        ∀ path depth entry, entry ∉ spineOccurrences capture site path depth pattern) ∧
+      (patternHoleSkeleton pattern = true →
+        ∀ path depth, ∀ entry ∈ spineOccurrences capture site path depth pattern, entry.depth = depth) := by
+  induction pattern using Pattern.inductionOn with
+  | hbvar index => simp [spineOccurrences]
+  | hfvar name =>
+    refine ⟨fun closed => by simp [patternClosedSkeleton] at closed, fun _ path depth entry inside => ?_⟩
+    simp only [spineOccurrences, List.mem_singleton] at inside
+    rw [inside]
+  | happly label arguments recurse =>
+    refine ⟨fun closed path depth entry inside => ?_, fun hole path depth entry inside => ?_⟩
+    · simp only [patternClosedSkeleton] at closed
+      simp only [spineOccurrences] at inside
+      obtain ⟨argument, member, position, found⟩ := mem_spineOccurrencesList inside
+      exact (recurse argument member).1 (patternsClosedSkeleton_iff.mp closed argument member) _ _ _ found
+    · simp only [patternHoleSkeleton] at hole
+      simp only [spineOccurrences] at inside
+      obtain ⟨argument, member, position, found⟩ := mem_spineOccurrencesList inside
+      exact (recurse argument member).2 (patternsHoleSkeleton_iff.mp hole argument member) _ _ _ found
+  | hlambda binder body recurse =>
+    refine ⟨fun closed path depth entry inside => ?_, fun hole path depth entry inside => ?_⟩
+    · simp only [patternClosedSkeleton] at closed
+      exact recurse.1 closed _ _ _ inside
+    · simp only [patternHoleSkeleton] at hole
+      exact absurd inside (recurse.1 hole _ _ _)
+  | hmultiLambda arity binders body recurse =>
+    refine ⟨fun closed path depth entry inside => ?_, fun hole path depth entry inside => ?_⟩
+    · simp only [patternClosedSkeleton] at closed
+      exact recurse.1 closed _ _ _ inside
+    · simp only [patternHoleSkeleton] at hole
+      exact absurd inside (recurse.1 hole _ _ _)
+  | hsubst body replacement => simp [patternClosedSkeleton, patternHoleSkeleton]
+  | hcollection kind elements rest => simp [patternClosedSkeleton, patternHoleSkeleton]
+
 /-! ## What a moded rule provides -/
 
 section Moded
@@ -127,6 +190,35 @@ private theorem parts : rule.sideConditions = [] ∧ (∀ formal ∈ rule.metava
 
 theorem rest_not_in_conclusion : restName ∉ patternOccurrenceNames rule.conclusion := fun inside =>
   (parts isModed).2.2.1 ((parts isModed).2.2.2.2.2.2.2.2.2.1 _ inside)
+
+/-- **The goal-stack rewrite of a moded rule reads its left side by the capture convention**: it has no declaration,
+and the metavariables of its conclusion, like its rest, stand outside every binder. -/
+theorem presentationRule_leftByCapture : leftByCapture (presentationRule rule) = true := by
+  have hole := (parts isModed).2.2.2.1
+  have leftIs : (presentationRule rule).left = .collection .vec [rule.conclusion] (some restName) := rfl
+  simp only [leftByCapture, show (presentationRule rule).bindings = none from rfl, Bool.and_true, List.all_eq_true,
+    beq_iff_eq]
+  intro entry inside
+  have atZero : entry.depth = 0 := by
+    have inside' := inside
+    simp only [leftIs, spineOccurrences, spineOccurrencesList, List.append_nil, List.nil_append, List.mem_append,
+      Option.toList_some, List.map_cons, List.map_nil, List.mem_singleton] at inside'
+    rcases inside' with inConclusion | rfl
+    · exact (spineOccurrences_of_skeleton _ .left rule.conclusion).2 hole _ 0 entry inConclusion
+    · rfl
+  obtain ⟨depth, captured⟩ := Option.isSome_iff_exists.mp
+    (captureDepth_isSome_of_mem_spineOccurrences _ .left [] 0 _ entry inside)
+  rw [captured, atZero]
+  rw [leftIs] at captured
+  cases inConclusion : captureDepth entry.occurrence.name 0 rule.conclusion with
+  | some found =>
+    simp only [captureDepth, captureDepthList, inConclusion, Option.some.injEq] at captured
+    rw [← captured, captureDepth_of_holeSkeleton hole _ 0 found inConclusion]
+  | none =>
+    simp only [captureDepth, captureDepthList, inConclusion] at captured
+    split at captured
+    · exact captured.symm
+    · cases captured
 
 theorem rest_not_in_premises : restName ∉ patternsOccurrenceNames rule.premises := fun inside =>
   rest_not_in_conclusion isModed ((parts isModed).2.2.2.2.2.2.2.2.2.2.2 _ inside)
@@ -474,7 +566,7 @@ theorem step_sound {goals : List Pattern} {witness : Witness} {target : Pattern}
     obtain ⟨rule, inRules, isModed, rfl⟩ := presentation_rule found
     cases premises
     cases reduced
-    rw [matchPatternForRule_eq_syntactic] at matched
+    rw [matchRule_eq_matchPattern (presentationRule_leftByCapture isModed)] at matched
     obtain ⟨goal, rest, conclusionBindings, rfl, conclusionMatched, merged⟩ := match_stack matched
     obtain ⟨instantiated, fresh, _, _⟩ :=
       instance_of_match inRules isModed (proper goal List.mem_cons_self) conclusionMatched
@@ -505,7 +597,8 @@ theorem step_complete {goals goals' : List Pattern} (proper : ∀ goal ∈ goals
     refine matchPattern_iff_matchRel.mpr (MatchRel.vectorRest (prefixBindings := bindings) ?_ (merge_rest fresh))
     exact .cons (matchPattern_iff_matchRel.mp matched) .nil (by simp [mergeBindings])
   have fired := StepValid.rule (relEnv := relEnv) found
-    (by rw [matchPatternForRule_eq_syntactic]; exact stackMatched) (PremisesValid.nil _) rfl
+    (by rw [matchRule_eq_matchPattern (presentationRule_leftByCapture isModed)]; exact stackMatched)
+    (PremisesValid.nil _) rfl
   rw [fire_stack isModed] at fired
   have samePremises : rule.premises.map (applyBindings bindings) = premises := by
     rw [premisesShape]

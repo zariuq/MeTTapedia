@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # The inherited-colouring amplitude, uniform in vertices and colours
@@ -16,6 +18,8 @@ The vertex parameter has no such property, and that asymmetry is the reason the
 conjecture is hard.  A colouring restricts along `C' → C`; a perfect matching of
 `V` does not restrict to a perfect matching of a proper subtype of `V`.
 -/
+
+@[expose] public section
 
 namespace Amplitude
 

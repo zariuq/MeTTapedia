@@ -1,9 +1,11 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Descent
-import Mathlib.Order.RelClasses
-import Mathlib.Algebra.Order.BigOperators.Group.List
-import Mathlib.Algebra.Order.Group.Nat
-import Mathlib.Data.List.Forall2
-import Mathlib.Data.List.Perm.Subperm
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Descent
+public import Mathlib.Order.RelClasses
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Algebra.Order.Group.Nat
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Data.List.Perm.Subperm
 
 /-!
 # Descending programs end
@@ -18,6 +20,8 @@ potential.  Every call an equation's right side makes has a smaller measure
 than the call that selected the equation, lexicographically, and the
 lexicographic order on vectors of one length is well founded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

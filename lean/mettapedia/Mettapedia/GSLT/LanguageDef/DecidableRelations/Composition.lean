@@ -35,8 +35,8 @@ def join (first second : LanguageDef) : LanguageDef :=
 theorem private_join {first second : LanguageDef} {signature : List (String × Nat)}
     (privacy : Private first signature)
     (apart : ∀ rule ∈ second.rewrites, rule ∉ disequalityRules signature → ∀ arguments,
-      matchPattern rule.left (.apply equalJudgment arguments) = [] ∧
-        matchPattern rule.left (.apply unequalJudgment arguments) = []) :
+      matchRule rule (.apply equalJudgment arguments) = [] ∧
+        matchRule rule (.apply unequalJudgment arguments) = []) :
     Private (join first second) signature := by
   intro rule member notGenerated arguments
   rcases List.mem_append.mp member with inFirst | inSecond
@@ -47,8 +47,8 @@ theorem private_join {first second : LanguageDef} {signature : List (String × N
 theorem equality_complemented_join {relEnv : RelationEnv} {first second : LanguageDef} {signature : List (String × Nat)}
     (rules : ∀ rule ∈ disequalityRules signature, rule ∈ first.rewrites) (privacy : Private first signature)
     (apart : ∀ rule ∈ second.rewrites, rule ∉ disequalityRules signature → ∀ arguments,
-      matchPattern rule.left (.apply equalJudgment arguments) = [] ∧
-        matchPattern rule.left (.apply unequalJudgment arguments) = [])
+      matchRule rule (.apply equalJudgment arguments) = [] ∧
+        matchRule rule (.apply unequalJudgment arguments) = [])
     (names : (signature.map Prod.fst).Nodup) :
     Complemented (fun pair : Pattern × Pattern => Derives relEnv (join first second) equalJudgment [pair.1, pair.2])
       (fun pair => Derives relEnv (join first second) unequalJudgment [pair.1, pair.2])
@@ -92,6 +92,7 @@ theorem not_unequal : ¬ Derives RelationEnv.empty joined unequalJudgment [a, b]
   rw [joined_rules] at member
   simp only [List.mem_cons, List.not_mem_nil, or_false, or_self] at member
   subst member
+  rw [matchRule_eq_matchPattern equalRule_leftByCapture] at matched
   simp [equalRule, matchPattern, equalJudgment, unequalJudgment] at matched
 
 /-- The joined parts do not derive `Equal(A, B)` either. -/
@@ -101,6 +102,7 @@ theorem not_equal : ¬ Derives RelationEnv.empty joined equalJudgment [a, b] := 
   rw [joined_rules] at member
   simp only [List.mem_cons, List.not_mem_nil, or_false, or_self] at member
   subst member
+  rw [matchRule_eq_matchPattern equalRule_leftByCapture] at matched
   have correct := matchPattern_correct matched (by simp [equalRule, Pattern.isMatchCorrect, isMatchCorrectAux,
     isMatchCorrectListAux])
   simp only [equalRule, applyBindings, List.map_cons, List.map_nil, Pattern.apply.injEq, List.cons.injEq, true_and,

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Basic
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.Basic
 
 /-!
 # SatisfyingSet: Frame-Valued Predicates as Subobject Classifier
@@ -27,6 +29,8 @@ This diagonal relation is what Goertzel's weakness function operates on for quan
 - Goertzel, "Weakness and Its Quantale"
 - Mac Lane & Moerdijk, "Sheaves in Geometry and Logic" (subobject classifier)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

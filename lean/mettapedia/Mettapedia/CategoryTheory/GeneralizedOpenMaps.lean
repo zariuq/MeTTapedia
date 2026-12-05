@@ -1,4 +1,6 @@
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Logic.Relation
 
 /-!
 # Generalized Open Maps (Minimal Core)
@@ -7,6 +9,8 @@ Minimal, implementation-oriented core for generalized open-map style reasoning.
 The design is intentionally light: we expose a path-style bisimulation interface
 that can be instantiated by existing process-calculus and OSLF relations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CategoryTheory.GeneralizedOpenMaps
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.QuantifierSemantics
 
 /-!
 # Fuzzy Quantifier Semantics (Chapter 11)
@@ -14,6 +16,8 @@ This module stays generic over a finite-domain profile `U → ℝ` so it can be 
 ITV coordinates (`lower`, `upper`, `strength`, `credibility`, `width`) or by direct
 numerical fixtures.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

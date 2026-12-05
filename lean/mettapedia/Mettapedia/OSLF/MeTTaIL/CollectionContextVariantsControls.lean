@@ -2,7 +2,7 @@ import Mettapedia.OSLF.MeTTaIL.CollectionContextVariants
 import Mettapedia.OSLF.MeTTaIL.GeneralTypedSitesGenerator
 import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 import Mettapedia.OSLF.MeTTaIL.CollectionExecutionAdmission
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 import Mettapedia.OSLF.MeTTaIL.ReferenceStepEquations
 import Mettapedia.OSLF.MeTTaIL.ContextualAuthoredEquationExecution
 
@@ -24,13 +24,15 @@ namespace Mettapedia.OSLF.MeTTaIL.CollectionSelection.ContextControls
 
 open _root_.Mettapedia.OSLF.MeTTaIL.Syntax GeneralTypedSites
 
-def source : LanguageDef :=
-  CollectionNestedControl.language.toOption.getD
-    { «name» := "", «types» := [], «terms» := [], «equations» := [], «rewrites» := [] }
+open scoped Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+
+def source : LanguageDef := module_language_view% CollectionNestedControl.language.toOption
 
 def language : LanguageDef := (source.toCore.toOption.map (·.language)).getD source
 
-theorem source_loaded : CollectionNestedControl.language = .ok source := by rfl
+theorem source_loaded : CollectionNestedControl.language = .ok source := by
+  have typed : CollectionNestedControl.language.toOption = some source := by decide +kernel
+  cases h : CollectionNestedControl.language <;> simp_all [Except.toOption]
 example : source.toCore.isOk = true := by cbv
 
 def permissions : OperationalPermissions :=
@@ -122,10 +124,14 @@ private theorem step_source_of_checked_heads {selected : LanguageDef}
     first = atom "A" := by
   obtain ⟨witness, valid⟩ := stepped
   cases valid with
-  | rule found matched _ =>
+  | @rule _ _ _ rule _ _ _ found matched _ _ =>
     have left := List.all_eq_true.mp heads _ (List.mem_of_getElem? found)
     simp only [beq_iff_eq] at left
-    rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic, left] at matched
+    have plain : ReferenceStep.leftByCapture rule = true := by
+      unfold ReferenceStep.leftByCapture
+      rw [left]
+      rfl
+    rw [ReferenceStep.matchRule_eq_matchPattern plain, left] at matched
     cases first with
     | apply label arguments =>
       by_cases named : label = "A"

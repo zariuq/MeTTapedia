@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.Evaluation
+module
+
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.Evaluation
 
 /-!
 # Observational equality by recursion on type formers
@@ -40,6 +42,8 @@ analysis are observationally equal with distinct codes, as are an η-expansion
 and its function; `⊤` and `⊤ ∧ ⊤` are observationally equal with distinct codes;
 the identity and negation, and `⊤` and `⊥`, are observationally distinct.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

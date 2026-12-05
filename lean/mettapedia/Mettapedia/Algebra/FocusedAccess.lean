@@ -1,7 +1,9 @@
-import Mathlib.Data.Set.Basic
-import Mathlib.Order.Disjoint
-import Mathlib.Data.Set.Disjoint
-import Mathlib.Data.List.Infix
+module
+
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Order.Disjoint
+public import Mathlib.Data.Set.Disjoint
+public import Mathlib.Data.List.Infix
 
 /-!
 # Focused access: lenses, nesting, independence, and prefix regions
@@ -48,6 +50,8 @@ capabilities on cones in `Mettapedia.GSLT.Contracts.ConeCapabilities`.  A focus 
 a subterm of one atom, rather than on a region of a store, is the lens relation
 of `Mettapedia.Languages.ProcessCalculi.MORK.AtomZipper`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mathlib.Algebra.Group.Pi.Basic
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.Algebra.Group.Nat.Defs
-import Mathlib.Order.Basic
+module
+
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.Algebra.Group.Nat.Defs
+public import Mathlib.Order.Basic
 
 /-!
 # Separation algebras
@@ -47,6 +49,8 @@ notion of permission are not consequences of these laws.  Where a later
 statement needs one of them, it is a hypothesis of that statement or a fact
 proved of a particular instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

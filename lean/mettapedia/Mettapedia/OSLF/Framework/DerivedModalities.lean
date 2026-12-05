@@ -1,4 +1,6 @@
-import Mathlib.Order.GaloisConnection.Defs
+module
+
+public import Mathlib.Order.GaloisConnection.Defs
 
 /-!
 # Derived Modalities from Change-of-Base Adjunctions
@@ -23,6 +25,8 @@ construction at the Set level and proves the key results:
 - Williams & Stay, "Native Type Theory" (ACT 2021) §3
 - Jacobs, "Categorical Logic and Type Theory" Ch. 1
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.DerivedModalities
 

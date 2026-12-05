@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ElementaryToposPowerObjects
-import Mettapedia.CategoryTheory.ElementaryToposStableEpimorphisms
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPowerObjects
+public import Mettapedia.CategoryTheory.ElementaryToposStableEpimorphisms
 
 /-!
 # Universal subobjects from graph classification
@@ -9,6 +11,8 @@ whose complete fibre factors through a supplied monomorphism. It is an
 equalizer of the names of the full graph and the restricted graph. The
 universal factorization is earned from their characteristic pullbacks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

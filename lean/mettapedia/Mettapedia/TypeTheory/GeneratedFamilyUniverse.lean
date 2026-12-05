@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.FamilyEnclosingUniverse
+module
+
+public import Mettapedia.TypeTheory.FamilyEnclosingUniverse
 
 /-!
 # Generated semantic codes enclosing a dependent family
@@ -15,6 +17,8 @@ identity in the discrete type model; they do not impose identity reflection
 or proof irrelevance on a native calculus. This semantic grammar does not
 assert an internally small code carrier or internal closure under enclosure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

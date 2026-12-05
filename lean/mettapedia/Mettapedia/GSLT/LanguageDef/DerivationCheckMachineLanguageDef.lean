@@ -525,40 +525,9 @@ set_option maxRecDepth 100000 in
 private theorem rewrites_validate :
     ∀ rewrite ∈ language.rewrites,
       LanguageDef.validateRewrite language rewrite = [] := by
-  intro rewrite membership
-  change rewrite ∈ transitions at membership
-  simp only [transitions, List.mem_cons, List.mem_nil_iff, or_false]
-    at membership
-  rcases membership with
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    simp (config := { maxSteps := 2000000 })
-      [LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff, language, terms, ctor, typed, v, a,
-      query, run, halted, instructionsNil, instructionsCons, nodesCons,
-      node, rootNone, rootSome, decisionFault, decisionState, outcomeFault,
-      commonContext,
-      missingFinishTransition, inputIndexFaultTransition,
-      inputRelevanceFaultTransition, inputDecisionFaultTransition,
-      inputAcceptTransition, inferIndexFaultTransition,
-      inferRelevanceFaultTransition, inferParentFaultTransition,
-      inferRuleFaultTransition, inferAcceptTransition,
-      dropFaultTransition, dropAcceptTransition, duplicateRootTransition,
-      rootFaultTransition, rootAcceptTransition, finishTrailingTransition,
-      finishMissingRootTransition, finishRelevanceFaultTransition,
-      finishRootFaultTransition,
-      finishVerifiedTransition,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseStepTypeExprs,
-      LanguageDef.premiseLocallyScoped,
-      LanguageDef.premiseForAllParams, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames, TypeDecl.plain,
-      TypeExpr.baseNames]
+  have rows : LanguageDef.rewriteRowsValid language = true := by decide +kernel
+  intro rewrite member
+  exact List.isEmpty_iff.mp (List.all_eq_true.mp rows rewrite member)
 
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
@@ -573,6 +542,7 @@ theorem transition_count : transitions.length = 20 := by decide
 
 theorem wire_isSome :
     (CanonicalWire.renderLanguage? language).isSome := by
+  rw [CanonicalWire.renderLanguage?_isSome_eq_supported]
   decide +kernel
 
 def wire : String :=

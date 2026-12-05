@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Enum
+module
+
+public import Mathlib.Data.List.Enum
 
 /-!
 # Delayed finite work with exact continuation cursors
@@ -8,6 +10,8 @@ answer. Neither running nor checking closure computes the complete stream.
 Flattening and the total work bound are separate exhaustive operations used
 to prove coverage. Mapping preserves answer ordinals independently of pauses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

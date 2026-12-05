@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.HigherOrderBisimulation
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+module
+
+public import Mettapedia.GSLT.Logic.HigherOrderBisimulation
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 
 /-!
 # Interface-indexed systems through the existing HML semantics
@@ -16,6 +18,8 @@ Behavioral covers do not install behavioral equivalence as authored equations.
 This constructs neither minimal reflective contexts nor executable label
 classification, and is not a blanket source context-HML adequacy theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

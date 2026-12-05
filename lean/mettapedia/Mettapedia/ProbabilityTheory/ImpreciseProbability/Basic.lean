@@ -1,8 +1,10 @@
-import Mathlib.Analysis.Convex.Cone.Extension
-import Mathlib.Data.Real.Pointwise
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Algebra.Order.Archimedean.Basic
-import Mathlib.Topology.Order.Basic
+module
+
+public import Mathlib.Analysis.Convex.Cone.Extension
+public import Mathlib.Data.Real.Pointwise
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Algebra.Order.Archimedean.Basic
+public import Mathlib.Topology.Order.Basic
 
 /-!
 # Imprecise Probability: Coherent Lower Previsions
@@ -52,6 +54,8 @@ If K&S truly derives standard probability, it must derive commutativity.
 * [Walley, *Statistical Reasoning with Imprecise Probabilities*][walley1991]
 * [Walley, *Towards a Unified Theory of Imprecise Probability*][walley1999]
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.ImpreciseProbability
 

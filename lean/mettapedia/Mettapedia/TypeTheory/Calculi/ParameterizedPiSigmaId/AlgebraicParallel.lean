@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicSchema
 
 /-!
 # Algebraic parallel reduction over open rewrite schemas
@@ -15,6 +17,8 @@ presentation must still prove that its root computation is exactly covered
 by selected schemas and that its schemas have a complete development (or an
 equivalent diamond proof).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 namespace AlgebraicParallel

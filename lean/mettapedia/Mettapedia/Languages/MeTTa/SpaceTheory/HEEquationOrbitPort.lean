@@ -157,16 +157,16 @@ theorem realizes_query (code : Presentation Context World) (env : WorldEnvironme
     (safe : mode.mayInvoke input) (ordinary : NonGroundedCallRel env.dispatch input.value.erase)
     (stack : List Continuation) (parents : List (Parent Context)) (emitted : List Result)
     {entered : Store Expr} (ok : entered.WellFormed)
-    (shown : Rows.bagOf entered = {HEInvocationOnTransform.requestAtom code (.invoke input mode)
-      world scope stack parents emitted})
+    (shown : Rows.bagOf entered = {(HEInvocationOnTransform.requestAtom code (.invoke input mode)
+      world scope stack parents emitted)})
     {source : List EquationWork}
     (legal : EquationFrontierRel (env.view world scope) (mode.protect input.live) input.value.erase input.frame.bindings source) :
     ∃ perm : Equiv.Perm String, Fixes (problem (env.view world scope) input mode history).fixedNames perm ∧
       ∃ batch ∈ batches, List.Forall₂ WorkAgrees (source.map (EquationWork.rename perm)) batch.val ∧
         ∃ next, Fires Rows.matcher (Rows.answers (FinitePortQueries.portPoints
           (offers code env p world scope input mode batches safe ordinary))) HEControlOnTransform.rules entered next ∧
-          Rows.bagOf next = {HEInvocationOnTransform.outcomeAtom code world scope
-            (nextLeaf input mode batch.val) [] stack parents emitted} := by
+          Rows.bagOf next = {(HEInvocationOnTransform.outcomeAtom code world scope
+            (nextLeaf input mode batch.val) [] stack parents emitted)} := by
   have inProblem : (problem (env.view world scope) input mode history).Full source := legal
   obtain ⟨perm, fixed, batch, chosen, work⟩ := compile_covers compiled inProblem
   refine ⟨perm, fixed, batch, chosen, work, ?_⟩

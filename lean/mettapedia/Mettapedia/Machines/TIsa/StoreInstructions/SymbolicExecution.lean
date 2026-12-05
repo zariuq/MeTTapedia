@@ -3,7 +3,7 @@ import Mettapedia.Machines.TIsa.Derivation.SymbolicAllocation
 import Mettapedia.Logic.LP.TotalUnificationStructural
 
 /-!
-# The symbolic store profile of p1
+# The symbolic store profile of t-ISA
 
 MATCH checks occurrence use and records an equation. A tell
 records another equation. One TEST resolves the accumulated
@@ -167,8 +167,8 @@ def test (base : Equations σ) (store : Store (Term σ))
     | some _ => some { entry with made := entry.made ++ [template] }
     | none => none
 
-abbrev Op (σ : LPSignature) := P1Source.StoreOp Role (Term σ) (Goal σ)
-abbrev Code (σ : LPSignature) := P1Source.Statement (Op σ) true
+abbrev Op (σ : LPSignature) := SourceSyntax.StoreOp Role (Term σ) (Goal σ)
+abbrev Code (σ : LPSignature) := SourceSyntax.Statement (Op σ) true
 abbrev Frame (σ : LPSignature) := StoreInstructions.State (Term σ) (Work σ)
 
 def profile (base : Equations σ) : StoreProfile (Term σ) (Goal σ) (Term σ) (Work σ) :=
@@ -179,17 +179,17 @@ abbrev execute (base : Equations σ) := executeWith (profile base).step
 def storeOf (world : LiveWorld σ) : Store (Term σ) :=
   ⟨world.live.map (fun identity => (identity, world.state.label identity)), world.next⟩
 
-def enter (machine : P1WordExecution.State) (world : LiveWorld σ) : Frame σ :=
+def enter (machine : WordExecution.State) (world : LiveWorld σ) : Frame σ :=
   ⟨machine, storeOf world, fun _ => initial σ⟩
 
-theorem execute_word (base : Equations σ) (state : Frame σ) (program : P1Source.Stmt) :
-    execute base state program.toStore = Flow.lift state (P1WordExecution.execute state.machine program) := by
-  have same := executeWith_ofP1 (profile base).step state program state.machine
+theorem execute_word (base : Equations σ) (state : Frame σ) (program : SourceSyntax.Stmt) :
+    execute base state program.toStore = Flow.lift state (WordExecution.execute state.machine program) := by
+  have same := executeWith_ofTIsa (profile base).step state program state.machine
   exact same
 
-theorem resolution_is_private (base : Equations σ) (state : Frame σ) (level : ℕ) (dst : P1Source.Reg) :
+theorem resolution_is_private (base : Equations σ) (state : Frame σ) (level : ℕ) (dst : SourceSyntax.Reg) :
     (execute base state (.instruction (.transform (.test .resolve level dst)))).after.store = state.store := by
-  simp only [executeWith, executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, profile, test]
+  simp only [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, profile, test]
   cases resolve base (state.levels level) <;> rfl
 
 end Mettapedia.Machines.TIsa.StoreInstructions.SymbolicExecution

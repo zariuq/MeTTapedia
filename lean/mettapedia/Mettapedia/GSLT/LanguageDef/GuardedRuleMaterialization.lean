@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Guarded materialization for admitted rule bodies
@@ -14,6 +16,8 @@ result representations.  The accompanying cost theorem states that guarded
 materialization never performs more body work, and performs strictly less on
 a rejected head whose body has positive materialization cost.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.GuardedRuleMaterialization
 

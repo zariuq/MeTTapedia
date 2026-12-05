@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
-import Mathlib.Data.Real.Basic
+module
+
+public import Mettapedia.PLN.RuleFamilies.HigherOrder.PLNRegimeMixtureTheorems
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Certified Higher-Order Estimates
@@ -11,6 +13,8 @@ The point is not to formalize particular ML models.  The point is to formalize
 what their outputs must certify in order to be consumable by higher-order PLN
 chaining theorems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.HigherOrder
 

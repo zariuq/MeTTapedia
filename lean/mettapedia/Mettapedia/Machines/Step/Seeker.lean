@@ -340,8 +340,8 @@ theorem resume_example : (ofFinset ({5, 1, 9, 3} : Finset Nat)).drain (.gt 3) = 
 
 /-- A reader that remembers how many answers it gave, and resumes by dropping
 that many from a fresh drain. -/
-def offsetResume (s : Finset Nat) (given : Nat) : List Nat :=
-  ((ofFinset s).drain .all).drop given
+def offsetResume (s : Finset Nat) (supplied : Nat) : List Nat :=
+  ((ofFinset s).drain .all).drop supplied
 
 /-- Negative: after yielding `1` and `3` from `{1, 3, 5}`, a key `0` is added.
 Resuming by count yields `3` again; resuming by key does not. -/

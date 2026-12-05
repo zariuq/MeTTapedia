@@ -193,17 +193,29 @@ theorem fineW_det {x y : HEConfig} (plain : Plain T x) (moves : HEStep T.dispatc
     rw [only z (world_core plain step)]
     exact next
 
+open Mettapedia.Languages.MeTTa.HE.RecursiveMachine.Contextual (deterministicStep step_deterministic_iff deterministicReturn deterministicWork) in
+open Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual (Control) in
+theorem fineW_deterministic {space : Space} {emitted : List Result}
+    {before after : Control} {stack remaining : List Continuation}
+    (computed : deterministicStep (before, stack) = some (after, remaining))
+    (next : FineW minimal T lookup policy ⟨space, after, remaining, emitted⟩) :
+    FineW minimal T lookup policy ⟨space, before, stack, emitted⟩ := by
+  have plain : Plain T ⟨space, before, stack, emitted⟩ := by
+    unfold deterministicStep at computed
+    split at computed <;> try contradiction
+    all_goals first | unfold deterministicReturn at computed | unfold deterministicWork at computed
+    all_goals split at computed <;> first | contradiction | simp_all only [Prod.mk.injEq, Plain, PlainTask]
+  exact fineW_det plain ((step_deterministic_iff computed _).mpr rfl)
+    (fun z step => (step_deterministic_iff computed z).mp step) next
+
 /-- **The world machine has every infinite run of the contextual machine**: well-foundedness of the
 world step relation from a configuration gives it for the contextual one. -/
 theorem acc_of_world_acc {x : HEConfig}
     (acc : Acc (fun b a => WorldStep (fun (_ : Unit) => id) (services minimal T) T.dispatch lookup
       policy a b) (WorldConfiguration.ofReadOnly x)) :
     Acc (fun b a => HEStep T.dispatch lookup policy a b) x := by
-  generalize same : WorldConfiguration.ofReadOnly x = w at acc
-  induction acc generalizing x with
-  | intro w _ ih =>
-      subst same
-      exact Acc.intro _ fun y step => ih _ (lift_step minimal step) rfl
+  exact Subrelation.accessible (fun {_ _} step => lift_step minimal step)
+    (InvImage.accessible WorldConfiguration.ofReadOnly acc)
 
 /-- World runs keep the context. -/
 theorem context_fixed {x : HEConfig} {w : WorldConfiguration Space Unit}
@@ -223,9 +235,7 @@ theorem fine_singletonW {R : List Result}
     (next : FineW minimal T lookup policy ⟨space, .returning (R.map Completed.tupleSingleton), stack,
       emitted⟩) :
     FineW minimal T lookup policy ⟨space, .returning R, .singleton :: stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .singleton) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_branches_frameW {live : List Atom} {scope : List String} {tail : List Entry.Value}
     {heads : List Result}
@@ -233,31 +243,23 @@ theorem fine_branches_frameW {live : List Atom} {scope : List String} {tail : Li
       emitted⟩) :
     FineW minimal T lookup policy ⟨space, .returning heads, .branches live scope tail :: stack,
       emitted⟩ :=
-  fineW_det (by trivial) (.internal .branches) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_tupleTailW {head : Entry.Value} {R : List Result}
     (next : FineW minimal T lookup policy ⟨space, .returning (R.map (Completed.tuplePrepend head)),
       stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space, .returning R, .tupleTail head :: stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .tupleTail) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_appendW {remaining : Task} {R : List Result}
     (next : FineW minimal T lookup policy ⟨space, .work remaining, .prepend R :: stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space, .returning R, .append remaining :: stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .append) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_prependW {selected R : List Result}
     (next : FineW minimal T lookup policy ⟨space, .returning (selected ++ R), stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space, .returning R, .prepend selected :: stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .prepend) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_calls_frameW {live : List Atom} {scope : List String} {expected : Atom}
     {rows : List Result}
@@ -265,18 +267,14 @@ theorem fine_calls_frameW {live : List Atom} {scope : List String} {expected : A
       emitted⟩) :
     FineW minimal T lookup policy ⟨space, .returning rows, .calls live scope expected :: stack,
       emitted⟩ :=
-  fineW_det (by trivial) (.internal .calls) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_diagnosticsW {errors : List Atom} {activation : Frame} {R : List Result}
     (next : FineW minimal T lookup policy ⟨space,
       .returning (R ++ Completed.diagnosticResults errors activation), stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space, .returning R, .diagnostics errors activation :: stack,
       emitted⟩ :=
-  fineW_det (by trivial) (.internal .diagnostics) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_boundaryBatch_frameW {live : List Atom} {scope : List String} {caller : Option Atom}
     {site : Completed.Boundary} {rows : List Result}
@@ -284,9 +282,7 @@ theorem fine_boundaryBatch_frameW {live : List Atom} {scope : List String} {call
       stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space, .returning rows,
       .boundaryBatch live scope caller site :: stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .boundaryBatch) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 /-- The publication frame: every answer is answerable, so all are kept. -/
 theorem fine_publishW {R : List Result} {original : Atom} (clean : ∀ r ∈ R, Answerable r.1.erase)
@@ -329,9 +325,7 @@ theorem fine_tuple_singletonW {v : Entry.Value} {activation : Frame}
     (next : FineW minimal T lookup policy ⟨space,
       .work (.atom live scope v Atom.undefinedType activation), .singleton :: stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space, .work (.tuple live scope [v] activation), stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .tupleSingleton) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_tuple_consW {head second : Entry.Value} {remaining : List Entry.Value}
     {activation : Frame}
@@ -341,16 +335,12 @@ theorem fine_tuple_consW {head second : Entry.Value} {remaining : List Entry.Val
         emitted⟩) :
     FineW minimal T lookup policy ⟨space, .work (.tuple live scope (head :: second :: remaining)
       activation), stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .tupleCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_branches_nilW {tail : List Entry.Value}
     (next : FineW minimal T lookup policy ⟨space, .returning [], stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space, .work (.branches live scope tail []), stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .branchesNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_branches_consW {tail : List Entry.Value} {head : Result} {heads : List Result}
     (clean : ¬ IsEmptyOrErrorRel head.1.erase)
@@ -369,26 +359,20 @@ theorem fine_branches_consW {tail : List Entry.Value} {head : Result} {heads : L
 theorem fine_calls_nilW {expected : Atom}
     (next : FineW minimal T lookup policy ⟨space, .returning [], stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space, .work (.calls live scope expected []), stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .callsNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_calls_consW {expected : Atom} {head : Result} {heads : List Result}
     (next : FineW minimal T lookup policy ⟨space, .work (.call live scope head.1 expected head.2),
       .append (.calls live scope expected heads) :: stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space, .work (.calls live scope expected (head :: heads)), stack,
       emitted⟩ :=
-  fineW_det (by trivial) (.internal .callsCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_equations_nilW {original : Entry.Value} {expected : Atom} {activation : Frame}
     (next : FineW minimal T lookup policy ⟨space, .returning [], stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space,
       .work (.equations live scope original expected activation []), stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .equationsNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_boundary_producerW {caller : Option Atom} {value : Entry.Value} {activation : Frame}
     (raw : ¬ Completed.FunctionPending policy value)
@@ -406,9 +390,7 @@ theorem fine_boundaryBatch_nilW {caller : Option Atom} {site : Completed.Boundar
     (next : FineW minimal T lookup policy ⟨space, .returning [], stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space, .work (.boundaryBatch live scope caller site []), stack,
       emitted⟩ :=
-  fineW_det (by trivial) (.internal .boundaryBatchNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_boundaryBatch_consW {caller : Option Atom} {site : Completed.Boundary} {head : Result}
     {heads : List Result}
@@ -417,9 +399,7 @@ theorem fine_boundaryBatch_consW {caller : Option Atom} {site : Completed.Bounda
       .append (.boundaryBatch live scope caller site heads) :: stack, emitted⟩) :
     FineW minimal T lookup policy ⟨space,
       .work (.boundaryBatch live scope caller site (head :: heads)), stack, emitted⟩ :=
-  fineW_det (by trivial) (.internal .boundaryBatchCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_boundary_returnedW {caller : Option Atom} {original value : Entry.Value}
     {expected : Atom} {activation : Frame}
@@ -428,9 +408,7 @@ theorem fine_boundary_returnedW {caller : Option Atom} {original value : Entry.V
     FineW minimal T lookup policy ⟨space,
       .work (.boundary live scope caller (.returned original expected) value activation), stack,
         emitted⟩ :=
-  fineW_det (by trivial) (.internal .boundaryReturned) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fineW_deterministic rfl next
 
 theorem fine_returned_evaluateW {original value : Entry.Value} {expected : Atom}
     {activation : Frame}
@@ -467,12 +445,7 @@ end Tasks
 /-- **Every world run with the table `T` from pending work on `v` finishes, with answers `L`.** -/
 def FineRunsW (minimal : Minimal.Services) (T : GroundedTable) (lookup : CastLookup)
     (policy : Policy) (atoms : List Atom) (v : Entry.Value) (L : List Atom) : Prop :=
-  ∀ (live : List Atom) (scope : List String) (activation : Frame) (stack : List Continuation)
-    (emitted : List Result),
-    (∀ R : List Result, R.map (fun r => r.1.erase) = L →
-      FineW minimal T lookup policy ⟨Space.ofList atoms, .returning R, stack, emitted⟩) →
-    FineW minimal T lookup policy ⟨Space.ofList atoms,
-      .work (.atom live scope v Atom.undefinedType activation), stack, emitted⟩
+  RunsTo (FineW minimal T lookup policy) atoms v L
 
 /-- **Every marked presentation of `t` runs finely to `L` on the world machine with the table
 `T`.** -/
@@ -484,13 +457,7 @@ def FineEvalW (minimal : Minimal.Services) (T : GroundedTable) (lookup : CastLoo
 the table `T`.** -/
 def FineQueryW (minimal : Minimal.Services) (T : GroundedTable) (lookup : CastLookup)
     (policy : Policy) (atoms : List Atom) (f : String) (vals A : List Atom) : Prop :=
-  ∀ (live : List Atom) (scope : List String) (activation : Frame) (value : Entry.Value),
-    value.erase = .expression (.symbol f :: vals) →
-    ∀ (stack : List Continuation) (emitted : List Result),
-      (∀ R : List Result, R.map (fun r => r.1.erase) = A →
-        FineW minimal T lookup policy ⟨Space.ofList atoms, .returning R, stack, emitted⟩) →
-      FineW minimal T lookup policy ⟨Space.ofList atoms,
-        .work (.call live scope value Atom.undefinedType activation), stack, emitted⟩
+  QueryTo (FineW minimal T lookup policy) atoms f vals A
 
 /-- **A data atom**: its cast is the only step, and every cast result is the atom. -/
 theorem fine_dataW (answers : AnswersUndefined lookup) (contract : LookupContract lookup)
@@ -978,127 +945,17 @@ theorem fine_nodeW (contract : LookupContract lookup) {atoms : List Atom} {f : S
       ∀ a ∈ Q vals, Answerable a) :
     FineRunsW minimal T lookup policy atoms (.expression readiness (.symbol f :: vs))
       ((combos Ls).flatMap Q) := by
-  intro live scope activation stack emitted cont
-  have eraseV : (Entry.Value.expression readiness (.symbol f :: vs)).erase =
-      .expression (.symbol f :: ts) := by
-    simp only [Entry.Value.erase, List.map_cons, erased]
-  have readV : activation.read policy (.expression readiness (.symbol f :: vs)) =
-      .expression readiness (.symbol f :: vs) :=
-    read_closed_value policy activation (by rw [eraseV]; exact closed)
-  have entry : Entry.Rel policy.reentry
-      (activation.read policy (.expression readiness (.symbol f :: vs))).status
-      (activation.read policy (.expression readiness (.symbol f :: vs))).erase
-      Atom.undefinedType .interpret := by
-    rw [readV, eraseV]
-    exact .expression (call_not_stopped head) undefined_not_raw interpreted
-  have occurrences : Mettapedia.Languages.MeTTa.HE.Spec.Type.TypeOccurrencesRel
-      ((Space.ofList atoms).atoms : Multiset Atom) (Entry.Value.symbol f).erase
-      {Atom.undefinedType} := by
-    simp only [Entry.Value.erase]
-    exact untyped_occurrences untyped
-  have storage : Mettapedia.Languages.MeTTa.HE.Spec.Type.StorageTypesRel (Space.ofList atoms)
-      (.symbol f) [Atom.undefinedType] :=
-    (Mettapedia.Languages.MeTTa.HE.Spec.Type.StorageTypesRel.undefined_iff_occurrences _ _).mpr
-      (untyped_occurrences untyped)
-  have operatorErase : (Entry.Value.symbol f).erase = Atom.symbol f := by
-    simp only [Entry.Value.erase]
-  have selectionExact : ∀ {outcome : Completed.InvocationSelection},
-      Completed.InvocationSelectionRel (Space.ofList atoms) lookup policy live scope
-        (activation.read policy (.expression readiness (.symbol f :: vs))).erase
-        (.symbol f) Atom.undefinedType activation outcome → outcome = .exhausted [] true :=
-    fun chosen => chosen.undefined_exact_of_query fun _ queried =>
-      contract.undeclared _ _ _ _ _ storage queried
-  have published : (activation.read policy (.expression readiness (.symbol f :: vs))).erase =
-      .expression (.symbol f :: ts) := by
-    rw [readV, eraseV]
-  have answerableAll : ∀ a ∈ (combos Ls).flatMap Q, Answerable a := by
-    intro a member
-    obtain ⟨vals, valsMem, inner⟩ := List.mem_flatMap.mp member
-    exact (apps vals valsMem).2 a inner
-  have afterPublish : ∀ R : List Result, R.map (fun r => r.1.erase) = (combos Ls).flatMap Q →
-      FineW minimal T lookup policy ⟨Space.ofList atoms, .returning R,
-        .publish (.expression (.symbol f :: ts)) :: stack, emitted⟩ := by
-    intro R eraseR
-    apply fine_publishW (HENested.clean_of_erase eraseR answerableAll)
-    apply cont
-    rw [publish_erase, eraseR]
-  have afterRows : ∀ (rest : List Continuation),
-      (∀ R : List Result, R.map (fun r => r.1.erase) = (combos Ls).flatMap Q →
-        FineW minimal T lookup policy ⟨Space.ofList atoms, .returning R, rest, emitted⟩) →
-      ∀ rows : List Result, rows.map (fun r => r.1.erase) =
-          (combos ([.symbol f] :: Ls)).map Atom.expression →
-        FineW minimal T lookup policy ⟨Space.ofList atoms, .returning rows,
-          .calls live scope Atom.undefinedType :: rest, emitted⟩ := by
-    intro rest restFine rows eraseRows
-    rw [combos_head] at eraseRows
-    apply fine_calls_frameW
-    have queries : ∀ r ∈ rows, ∃ vals, r.1.erase = .expression (.symbol f :: vals) ∧
-        FineQueryW minimal T lookup policy atoms f vals (Q vals) := by
-      intro r member
-      have inRows : r.1.erase ∈ ((combos Ls).map (Atom.symbol f :: ·)).map Atom.expression := by
-        rw [← eraseRows]
-        exact List.mem_map.mpr ⟨r, member, rfl⟩
-      rw [List.map_map] at inRows
-      obtain ⟨vals, valsMem, valsEq⟩ := List.mem_map.mp inRows
-      exact ⟨vals, valsEq.symm, (apps vals valsMem).1⟩
-    apply fine_callsW atoms Q rows queries rest emitted
-    intro R eraseR
-    apply restFine
-    rw [eraseR]
-    have viaAtoms : rows.flatMap (fun r => Q (HENested.argsOf r.1.erase)) =
-        (rows.map fun r => r.1.erase).flatMap (fun a => Q (HENested.argsOf a)) := by
-      rw [List.flatMap_map]
-    rw [viaAtoms, eraseRows, List.map_map, List.flatMap_map]
-    rfl
-  have argsAll : List.Forall₂ (fun v L => FineRunsW minimal T lookup policy atoms v L ∧
-      ∀ a ∈ L, Answerable a) (Entry.Value.symbol f :: vs) ([.symbol f] :: Ls) :=
-    .cons ⟨headFine, fun a member => by
-      rw [List.mem_singleton] at member
-      subst member
-      exact answerable_of_data head⟩ args
-  refine .step ⟨_, lift_step minimal (.internal (LocalStepWith.atomTuple entry readV occurrences))⟩ ?_
-  intro y step
-  replace step := world_core (by trivial) step
-  cases step with
-  | internal l =>
-      cases l with
-      | delivered entered => cases Entry.functional entered entry
-      | cast entered => cases Entry.functional entered entry
-      | atomTuple _ shaped _ =>
-          rw [readV] at shaped
-          simp only [Entry.Value.expression.injEq, List.cons.injEq] at shaped
-          obtain ⟨_, rfl, rfl⟩ := shaped
-          rw [published]
-          exact fine_tupleW atoms (.symbol f :: vs) ([.symbol f] :: Ls) (List.cons_ne_nil _ _)
-            argsAll _ scope activation _ emitted (afterRows _ afterPublish)
-      | atomFunction _ shaped chosen =>
-          rw [readV] at shaped
-          simp only [Entry.Value.expression.injEq, List.cons.injEq] at shaped
-          obtain ⟨_, rfl, _⟩ := shaped
-          rw [operatorErase] at chosen
-          cases selectionExact chosen
-      | atomFallback _ shaped chosen =>
-          rw [readV] at shaped
-          simp only [Entry.Value.expression.injEq, List.cons.injEq] at shaped
-          obtain ⟨_, rfl, rfl⟩ := shaped
-          rw [operatorErase] at chosen
-          have exhausted := selectionExact chosen
-          simp only [Completed.InvocationSelection.exhausted.injEq, and_true] at exhausted
-          subst exhausted
-          rw [published]
-          refine fine_tupleW atoms (.symbol f :: vs) ([.symbol f] :: Ls) (List.cons_ne_nil _ _)
-            argsAll _ scope activation _ emitted (afterRows _ ?_)
-          intro R eraseR
-          apply fine_diagnosticsW
-          simp only [Completed.diagnosticResults, List.map_nil, List.append_nil]
-          exact afterPublish R eraseR
-      | atomSelectionFailed _ shaped chosen =>
-          rw [readV] at shaped
-          simp only [Entry.Value.expression.injEq, List.cons.injEq] at shaped
-          obtain ⟨_, rfl, _⟩ := shaped
-          rw [operatorErase] at chosen
-          have exhausted := selectionExact chosen
-          simp at exhausted
+  refine fine_node_of_transitions (dispatch := T.dispatch) (finishes := FineW minimal T lookup policy)
+    ?_ (@fine_publishW minimal T lookup policy)
+    (@fine_calls_frameW minimal T lookup policy) (@fine_callsW minimal T lookup policy)
+    (@fine_tupleW minimal T lookup policy) (@fine_diagnosticsW minimal T lookup policy)
+    contract head untyped closed headFine
+    interpreted erased args Q apps
+  intro space live scope value activation stack emitted
+  dsimp only
+  rintro ⟨next, move⟩ all
+  exact .step ⟨next, lift_step minimal move⟩ fun z step => all z (world_core (by trivial) step)
+
 
 /-! ## Every settling term with arithmetic -/
 

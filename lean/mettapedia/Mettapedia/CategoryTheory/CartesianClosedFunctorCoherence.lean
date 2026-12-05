@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
-import Mathlib.CategoryTheory.Functor.ReflectsIso.Basic
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+public import Mathlib.CategoryTheory.Functor.ReflectsIso.Basic
 
 /-!
 # Coherence of cartesian closed functor comparisons
@@ -9,6 +11,8 @@ be reflected through a fully faithful closed interpretation. These laws use
 the selected product and evaluation comparisons, rather than equality of
 independently chosen exponential objects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,6 @@
 import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 import Mettapedia.GSLT.LanguageDef.CanonicalPresentation
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
+import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
 
 /-!
 # The view of `UnivAlg.module`
@@ -9,9 +9,7 @@ import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 elaboration infers for its queries (`univAlgSignatures`); its binders carry no display names, so it is its own canonical
 presentation (`univAlg_canonical`).
 
-The quote is not certified against the elaborated value: the elaboration of its theory tower does not reduce in the
-kernel, and evaluating it by rewriting exceeds four million heartbeats, so `UnivAlg.language` is related to `univAlg` by
-neither `decide +kernel` nor `decide_cbv`.
+The kernel checks the quoted language and its inferred relation signatures by evaluating the elaboration equations.
 -/
 
 set_option autoImplicit false
@@ -37,5 +35,26 @@ def univAlgSignatures : List LogicRelationDecl :=
 
 /-- **`univAlg` is its own canonical presentation**: its binders carry no display names. -/
 theorem univAlg_canonical : univAlg.eraseBinderMetadata = univAlg := by decide_cbv
+
+section
+open Mettapedia.GSLT.LanguageDef.ModuleSource
+set_option cbv.maxSteps 8000000
+set_option maxHeartbeats 8000000
+
+private def univAlgRows : LanguageDef :=
+  module_language_view% ((withEntry UnivAlg.library UnivAlg.module CheckedViews.rows).toOption)
+
+private theorem univAlgRows_read :
+    (withEntry UnivAlg.library UnivAlg.module CheckedViews.rows).toOption = some univAlgRows := by decide_cbv
+
+private theorem univAlgRows_sorted :
+    CheckedViews.inferOutput univAlgRows = some (univAlg,univAlgSignatures) := by decide_cbv
+
+theorem univAlg_loaded : UnivAlg.language.toOption = some univAlg :=
+  (CheckedViews.of_rows univAlgRows_read univAlgRows_sorted).1
+
+theorem univAlg_signatures : UnivAlg.relations.toOption = some univAlgSignatures :=
+  (CheckedViews.of_rows univAlgRows_read univAlgRows_sorted).2
+end
 
 end Mettapedia.GSLT.Corpus

@@ -1,4 +1,6 @@
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Finitary one-sorted signatures and terms
@@ -6,6 +8,8 @@ import Mathlib.Data.Fin.Basic
 This is the syntax layer of universal algebra.  It contains no operational,
 modal, proof-authority, or Prime-specific structure.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

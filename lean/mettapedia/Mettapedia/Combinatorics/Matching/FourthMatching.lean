@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.Amplitude
+module
+
+public import Mettapedia.Combinatorics.Matching.Amplitude
 
 /-!
 # A fourth matching
@@ -15,6 +17,8 @@ live case is a single alternating cycle, and there the sites are indexed by `ZMo
 second joins `xᵢ` to `yᵢ₊₁`.  This file settles the case where the third matching carries a
 chord between the two classes.
 -/
+
+@[expose] public section
 
 namespace MixedColouring
 

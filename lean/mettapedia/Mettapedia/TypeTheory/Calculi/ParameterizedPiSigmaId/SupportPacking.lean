@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PartialSubstitution
-import Mathlib.Data.Finset.Sort
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.PartialSubstitution
+public import Mathlib.Data.Finset.Sort
 
 
 /-!
@@ -10,6 +12,8 @@ term. Reindexing a checked partial substitution preserves its readout,
 including absence. These laws give an executable, minimal presentation
 of a raw term by its packed syntax and the increasing map of used slots.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -61,7 +65,7 @@ theorem rename_observes_support_iff {Head : Type} {n : Nat}
       simp [ρ, σ, not_i]
     have observed := (rename_eq_iff_agree_freeVariables term ρ σ).mp (h ρ σ agree) i used
     change (0 : Fin 2) = (if i = i then 1 else 0) at observed
-    rw [if_pos rfl] at observed
+    rw [ite_eq_left rfl] at observed
     exact (by decide : (0 : Fin 2) ≠ 1) observed
   · intro h ρ σ agree
     exact (rename_eq_iff_agree_freeVariables term ρ σ).mpr fun i used => agree i (h used)
@@ -121,7 +125,11 @@ private theorem supportEnvironment_defined (term : Tm Head n) :
 /-- Rescope a term to just its free coordinates. The checked partial
 substitution also covers closed terms, whose packed scope is empty. -/
 def Tm.packSupport (term : Tm Head n) : Tm Head term.support.card :=
-  (substPartial (supportEnvironment term) term).get (supportEnvironment_defined term)
+  (substPartial (fun i => if used : i ∈ term.support then
+    some (.var ((term.support.orderIsoOfFin rfl).symm ⟨i, used⟩)) else none) term).get (by
+      apply (substPartial_defined _ _).mpr
+      intro i used
+      simp [used])
 
 @[simp] theorem Tm.rename_packSupport (term : Tm Head n) :
     rename term.supportSlots term.packSupport = term := by
@@ -129,12 +137,13 @@ def Tm.packSupport (term : Tm Head n) : Tm Head term.support.card :=
     (partialEnv := fun i => (supportEnvironment term i).map (rename term.supportSlots))
     (environment := ids) (by
       intro i used
-      simp only [supportEnvironment, dif_pos used, Option.map_some, rename, ids,
+      simp only [supportEnvironment, dite_eq_left used, Option.map_some, rename, ids,
         supportSlots, ← Finset.coe_orderIsoOfFin_apply, OrderIso.apply_symm_apply])
   rw [← substPartial_map_rename, subst_ids] at decoded
   obtain ⟨body, found⟩ := Option.isSome_iff_exists.mp (supportEnvironment_defined term)
   rw [found, Option.map_some, Option.some.injEq] at decoded
-  unfold packSupport
+  change rename term.supportSlots ((substPartial (supportEnvironment term) term).get
+    (supportEnvironment_defined term)) = term
   rw [Option.get_of_eq_some _ found, decoded]
 
 /-- No smaller ambient scope can generate this raw term by renaming. This

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.MonoArrowFunctor
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
+module
+
+public import Mettapedia.CategoryTheory.MonoArrowFunctor
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Images
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 
 /-!
 # Canonical image comparisons and their coherence
@@ -11,6 +13,8 @@ commutes with the adjunction unit and universal elimination. Naturality in
 theory transformations and composition retain the actual image objects and
 their canonical comparisons.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

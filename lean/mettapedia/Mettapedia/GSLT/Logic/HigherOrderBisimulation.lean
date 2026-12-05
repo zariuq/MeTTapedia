@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.IPOSystem
-import Mathlib.Order.FixedPoints
+module
+
+public import Mettapedia.GSLT.Logic.IPOSystem
+public import Mathlib.Order.FixedPoints
 
 /-!
 # Interface-indexed bisimulation with process-bearing labels
@@ -14,6 +16,8 @@ IPO construction. This does not prove contextual congruence for process-bearing
 labels, construct least labels for an authored LanguageDef, or establish an
 equational or executable correspondence for a reflective calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

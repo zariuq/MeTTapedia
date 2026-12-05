@@ -488,27 +488,154 @@ def libraryRulesCurrentText : List String :=
 
 /-! ## The fixtures print as the captured text -/
 
-set_option maxRecDepth 100000 in
-theorem capturedTerm_text : capturedTerm.render = capturedTermText := by rfl
+private def KTerm.renderPieces : KTerm → List String → List String
+  | .declConst name, acc => "(DeclConst " :: name :: ")" :: acc
+  | .app function argument, acc =>
+      "(App " :: function.renderPieces (" " :: argument.renderPieces (")" :: acc))
+  | .lamTyped domain body, acc =>
+      "(Lam " :: domain.renderPieces (" " :: body.renderPieces (")" :: acc))
+  | .lamBare body, acc => "(Lam " :: body.renderPieces (")" :: acc)
+  | .pi domain codomain, acc =>
+      "(Pi " :: domain.renderPieces (" " :: codomain.renderPieces (")" :: acc))
+  | .sigma domain codomain, acc =>
+      "(Sigma " :: domain.renderPieces (" " :: codomain.renderPieces (")" :: acc))
+  | .ident carrier left right, acc =>
+      "(Id " :: carrier.renderPieces (" " :: left.renderPieces (" " :: right.renderPieces (")" :: acc)))
+  | .refl term, acc => "(Refl " :: term.renderPieces (")" :: acc)
+  | .pair first second, acc =>
+      "(Pair " :: first.renderPieces (" " :: second.renderPieces (")" :: acc))
+  | .fst package, acc => "(Fst " :: package.renderPieces (")" :: acc)
+  | .snd package, acc => "(Snd " :: package.renderPieces (")" :: acc)
+  | .idx index, acc => "(idx " :: toString index :: ")" :: acc
+  | .pvar slot, acc => "(PVar " :: toString slot :: ")" :: acc
+  | .sortConst level, acc => "(Sort (LevelConst " :: toString level :: "))" :: acc
 
-set_option maxRecDepth 100000 in
-theorem capturedType_text : capturedType.render = capturedTypeText := by rfl
+private def flatChars : List String → List Char
+  | [] => []
+  | s :: ss => s.toList ++ flatChars ss
 
-set_option maxRecDepth 100000 in
+private theorem ofList_flatChars_cons (s : String) (ss : List String) :
+    String.ofList (flatChars (s :: ss)) = s ++ String.ofList (flatChars ss) := by
+  simp only [flatChars, String.ofList_append, String.ofList_toList]
+
+private theorem KTerm.render_eq_ofList_pieces (t : KTerm) (acc : List String) :
+    t.render ++ String.ofList (flatChars acc) = String.ofList (flatChars (t.renderPieces acc)) := by
+  induction t generalizing acc with
+  | declConst name =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc]
+  | app f a ihf iha =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc,
+        ← iha, ← ihf]
+  | lamTyped d b ihd ihb =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc,
+        ← ihb, ← ihd]
+  | lamBare b ihb =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc, ← ihb]
+  | pi d c ihd ihc =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc,
+        ← ihc, ← ihd]
+  | sigma d c ihd ihc =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc,
+        ← ihc, ← ihd]
+  | ident c l r ihc ihl ihr =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc,
+        ← ihr, ← ihl, ← ihc]
+  | refl t iht =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc, ← iht]
+  | pair f s ihf ihs =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc,
+        ← ihs, ← ihf]
+  | fst p ihp =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc, ← ihp]
+  | snd p ihp =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc, ← ihp]
+  | idx i =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc]
+  | pvar s =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc]
+  | sortConst l =>
+      simp only [KTerm.render, KTerm.renderPieces, ofList_flatChars_cons, String.append_assoc]
+
+private theorem KTerm.render_eq_ofList (t : KTerm) :
+    t.render = String.ofList (flatChars (t.renderPieces [])) := by
+  simpa [flatChars] using KTerm.render_eq_ofList_pieces t []
+
+private def intercalateKTermPieces (sep : String) : List KTerm → List String → List String
+  | [], acc => acc
+  | [t], acc => t.renderPieces acc
+  | t :: u :: ts, acc => t.renderPieces (sep :: intercalateKTermPieces sep (u :: ts) acc)
+
+private theorem intercalate_kterm_pieces (sep : String) (ts : List KTerm) (tail : List String) :
+    sep.intercalate (ts.map KTerm.render) ++ String.ofList (flatChars tail) =
+      String.ofList (flatChars (intercalateKTermPieces sep ts tail)) := by
+  match ts with
+  | [] => simp [String.intercalate_nil, intercalateKTermPieces]
+  | [t] =>
+      simp only [List.map_cons, List.map_nil, String.intercalate_singleton,
+        intercalateKTermPieces, KTerm.render_eq_ofList_pieces]
+  | t :: u :: ts =>
+      have ih := intercalate_kterm_pieces sep (u :: ts) tail
+      simp only [List.map_cons, String.intercalate_cons_cons, intercalateKTermPieces,
+        String.append_assoc] at ih ⊢
+      rw [ih, ← ofList_flatChars_cons, KTerm.render_eq_ofList_pieces]
+
+private def KRule.renderPieces (wrapper : String) (rule : KRule) (acc : List String) : List String :=
+  "(" :: wrapper :: " " :: rule.head :: " " :: toString rule.arity :: " (" ::
+    intercalateKTermPieces " " rule.patterns (") " :: rule.rhs.renderPieces (")" :: acc))
+
+private theorem KRule.render_eq_ofList (wrapper : String) (rule : KRule) :
+    rule.render wrapper = String.ofList (flatChars (rule.renderPieces wrapper [])) := by
+  have h : rule.render wrapper ++ String.ofList (flatChars []) =
+      String.ofList (flatChars (rule.renderPieces wrapper [])) := by
+    simp only [KRule.render, KRule.renderPieces, ofList_flatChars_cons, String.append_assoc,
+      ← KTerm.render_eq_ofList_pieces, ← intercalate_kterm_pieces]
+  simpa [flatChars] using h
+
+set_option maxRecDepth 20000 in
+theorem capturedTerm_text : capturedTerm.render = capturedTermText := by
+  rw [KTerm.render_eq_ofList]
+  simp only [capturedTerm, KTerm.renderPieces, flatChars, toString, Nat.repr,
+    String.reduceToList, List.cons_append, List.nil_append]
+  rfl
+
+set_option maxRecDepth 20000 in
+theorem capturedType_text : capturedType.render = capturedTypeText := by
+  rw [KTerm.render_eq_ofList]
+  simp only [capturedType, KTerm.renderPieces, flatChars, toString, Nat.repr,
+    String.reduceToList, List.cons_append, List.nil_append]
+  rfl
+
+set_option maxRecDepth 20000 in
 theorem capturedRules_text :
-    capturedRules.map (KRule.render "PrimeRule") = capturedRulesText := by rfl
+    capturedRules.map (KRule.render "PrimeRule") = capturedRulesText := by
+  simp only [capturedRules, capturedRulesText, List.map_cons, List.map_nil, KRule.render_eq_ofList,
+    KRule.renderPieces, intercalateKTermPieces, KTerm.renderPieces,
+    flatChars, toString, Nat.repr, String.reduceToList, List.cons_append, List.nil_append]
+  rfl
 
-set_option maxRecDepth 100000 in
+set_option maxRecDepth 20000 in
 /-- Each declaration of the captured context prints as the draft printed it. -/
 theorem capturedContext_text :
-    capturedContext.map (fun entry => (entry.1, entry.2.render)) = capturedContextTexts := by rfl
+    capturedContext.map (fun entry => (entry.1, entry.2.render)) = capturedContextTexts := by
+  simp only [capturedContext, capturedContextTexts, List.map_cons, List.map_nil, KTerm.render_eq_ofList,
+    KTerm.renderPieces, flatChars, toString, Nat.repr,
+    String.reduceToList, List.cons_append, List.nil_append]
+  rfl
 
-set_option maxRecDepth 100000 in
-theorem libraryRules_text : libraryRules.map (KRule.render "Rule") = libraryRulesText := by rfl
+set_option maxRecDepth 20000 in
+theorem libraryRules_text : libraryRules.map (KRule.render "Rule") = libraryRulesText := by
+  simp only [libraryRules, libraryRulesText, List.map_cons, List.map_nil, KRule.render_eq_ofList,
+    KRule.renderPieces, intercalateKTermPieces, KTerm.renderPieces,
+    flatChars, toString, Nat.repr, String.reduceToList, List.cons_append, List.nil_append]
+  rfl
 
-set_option maxRecDepth 100000 in
+set_option maxRecDepth 20000 in
 theorem libraryRulesCurrent_text :
-    libraryRulesCurrent.map (KRule.render "Rule") = libraryRulesCurrentText := by rfl
+    libraryRulesCurrent.map (KRule.render "Rule") = libraryRulesCurrentText := by
+  simp only [libraryRulesCurrent, libraryRulesCurrentText, List.map_cons, List.map_nil,
+    KRule.render_eq_ofList, KRule.renderPieces, intercalateKTermPieces, KTerm.renderPieces,
+    flatChars, toString, Nat.repr, String.reduceToList, List.cons_append, List.nil_append]
+  rfl
 
 /-! ## The native proof -/
 
@@ -714,22 +841,36 @@ def exFalsoCapturedRulesText : List String :=
    "(PrimeRule __cetta_holds_df87b3cd8ab4b6383b1d0591 1 ((App (App (DeclConst imp) (PVar 0)) (PVar 1))) (Pi (App (DeclConst __cetta_holds_df87b3cd8ab4b6383b1d0591) (PVar 0)) (App (DeclConst __cetta_holds_df87b3cd8ab4b6383b1d0591) (PVar 1))))",
    "(PrimeRule Falsum 0 () (App (DeclConst all@prop) (Lam (DeclConst prop) (idx 0))))"]
 
-set_option maxRecDepth 100000 in
-theorem exFalsoCapturedTerm_text : exFalsoCapturedTerm.render = exFalsoCapturedTermText := by rfl
+set_option maxRecDepth 20000 in
+theorem exFalsoCapturedTerm_text : exFalsoCapturedTerm.render = exFalsoCapturedTermText := by
+  rw [KTerm.render_eq_ofList]
+  simp only [exFalsoCapturedTerm, KTerm.renderPieces, flatChars, toString, Nat.repr,
+    String.reduceToList, List.cons_append, List.nil_append]
+  rfl
 
-set_option maxRecDepth 100000 in
-theorem exFalsoCapturedType_text : exFalsoCapturedType.render = exFalsoCapturedTypeText := by rfl
+set_option maxRecDepth 20000 in
+theorem exFalsoCapturedType_text : exFalsoCapturedType.render = exFalsoCapturedTypeText := by
+  rw [KTerm.render_eq_ofList]
+  simp only [exFalsoCapturedType, KTerm.renderPieces, flatChars, toString, Nat.repr,
+    String.reduceToList, List.cons_append, List.nil_append]
+  rfl
 
-set_option maxRecDepth 100000 in
+set_option maxRecDepth 20000 in
 /-- Each declaration of the captured context prints as the draft printed it. -/
 theorem exFalsoCapturedContext_text :
     exFalsoCapturedContext.map (fun entry => (entry.1, entry.2.render)) =
       exFalsoCapturedContextTexts := by
+  simp only [exFalsoCapturedContext, exFalsoCapturedContextTexts, List.map_cons, List.map_nil,
+    KTerm.render_eq_ofList, KTerm.renderPieces, flatChars, toString, Nat.repr,
+    String.reduceToList, List.cons_append, List.nil_append]
   rfl
 
-set_option maxRecDepth 100000 in
+set_option maxRecDepth 20000 in
 theorem exFalsoCapturedRules_text :
     exFalsoCapturedRules.map (KRule.render "PrimeRule") = exFalsoCapturedRulesText := by
+  simp only [exFalsoCapturedRules, exFalsoCapturedRulesText, List.map_cons, List.map_nil,
+    KRule.render_eq_ofList, KRule.renderPieces, intercalateKTermPieces, KTerm.renderPieces,
+    flatChars, toString, Nat.repr, String.reduceToList, List.cons_append, List.nil_append]
   rfl
 
 /-- With lambda domains erased, the captured term is the compiler's output from

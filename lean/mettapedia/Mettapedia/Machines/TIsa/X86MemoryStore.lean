@@ -19,29 +19,29 @@ open _root_.X86Registers X86RegisterRefinement X86Execution X86MemoryView X86Mem
 open Cells CellEffects
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-theorem source_store_iff (width : P1Source.Width) (region : Nat) (pointer source : P1Source.Reg)
+theorem source_store_iff (width : SourceSyntax.Width) (region : Nat) (pointer source : SourceSyntax.Reg)
     (displacement : Int) (address : Nat) (keys : Finset Key) (before : Key → Word) (following : World) :
-    (profile [P1Memory.storeRecipe width region pointer source displacement address]).theory.rewrites
+    (profile [MemoryInstructions.storeRecipe width region pointer source displacement address]).theory.rewrites
       (encode keys before) following ↔
       ∃ produced : Key → Word,
-        (P1Memory.storeRecipe width region pointer source displacement address).support ⊆ keys ∧
+        (MemoryInstructions.storeRecipe width region pointer source displacement address).support ⊆ keys ∧
         before (.capabilityMode region) = 2 ∧
         Memory.access? (before (.capabilityBase region)) (before (.capabilityLength region))
           (before (.register pointer)) displacement width.bytes = some address ∧
         (Memory.byteKeys address width.bytes).map produced =
           Memory.byteWords (unpackBytes width.bytes (before (.register source))) ∧
         following = encode keys (overwrite
-          (P1Memory.storeRecipe width region pointer source displacement address).writes before produced) := by
+          (MemoryInstructions.storeRecipe width region pointer source displacement address).writes before produced) := by
   rw [profile_rewrite_iff]
   constructor
   · rintro ⟨recipe, member, produced, included, guarded, endpoint⟩
-    have same : recipe = P1Memory.storeRecipe width region pointer source displacement address := by simpa using member
+    have same : recipe = MemoryInstructions.storeRecipe width region pointer source displacement address := by simpa using member
     subst recipe
-    obtain ⟨mode, access, output⟩ := (P1Memory.store_guard_iff width region pointer source displacement address before produced).mp guarded
+    obtain ⟨mode, access, output⟩ := (MemoryInstructions.store_guard_iff width region pointer source displacement address before produced).mp guarded
     exact ⟨produced, included, mode, access, output, endpoint⟩
   · rintro ⟨produced, included, mode, access, output, endpoint⟩
     exact ⟨_, by simp, produced, included,
-      (P1Memory.store_guard_iff width region pointer source displacement address before produced).mpr ⟨mode, access, output⟩,
+      (MemoryInstructions.store_guard_iff width region pointer source displacement address before produced).mpr ⟨mode, access, output⟩,
       endpoint⟩
 
 theorem unpack32_byte (value : Word) (offset : Fin 4) :
@@ -139,10 +139,10 @@ def DescriptorsApart (view : View) (native : State) (written : Finset Nat) : Pro
     ∀ address ∈ memoryReads native (.capabilityLength region), address ∉ written)
 
 theorem store_represents (view : View) (values : Key → Word) (before : State)
-    (region : Nat) (pointer source : P1Source.Reg) (displacement : Int) (address : Nat)
+    (region : Nat) (pointer source : SourceSyntax.Reg) (displacement : Int) (address : Nat)
     (following : World) (next : BitVec 48)
     (known : ∀ location ∈ view.keys, readback view.modes before location = some (values location))
-    (firing : (profile [P1Memory.storeRecipe .word32 region pointer source displacement address]).theory.rewrites
+    (firing : (profile [MemoryInstructions.storeRecipe .word32 region pointer source displacement address]).theory.rewrites
       (encode view.keys values) following)
     (descriptors : DescriptorsApart view before (X86SibStore.writes (target address))) :
     represents view following (X86SibStore.result before (target address) next (values (.register source))) := by
@@ -152,14 +152,14 @@ theorem store_represents (view : View) (values : Key → Word) (before : State)
     intro offset within
     apply included
     apply Finset.mem_union_left
-    simp [CellEffects.Recipe.writes, P1Memory.storeRecipe, P1Memory.storeSpec, Memory.Store.recipe,
-      Memory.byteKeys, P1Memory.memoryWidth, Memory.Width.bytes, within]
+    simp [CellEffects.Recipe.writes, MemoryInstructions.storeRecipe, MemoryInstructions.storeSpec, Memory.Store.recipe,
+      Memory.byteKeys, MemoryInstructions.memoryWidth, Memory.Width.bytes, within]
   have area := represented_byte_area view values before address 4 (by decide) known bytesIncluded
   have addressBound : address < 2 ^ 64 := by
     have noWrap := Memory.access?_no_wrap _ _ _ _ _ _ access
     change address + 4 ≤ 2 ^ 64 at noWrap
     omega
-  let written := (P1Memory.storeRecipe .word32 region pointer source displacement address).writes
+  let written := (MemoryInstructions.storeRecipe .word32 region pointer source displacement address).writes
   have writtenEq : written = (Memory.byteKeys address 4).toFinset := rfl
   refine ⟨overwrite written values produced, followingEq, ?_⟩
   intro observed member

@@ -1,4 +1,8 @@
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+
+@[expose] public section
 
 open Classical
 

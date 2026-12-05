@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Fintype.Card
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Logic.Relation
 
 /-!
 # Reachability in a finite relation, computed by saturation
@@ -26,6 +28,8 @@ along a successor function avoids scanning one rule per pair of points in every 
 * `decidableReflTransGen`, `decidableTransGen`: the induced decision procedures.
 * `forall_reflTransGen_iff`: every point reaches every point iff every saturation is total.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Relation
 

@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Norm
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Norm
 
 /-!
 # Structurally descending deterministic equations
@@ -35,6 +38,8 @@ the same order of claiming uses, the same weights and the same scan of
 levels.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations
@@ -51,7 +56,9 @@ inductive PrimitiveClass where
   | preserving
   /-- A value no argument bounds. -/
   | structure
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr PrimitiveClass
 
 /-- The class of each primitive head at an arity. -/
 structure Vocabulary where
@@ -73,7 +80,9 @@ structure Keeps (V : Vocabulary) (H : Host) : Prop where
 /-- What evaluation does with a symbol-headed call. -/
 inductive HeadKind where
   | call | fails | atom | preserving | structure | cell | view | constructor
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr HeadKind
 
 /-- The evaluator's decision for a head at an arity: an equation of the
 program, a failure for a head defined at other arities only, the vocabulary's

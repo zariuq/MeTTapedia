@@ -1,0 +1,166 @@
+import Mettapedia.PLN.WorldModel.EvidenceSpaces
+
+/-! # Which weighted witnesses survive a replacement?
+
+An annotation divides alternatives into those present in both versions, those
+present only before, and those present only afterwards. These pieces are
+supplied by the edit, not inferred by subtracting totals. A product whose
+premises require incompatible versions contributes nothing in either.
+The three fields store the shared component once. -/
+namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEdits
+open Mettapedia.PLN.WorldModel.EvidenceSpaces
+
+@[ext] structure Change (K : Type*) where
+  kept : K
+  lost : K
+  gained : K
+  deriving Repr, DecidableEq
+
+namespace Change
+variable {K : Type*} [CommSemiring K]
+
+instance : Zero (Change K) := ⟨⟨0,0,0⟩⟩
+instance : One (Change K) := ⟨⟨1,0,0⟩⟩
+instance : Add (Change K) := ⟨fun x y => ⟨x.kept+y.kept,x.lost+y.lost,x.gained+y.gained⟩⟩
+/-- On each side the first changed premise is either on the left, or the
+left is unchanged and the right changes. The cases are disjoint. -/
+instance : Mul (Change K) := ⟨fun x y =>
+  ⟨x.kept*y.kept, x.lost*(y.kept+y.lost)+x.kept*y.lost,
+    x.gained*(y.kept+y.gained)+x.kept*y.gained⟩⟩
+
+@[simp] theorem mk_add (a b c d e f : K) :
+    (mk a b c + mk d e f) = mk (a+d) (b+e) (c+f) := rfl
+@[simp] theorem mk_mul (a b c d e f : K) :
+    (mk a b c * mk d e f) = mk (a*d) (b*(d+e)+a*e) (c*(d+f)+a*f) := rfl
+
+omit [CommSemiring K] in
+private theorem pair_injective : Function.Injective (fun x : Change K =>
+    ((⟨x.kept,x.lost⟩ : Evidence K),(⟨x.kept,x.gained⟩ : Evidence K))) := by
+  intro x y h
+  exact Change.ext (congrArg (fun p => p.1.pos) h) (congrArg (fun p => p.1.neg) h)
+    (congrArg (fun p => p.2.neg) h)
+
+private def pair (x : Change K) : Evidence K × Evidence K := (⟨x.kept,x.lost⟩,⟨x.kept,x.gained⟩)
+private theorem pair_add (x y : Change K) : pair (x+y) = pair x + pair y := rfl
+private theorem pair_mul (x y : Change K) : pair (x*y) = pair x * pair y := by
+  cases x; cases y
+  apply Prod.ext <;> apply Evidence.ext <;> simp [pair,Evidence.mul_neg] <;> ring
+
+instance : CommSemiring (Change K) where
+  add_assoc a b c := pair_injective (by change pair _ = pair _; simp only [pair_add,add_assoc])
+  zero_add a := pair_injective (by change pair _ = pair _; rw [pair_add]; change 0+_=_; simp)
+  add_zero a := pair_injective (by change pair _ = pair _; rw [pair_add]; change _+0=_; simp)
+  add_comm a b := pair_injective (by change pair _ = pair _; simp only [pair_add,add_comm])
+  left_distrib a b c := pair_injective (by change pair _ = pair _; simp only [pair_mul,pair_add,mul_add])
+  right_distrib a b c := pair_injective (by change pair _ = pair _; simp only [pair_mul,pair_add,add_mul])
+  zero_mul a := pair_injective (by change pair _ = pair _; rw [pair_mul]; change 0*_=0; simp)
+  mul_zero a := pair_injective (by change pair _ = pair _; rw [pair_mul]; change _*0=0; simp)
+  mul_assoc a b c := pair_injective (by change pair _ = pair _; simp only [pair_mul,mul_assoc])
+  one_mul a := pair_injective (by change pair _ = pair _; rw [pair_mul]; change 1*_= _; simp)
+  mul_one a := pair_injective (by change pair _ = pair _; rw [pair_mul]; change _*1= _; simp)
+  mul_comm a b := pair_injective (by change pair _ = pair _; simp only [pair_mul,mul_comm])
+  nsmul := nsmulRec
+  npow := npowRec
+
+/-- In each version, paired evidence distinguishes surviving witnesses from
+version-specific ones. It does not interpret two uses of a fact as independent events. -/
+def side (after : Bool) : Change K →+* Evidence K where
+  toFun x := if after then (pair x).2 else (pair x).1
+  map_zero' := by cases after <;> rfl
+  map_one' := by cases after <;> rfl
+  map_add' x y := by cases after <;> rfl
+  map_mul' x y := by cases after <;> simp [pair_mul]
+
+def total (after : Bool) : Change K →+* K := Evidence.totalHom.comp (side after)
+def common : Change K →+* K := Evidence.posHom.comp (side false)
+
+@[simp] theorem common_apply (x : Change K) : common x = x.kept := rfl
+@[simp] theorem total_before (x : Change K) : total false x = x.kept+x.lost := rfl
+@[simp] theorem total_after (x : Change K) : total true x = x.kept+x.gained := rfl
+
+/-- A source shared between versions, and the two exclusive source tags. -/
+def stable : K →+* Change K where
+  toFun a := ⟨a,0,0⟩
+  map_zero' := rfl
+  map_one' := rfl
+  map_add' x y := by simp
+  map_mul' x y := by simp
+
+def removed : Change K := ⟨0,1,0⟩
+def inserted : Change K := ⟨0,0,1⟩
+
+/-- An impossible mixed-version conjunction is zero, not a proof of either version. -/
+theorem tag_laws :
+    (removed : Change K) * removed = removed ∧ (inserted : Change K) * inserted = inserted ∧
+    (removed : Change K) * inserted = 0 := by
+  show removed * removed = (removed : Change K) ∧ inserted * inserted = (inserted : Change K) ∧
+    removed * inserted = mk (0 : K) 0 0
+  simp [removed,inserted]
+
+variable {L : Type*} [CommSemiring L]
+
+/-- Every change is generated by ordinary coefficients and the two
+idempotent, mutually exclusive version indicators. -/
+theorem decompose (x : Change K) :
+    x = stable x.kept + stable x.lost * removed + stable x.gained * inserted := by
+  cases x
+  simp [stable,removed,inserted]
+
+/-- Interpret the tags in any other commutative semiring. The equations
+are exactly those needed to preserve incompatible and repeated premises. -/
+def interpret (φ : K →+* L) (u v : L) (hu : u*u=u) (hv : v*v=v) (huv : u*v=0) :
+    Change K →+* L where
+  toFun x := φ x.kept + φ x.lost * u + φ x.gained * v
+  map_zero' := by change φ 0 + φ 0*u + φ 0*v = 0; simp
+  map_one' := by change φ 1 + φ 0*u + φ 0*v = 1; simp
+  map_add' x y := by cases x; cases y; simp; ring
+  map_mul' x y := by
+    rcases x with ⟨a,b,c⟩; rcases y with ⟨d,e,f⟩
+    simp only [mk_mul,map_add,map_mul]
+    symm
+    calc
+      _ = φ a*φ d + (φ b*φ d+φ a*φ e)*u + (φ c*φ d+φ a*φ f)*v +
+          φ b*φ e*(u*u) + φ c*φ f*(v*v) + (φ b*φ f+φ c*φ e)*(u*v) := by ring
+      _ = _ := by rw [hu,hv,huv]; ring
+
+theorem interpret_unique (h : Change K →+* L) :
+    ∀ x, h x = h (stable x.kept) + h (stable x.lost)*h removed + h (stable x.gained)*h inserted := by
+  intro x; conv_lhs => rw [decompose x]
+  simp
+
+theorem interpret_generators (φ : K →+* L) (u v : L) (hu : u*u=u) (hv : v*v=v) (huv : u*v=0) :
+    let h := interpret φ u v hu hv huv
+    h.comp stable = φ ∧ h removed = u ∧ h inserted = v := by
+  refine ⟨?_,?_,?_⟩
+  · ext a; simp [interpret,stable]
+  · simp [interpret,removed]
+  · simp [interpret,inserted]
+
+theorem hom_ext {f g : Change K →+* L} (coeff : f.comp stable = g.comp stable)
+    (old : f removed = g removed) (new : f inserted = g inserted) : f=g := by
+  apply RingHom.ext
+  intro x
+  rw [interpret_unique f x,interpret_unique g x,old,new]
+  simp only [show ∀ a, f (stable a) = g (stable a) from fun a => DFunLike.congr_fun coeff a]
+
+/-- Changing the weight interpretation preserves each component separately,
+even when the two endpoint totals would conceal a retired derivation. -/
+def map (φ : K →+* L) : Change K →+* Change L where
+  toFun x := ⟨φ x.kept,φ x.lost,φ x.gained⟩
+  map_zero' := by change mk (φ 0) (φ 0) (φ 0) = mk 0 0 0; simp
+  map_one' := by change mk (φ 1) (φ 0) (φ 0) = mk 1 0 0; simp
+  map_add' x y := by cases x; cases y; simp
+  map_mul' x y := by cases x; cases y; simp
+
+end Change
+
+variable {K : Type*} [CommSemiring K]
+
+def tag (old new : Bool) (w : K) : Change K :=
+  if old then (if new then ⟨w,0,0⟩ else ⟨0,w,0⟩) else (if new then ⟨0,0,w⟩ else ⟨0,0,0⟩)
+
+theorem tag_mul (o n p q : Bool) (x y : K) :
+    tag o n x * tag p q y = tag (o && p) (n && q) (x*y) := by
+  cases o <;> cases n <;> cases p <;> cases q <;> simp [tag]
+
+end Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.Metagraph.WeightedEdits

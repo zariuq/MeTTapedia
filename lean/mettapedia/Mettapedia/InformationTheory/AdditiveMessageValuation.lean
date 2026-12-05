@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+module
+
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 
 /-!
 # Additive valuations of commutative messages
@@ -20,6 +22,8 @@ motivation.  The free-commutative-monoid formulation and its uniqueness theorem
 below state the mathematically supported part independently of the paper's
 broader quantale proposal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

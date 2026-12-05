@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Reusing the vacancy discovered by an intern probe
@@ -13,6 +15,8 @@ This models a table's linear probe sequence, not its native hash, wraparound,
 allocation, resizing, or concurrency. A native hint must be invalidated by a
 change of table layout or intervening insertion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Machines.IncrementalConformance.InternProbe
@@ -297,5 +301,111 @@ theorem vacancy_of_count_lt (cells : Cells Key Value)
         simpa only [List.countP_cons, Option.isSome_some, Bool.true_eq, ↓reduceIte,
           List.length_cons, Nat.add_lt_add_iff_right] using room
       exact List.mem_cons_of_mem _ (ih fewer)
+
+namespace InternerChildFrames
+
+inductive Child (Leaf Node Id : Type) where
+  | existing (id : Id)
+  | leaf (key : Leaf)
+  | subtree (node : Node)
+
+/-- `none` is refusal. The attempt may already have updated the store. -/
+abbrev Insert (Key Store Id : Type) := Key → Store → Store × Option Id
+
+structure State (Store Id : Type) where
+  store : Store
+  published : List Id := []
+  failed : Bool := false
+  deriving DecidableEq
+
+inductive Frame (Leaf Node Id : Type) where
+  | useExisting (id : Id)
+  | internLeaf (key : Leaf)
+  | walkSubtree (node : Node)
+
+def enter {L N I : Type} : Child L N I → Frame L N I
+  | .existing id => .useExisting id
+  | .leaf key => .internLeaf key
+  | .subtree node => .walkSubtree node
+
+def returnToParent {S I : Type} (parent : State S I) (result : S × Option I) : State S I :=
+  match result with
+  | (next, none) => {parent with store := next, failed := true}
+  | (next, some id) => {parent with store := next, published := id :: parent.published}
+
+def resume {L N S I : Type} (leaf : Insert L S I) (subtree : Insert N S I)
+    (parent : State S I) (frame : Frame L N I) : State S I × Nat :=
+  match frame with
+  | .useExisting id => ({parent with published := id :: parent.published}, 0)
+  | .internLeaf key => (returnToParent parent (leaf key parent.store), 1)
+  | .walkSubtree node => (returnToParent parent (subtree node parent.store), 1)
+
+def reference {L N S I : Type} (leaf : Insert L S I) (subtree : Insert N S I)
+    (parent : State S I) (child : Child L N I) : State S I × Nat :=
+  resume leaf subtree parent (enter child)
+
+def direct {L N S I : Type} (leaf : Insert L S I) (subtree : Insert N S I)
+    (parent : State S I) (child : Child L N I) : State S I × Nat :=
+  match child with
+  | .leaf key => (returnToParent parent (leaf key parent.store), 0)
+  | other => reference leaf subtree parent other
+
+def run {L N S I : Type} (visit : State S I → Child L N I → State S I × Nat) :
+    State S I → List (Child L N I) → State S I × Nat
+  | parent, [] => (parent, 0)
+  | parent, first :: rest =>
+      if parent.failed then (parent, 0)
+      else
+        let (next, pushed) := visit parent first
+        let (settled, tailCost) := run visit next rest
+        (settled, pushed + tailCost)
+
+/-- The order of attempts, new IDs, and stopping prefix all agree. -/
+theorem run_same {L N S I : Type} (leaf : Insert L S I) (subtree : Insert N S I)
+    (children : List (Child L N I)) (parent : State S I) :
+    (run (direct leaf subtree) parent children).1 = (run (reference leaf subtree) parent children).1 := by
+  induction children generalizing parent with
+  | nil => rfl
+  | cons child rest ih =>
+    by_cases stopped : parent.failed = true
+    · simp [run, stopped]
+    · cases child <;> simp [run, stopped, direct, reference, enter, resume, ih]
+
+theorem run_pushes_le {L N S I : Type} (leaf : Insert L S I) (subtree : Insert N S I)
+    (children : List (Child L N I)) (parent : State S I) :
+    (run (direct leaf subtree) parent children).2 ≤ (run (reference leaf subtree) parent children).2 := by
+  induction children generalizing parent with
+  | nil => exact Nat.le_refl _
+  | cons child rest ih =>
+    by_cases stopped : parent.failed = true
+    · simp [run, stopped]
+    · cases child with
+      | existing id =>
+        simpa [run, stopped, direct, reference, enter, resume] using
+          ih {parent with published := id :: parent.published}
+      | leaf key =>
+        let next := returnToParent parent (leaf key parent.store)
+        have bound := Nat.le_trans (ih next)
+          (Nat.le_add_left (run (reference leaf subtree) next rest).2 1)
+        simpa [run, stopped, direct, reference, enter, resume, next] using bound
+      | subtree node =>
+        let next := returnToParent parent (subtree node parent.store)
+        have bound := Nat.add_le_add_left (ih next) 1
+        simpa [run, stopped, direct, reference, enter, resume, next] using bound
+
+private def numbered (key next : Nat) : Nat × Option Nat :=
+  if key = 0 then (next, none) else (next + 1, some next)
+
+example : run (direct numbered numbered) (⟨1, [], false⟩ : State Nat Nat)
+    [.leaf 2, .leaf 2, .existing 19] = (⟨3, [19, 2, 1], false⟩, 0) := by decide
+
+example : run (reference numbered numbered) (⟨1, [], false⟩ : State Nat Nat)
+    [.leaf 2, .leaf 0, .leaf 2] = (⟨2, [1], true⟩, 2) := by decide
+
+example : run (direct numbered numbered) (⟨1, [], false⟩ : State Nat Nat)
+    [.leaf 2, .leaf 0, .leaf 2] = (⟨2, [1], true⟩, 0) := by decide
+
+
+end InternerChildFrames
 
 end Mettapedia.Machines.IncrementalConformance.InternProbe

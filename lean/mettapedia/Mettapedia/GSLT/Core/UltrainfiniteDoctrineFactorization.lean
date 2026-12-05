@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.Ultrainfinite
+module
+
+public import Mettapedia.GSLT.Core.Ultrainfinite
 
 /-!
 # Two independent ultrainfinite doctrines
@@ -22,6 +24,8 @@ and exhibit a nonprincipal perspective separately from the principal ones.
 This file factors capabilities.  It does not claim that either capability by
 itself proves source soundness, checker fidelity, or physical correctness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

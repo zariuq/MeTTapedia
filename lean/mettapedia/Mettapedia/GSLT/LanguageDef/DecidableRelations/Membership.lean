@@ -54,18 +54,40 @@ def nonMemberRule (kind : CollType) : RewriteRule :=
 def membershipRules (signature : List (String × Nat)) (kind : CollType) : List RewriteRule :=
   disequalityRules signature ++ [memberRule kind, nonMemberRule kind]
 
+theorem memberRule_leftByCapture (kind : CollType) : leftByCapture (memberRule kind) = true :=
+  leftByCapture_of_binderFree rfl rfl
+
+theorem nonMemberRule_leftByCapture (kind : CollType) : leftByCapture (nonMemberRule kind) = true :=
+  leftByCapture_of_binderFree rfl rfl
+
+/-- **The rules of membership read their left sides by capture**: they have no declaration and no binders. -/
+theorem leftByCapture_of_mem_membershipRules {signature : List (String × Nat)} {kind : CollType} {rule : RewriteRule}
+    (member : rule ∈ membershipRules signature kind) : leftByCapture rule = true := by
+  simp only [membershipRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at member
+  rcases member with generated | rfl | rfl
+  · exact leftByCapture_of_mem_disequalityRules generated
+  · exact memberRule_leftByCapture kind
+  · exact nonMemberRule_leftByCapture kind
+
+/-- A rule of membership is matched plainly. -/
+theorem matchRule_of_mem_membershipRules {signature : List (String × Nat)} {kind : CollType} {rule : RewriteRule}
+    (member : rule ∈ membershipRules signature kind) (term : Pattern) :
+    matchRule rule term = matchPattern rule.left term :=
+  matchRule_eq_matchPattern (leftByCapture_of_mem_membershipRules member) term
+
 /-- **The language's other rules do not apply to the four judgments.** -/
 def MembershipPrivate (language : LanguageDef) (signature : List (String × Nat)) (kind : CollType) : Prop :=
   ∀ rule ∈ language.rewrites, rule ∉ membershipRules signature kind →
     ∀ judgment ∈ [equalJudgment, unequalJudgment, memberJudgment, nonMemberJudgment], ∀ arguments,
-      matchPattern rule.left (.apply judgment arguments) = []
+      matchRule rule (.apply judgment arguments) = []
 
 /-- Privacy of the four judgments gives privacy of equality and disequality. -/
 theorem MembershipPrivate.toPrivate {language : LanguageDef} {signature : List (String × Nat)} {kind : CollType}
     (privacy : MembershipPrivate language signature kind) : Private language signature := by
   intro rule member notGenerated arguments
   by_cases inRules : rule ∈ membershipRules signature kind
-  · simp only [membershipRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at inRules
+  · simp only [matchRule_of_mem_membershipRules inRules]
+    simp only [membershipRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at inRules
     rcases inRules with generated | rfl | rfl
     · exact absurd generated notGenerated
     · simp [memberRule, matchPattern, memberJudgment, equalJudgment, unequalJudgment]
@@ -151,9 +173,10 @@ theorem matchPattern_disequality_other {rule : RewriteRule} (member : rule ∈ d
 /-- The only rule applying to a membership judgment is the membership rule. -/
 theorem eq_memberRule {rule : RewriteRule} (privacy : MembershipPrivate language signature kind)
     (member : rule ∈ language.rewrites) {arguments : List Pattern} {bindings : Bindings}
-    (matched : bindings ∈ matchPattern rule.left (.apply memberJudgment arguments)) : rule = memberRule kind := by
+    (matched : bindings ∈ matchRule rule (.apply memberJudgment arguments)) : rule = memberRule kind := by
   by_cases generated : rule ∈ membershipRules signature kind
-  · simp only [membershipRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at generated
+  · rw [matchRule_of_mem_membershipRules generated] at matched
+    simp only [membershipRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at generated
     rcases generated with equality | same | rfl
     · rw [matchPattern_disequality_other equality (by decide) (by decide)] at matched
       simp at matched
@@ -165,9 +188,10 @@ theorem eq_memberRule {rule : RewriteRule} (privacy : MembershipPrivate language
 /-- The only rule applying to a non-membership judgment is the non-membership rule. -/
 theorem eq_nonMemberRule {rule : RewriteRule} (privacy : MembershipPrivate language signature kind)
     (member : rule ∈ language.rewrites) {arguments : List Pattern} {bindings : Bindings}
-    (matched : bindings ∈ matchPattern rule.left (.apply nonMemberJudgment arguments)) : rule = nonMemberRule kind := by
+    (matched : bindings ∈ matchRule rule (.apply nonMemberJudgment arguments)) : rule = nonMemberRule kind := by
   by_cases generated : rule ∈ membershipRules signature kind
-  · simp only [membershipRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at generated
+  · rw [matchRule_of_mem_membershipRules generated] at matched
+    simp only [membershipRules, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at generated
     rcases generated with equality | rfl | same
     · rw [matchPattern_disequality_other equality (by decide) (by decide)] at matched
       simp at matched
@@ -184,11 +208,11 @@ theorem derives_member_iff (rules : ∀ rule ∈ membershipRules signature kind,
   constructor
   · rintro ⟨witness, step⟩
     obtain ⟨rule, member, initial, _, _, matched, _⟩ := stepValid_yes_cases step
-    rw [eq_memberRule privacy member matched] at matched
+    rw [eq_memberRule privacy member matched, matchRule_eq_matchPattern (memberRule_leftByCapture kind)] at matched
     exact mem_of_matchPattern_member notVector matched
   · intro elementMember
     obtain ⟨bindings, matched⟩ := matchPattern_member_nonempty notVector elementMember
-    exact stepValid_of_rule (rules _ (by simp [membershipRules])) matched (.nil _) rfl
+    exact stepValid_of_rule (rules _ (by simp [membershipRules])) (memberRule_leftByCapture kind) matched (.nil _) rfl
 
 /-- The bindings of a non-membership match: the whole collection and the element. -/
 abbrev nonMemberBindings (element collection : Pattern) : Bindings := [("rest", collection), ("p", element)]
@@ -274,7 +298,7 @@ theorem derives_nonMember_iff (rules : ∀ rule ∈ membershipRules signature ki
     obtain ⟨rule, member, initial, final, witnesses, matched, premises⟩ := stepValid_yes_cases step
     have same := eq_nonMemberRule privacy member matched
     subst same
-    rw [matchPattern_nonMember kind notVector] at matched
+    rw [matchRule_eq_matchPattern (nonMemberRule_leftByCapture kind), matchPattern_nonMember kind notVector] at matched
     simp only [List.mem_singleton] at matched
     subst matched
     cases premises with
@@ -299,7 +323,7 @@ theorem derives_nonMember_iff (rules : ∀ rule ∈ membershipRules signature ki
         (nonMemberBindings element (.collection kind elements none)) (nonMemberRule kind).premises
         [.forAll witnesses] (nonMemberBindings element (.collection kind elements none)) :=
       .cons (.forAll (kind := kind) (elements := elements) (by simp [Bindings.lookup, List.find?]) valid) (.nil _)
-    refine stepValid_of_rule (rules _ (by simp [membershipRules])) ?_ premises rfl
+    refine stepValid_of_rule (rules _ (by simp [membershipRules])) (nonMemberRule_leftByCapture kind) ?_ premises rfl
     rw [matchPattern_nonMember kind notVector]
     simp
 

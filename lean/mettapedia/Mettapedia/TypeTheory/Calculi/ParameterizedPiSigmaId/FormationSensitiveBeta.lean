@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypingGeneration
 
 /-!
 # Root beta preservation for formation-sensitive typing
@@ -17,6 +19,8 @@ This is preservation of the typed root beta relation. It neither chooses an
 evaluation strategy nor proves preservation of arbitrary declared computation,
 confluence, strong normalization, or adoption of this candidate profile.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

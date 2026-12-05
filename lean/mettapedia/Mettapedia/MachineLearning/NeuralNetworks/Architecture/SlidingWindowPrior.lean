@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LogitPriorAdjustment
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.Architecture.LogitPriorAdjustment
 
 /-!
 # Finite sliding-window class-prior estimation
@@ -16,6 +18,8 @@ The additive-smoothed estimator below is a proved generalization.  It remains
 normalized, assigns every finite class positive mass, and reduces to the source
 estimator at pseudocount zero.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

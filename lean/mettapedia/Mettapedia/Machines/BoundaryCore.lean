@@ -1,4 +1,6 @@
-import Mathlib.Data.Multiset.Functor
+module
+
+public import Mathlib.Data.Multiset.Functor
 
 /-!
 # A carrier-parametric call boundary
@@ -8,6 +10,8 @@ share the sequencing laws, but their observations need not be interchangeable.
 Batch selection stays outside continuation composition: success-priority
 selection need not distribute over alternatives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

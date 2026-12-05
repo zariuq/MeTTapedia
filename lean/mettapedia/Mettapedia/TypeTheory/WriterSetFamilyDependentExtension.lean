@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.FreeMonoid.Basic
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.FreeMonoid.Basic
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.List.Basic
 
 /-!
 # Dependent writer extension in set families
@@ -22,6 +24,8 @@ The result is an effect-specific boundary.  It does not select a programming
 calculus or assert that the positive constructions satisfy the full laws of a
 dependent call-by-push-value model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

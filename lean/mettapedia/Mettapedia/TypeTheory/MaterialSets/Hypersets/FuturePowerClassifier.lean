@@ -115,9 +115,10 @@ def classifier (predicate : StablePredicate (product B A)) : NaturalHom B (famil
       have parameterEq : B.map step.1.1 (B.map first.1.2 parameter) = B.map second.1.2 parameter := by
         have triangle := congrArg (fun arrow => B.map arrow parameter) step.1.2
         exact (B.map_comp_apply first.1.2 step.1.1 parameter).symm.trans triangle
-      let movement := CategoryOfElements.homMk (F := product B A)
-        ⟨first.1.1, (B.map first.1.2 parameter, first.2)⟩
-        ⟨second.1.1, (B.map second.1.2 parameter, second.2)⟩ step.1.1 (Prod.ext parameterEq step.2)
+      let movement := Functor.Elements.homMk (F := product B A)
+        (x := { obj := first.1.1, val := (B.map first.1.2 parameter, first.2) })
+        (y := { obj := second.1.1, val := (B.map second.1.2 parameter, second.2) }) step.1.1
+        (Prod.ext parameterEq step.2)
       exact predicate.closed movement available }
   naturality {first second} step parameter := by
     apply Predicate.ext

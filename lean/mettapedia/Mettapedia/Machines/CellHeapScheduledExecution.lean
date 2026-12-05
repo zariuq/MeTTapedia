@@ -4,7 +4,8 @@ import Mettapedia.Machines.CellHeapCollectedExecution
 /-!
 # Report traces through repeated cell-heap collection
 
-Ordinary instructions use the generational write barrier. Checkpoints
+This is a realization for finite nested schedules. Ordinary instructions use
+the generational write barrier. Checkpoints
 rename live addresses in the current environment and in saved choices, but
 do not consume a logical report tick. A held packet uses its own address
 space, independent of subsequent allocation, rollback, and packing.
@@ -16,7 +17,8 @@ namespace Mettapedia.Machines.CellHeapScheduledExecution
 
 open OrderedCellHeap CellHeapTrail CellHeapReachability CellHeapCollection CellHeapPacking
 open CellHeapEnvironment CellHeapEnvSteps CellHeapControlState CellHeapHeldAnswers
-open CellHeapReportedExecution (Command Report Trace heapStep mapStep StepRelated)
+open FiniteBindingEnvironment (EnvironmentMachine FiniteEnv Report)
+open CellHeapReportedExecution (Command Trace heapStep mapStep StepRelated)
 open CellHeapCollectionSchedule (Limits State Within perform atCheckpoint restoredGeneration)
 open CellHeapHeadroom (heldCells)
 open CellHeapUndoCompaction (compactUndo compact_undo_preserves_matches)
@@ -101,7 +103,7 @@ theorem detached_packet_exact {heap : Heap (TermNode Label)} {env : FiniteEnv (T
   apply List.map_congr_left
   intro slot _
   rw [observe_freeze]
-  exact observe_eq_lookup preserved _
+  exact observe_eq_lookup preserved.1 preserved.2 _
 
 structure Reference (Label : Type) where
   env : EnvironmentMachine (TermNode Label)

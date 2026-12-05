@@ -16,7 +16,11 @@ alike.  The false monotonicity is recorded as an explicit negative witness
 (`inclusion_monotonicity_fails`) so the trap cannot be re-entered by a later
 reader.
 -/
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Function.EventualStability
 

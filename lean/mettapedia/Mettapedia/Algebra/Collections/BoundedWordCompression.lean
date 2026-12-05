@@ -1,6 +1,8 @@
-import Mettapedia.Algebra.Collections.Unification
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fin.Embedding
+module
+
+public import Mettapedia.Algebra.Collections.Unification
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Fin.Embedding
 
 /-!
 # Finite-support compression of substitution words
@@ -11,6 +13,8 @@ The completeness witness decodes those names back to the original tokens.
 Neither the constant alphabet nor the variable type is assumed finite or
 inhabited. This auxiliary construction is not a word-unification algorithm.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

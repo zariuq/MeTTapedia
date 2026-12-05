@@ -378,9 +378,7 @@ theorem substitute_sound (unification : UnificationProgram codes R program) : �
       simp only [unificationClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isSubstitute (by decide)
-        | skip
+        try exact absurd isSubstitute (by decide)
       · simp only [substituteSame, triple, varPattern, RootRewritesOnTheStep.inst_appTerm,
           RootRewritesOnTheStep.inst_symTerm, DemandTransformation.inst_unknown, Expr.app.injEq] at input output
         obtain ⟨⟨variableIs, termIs⟩, sIs⟩ := input
@@ -420,9 +418,7 @@ theorem substitute_sound (unification : UnificationProgram codes R program) : �
       simp only [unificationClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isArguments (by decide)
-        | skip
+        try exact absurd isArguments (by decide)
       · simp only [substituteArgsNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input output
         obtain ⟨-, listIs⟩ := input
@@ -526,9 +522,7 @@ theorem substituteEqs_sound (unification : UnificationProgram codes R program) :
       simp only [unificationClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isEqs (by decide)
-        | skip
+        try exact absurd isEqs (by decide)
       · simp only [substituteEqsNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           Expr.app.injEq] at input output
         obtain ⟨-, eqsIs⟩ := input
@@ -599,9 +593,7 @@ theorem notOccurs_sound (unification : UnificationProgram codes R program) : ∀
       simp only [unificationClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isNot (by decide)
-        | skip
+        try exact absurd isNot (by decide)
       · simp only [notOccursVar, varPattern, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input
         obtain ⟨variableIs, sIs⟩ := input
@@ -630,9 +622,7 @@ theorem notOccurs_sound (unification : UnificationProgram codes R program) : ∀
       simp only [unificationClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isNot (by decide)
-        | skip
+        try exact absurd isNot (by decide)
       · simp only [notOccursArgsNil, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input
         obtain ⟨-, listIs⟩ := input
@@ -730,9 +720,7 @@ theorem pairArgs_sound (unification : UnificationProgram codes R program) :
       simp only [unificationClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isPair (by decide)
-        | skip
+        try exact absurd isPair (by decide)
       · simp only [pairArgsNil, triple, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input output
         obtain ⟨⟨xsIs, ysIs⟩, restIs⟩ := input
@@ -784,9 +772,7 @@ theorem solve_sound (unification : UnificationProgram codes R program) :
       simp only [unificationClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
         rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isSolve (by decide)
-        | skip
+        try exact absurd isSolve (by decide)
       · simp only [solveNil, RootRewritesOnTheStep.inst_symTerm] at input
         rw [eqsRow_nil_inv codes input]
         exact .nil

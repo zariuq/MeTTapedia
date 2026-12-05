@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
-import Mathlib.Order.Lattice
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
+public import Mathlib.Order.Lattice
 
 /-!
 # Internal conjunctive objects and their satisfying scopes
@@ -10,6 +12,8 @@ truth structure on every generalized-element fibre. Their contravariant
 substitution preserves the order and operations. Actual equalizers with
 truth represent satisfying scopes and every guarded-arrow factorization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

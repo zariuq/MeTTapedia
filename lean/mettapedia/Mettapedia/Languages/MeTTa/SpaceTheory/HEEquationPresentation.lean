@@ -155,8 +155,8 @@ theorem resume_fires_iff (code : Presentation Context World) (env : WorldEnviron
     (computed : resume env p world label input expected work provenance allowance = some plan)
     (stack : List Continuation) (parents : List (Parent Context)) (seen : List Result)
     {physical : Store Expr} (ready : physical.WellFormed)
-    (shown : Rows.bagOf physical = {HEControlOnTransform.encodeFocus code
-      (atRequest (.retained input expected work) world label stack parents seen)}) (destination : Focus Context World) :
+    (shown : Rows.bagOf physical = {(HEControlOnTransform.encodeFocus code
+      (atRequest (.retained input expected work) world label stack parents seen))}) (destination : Focus Context World) :
     HEExecutablePorts.EncodedFiring code
       ((resume env p world label input expected work provenance allowance).toList.flatMap (fun ready => ready.offers code))
       physical destination ↔ HEExecutablePorts.Move env p (atRequest (.retained input expected work) world label stack parents seen) destination := by

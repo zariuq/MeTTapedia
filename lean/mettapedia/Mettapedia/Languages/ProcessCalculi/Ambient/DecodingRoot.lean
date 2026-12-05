@@ -391,4 +391,19 @@ theorem canonA_same (names : NameContext free) {first second : Pattern}
   unfold canonA rootRead
   rw [rootForm_same names firstTyped firstObject secondTyped secondObject chain]
 
+/-- **The ambient canonical form decides the laws**: two typed object processes have one ambient canonical form
+exactly when the laws relate them. -/
+theorem canonA_eq_iff (names : NameContext free) {first second : Pattern}
+    (firstTyped : HasType ambientCoreCalc free [] first procType) (firstObject : isObjectPattern first = true)
+    (secondTyped : HasType ambientCoreCalc free [] second procType) (secondObject : isObjectPattern second = true) :
+    canonA first = canonA second ↔ ProcEquiv ambientCoreCalc ambientBlock free [] first second := by
+  constructor
+  · intro same
+    have back := Relation.EqvGen.symm _ _ (canonA_facts names secondTyped secondObject).2.2.2
+    rw [← same] at back
+    exact Relation.EqvGen.trans _ _ _ (canonA_facts names firstTyped firstObject).2.2.2 back
+  · intro equivalent
+    exact canonA_same names firstTyped firstObject secondTyped secondObject
+      (Full.ambient_objectChain (names_base names 0) equivalent firstObject secondObject)
+
 end Mettapedia.Languages.ProcessCalculi.Ambient.Decoding

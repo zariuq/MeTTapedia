@@ -1,5 +1,7 @@
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Tactic
 
 /-!
 # Residual-energy stability and task-descent boundaries
@@ -27,6 +29,8 @@ Convergence, and Robustness Bounds for Predictive Coding Networks*,
 arXiv:2410.04708, Theorems 3.2--3.6 and especially the comparison step in
 Appendix C.4.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

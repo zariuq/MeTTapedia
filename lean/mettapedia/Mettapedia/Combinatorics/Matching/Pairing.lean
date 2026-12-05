@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Crossing parity for perfect matchings
@@ -15,6 +17,8 @@ times, which is why splitting a matching sum along an odd split leaves only the
 odd crossing counts.  The statement is uniform in the vertex count, and needs no
 finiteness assumption on the vertex type -- only the chosen vertex set is finite.
 -/
+
+@[expose] public section
 
 namespace MatchingParity
 

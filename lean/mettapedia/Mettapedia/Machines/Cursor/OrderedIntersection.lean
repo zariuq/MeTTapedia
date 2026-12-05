@@ -1,7 +1,9 @@
-import Mettapedia.Machines.Cursor.AlternatingProgress
-import Mathlib.Data.List.Sort
-import Mathlib.Data.List.TakeWhile
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Machines.Cursor.AlternatingProgress
+public import Mathlib.Data.List.Sort
+public import Mathlib.Data.List.TakeWhile
+public import Mathlib.Tactic
 
 /-!
 # Ordered two-way key intersection
@@ -15,6 +17,8 @@ support intersection and derives its alternating progress trace.
 Physical duplicate ranges and their weights are handled separately. The
 native range iterator must refine these distinct-key projections.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

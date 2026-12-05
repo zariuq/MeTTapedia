@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.HigherOrderBisimulation
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.GSLT.Logic.HigherOrderBisimulation
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Saturated event observations over an actual context action
@@ -13,6 +15,8 @@ without a relative-pushout assumption.
 The event carrier is not quotiented by equality of endpoints. These results
 do not claim existence of minimal labels or compare behavioral payloads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

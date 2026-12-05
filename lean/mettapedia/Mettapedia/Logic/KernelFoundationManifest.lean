@@ -70,15 +70,19 @@ private def declarationOrigin (env : Environment) (name : Name) : Name :=
   | some moduleInfo => moduleInfo.module
   | none => env.mainModule
 
-/-- Record a runtime-recursion naming pair only when the corresponding safe
-definition or opaque body has the same recorded type, levels and owner. Lean
-may generate an opaque mathematical printer and a partial runtime helper for
-recursive `Repr` instances. The pair does not verify the runtime implementation
-or prove that it realizes the checked body. -/
+private def ctorIdxImplementationOwner? (env : Environment) (name : Name) : Option Name := do
+  let .str parent "_impl" := name | none
+  let inductiveInfo ← Lean.isCtorIdxCore? env parent
+  guard (Compiler.getImplementedBy? env parent == some name)
+  guard (declarationOrigin env inductiveInfo.name == declarationOrigin env parent)
+  return parent
+
+/-- Identify a runtime recursion helper or a registered constructor-index
+implementation with the same type, levels and owner as its safe declaration. -/
 def runtimeCounterpart? (env : Environment) (name : Name) : Option Name := do
   let info ← env.checked.get.find? name
   if !info.isUnsafe && !info.isPartial then none else do
-    let parent ← Lean.Compiler.isUnsafeRecName? name
+    let parent ← Lean.Compiler.isUnsafeRecName? name <|> ctorIdxImplementationOwner? env name
     let parentInfo ← env.checked.get.find? parent
     if parentInfo.isUnsafe || parentInfo.isPartial then none else do
       match parentInfo with

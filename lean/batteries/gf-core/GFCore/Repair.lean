@@ -4,6 +4,9 @@
 Pure functions that normalize dataset text before GF parsing.
 Every repair is mechanical and auditable — no heuristics.
 -/
+module
+
+@[expose] public section
 
 namespace GFCore
 

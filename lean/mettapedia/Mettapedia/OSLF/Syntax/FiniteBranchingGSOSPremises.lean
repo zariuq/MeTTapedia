@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviour
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Fintype.Pi
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingBehaviour
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Pi
 
 /-!
 # Individually addressed finite GSOS premises
@@ -16,6 +18,8 @@ The target is ordinary free constructor syntax over precisely those names.
 Its natural-operation comparison is proved on independently named inputs,
 including variable maps that identify different premise occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

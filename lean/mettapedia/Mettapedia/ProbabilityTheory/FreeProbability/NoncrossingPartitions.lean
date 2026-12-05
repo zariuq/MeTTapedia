@@ -1,8 +1,10 @@
-import Mathlib.Order.Partition.Finpartition
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Finset.Sort
-import Mathlib.Combinatorics.Enumerative.Catalan.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Order.Partition.Finpartition
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
+public import Mathlib.Tactic
 
 /-!
 # Canonical noncrossing partitions of ordered positions
@@ -17,6 +19,8 @@ are established here; no general counting theorem or noncrossing lattice is asse
 See Nica and Speicher, *Lectures on the Combinatorics of Free Probability*, Chapter 9:
 https://rolandspeicher.com/wp-content/uploads/2020/06/nica-speicher-book.pdf
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.FreeProbability
 open Finset

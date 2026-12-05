@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
 
 /-!
 # The category of types over a context
@@ -13,6 +15,8 @@ the equivalent term presentation: an arrow `A ⟶ B` is exactly a term of
 `B` in context `Γ.A`.  These are the categories in which the substitution
 comparison isomorphisms of pseudo CwF morphisms live.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -75,22 +75,28 @@ theorem extraNotDeeperList_nil (lhs : Pattern) : ∀ (depth : ℕ) (patterns : L
       Bool.and_self]
 end
 
-/-- **A rule with no premise and no binding declaration is aligned.** -/
+/-- **A rule with no premise, no binding declaration and a binder-free left side is aligned.** -/
 theorem ruleAligned_of_premises_nil {rule : Mettapedia.OSLF.MeTTaIL.Syntax.RewriteRule} (none : rule.premises = [])
-    (undeclared : rule.bindings = Option.none) : ruleAligned rule = true := by
+    (undeclared : rule.bindings = Option.none) (free : Mettapedia.OSLF.MeTTaIL.Match.binderFree rule.left = true) :
+    ruleAligned rule = true := by
   have sites : extraSites rule = [] := by simp [extraSites, none]
   have reads : readsByCapture rule = true := by simp [readsByCapture, undeclared]
-  simp only [ruleAligned, reads, none, List.all_nil, Bool.true_and, sites, extraNotDeeper_nil]
+  have plain := Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture_of_binderFree undeclared free
+  simp only [ruleAligned, reads, none, List.all_nil, sites, extraNotDeeper_nil, plain, Bool.and_true]
 
 theorem fixedRules_aligned : fixedRules.all ruleAligned = true := by decide +kernel
 
-/-- **The language of a theory is aligned**: its reference steps are its contextual steps. -/
-theorem profile (names : List String) (rules : List DkRule) : ReferenceProfile (dkLanguage names rules) := by
+/-- **The language of a theory with algebraic left sides is aligned**: its reference steps are its contextual
+steps. -/
+theorem profile (names : List String) (rules : List DkRule)
+    (leftAlgebraic : ∀ rule ∈ rules, algebraic true rule.lhs = true) : ReferenceProfile (dkLanguage names rules) := by
   intro rule member
   rcases List.mem_append.mp member with fixed | declared
   · exact List.all_eq_true.mp fixedRules_aligned rule fixed
   · obtain ⟨index, bound, rfl⟩ := List.mem_mapIdx.mp declared
     exact ruleAligned_of_premises_nil rfl rfl
+      (Mettapedia.OSLF.MeTTaIL.Match.binderFree_of_isMatchCorrectAux _
+        (Language.toPattern_matchCorrect (leftAlgebraic _ (List.getElem_mem bound))))
 
 theorem equationFree (names : List String) (rules : List DkRule) :
     (dkLanguage names rules).isEquationFree = true := by
@@ -143,7 +149,7 @@ variable {theory : Theory} {names : List String} {rules : List DkRule}
 theorem referenceStep_encode_iff (presents : Presents theory rules) {source : Term} {target : Pattern} :
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.Step RelationEnv.empty (dkLanguage names rules) (encode source) target ↔
       ∃ next, target = encode next ∧ DkStep theory source next := by
-  rw [← contextualStep_iff_step RelationEnv.empty _ (profile names rules)]
+  rw [← contextualStep_iff_step RelationEnv.empty _ (profile names rules presents.leftAlgebraic)]
   exact step_encode_iff presents
 
 /-- **A step of the front door's structure from the encoding of a closed term is the encoding of a step of the

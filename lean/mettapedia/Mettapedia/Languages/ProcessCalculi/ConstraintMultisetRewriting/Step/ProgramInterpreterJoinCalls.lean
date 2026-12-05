@@ -88,19 +88,14 @@ theorem store_rhs (θ' : Subst rows) (m : ℕ) : θ'.applyTerm (jApply.rhs.at m)
 theorem map_eqData_get (prog : Program) (j : Fin prog.length) :
     (prog.map eqData).get ⟨j, by simp⟩ = eqData (prog.get j) := by simp
 
-/-- **The two-way interpreter join.** -/
-theorem interpreter_join {prog : Program} (j : Fin prog.length) {t : Tm} {F : Multiset Tm} {n : ℕ}
-    (tB : Bounded n t) (FB : ∀ f ∈ F, Bounded n f) {θc : Subst rows}
-    (mgu : IsMGU [((prog.get j).lhs.at n, t)] θc) :
-    ∃ m L R, Relation.ReflTransGen (EqStep joinMeta)
-        (thread (ttup 160 [embed (progData prog), t]) ::ₘ F, n) (thread (ttup 169 [L, R, t]) ::ₘ F, m) ∧
-      (∃ θ', IsMGU [(jApply.lhs.at m, ttup 169 [L, R, t])] θ') ∧
-      ∀ θ', IsMGU [(jApply.lhs.at m, ttup 169 [L, R, t])] θ' →
-        EqStep joinMeta (thread (ttup 169 [L, R, t]) ::ₘ F, m)
-          (thread (ttup 173 [θ' (m, 1)]) ::ₘ F.map θ'.applyTerm, m + 1) ∧
-        ∃ κ : Subst rows, IsRenaming κ ∧ θ' (m, 1) = κ.applyTerm (θc.applyTerm ((prog.get j).rhs.at n)) ∧
-          ∀ f ∈ F, θ'.applyTerm f = κ.applyTerm (θc.applyTerm f) := by
-  -- the equation, its codes, its slots and the allocation scope
+/-- Selecting an equation and copying its two sides reaches a store with
+fresh variables in the recorded allocation interval. -/
+theorem interpreter_copy_reaches_store {prog : Program} (j : Fin prog.length) {t : Tm} {F : Multiset Tm} {n : ℕ}
+    (tB : Bounded n t) (FB : ∀ f ∈ F, Bounded n f) :
+    ∃ n₀ m, n ≤ n₀ ∧ n₀ + slots (prog.get j) ≤ m ∧ Relation.ReflTransGen (EqStep joinMeta)
+      (thread (ttup 160 [embed (progData prog), t]) ::ₘ F, n)
+      (thread (ttup 169 [Pat.fill (freshVars n₀ (slots (prog.get j))) (prog.get j).lhs,
+        Pat.fill (freshVars n₀ (slots (prog.get j))) (prog.get j).rhs, t]) ::ₘ F, m) := by
   have hlen : j.1 < (prog.map eqData).length := by simp
   have choose := select_run t F (prog.map eqData) ⟨j, hlen⟩ n tB FB
   rw [map_eqData_get] at choose
@@ -120,12 +115,10 @@ theorem interpreter_join {prog : Program} (j : Fin prog.length) {t : Tm} {F : Mu
     (row' := ttup 164 [embed (nat (slots (prog.get j))), tlist [], embed (codeOf (bcode (prog.get j).lhs)),
       embed (codeOf (bcode (prog.get j).rhs)), t]) rfl
     (by rw [target_k (p := jInst.rhs) (k := 4) rfl (by decide)]; rfl)
-  -- allocation
   have alloc := alloc_run (embed (codeOf (bcode (prog.get j).lhs))) (embed (codeOf (bcode (prog.get j).rhs)))
     t F (slots (prog.get j)) [] (n + j + 2) (by simp) (embed_bounded _ _) (embed_bounded _ _)
     (mono (by omega) tB) (fun f m => mono (by omega) (FB f m))
   rw [List.append_nil] at alloc
-  -- the environment of fresh variables
   have envB : ∀ s ∈ freshVars (n + j + 2) (slots (prog.get j)),
       Bounded (n + j + 2 + slots (prog.get j)) s := freshVars_bounded _ _
   have envLength : (freshVars (n + j + 2) (slots (prog.get j))).length = slots (prog.get j) :=
@@ -134,7 +127,6 @@ theorem interpreter_join {prog : Program} (j : Fin prog.length) {t : Tm} {F : Mu
     fun x hx => by rw [envLength]; exact lt_slots (List.mem_append_left _ hx)
   have withinR : ∀ x ∈ (prog.get j).rhs.vars, x < (freshVars (n + j + 2) (slots (prog.get j))).length :=
     fun x hx => by rw [envLength]; exact lt_slots (List.mem_append_right _ hx)
-  -- names for the scopes and the copy
   obtain ⟨a, ha⟩ : ∃ a, a = n + j + 2 + slots (prog.get j) := ⟨_, rfl⟩
   have aGe : n ≤ a := by omega
   have vbStart : ∀ s ∈ [tlist (freshVars (n + j + 2) (slots (prog.get j))), embed (codeOf (bcode (prog.get j).lhs)),
@@ -153,7 +145,6 @@ theorem interpreter_join {prog : Program} (j : Fin prog.length) {t : Tm} {F : Mu
     (row' := ttup 165 [embed (codeOf (bcode (prog.get j).lhs)), tnil,
       tlist (freshVars (n + j + 2) (slots (prog.get j))), ttup 167 [embed (codeOf (bcode (prog.get j).rhs)), t]])
     rfl (by rw [target_k (p := jStart.rhs) (k := 4) rfl (by decide)]; rfl)
-  -- build the left-hand side
   have KLB : Bounded (a + 1) (ttup 167 [embed (codeOf (bcode (prog.get j).rhs)), t]) :=
     bounded_ttup (by
       intro s m
@@ -163,7 +154,8 @@ theorem interpreter_join {prog : Program} (j : Fin prog.length) {t : Tm} {F : Mu
       · exact mono (by omega) tB)
   obtain ⟨i₁, buildL⟩ := build_run (freshVars (n + j + 2) (slots (prog.get j)))
     (ttup 167 [embed (codeOf (bcode (prog.get j).rhs)), t]) F (prog.get j).lhs withinL [] tnil (a + 1)
-    (fun s m => mono (by omega) (envB s m)) (bounded_tlist (l := []) (by simp)) KLB (fun f m => mono (by omega) (FB f m))
+    (fun s m => mono (by omega) (envB s m)) (bounded_tlist (l := []) (by simp)) KLB
+    (fun f m => mono (by omega) (FB f m))
   rw [List.append_nil] at buildL
   have LB : Bounded (a + 1 + i₁) (Pat.fill (freshVars (n + j + 2) (slots (prog.get j))) (prog.get j).lhs) :=
     mono (by omega) (fill_bounded envB _)
@@ -186,7 +178,6 @@ theorem interpreter_join {prog : Program} (j : Fin prog.length) {t : Tm} {F : Mu
       tlist (freshVars (n + j + 2) (slots (prog.get j))),
       ttup 168 [Pat.fill (freshVars (n + j + 2) (slots (prog.get j))) (prog.get j).lhs, t]])
     rfl (by rw [target_k (p := jDoneL.rhs) (k := 4) rfl (by decide)]; rfl)
-  -- build the right-hand side
   have KRB : Bounded (a + 1 + i₁ + 1)
       (ttup 168 [Pat.fill (freshVars (n + j + 2) (slots (prog.get j))) (prog.get j).lhs, t]) :=
     bounded_ttup (by
@@ -223,21 +214,33 @@ theorem interpreter_join {prog : Program} (j : Fin prog.length) {t : Tm} {F : Mu
     (row' := ttup 169 [Pat.fill (freshVars (n + j + 2) (slots (prog.get j))) (prog.get j).lhs,
       Pat.fill (freshVars (n + j + 2) (slots (prog.get j))) (prog.get j).rhs, t])
     rfl (by rw [target_k (p := jDoneR.rhs) (k := 4) rfl (by decide)]; rfl)
-  -- the whole administrative run
-  refine ⟨a + 1 + i₁ + 1 + i₂ + 1, Pat.fill (freshVars (n + j + 2) (slots (prog.get j))) (prog.get j).lhs,
-    Pat.fill (freshVars (n + j + 2) (slots (prog.get j))) (prog.get j).rhs, ?_, ?_, ?_⟩
-  · rw [ha] at start buildL doneL buildR doneR ⊢
-    have scopes : n + ↑j + 1 + 1 = n + j + 2 := rfl
-    rw [scopes] at inst
-    exact (((((((choose.tail inst).trans alloc).tail start).trans buildL).tail doneL).trans buildR).tail doneR)
-  · exact store_unifiable tB (by omega) (by omega) mgu
-  · intro θ' mgu'
-    refine ⟨?_, store_answer_renames tB FB (by omega) (by omega) mgu mgu'⟩
-    have step := EqStep.call (prog := joinMeta) ⟨12, by decide⟩
-      (ttup 169 [Pat.fill (freshVars (n + j + 2) (slots (prog.get j))) (prog.get j).lhs,
-        Pat.fill (freshVars (n + j + 2) (slots (prog.get j))) (prog.get j).rhs, t]) F _ θ' mgu'
-    rw [jApply_index, store_rhs] at step
-    exact step
+  refine ⟨n + j + 2, a + 1 + i₁ + 1 + i₂ + 1, by omega, by omega, ?_⟩
+  rw [ha] at start buildL doneL buildR doneR ⊢
+  have scopes : n + ↑j + 1 + 1 = n + j + 2 := rfl
+  rw [scopes] at inst
+  exact (((((((choose.tail inst).trans alloc).tail start).trans buildL).tail doneL).trans buildR).tail doneR)
+
+/-- **The two-way interpreter join.** -/
+theorem interpreter_join {prog : Program} (j : Fin prog.length) {t : Tm} {F : Multiset Tm} {n : ℕ}
+    (tB : Bounded n t) (FB : ∀ f ∈ F, Bounded n f) {θc : Subst rows}
+    (mgu : IsMGU [((prog.get j).lhs.at n, t)] θc) :
+    ∃ m L R, Relation.ReflTransGen (EqStep joinMeta)
+        (thread (ttup 160 [embed (progData prog), t]) ::ₘ F, n) (thread (ttup 169 [L, R, t]) ::ₘ F, m) ∧
+      (∃ θ', IsMGU [(jApply.lhs.at m, ttup 169 [L, R, t])] θ') ∧
+      ∀ θ', IsMGU [(jApply.lhs.at m, ttup 169 [L, R, t])] θ' →
+        EqStep joinMeta (thread (ttup 169 [L, R, t]) ::ₘ F, m)
+          (thread (ttup 173 [θ' (m, 1)]) ::ₘ F.map θ'.applyTerm, m + 1) ∧
+        ∃ κ : Subst rows, IsRenaming κ ∧ θ' (m, 1) = κ.applyTerm (θc.applyTerm ((prog.get j).rhs.at n)) ∧
+          ∀ f ∈ F, θ'.applyTerm f = κ.applyTerm (θc.applyTerm f) := by
+  obtain ⟨n₀, m, startBound, endBound, run⟩ := interpreter_copy_reaches_store j tB FB
+  refine ⟨m, _, _, run, store_unifiable tB startBound endBound mgu, ?_⟩
+  intro θ' mgu'
+  refine ⟨?_, store_answer_renames tB FB startBound endBound mgu mgu'⟩
+  have step := EqStep.call (prog := joinMeta) ⟨12, by decide⟩
+    (ttup 169 [Pat.fill (freshVars n₀ (slots (prog.get j))) (prog.get j).lhs,
+      Pat.fill (freshVars n₀ (slots (prog.get j))) (prog.get j).rhs, t]) F m θ' mgu'
+  rw [jApply_index, store_rhs] at step
+  exact step
 
 /-- **The interpreted answer, from the stored program**: a run of the interpreter whose answer and
 other rows are the compiled ones under a renaming. -/

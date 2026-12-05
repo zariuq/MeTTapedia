@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.PseudoTwoArrow
+module
+
+public import Mettapedia.CategoryTheory.PseudoTwoArrow
 
 /-!
 # Pasting of invertibly commuting squares
@@ -7,6 +9,8 @@ The endpoint whiskerings and structural isomorphisms retain the complete
 comparison square. Their coherence gives a bicategory of actual arrow
 objects and invertibly commuting squares.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

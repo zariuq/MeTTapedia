@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.PredicateDoctrine
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrine
 
 /-!
 # Coherence of the two predicate quantifiers
@@ -8,6 +10,8 @@ their actual Galois connections. No additional quantifier choices or coherence
 fields are required. The pointwise equations also identify the corresponding
 functors between the ordered predicate fibres.
 -/
+
+public section
 
 set_option autoImplicit false
 

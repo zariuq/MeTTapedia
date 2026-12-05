@@ -1,6 +1,8 @@
-import Mettapedia.Enactive.Basic
-import Mettapedia.Algebra.QuantaleWeakness
-import Mathlib.Data.Finset.Powerset
+module
+
+public import Mettapedia.Enactive.Basic
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mathlib.Data.Finset.Powerset
 
 /-!
 # Finite enactive abstraction layers and Bennett weakness
@@ -14,6 +16,8 @@ The abstract theory remains primary.  Here worlds and facts are finite, the
 realizable statements of a vocabulary can be enumerated, and Bennett weakness
 is computed as the number of completion statements in the principal extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

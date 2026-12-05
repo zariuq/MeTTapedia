@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
-import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceDirichlet
+public import Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
 
 /-!
 # Walley's Multinomial IDM as a Finite Credal Set
@@ -18,6 +20,8 @@ lower endpoint is attained only when there is another category to receive the
 prior mass; this is why the lower theorem carries an explicit `j ≠ i`
 hypothesis.
 -/
+
+@[expose] public section
 
 open scoped BigOperators
 

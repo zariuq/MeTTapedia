@@ -1,5 +1,7 @@
-import Mettapedia.ProbabilityTheory.MassSemantics
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.ProbabilityTheory.MassSemantics
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Binary mass readouts of a query-mass semantics
@@ -8,6 +10,8 @@ The binary carrier stores query mass and complementary mass here. Its total
 is a normalization mass, not a calibrated count of observations. The strength
 readout agrees exactly with the independent normalized query.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.MassSemantics
 

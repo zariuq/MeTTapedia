@@ -1,6 +1,8 @@
-import Mathlib.Data.Nat.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic
 
 /-!
 # Stability and last-write properties of array traces
@@ -15,6 +17,8 @@ zero or one write. Arrays are total functions, as in the paper's mathematical
 model. All quantifiers over update iterations are restricted to the finite run.
 Array bounds, machine arithmetic, and invariant discovery are not modeled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

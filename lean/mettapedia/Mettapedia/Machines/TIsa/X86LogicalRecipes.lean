@@ -4,7 +4,7 @@ import Mettapedia.Machines.TIsa.LibraryLowering
 /-!
 # Three-register logical operations from certified native components
 
-The source operation is the existing p1 U64 computation over initialized
+The source operation is the existing t-ISA U64 computation over initialized
 register values. Its implementation uses the established cell-resource
 actions and native copy/logical templates. When the right operand aliases
 the destination, commutativity avoids overwriting that operand with a copy.
@@ -31,11 +31,11 @@ structure Instruction where
   right : Fin 12
   unlocked : destination ≠ 0
 
-def p1 (instruction : Instruction) : P1Source.Instr :=
+def tisa (instruction : Instruction) : SourceSyntax.Instr :=
   .binary (X86LogicalLibrary.binary instruction.operation) .u64
     instruction.destination instruction.left instruction.right
 
-def lower? : P1Source.Instr → Option Instruction
+def lower? : SourceSyntax.Instr → Option Instruction
   | .binary .bor .u64 destination left right =>
       if unlocked : destination ≠ 0 then some ⟨.or,destination,left,right,unlocked⟩ else none
   | .binary .band .u64 destination left right =>
@@ -44,12 +44,12 @@ def lower? : P1Source.Instr → Option Instruction
       if unlocked : destination ≠ 0 then some ⟨.xor,destination,left,right,unlocked⟩ else none
   | _ => none
 
-theorem lower?_roundtrip (instruction : Instruction) : lower? (p1 instruction) = some instruction := by
+theorem lower?_roundtrip (instruction : Instruction) : lower? (tisa instruction) = some instruction := by
   rcases instruction with ⟨operation,destination,left,right,unlocked⟩
-  cases operation <;> simp [p1,lower?,X86LogicalLibrary.binary,unlocked]
+  cases operation <;> simp [tisa,lower?,X86LogicalLibrary.binary,unlocked]
 
-theorem lower?_source {source : P1Source.Instr} {instruction : Instruction}
-    (accepted : lower? source = some instruction) : p1 instruction = source := by
+theorem lower?_source {source : SourceSyntax.Instr} {instruction : Instruction}
+    (accepted : lower? source = some instruction) : tisa instruction = source := by
   cases source <;> simp [lower?] at accepted
   case binary operation ty destination left right =>
     cases operation <;> cases ty <;> simp at accepted
@@ -62,13 +62,13 @@ def updated (instruction : Instruction) (values : Values) : Values :=
   Function.update values instruction.destination (evaluate instruction values)
 
 theorem computes (instruction : Instruction) (values : Values) :
-    P1Scalar.evaluate (p1 instruction) ((p1 instruction).reads.map values) =
+    ScalarInstructions.evaluate (tisa instruction) ((tisa instruction).reads.map values) =
       some (evaluate instruction values) := by
   rcases instruction with ⟨operation,destination,left,right,unlocked⟩
   cases operation <;> rfl
 
 def action (instruction : Instruction) : Action Values Unit where
-  Safe values := P1Scalar.evaluate (p1 instruction) ((p1 instruction).reads.map values) =
+  Safe values := ScalarInstructions.evaluate (tisa instruction) ((tisa instruction).reads.map values) =
     some (evaluate instruction values)
   Step values _ following := following = updated instruction values
 
@@ -207,7 +207,7 @@ theorem alias_and_separate_counts :
     X86BlockCompiler.steps X86ScalarLibrary.spec (implementation leftAlias) = 1 ∧
     X86BlockCompiler.steps X86ScalarLibrary.spec (implementation separate) = 2 := by decide
 
-theorem lowering_guards : lower? (p1 rightAlias) = some rightAlias ∧
+theorem lowering_guards : lower? (tisa rightAlias) = some rightAlias ∧
     lower? (.binary .bxor .u64 0 1 2) = none ∧
     lower? (.binary .bxor .u32z 2 1 2) = none := by
   exact ⟨lower?_roundtrip rightAlias,by decide,by decide⟩

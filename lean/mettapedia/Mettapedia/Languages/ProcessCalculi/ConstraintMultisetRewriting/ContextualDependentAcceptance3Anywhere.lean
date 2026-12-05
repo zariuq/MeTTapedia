@@ -271,16 +271,8 @@ theorem anywhere_decided_of_cumulative
         headTypingUnique rootComplete fuel problem)
     {Θ : Context S.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem)
     (opened : OpenedNormal problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run ((anywhereFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete).solver larger) problem larger =
-        run ((anywhereFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete).solver budget) problem budget ∧
-      ((∃ state finished, run ((anywhereFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete).solver larger) problem larger =
-              .solved state finished ∧ (frames S.levels).Principal problem state.answer) ∨
-        (∃ absent, run ((anywhereFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete).solver larger) problem larger = .refuted absent)) :=
+    (anywhereFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
+      certifyNormal headTypingUnique rootComplete).DecidesAtJointBudget problem :=
   (anywhereSettledOfConst facts roots heads algebra rigid complete declared choices reducer root normalizes
     certifyNormal headTypingUnique rootComplete stable (fun problem => PermutedNormal problem)
     (fun held nonempty => by

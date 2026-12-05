@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.StrictTwoWhiskering
+module
+
+public import Mettapedia.CategoryTheory.StrictTwoWhiskering
 
 /-!
 # The strict coslice two-category
@@ -8,6 +10,8 @@ two-cells between the outgoing legs whose restriction to the fixed base
 is the identity. The latter condition distinguishes the strict coslice
 from a lax or pseudo coslice.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

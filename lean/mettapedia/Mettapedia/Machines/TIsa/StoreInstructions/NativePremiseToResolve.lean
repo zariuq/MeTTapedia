@@ -45,7 +45,7 @@ variable {image : NativeImage.View} {base : BitVec 48}
 
 theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {start next : ℕ} {before : Native} {slot : Word} (current shared : WordAt slot) (baseRoot : Word)
-    (trial : Attempt rules world) (machine : P1WordExecution.State) (symbols : UnifierHeaders.Symbols σ)
+    (trial : Attempt rules world) (machine : WordExecution.State) (symbols : UnifierHeaders.Symbols σ)
     (terms : PackedTerms.Arena) (prior oldTrail : Arena) (result : Result)
     {interned : Array (Term σ)} (termRead : PackedTerms.decode symbols terms = some interned)
     (shape : Shape (PackedTerms.codebook interned) trial prior result)

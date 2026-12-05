@@ -1,10 +1,14 @@
-import Mathlib.Order.Heyting.Basic
-import Mathlib.Order.CompleteLattice.Basic
-import Mathlib.Order.CompleteBooleanAlgebra
-import Mathlib.Data.ENNReal.Basic
-import Mettapedia.CategoryTheory.LambdaTheory
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
+module
+
+public import Mathlib.Order.Heyting.Basic
+public import Mathlib.Order.CompleteLattice.Basic
+public import Mathlib.Order.CompleteBooleanAlgebra
+public import Mathlib.Data.ENNReal.Basic
+public import Mettapedia.CategoryTheory.LambdaTheory
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeductionComposition
+
+@[expose] public section
 
 open scoped ENNReal
 open Mettapedia.PLN.Evidence (BinaryEvidence)

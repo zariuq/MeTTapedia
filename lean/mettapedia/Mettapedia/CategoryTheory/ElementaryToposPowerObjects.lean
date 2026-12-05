@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ElementaryToposImages
-import Mathlib.CategoryTheory.Subobject.Lattice
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposImages
+public import Mathlib.CategoryTheory.Subobject.Lattice
 
 /-!
 # Power objects from cartesian closure and a classifier
@@ -9,6 +11,8 @@ membership relation, the classification of every parameterized subobject,
 and the uniqueness and substitution of the classifying parameter are
 derived from the exponential adjunction and the classifier pullbacks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

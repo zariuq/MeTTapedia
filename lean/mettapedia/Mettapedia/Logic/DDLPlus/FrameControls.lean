@@ -1,4 +1,6 @@
-import Mettapedia.Logic.DDLPlus.Theorems
+module
+
+public import Mettapedia.Logic.DDLPlus.Theorems
 
 /-!
 # Controls for DDL+ frames
@@ -13,6 +15,8 @@ theorems `CJ_3`, `CJ_4`, `C_6` and `CJ_7` apply to it (`boolFrame_CJ_3`, …).
 Negative: obligation in this frame is not trivial: `⊤` is obligatory in context `⊤`, while
 `v = true` is not (`boolFrame_ob_top`, `boolFrame_not_ob_true`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

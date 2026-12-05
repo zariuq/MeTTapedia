@@ -1,5 +1,7 @@
-import Mathlib.Logic.Function.Iterate
-import Mathlib.Tactic
+module
+
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Tactic
 
 /-!
 # A refused call retained and polled: retention without progress
@@ -55,6 +57,8 @@ from its poll count.
 
 This is a model of one reader and one pending call. It is not a proof about compiled C.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

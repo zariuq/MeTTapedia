@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Registers
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Registers
 
 /-!
 # Implementations, linearizability and wait-freedom
@@ -59,6 +61,8 @@ changing nothing, if that operation cannot fire), or returns; a moved idle proce
 * `Controls.spin_linearizable`, `Controls.spin_not_waitFree`: a front-end that calls base
   operations forever is linearizable (it never answers anything wrong) and not wait-free.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

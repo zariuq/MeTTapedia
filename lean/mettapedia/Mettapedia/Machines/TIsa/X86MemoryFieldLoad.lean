@@ -1,5 +1,5 @@
 import Mettapedia.Machines.TIsa.X86MemoryLoadRepresentation
-import Mettapedia.Machines.TIsa.X86P1FieldLoadCapture
+import Mettapedia.Machines.TIsa.X86FieldLoadCapture
 
 /-!
 # A source resource firing joined to the captured native field load
@@ -42,25 +42,25 @@ theorem captured_load_profile (other : OtherOpcodeHandlers) (extra : OtherTwoByt
     (holds : profile.Holds native) (flagsKnown : native.regs.get? .rflags = some flags)
     (quiet : native.regs.get? .log_register_writes = some false)
     (placed : origin.address.toInt = base + 260) (upper : base + 647 < (2 ^ 47 : Int))
-    (loaded : X86P1LoadCapture.Loaded X86P1LoadCapture.propImage native base)
+    (loaded : X86LoadCapture.Loaded X86LoadCapture.propImage native base)
     (rangeFits : (values (.capabilityBase 0)).toNat + (values (.capabilityLength 0)).toNat < 2 ^ 64)
     (pointerLower : (values (.capabilityBase 0)).toNat ≤ (values (.register 1)).toNat)
     (pointerUpper : (values (.register 1)).toNat ≤ (values (.capabilityBase 0)).toNat + (values (.capabilityLength 0)).toNat)
     (address : Nat) (aligned : address % 8 = 0) (following : World)
-    (source : (CellEffects.profile [P1Memory.loadRecipe .u64 .word64 0 6 1 8 address]).theory.rewrites
+    (source : (CellEffects.profile [MemoryInstructions.loadRecipe .u64 .word64 0 6 1 8 address]).theory.rewrites
       (Cells.encode view.keys values) following) :
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ after nextFlags, (X86FuelPrefix.fetches 10).run native = .ok () after ∧
       RegisterFrame (insert .r10 X86Bounds.writes) native after ∧ represents view following after ∧
       after.regs.get? .rflags = some nextFlags ∧ after.regs.get? .rip = some ((X86Execution.address base 316).signExtend 64) ∧
-      X86P1LoadCapture.Loaded X86P1LoadCapture.propImage after base ∧
+      X86LoadCapture.Loaded X86LoadCapture.propImage after base ∧
       X86ControlFlags.Preserved native after ∧ profile.Holds after := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨value,access,read,followingEq⟩ := source_load_word view values native 0 6 1 8 address following known source
   have addressEq : address = (values (.register 1)).toNat + 8 := by
-    have formed := (P1Memory.access?_iff_inside (values (.capabilityBase 0)) (values (.capabilityLength 0))
+    have formed := (MemoryInstructions.access?_iff_inside (values (.capabilityBase 0)) (values (.capabilityLength 0))
       (values (.register 1)) (8#32) 8 address rangeFits pointerLower pointerUpper).mp access
     have eight : (8#32).toInt = (8 : Int) := by decide
     rw [eight] at formed
@@ -69,7 +69,7 @@ theorem captured_load_profile (other : OtherOpcodeHandlers) (extra : OtherTwoByt
   have fits : (values (.register 1) - values (.capabilityBase 0)).toNat + 16 ≤
       (values (.capabilityLength 0)).toNat := by
     have guard := X86BoundsArithmetic.source_guard (values (.capabilityBase 0)) (values (.capabilityLength 0))
-      (values (.register 1)) X86P1FieldLoadCapture.layout.offset X86P1FieldLoadCapture.layout.count rangeFits pointerLower pointerUpper
+      (values (.register 1)) X86FieldLoadCapture.layout.offset X86FieldLoadCapture.layout.count rangeFits pointerLower pointerUpper
     change (values (.register 1) - values (.capabilityBase 0)).toNat + 8 + 8 ≤ (values (.capabilityLength 0)).toNat ↔
       Memory.access? (values (.capabilityBase 0)) (values (.capabilityLength 0)) (values (.register 1)) 8 8 =
         some ((values (.register 1)).toNat + 8) at guard
@@ -89,9 +89,9 @@ theorem captured_load_profile (other : OtherOpcodeHandlers) (extra : OtherTwoByt
       rw [addressEq,BitVec.ofNat_add,BitVec.ofNat_toNat]
       rfl
     exact coordinate.trans dataFacts.1
-  let observed := facts view values native X86P1FieldLoadCapture.layout 1 profile flags (by decide)
+  let observed := facts view values native X86FieldLoadCapture.layout 1 profile flags (by decide)
     known basePresent lengthPresent frameArea frameAligned holds flagsKnown quiet
-  obtain ⟨after,nextFlags,run,frame,result,flagsRead,rip,image,control⟩ := X86P1FieldLoadCapture.load_executes_control other extra vector
+  obtain ⟨after,nextFlags,run,frame,result,flagsRead,rip,image,control⟩ := X86FieldLoadCapture.load_executes_control other extra vector
     native base origin observed placed upper loaded value _ dataFacts.2.1 effective dataAligned dataFacts.2.2 fits
   refine ⟨after,nextFlags,run,frame,?_,flagsRead,rip,image,control,?_⟩
   · rw [followingEq]
@@ -110,19 +110,19 @@ theorem captured_load (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandler
     (holds : profile.Holds native) (flagsKnown : native.regs.get? .rflags = some flags)
     (quiet : native.regs.get? .log_register_writes = some false)
     (placed : origin.address.toInt = base + 260) (upper : base + 647 < (2 ^ 47 : Int))
-    (loaded : X86P1LoadCapture.Loaded X86P1LoadCapture.propImage native base)
+    (loaded : X86LoadCapture.Loaded X86LoadCapture.propImage native base)
     (rangeFits : (values (.capabilityBase 0)).toNat + (values (.capabilityLength 0)).toNat < 2 ^ 64)
     (pointerLower : (values (.capabilityBase 0)).toNat ≤ (values (.register 1)).toNat)
     (pointerUpper : (values (.register 1)).toNat ≤ (values (.capabilityBase 0)).toNat + (values (.capabilityLength 0)).toNat)
     (address : Nat) (aligned : address % 8 = 0) (following : World)
-    (source : (CellEffects.profile [P1Memory.loadRecipe .u64 .word64 0 6 1 8 address]).theory.rewrites
+    (source : (CellEffects.profile [MemoryInstructions.loadRecipe .u64 .word64 0 6 1 8 address]).theory.rewrites
       (Cells.encode view.keys values) following) :
     letI : OtherOpcodeHandlers := X86Bounds.handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ after nextFlags, (X86FuelPrefix.fetches 10).run native = .ok () after ∧
       RegisterFrame (insert .r10 X86Bounds.writes) native after ∧ represents view following after ∧
       after.regs.get? .rflags = some nextFlags ∧ after.regs.get? .rip = some ((X86Execution.address base 316).signExtend 64) ∧
-      X86P1LoadCapture.Loaded X86P1LoadCapture.propImage after base := by
+      X86LoadCapture.Loaded X86LoadCapture.propImage after base := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨after,nextFlags,run,frame,represented,flagsRead,rip,image,_control,_profile⟩ :=
@@ -151,7 +151,7 @@ structure EntryFixture where
   quiet : native.regs.get? .log_register_writes = some false
   placed : origin.address.toInt = base + 260
   upper : base + 647 < (2 ^ 47 : Int)
-  loaded : X86P1LoadCapture.Loaded X86P1LoadCapture.propImage native base
+  loaded : X86LoadCapture.Loaded X86LoadCapture.propImage native base
   rangeFits : (values (.capabilityBase 0)).toNat + (values (.capabilityLength 0)).toNat < 2 ^ 64
   pointerLower : (values (.capabilityBase 0)).toNat ≤ (values (.register 1)).toNat
   pointerUpper : (values (.register 1)).toNat ≤ (values (.capabilityBase 0)).toNat + (values (.capabilityLength 0)).toNat
@@ -162,7 +162,7 @@ structure EntryFixture where
 
 namespace Controls
 
-private noncomputable abbrev image := X86P1LoadCapture.propImage
+private noncomputable abbrev image := X86LoadCapture.propImage
 private def dataWord : Word := 0x80000001000000ff#64
 private def keys : Finset Key := (Finset.univ.image Memory.Key.register) ∪
   {.capabilityBase 0,.capabilityLength 0,.capabilityMode 0,
@@ -254,7 +254,7 @@ private theorem image_byte (offset : Fin 647) : image.view.read offset.val =
     · have inside : offset.val - 324 < 323 := by have := offset.isLt; omega
       have same : offset.val - 324 + 324 = offset.val := by omega
       simpa only [same] using List.all_eq_true.mp last_bytes (offset.val - 324) (List.mem_range.mpr inside)
-  simp only [P1Capture.Program.view,show offset.val < image.size from by rw [X86P1LoadCapture.byte_extent]; exact offset.isLt,
+  simp only [ProgramCapture.Program.view,show offset.val < image.size from by rw [X86LoadCapture.byte_extent]; exact offset.isLt,
     if_true,valid]
 
 private theorem low_physical (value : Nat) (small : value < 2 ^ 47) :
@@ -268,9 +268,9 @@ private theorem low_physical (value : Nat) (small : value < 2 ^ 47) :
     omega
   rw [BitVec.signExtend_eq_setWidth_of_msb_false sign,BitVec.toNat_setWidth_of_le (by decide),natural]
 
-private theorem loaded (length : Word) : X86P1LoadCapture.Loaded image (before length) 4096 := by
+private theorem loaded (length : Word) : X86LoadCapture.Loaded image (before length) 4096 := by
   intro offset within
-  rw [X86P1LoadCapture.byte_extent] at within
+  rw [X86LoadCapture.byte_extent] at within
   rw [image_byte ⟨offset,within⟩]
   have observed := cell length ⟨offset,by omega⟩
   simp only [cellAddress,cellByte,if_pos within] at observed
@@ -379,13 +379,13 @@ private theorem profile_before (length : Word) : profile.Holds (before length) :
 private def output : Key → Word := Function.update (values 16) (.register 6) dataWord
 
 theorem source_firing :
-    (CellEffects.profile [P1Memory.loadRecipe .u64 .word64 0 6 1 8 36872]).theory.rewrites
+    (CellEffects.profile [MemoryInstructions.loadRecipe .u64 .word64 0 6 1 8 36872]).theory.rewrites
       (Cells.encode view.keys (values 16)) (Cells.encode view.keys output) := by
-  apply (P1Memory.load_rewrite_iff .u64 .word64 0 6 1 8 36872 view.keys (values 16) _).mpr
+  apply (MemoryInstructions.load_rewrite_iff .u64 .word64 0 6 1 8 36872 view.keys (values 16) _).mpr
   refine ⟨dataWord,by decide,Or.inl rfl,by decide,?_,rfl⟩
-  have bytes : (Memory.byteKeys 36872 P1Source.Width.word64.bytes).map (values 16) =
+  have bytes : (Memory.byteKeys 36872 SourceSyntax.Width.word64.bytes).map (values 16) =
       Memory.byteWords (unpackBytes 8 dataWord) := by decide
-  rw [bytes,P1Memory.load_byteWords,pack_unpack64]
+  rw [bytes,MemoryInstructions.load_byteWords,pack_unpack64]
   rfl
 
 theorem word_source_and_native_profile (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers) :
@@ -396,7 +396,7 @@ theorem word_source_and_native_profile (other : OtherOpcodeHandlers) (extra : Ot
       (∀ location ∈ view.keys, location ≠ .register 6 →
         readback view.modes machine location = readback view.modes (before 16) location) ∧
       (∀ address, machine.mem.get? address = (before 16).mem.get? address) ∧
-      machine.regs.get? .rip = some (4412#64) ∧ X86P1LoadCapture.Loaded image machine 4096 ∧ profile.Holds machine ∧
+      machine.regs.get? .rip = some (4412#64) ∧ X86LoadCapture.Loaded image machine 4096 ∧ profile.Holds machine ∧
       (machine.regs.get? .rflags).map Functions._get_rflagsbits_ac = some (1#1) := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
@@ -430,7 +430,7 @@ theorem word_source_and_native (other : OtherOpcodeHandlers) (extra : OtherTwoBy
       (∀ location ∈ view.keys, location ≠ .register 6 →
         readback view.modes machine location = readback view.modes (before 16) location) ∧
       (∀ address, machine.mem.get? address = (before 16).mem.get? address) ∧
-      machine.regs.get? .rip = some (4412#64) ∧ X86P1LoadCapture.Loaded image machine 4096 := by
+      machine.regs.get? .rip = some (4412#64) ∧ X86LoadCapture.Loaded image machine 4096 := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨machine,run,value,reads,memory,rip,imageLoaded,_profile,_ac⟩ :=
@@ -461,11 +461,11 @@ theorem rejected_bounds_profile (other : OtherOpcodeHandlers) (extra : OtherTwoB
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨machine,run,_frame,read,rip,_control,holds⟩ := source_classifies_profile other extra vector view (values 8) (before 8)
-    X86P1FieldLoadCapture.layout 1 profile (0x40246#32) (by decide) (known 8) (by decide) (by decide)
+    X86FieldLoadCapture.layout 1 profile (0x40246#32) (by decide) (known 8) (by decide) (by decide)
     (by apply X86CanonicalSpan.area_low; decide) (by decide) (profile_before 8)
     (by simp [before,Std.ExtDHashMap.get?_insert]) (by simp [before]) (origin 8)
-    (X86P1FieldLoadCapture.context 4096 _ (by decide) (by decide))
-    (X86P1FieldLoadCapture.prefix_loaded _ 4096 (origin 8) (by decide) (loaded 8))
+    (X86FieldLoadCapture.context 4096 _ (by decide) (by decide))
+    (X86FieldLoadCapture.prefix_loaded _ 4096 (origin 8) (by decide) (loaded 8))
     (by decide) (by decide) (by decide)
   change (X86FuelPrefix.fetches 9).run (before 8) = .ok () machine at run
   refine ⟨machine,run,read,?_,holds,?_⟩
@@ -503,10 +503,10 @@ theorem stale_displacement_refused (other : OtherOpcodeHandlers) (extra : OtherT
   exact absurd rip (by decide)
 
 theorem source_bounds_failure :
-    (CellEffects.profile [P1Memory.boundsFailureRecipe false .word64 0 1 8]).theory.rewrites
+    (CellEffects.profile [MemoryInstructions.boundsFailureRecipe false .word64 0 1 8]).theory.rewrites
       (Cells.encode view.keys (values 8)) (Cells.encode view.keys (values 8)) := by
   apply (CellEffects.profile_rewrite_iff _ view.keys (values 8) _).mpr
-  refine ⟨P1Memory.boundsFailureRecipe false .word64 0 1 8,by simp,values 8,by decide,by decide,?_⟩
+  refine ⟨MemoryInstructions.boundsFailureRecipe false .word64 0 1 8,by simp,values 8,by decide,by decide,?_⟩
   congr 1
 
 theorem enabled_at_entry :

@@ -1,5 +1,7 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.CharTwoContraction
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.CharTwoContraction
 
 /-!
 # descent in characteristic two
@@ -15,6 +17,8 @@ Over an infinite field such a cap always exists, so every GHZ system descends.  
 field embeds in its algebraic closure, which is infinite, and GHZ systems survive the
 embedding.
 -/
+
+@[expose] public section
 
 namespace GHZ.CharacteristicTwo
 

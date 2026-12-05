@@ -140,8 +140,12 @@ theorem runTerm_lam {stage : List TypeExpr} (space : Contexts.Term located close
     (termSetoid base located (atomsAt stage)).r
       (runTerm (spaceAt space stage) (lamTerm domain body))
       (lamTerm (runTerm (spaceAt space stage) domain)
-        (runTerm (spaceAt space (.base "Atom" :: stage)) body)) :=
-  related_of_instance (runAbstraction_instance space.1 domain.1 body.1 none)
+        (runTerm (spaceAt space (.base "Atom" :: stage)) body)) := by
+  have closed : Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars 0 1 space.1 = space.1 :=
+    Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_eq_self_of_isWellScopedAt (cutoff := 0) space.2.2.2.2
+  have found := runAbstraction_instance (base := base) space.1 domain.1 body.1 none
+  rw [closed] at found
+  exact related_of_instance found
 
 /-- **The run of a product in a closed space is the product of the runs.** -/
 theorem runTerm_pi {stage : List TypeExpr} (space : Contexts.Term located closedSpace)
@@ -150,8 +154,12 @@ theorem runTerm_pi {stage : List TypeExpr} (space : Contexts.Term located closed
     (termSetoid base located (atomsAt stage)).r
       (runTerm (spaceAt space stage) (piTerm domain body))
       (piTerm (runTerm (spaceAt space stage) domain)
-        (runTerm (spaceAt space (.base "Atom" :: stage)) body)) :=
-  related_of_instance (runProduct_instance space.1 domain.1 body.1 none)
+        (runTerm (spaceAt space (.base "Atom" :: stage)) body)) := by
+  have closed : Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars 0 1 space.1 = space.1 :=
+    Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_eq_self_of_isWellScopedAt (cutoff := 0) space.2.2.2.2
+  have found := runProduct_instance (base := base) space.1 domain.1 body.1 none
+  rw [closed] at found
+  exact related_of_instance found
 
 /-- **A run of a run is the inner run.** -/
 theorem runTerm_run {stage : List TypeExpr} (outer space : Contexts.Term located (spacesAt stage))

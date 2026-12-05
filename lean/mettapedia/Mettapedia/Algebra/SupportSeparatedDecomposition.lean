@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Filter
-import Mathlib.Data.Set.Disjoint
+module
+
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Filter
+public import Mathlib.Data.Set.Disjoint
 
 /-!
 # Scope separation and complete occurrence inventories
@@ -15,6 +17,8 @@ An independently supplied Boolean name classifier computes the split by
 filtering. Its support conditions earn equivalence between independently
 defined composite membership and testing the computed components.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

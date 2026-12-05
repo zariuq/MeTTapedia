@@ -1,4 +1,6 @@
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Logic.Relation
 
 /-!
 # Knot decomposition: stratified fixed points over a call relation
@@ -37,6 +39,8 @@ Deliberately out of scope here: computing the knots (a verified SCC algorithm)
 and iterating the gluing along a general finite condensation chain; both build
 on this module and neither is needed to *state or use* the licenses it proves.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.KnotDecomposition
 

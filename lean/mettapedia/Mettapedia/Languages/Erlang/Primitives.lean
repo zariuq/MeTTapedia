@@ -4,9 +4,12 @@ import Mettapedia.Languages.Erlang.Syntax
 quotient and remainder truncate toward zero. Comparisons of data use Erlang
 term order, including tuple arity before fields and nil before cons.
 
-Ordering of runtime identities and comparisons involving closures require a
-separate identity profile. This component returns an explicit internal
+Ordering distinct runtime identities, and ordering or equating distinct
+closures, require a separate identity profile; an identity is equal to itself. This component returns an explicit
+internal
 diagnostic for those unfinished cases, rather than inventing their order.
+Data equality (`sameData`) is the one comparison that `==`, literal patterns
+and pinned variables read, so all three read the profile alike.
 It is not yet a complete E0 primitive admission certificate. -/
 
 set_option autoImplicit false
@@ -35,7 +38,8 @@ mutual
     | .pid left, .pid right =>
         if left = right then .ok .eq else .error (.comparisonProfileRequired (.pid left) (.pid right))
     | .closure arity left captured, .closure otherArity right other =>
-        .error (.comparisonProfileRequired (.closure arity left captured) (.closure otherArity right other))
+        if (Value.closure arity left captured).sameTerm (.closure otherArity right other) then .ok .eq
+        else .error (.comparisonProfileRequired (.closure arity left captured) (.closure otherArity right other))
     | .tuple left, .tuple right =>
         if left.length = right.length then compareFields left right
         else .ok (compareNat left.length right.length)
@@ -61,21 +65,32 @@ def Value.isProperList : Value → Bool
   | .cons _ tail => tail.isProperList
   | _ => false
 
+/-- **Two data comparisons combined in no order**: a decided no wins; otherwise a comparison that needs the identity
+profile; otherwise yes. -/
+def sameBoth : Except InternalError Bool → Except InternalError Bool → Except InternalError Bool
+  | .ok false, _ => .ok false
+  | _, .ok false => .ok false
+  | .error error, _ => .error error
+  | _, .error error => .error error
+  | .ok true, .ok true => .ok true
+
 mutual
-  private def sameData : Value → Value → Except InternalError Bool
+  /-- **Data equality**: the comparison `==` makes and patterns match by. It answers what every completion of the
+  identity profile answers: identical closures are equal under every one, and two different closures need the profile;
+  the parts of compound data combine in no order (`sameBoth`). -/
+  def sameData : Value → Value → Except InternalError Bool
     | .literal first, .literal second => .ok (first == second)
     | .pid first, .pid second => .ok (first == second)
     | .closure arity function captured, .closure otherArity other rest =>
-        .error (.comparisonProfileRequired (.closure arity function captured) (.closure otherArity other rest))
+        if (Value.closure arity function captured).sameTerm (.closure otherArity other rest) then .ok true
+        else .error (.comparisonProfileRequired (.closure arity function captured) (.closure otherArity other rest))
     | .tuple left, .tuple right => sameFields left right
-    | .cons head tail, .cons first rest => do
-        if ← sameData head first then sameData tail rest else pure false
+    | .cons head tail, .cons first rest => sameBoth (sameData head first) (sameData tail rest)
     | _, _ => .ok false
 
-  private def sameFields : List Value → List Value → Except InternalError Bool
+  def sameFields : List Value → List Value → Except InternalError Bool
     | [], [] => .ok true
-    | head :: tail, first :: rest => do
-        if ← sameData head first then sameFields tail rest else pure false
+    | head :: tail, first :: rest => sameBoth (sameData head first) (sameFields tail rest)
     | _, _ => .ok false
 end
 

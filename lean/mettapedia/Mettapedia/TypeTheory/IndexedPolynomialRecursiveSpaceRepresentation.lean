@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.RecursiveSpace
-import Mettapedia.TypeTheory.IndexedPolynomialNaturalSlotRepresentation
+module
+
+public import Mettapedia.TypeTheory.RecursiveSpace
+public import Mettapedia.TypeTheory.IndexedPolynomialNaturalSlotRepresentation
 
 /-!
 # Indexed constructor families in recursive spaces
@@ -17,6 +19,8 @@ predicate induction, separation and injectivity. This is a semantic theorem;
 instantiating those laws from retained HOL certificates in a selected model and
 qualifying executable encoders remain separate obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.IndexedPolynomial.RecursiveSpaceRepresentation

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Mean-field signal depth and the dropout critical-point boundary
@@ -27,6 +29,8 @@ trainability claims are not formalized here. Runtime use therefore requires an
 independent trace binding the measured correlation multiplier and variance
 terms to these scalar quantities.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

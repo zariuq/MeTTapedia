@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Theories presented through their contexts
@@ -23,6 +25,8 @@ taken over these transitions, relative to a class of observing contexts; when
 the class is closed under composition, bisimilarity is preserved by every
 observing context.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

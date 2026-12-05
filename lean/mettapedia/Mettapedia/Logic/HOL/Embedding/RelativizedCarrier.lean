@@ -1,4 +1,6 @@
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Empty carriers inside inhabited representations
@@ -12,6 +14,8 @@ These are semantic carrier laws, not an import theorem for all of HOL.
 In particular, ordinary HOL's unrestricted choice/inhabitation principles
 cannot be transferred to every represented carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

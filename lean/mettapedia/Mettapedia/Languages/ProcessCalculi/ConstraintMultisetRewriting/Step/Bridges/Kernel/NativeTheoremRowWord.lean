@@ -100,7 +100,7 @@ structure Execution (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
   beforePC : entry.native.regs.get? .rip = some ((snapshot entry.view.keys entry.values (point entry)).values (.inl 0))
   afterPC : after.regs.get? .rip = some (projection.afterValues (.inl 0))
   flags : after.regs.get? .rflags = some nextFlags
-  image : X86P1LoadCapture.Loaded X86P1LoadCapture.propImage after entry.base
+  image : X86LoadCapture.Loaded X86LoadCapture.propImage after entry.base
   controls : X86ControlFlags.Preserved entry.native after
   profile : entry.profile.Holds after
 

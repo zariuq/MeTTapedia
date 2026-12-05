@@ -1,3 +1,4 @@
+import Mettapedia.Logic.MarkovLogicInfiniteInfluenceTransport
 import Mathlib.Logic.Equiv.Nat
 import Mettapedia.Logic.MarkovLogicInfiniteBoundaryStability
 import Mettapedia.Logic.MarkovLogicInfiniteCredalBridge
@@ -329,158 +330,51 @@ noncomputable def gridZeroFieldClassicalSpec (w : ℝ) :
     ClassicalInfiniteGroundMLNSpec GridNode GridClauseId :=
   gridClassicalSpecWithField 0 w
 
-/-- The 2D nearest-neighbour grid has Dobrushin row sum at most `2 * |w|`,
-uniformly in the external field.  The field clauses touch only one site, so
-they do not contribute to pairwise Dobrushin influence. -/
+/-- The two axes count the outgoing clause and, away from zero, its
+predecessor. At a boundary the coincident indices represent one occurrence. -/
+theorem gridClassicalSpecWithField_atomTotalInfluence (field weight : ℝ) (i j : Nat) :
+    (gridClassicalSpecWithField field weight).atomTotalInfluence (i, j) =
+      ((({i, i.pred} : Finset Nat).card + ({j, j.pred} : Finset Nat).card : Nat) : ℝ) * |weight| := by
+  let horizontal : Nat ↪ GridClauseId :=
+    ⟨fun x => .horizontal x j, fun _ _ same => (GridClauseId.horizontal.inj same).1⟩
+  let vertical : Nat ↪ GridClauseId :=
+    ⟨fun y => .vertical i y, fun _ _ same => (GridClauseId.vertical.inj same).2⟩
+  have horizontalAt (x : Nat) : horizontal x = .horizontal x j := rfl
+  have verticalAt (y : Nat) : vertical y = .vertical i y := rfl
+  let h := ({i, i.pred} : Finset Nat).map horizontal
+  let v := ({j, j.pred} : Finset Nat).map vertical
+  have support : gridRegionSupport ({(i, j)} : Region GridNode) =
+      insert (.prior i j) (h ∪ v) := by
+    ext c
+    cases c <;>
+      simp [gridRegionSupport, h, v, horizontalAt, verticalAt, and_comm, or_comm]
+  have priorFresh : GridClauseId.prior i j ∉ h ∪ v := by
+    simp [h, v, horizontalAt, verticalAt]
+  have distinct : Disjoint h v := by
+    rw [Finset.disjoint_left]
+    intro c member
+    cases c <;> simp [h, v, horizontalAt, verticalAt] at member ⊢
+  rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, gridClassicalSpecWithField_regionSupport,
+    support, Finset.sum_insert priorFresh, Finset.sum_union distinct]
+  simp only [h, v, Finset.sum_map, horizontalAt, verticalAt]
+  simp [nsmul_eq_mul, Nat.cast_add,
+    ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution, gridClassicalSpecWithField,
+    gridClause, ← add_mul]
+
+/-- The Dobrushin row sum is bounded by the four incident edges uniformly
+in the field, since the one-site prior contributes zero. -/
 theorem gridClassicalSpecWithField_uniformSmallTotalInfluence
     (hField : ℝ) {w : ℝ} (hbudget : 2 * |w| < 1) :
     (gridClassicalSpecWithField hField w).PaperUniformSmallTotalInfluence := by
-  refine ⟨2 * |w|, by positivity, hbudget, ?_⟩
-  intro a
-  rcases a with ⟨i, j⟩
-  have hrow :
-      Finset.sum ((gridClassicalSpecWithField hField w).atomInteractionNeighborhood (i, j))
-        (fun b => (gridClassicalSpecWithField hField w).pairwiseDobrushinCoefficient (i, j) b) =
-        (1 / 2 : ℝ) * (gridClassicalSpecWithField hField w).atomTotalInfluence (i, j) := by
-    rw [(gridClassicalSpecWithField hField w).atomTotalInfluence_eq_sum_pairwiseInfluence]
-    simp [ClassicalInfiniteGroundMLNSpec.pairwiseDobrushinCoefficient, Finset.mul_sum]
-  rw [hrow]
-  have hprior_zero :
-      (gridClassicalSpecWithField hField w).clauseInfluenceContribution (GridClauseId.prior i j) = 0 := by
-    apply (gridClassicalSpecWithField hField w).clauseInfluenceContribution_eq_zero_of_card_le_one
-    simp [gridClassicalSpecWithField, gridClause, gridPriorClause_atoms]
-  by_cases hi0 : i = 0 <;> by_cases hj0 : j = 0
-  · subst hi0; subst hj0
-    have hsupp00 :
-        (gridClassicalSpecWithField hField w).regionSupport ({(0, 0)} : Finset GridNode) =
-          ({GridClauseId.prior 0 0, GridClauseId.horizontal 0 0,
-            GridClauseId.vertical 0 0} : Finset GridClauseId) := by
-      ext k
-      cases k <;> simp [gridClassicalSpecWithField, gridRegionSupport]
-    have htot :
-        (gridClassicalSpecWithField hField w).atomTotalInfluence (0, 0) = 2 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsupp00]
-      simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-        gridClassicalSpecWithField, gridClause, gridHorizontalClause_atoms, gridVerticalClause_atoms]
-      ring_nf
-    rw [htot]
-    nlinarith [abs_nonneg w]
-  · subst hi0
-    have hjpred_ne : Nat.pred j ≠ j := by
-      exact Nat.ne_of_lt (Nat.pred_lt hj0)
-    have hsupp0j :
-        (gridClassicalSpecWithField hField w).regionSupport ({(0, j)} : Finset GridNode) =
-          ({GridClauseId.prior 0 j, GridClauseId.horizontal 0 j,
-            GridClauseId.vertical 0 j, GridClauseId.vertical 0 (Nat.pred j)} :
-              Finset GridClauseId) := by
-      ext k
-      cases k <;> simp [gridClassicalSpecWithField, gridRegionSupport]
-    have hsumv0j :
-        ({GridClauseId.vertical 0 j, GridClauseId.vertical 0 (Nat.pred j)} :
-            Finset GridClauseId).sum
-          (fun x => (gridClassicalSpecWithField hField w).clauseInfluenceContribution x) =
-          |w| + |w| := by
-      rw [Finset.sum_pair]
-      · simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-          gridClassicalSpecWithField, gridClause]
-      · intro h
-        simp at h
-        exact hjpred_ne h.symm
-    have htot :
-        (gridClassicalSpecWithField hField w).atomTotalInfluence (0, j) = 3 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsupp0j]
-      rw [Finset.sum_insert]
-      · rw [hprior_zero, zero_add, Finset.sum_insert]
-        · rw [hsumv0j]
-          simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-            gridClassicalSpecWithField, gridClause]
-          ring_nf
-        · simp
-      · simp
-    rw [htot]
-    nlinarith [abs_nonneg w]
-  · subst hj0
-    have hipred_ne : Nat.pred i ≠ i := by
-      exact Nat.ne_of_lt (Nat.pred_lt hi0)
-    have hsuppi0 :
-        (gridClassicalSpecWithField hField w).regionSupport ({(i, 0)} : Finset GridNode) =
-          ({GridClauseId.prior i 0, GridClauseId.horizontal i 0,
-            GridClauseId.horizontal (Nat.pred i) 0, GridClauseId.vertical i 0} :
-              Finset GridClauseId) := by
-      ext k
-      cases k <;> simp [gridClassicalSpecWithField, gridRegionSupport, or_comm]
-    have hsumresti0 :
-        ({GridClauseId.horizontal (Nat.pred i) 0, GridClauseId.vertical i 0} :
-            Finset GridClauseId).sum
-          (fun x => (gridClassicalSpecWithField hField w).clauseInfluenceContribution x) =
-          |w| + |w| := by
-      rw [Finset.sum_pair]
-      · simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-          gridClassicalSpecWithField, gridClause]
-      · intro h
-        cases h
-    have htot :
-        (gridClassicalSpecWithField hField w).atomTotalInfluence (i, 0) = 3 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsuppi0]
-      rw [Finset.sum_insert]
-      · rw [hprior_zero, zero_add, Finset.sum_insert]
-        · rw [hsumresti0]
-          simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-            gridClassicalSpecWithField, gridClause]
-          ring_nf
-        · intro h
-          rcases Finset.mem_insert.mp h with h | h
-          · injection h with h1 h2
-            exact hipred_ne h1.symm
-          · simp at h
-      · simp
-    rw [htot]
-    nlinarith [abs_nonneg w]
-  · have hipred_ne : Nat.pred i ≠ i := by
-      exact Nat.ne_of_lt (Nat.pred_lt hi0)
-    have hjpred_ne : Nat.pred j ≠ j := by
-      exact Nat.ne_of_lt (Nat.pred_lt hj0)
-    have hsuppij :
-        (gridClassicalSpecWithField hField w).regionSupport ({(i, j)} : Finset GridNode) =
-          ({GridClauseId.prior i j, GridClauseId.horizontal i j,
-            GridClauseId.horizontal (Nat.pred i) j,
-            GridClauseId.vertical i j, GridClauseId.vertical i (Nat.pred j)} :
-              Finset GridClauseId) := by
-      ext k
-      cases k <;> simp [gridClassicalSpecWithField, gridRegionSupport, or_comm]
-    have hsumvij :
-        ({GridClauseId.vertical i j, GridClauseId.vertical i (Nat.pred j)} :
-            Finset GridClauseId).sum
-          (fun x => (gridClassicalSpecWithField hField w).clauseInfluenceContribution x) =
-          |w| + |w| := by
-      rw [Finset.sum_pair]
-      · simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-          gridClassicalSpecWithField, gridClause]
-      · intro h
-        simp at h
-        exact hjpred_ne h.symm
-    have htot :
-        (gridClassicalSpecWithField hField w).atomTotalInfluence (i, j) = 4 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsuppij]
-      rw [Finset.sum_insert]
-      · rw [hprior_zero, zero_add, Finset.sum_insert]
-        · rw [Finset.sum_insert]
-          · rw [hsumvij]
-            simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution, gridClassicalSpecWithField,
-              gridClause]
-            ring_nf
-          · simp
-        · intro h
-          rcases Finset.mem_insert.mp h with h | h
-          · injection h with h1 h2
-            exact hipred_ne h1.symm
-          · simp at h
-      · simp
-    rw [htot]
-    nlinarith [abs_nonneg w]
+  refine ((gridClassicalSpecWithField hField w).paperUniformSmallTotalInfluence_iff_total).2
+    ⟨4 * |w|, by positivity, by linarith, ?_⟩
+  rintro ⟨i, j⟩
+  rw [gridClassicalSpecWithField_atomTotalInfluence]
+  have bound (k : Nat) : ({k, k.pred} : Finset Nat).card ≤ 2 := by
+    simpa using Finset.card_insert_le k ({k.pred} : Finset Nat)
+  have degree := Nat.add_le_add (bound i) (bound j)
+  exact mul_le_mul_of_nonneg_right (by exact_mod_cast degree) (abs_nonneg _)
 
-/-- The originally-used biased grid inherits the field-uniform Dobrushin
-bound. -/
 theorem gridClassicalSpec_uniformSmallTotalInfluence
     {w : ℝ} (hbudget : 2 * |w| < 1) :
     (gridClassicalSpec w).PaperUniformSmallTotalInfluence := by
@@ -664,7 +558,7 @@ theorem gridZeroField_queryEnvelope_precise_of_dobrushin
     (q : ConstraintQuery GridNode) :
     infiniteMLNLowerQueryEnvelope (gridZeroFieldClassicalSpec w) q =
       infiniteMLNUpperQueryEnvelope (gridZeroFieldClassicalSpec w) q := by
-  letI : Nonempty (DLRCompletion (gridZeroFieldClassicalSpec w)) :=
+  let : Nonempty (DLRCompletion (gridZeroFieldClassicalSpec w)) :=
     gridZeroField_dlrCompletion_nonempty w
   exact infiniteMLN_queryEnvelope_precise_of_uniform
     (gridZeroFieldClassicalSpec w)

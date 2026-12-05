@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.Data.Set.Image
-import Mathlib.Data.Setoid.Basic
+module
+
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.Data.Set.Image
+public import Mathlib.Data.Setoid.Basic
 
 /-!
 # Descent of predicates: the two liftings
@@ -25,6 +27,8 @@ the left and the right adjoint of preimage.
   (`Control.image_ne_kernImage`), and a constant predicate has the same two
   liftings (`Control.constant_image_subset_kernImage`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -22,20 +22,16 @@ replication and with recursion, and the two ambient calculi (`TypedEquationsProc
 convention in `DeclaredCalculiControls`).
 
 * **Pass at every declared sort:** `fullLambda`, `aliased`, `petri`, `guardedPetri`, `quantifiedWorkflow`,
-  `namedSets` and the quoted `rholang` (`CorpusCollections`); `datalogIR`, `datalogLookup`, `datalogJoin`,
+  `namedSets` and `rholang` (`CorpusCollections`); `datalogIR`, `datalogLookup`, `datalogJoin`,
   `souffleGround`, `chrIR`, `chrGround` (`CorpusLogicPrograms`); `pythonSemantics`, `radix16`, `erlangData`,
   `erlangMailbox`, `erlangChannel`, `ocamlIR`, `ocamlMachine` (`CorpusMachines`); `byteScalars`, `byteValues`,
   `byteDecode`, `byteArithmetic`, `byteRecords`, `holPrefix` (`CorpusReaders`).
-* **The quoted `univAlg`** passes at every declared sort over the supply of its constructors' labels; the empty supply
+* **`univAlg`** passes at every declared sort over the supply of its constructors' labels; the empty supply
   is refused (`CorpusCollections.univAlg_emptySupply_refused`).
-* **`micromath` is not well-formed** (`micromath_not_wellFormed`): three rules rewrite a command into a store, so the
-  roots of their sides determine no common sort.
-* **The language of `HOLRData.module` does not elaborate** (`Corpus.HOLRData`).
+* The three Micromath admission constructors return a store. All its declared sorts pass the checks.
+* `HOLRData.module` has the certified ordinary data presentation `Corpus.holRData` (`Corpus.holRData_loaded`).
 
-`univAlg` and `rholang` are quotes not certified against their modules' elaboration (`Corpus.UnivAlg`,
-`Corpus.Rholang`), so their theorems are about the quoted presentations. Micromath is compilable and the compiler
-accepts it (`micromath_compilable`, `micromath_compiles`): the compiler does not read the sorts of rules, and the
-correctness theorems, which ask well-formedness, do not reach it.
+The quoted views of `univAlg` and `rholang` have kernel certificates relating them to their respective module entries.
 -/
 
 set_option autoImplicit false
@@ -79,17 +75,27 @@ macro "decide_presentation_checks" : tactic => `(tactic| (
 lemmas. -/
 macro "decide_by_evaluation" : tactic => `(tactic| first | decide +kernel | decide_cbv)
 
-/-! ## Not well-formed -/
+/-! ## Micromath store transitions -/
 
-theorem micromath_not_wellFormed (signatures : List LogicRelationDecl) : ¬ WellFormed signatures micromath :=
+open Mettapedia.GSLT.Corpus (micromathSignatures)
+open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
+
+theorem micromath_compiledGSLT :
+    ∀ type ∈ declaredSorts micromath,
+      CompiledGSLT.RunsAsSortedGSLT RelationEnv.empty micromath micromath type [] :=
+  CompiledGSLT.compile_correct_at (signatures := micromathSignatures) micromath_canonical
+    (by decide_presentation_checks) (by decide_by_evaluation)
+    (fun _ mem => absurd mem List.not_mem_nil) (EquationRules.Controls.empty_dataRows _)
+
+/-- Changing the output sort of the three admission constructors makes their
+rewrite rules cross sorts. No choice of relation signatures repairs this. -/
+theorem command_to_store_refused (signatures : List LogicRelationDecl) :
+    ¬ WellFormed signatures {micromath with terms := micromath.terms.map fun term =>
+      if term.label ∈ ["AdmitProj1", "AdmitProj2", "AdmitRefl"] then {term with category := "MmCommand"} else term} :=
   not_wellFormed_of_refutes (by decide_cbv) signatures
 
-/-- **The compiler reads `micromath`**: its rules are read by the capture convention, with canonical premises and no
-freshness test. -/
 theorem micromath_compilable : Compilable micromath := compilable_of_checks (by decide_cbv) (by decide +kernel)
 
-/-- **The compiler accepts `micromath`**, though it is well-formed against no signatures: the compiler does not read
-the sorts of rules, and the correctness theorems, which ask well-formedness, do not reach it. -/
 theorem micromath_compiles : ∃ rules, EquationRules.compile micromath [] = .ok rules := by
   have accepted : (EquationRules.clausesOf micromath []).isOk = true := by decide +kernel
   rw [EquationRules.compile_eq, micromath_canonical]
@@ -99,6 +105,6 @@ theorem micromath_compiles : ∃ rules, EquationRules.compile micromath [] = .ok
 
 end Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus
 
-#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus.micromath_not_wellFormed
+#print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus.command_to_store_refused
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus.micromath_compilable
 #print axioms Mettapedia.GSLT.Compilation.Uniform.TotalityCorpus.micromath_compiles

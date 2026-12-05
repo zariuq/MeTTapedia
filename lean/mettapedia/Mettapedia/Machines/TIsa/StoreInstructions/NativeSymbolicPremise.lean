@@ -45,10 +45,10 @@ def Layout.finish (layout : Layout slot candidate capacity arena) (remember : �
 def Layout.writes (layout : Layout slot candidate capacity arena) (node : Node) : Finset ℕ :=
   footprint layout.record.cell.address ∪ layout.destination.writes node
 
-def clobbers (dst : P1Source.Reg) : Finset Register :=
+def clobbers (dst : SourceSyntax.Reg) : Finset Register :=
   NativeRoleGate.clobbers ∪ (NativeEquationInputs.clobbers ∪ X86Immediate32.writes (X86BoundedLoad.physical dst))
 
-theorem clobbers_data (dst : P1Source.Reg) : clobbers dst ⊆ dataRegisters := by
+theorem clobbers_data (dst : SourceSyntax.Reg) : clobbers dst ⊆ dataRegisters := by
   refine Finset.union_subset NativeRoleGate.clobbers_data (Finset.union_subset NativeEquationInputs.clobbers_data ?_)
   intro r written
   simp only [X86Immediate32.writes, Finset.mem_insert, Finset.mem_singleton] at written
@@ -102,7 +102,7 @@ def extended (st : SymbolicExecution.Frame σ) (role : Role) (pattern : Term σ)
 theorem source (knowledge : SymbolicExecution.Equations σ)
     (codes : PackedOccurrences.Codes (Term σ)) (st : SymbolicExecution.Frame σ)
     {packed : PackedOccurrences.Layout} (formed : PackedOccurrences.pack codes st.store = some packed)
-    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : P1Source.Reg) (id : ℕ) (term : Term σ)
+    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : SourceSyntax.Reg) (id : ℕ) (term : Term σ)
     (selected : PackedOccurrences.at? codes packed (st.machine.registers index).toNat = some (id, term)) :
     executeInstructionWith (SymbolicExecution.profile knowledge).step st
       (.transform (.premise role pattern level index dst)) =
@@ -110,7 +110,7 @@ theorem source (knowledge : SymbolicExecution.Equations σ)
         (st.setLevel (level + 1) (extended st role pattern level id term)).write dst 1
       else st.write dst 0) := by
   rw [PackedOccurrences.at_exact codes formed] at selected
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, selected,
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, selected,
     SymbolicExecution.profile, SymbolicExecution.propose]
   cases role.allows (st.levels level) id <;> rfl
 
@@ -120,7 +120,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (knowledge : SymbolicExecution.Equations σ) (codes : PackedOccurrences.Codes (Term σ))
     (st : SymbolicExecution.Frame σ) {packed : PackedOccurrences.Layout}
     (formed : PackedOccurrences.pack codes st.store = some packed)
-    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : P1Source.Reg) (id : ℕ) (term : Term σ)
+    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : SourceSyntax.Reg) (id : ℕ) (term : Term σ)
     (selected : PackedOccurrences.at? codes packed (st.machine.registers index).toNat = some (id, term))
     (layout : Layout slot candidate capacity arena) (node : Node) (fitHead : PackedEquations.CanAppend arena node.older)
     (ready : layout.Ready node (st.levels level) id before)
@@ -164,7 +164,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       X86FuelPrefix.fetches_then probeCost 1 before checked after ranRole ranNo, ?_, ?_, ?_, ?_⟩
     · exact memory.mono (Finset.union_subset_union (Finset.Subset.refl _) Finset.subset_union_right) (by simp)
     · simpa [allowed] using abstract
-    · simpa [StoreInstructions.State.write, P1WordExecution.State.write] using value
+    · simpa [StoreInstructions.State.write, WordExecution.State.write] using value
     · exact ⟨fun address => memory.memory address (by simp), rfl, point⟩
   | true =>
     have atMark : At image checked codeBase remember := by simpa [allowed] using gate
@@ -205,7 +205,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     refine ⟨after, (probeCost + 1 + 7) + 1, result,
       X86FuelPrefix.fetches_then (probeCost + 1 + 7) 1 before published after appended ranYes, memory, ?_, ?_, ?_⟩
     · simpa [allowed, result] using abstract
-    · simpa [result, StoreInstructions.State.setLevel, StoreInstructions.State.write, P1WordExecution.State.write] using value
+    · simpa [result, StoreInstructions.State.setLevel, StoreInstructions.State.write, WordExecution.State.write] using value
     · simp only [if_true, levelExact]
       refine ⟨newArena.preserved returnedFrame (by intro _ _; simp), newRoot.preserved returnedFrame (by simp),
         ?_, picked, ready.operands.previous.preserved memory geometry.parent, endpoint⟩

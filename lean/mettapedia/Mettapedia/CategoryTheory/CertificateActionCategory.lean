@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Category.Cat
-import Mathlib.CategoryTheory.Types.Basic
-import Mathlib.Algebra.Group.Defs
+module
+
+public import Mathlib.CategoryTheory.Category.Cat
+public import Mathlib.CategoryTheory.Types.Basic
+public import Mathlib.Algebra.Group.Defs
 
 /-!
 # A category of current-state certificate actions with receipts
@@ -11,6 +13,8 @@ the supplied monoid. Composition updates the certificate and concatenates
 the receipts in execution order. Forgetting the receipt is an actual
 functor; it does not provide a decoder for the forgotten data.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

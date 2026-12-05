@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryPresentedDiagrams
-import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryPresentedDiagrams
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Pullbacks
 
 /-!
 # Internal category transport through preserved matching pullbacks
@@ -9,6 +11,8 @@ uses the image of the original matching-pair object and its earned pullback
 universal property. The mapped matching-triple diagram derives associativity
 at every target stage, including stages outside the functor's object image.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

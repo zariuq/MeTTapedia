@@ -1,5 +1,9 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationCaptures
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationSemantics
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationCaptures
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputationInterpretation
+
+@[expose] public section
 
 /-!
 # Captured return packets preserve the source worlds

@@ -2,6 +2,7 @@ import Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
 import Mettapedia.GSLT.LanguageDef.EquationSemantics
 import Mettapedia.GSLT.LanguageDef.CollectionAlgebraTransport
 import Mettapedia.GSLT.LanguageDef.ScopedMatchingMaps
+import Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
 
 /-!
 # The static equivalence along a structural presentation morphism
@@ -43,38 +44,11 @@ open Mettapedia.GSLT.LanguageDef.StructuralSimulation
 open Mettapedia.GSLT.LanguageDef.SymbolMapSimulation
 open Mettapedia.GSLT.LanguageDef.WellSorted
 open Mettapedia.GSLT.LanguageDef.StructuralMorphism
+open Mettapedia.GSLT.LanguageDef.SymbolMapPlaces
 
 /-! ## Instances of authored equations -/
 
 
-mutual
-theorem binderFree_mapPattern (symbols : LanguageDefSymbolMap) : ∀ pattern : Pattern,
-    binderFree (mapPattern symbols pattern) = binderFree pattern
-  | .bvar _ => by simp [mapPattern, binderFree]
-  | .fvar _ => by simp [mapPattern, binderFree]
-  | .apply _ arguments => by
-    simp only [mapPattern, binderFree]
-    exact binderFreeList_mapPatternList symbols arguments
-  | .lambda _ _ => by simp [mapPattern, binderFree]
-  | .multiLambda _ _ _ => by simp [mapPattern, binderFree]
-  | .subst _ _ => by simp [mapPattern, binderFree]
-  | .collection _ elements _ => by
-    simp only [mapPattern, binderFree]
-    exact binderFreeList_mapPatternList symbols elements
-
-theorem binderFreeList_mapPatternList (symbols : LanguageDefSymbolMap) : ∀ patterns : List Pattern,
-    binderFreeList (mapPatternList symbols patterns) = binderFreeList patterns
-  | [] => by simp [mapPatternList, binderFreeList]
-  | pattern :: patterns => by
-    simp only [mapPatternList, binderFreeList, binderFree_mapPattern symbols pattern,
-      binderFreeList_mapPatternList symbols patterns]
-end
-
-/-- **Mapping symbols keeps whether the ordinary matcher reads an equation.** -/
-theorem readsRaw_mapEquation (symbols : LanguageDefSymbolMap) (equation : Equation) :
-    readsRaw (mapEquation symbols equation) = readsRaw equation := by
-  cases bindings : equation.bindings <;>
-    simp [readsRaw, mapEquation, bindings, binderFree_mapPattern]
 
 section Declared
 
@@ -147,25 +121,27 @@ theorem equationInstanceAt_map_of_rewrites
     EquationInstanceAt base' target fuel
       (mapPattern symbols left) (mapPattern symbols right) := by
   cases evidence with
-  | forward member raw matched premises built =>
+  | forward member raw matched premises built plain =>
       rename_i equation initial final
       refine EquationInstanceAt.forward
         (equation := mapEquation symbols equation)
         (initialBindings := mapBindings symbols initial)
         (finalBindings := mapBindings symbols final)
         (mapsEquations equation member) (by rw [readsRaw_mapEquation]; exact raw) ?_ ?_ ?_
+        (by rw [keepsPlace_mapEquation]; exact plain)
       · exact mem_matchPattern_mapPattern symbols matched
       · exact premisesAt_map_of_rewrites mapsRules mapsBaseResults premises
       · show applyBindings (mapBindings symbols final)
           (mapPattern symbols equation.right) = _
         rw [applyBindings_mapPattern, built]
-  | reverse member raw matched premises built =>
+  | reverse member raw matched premises built plain =>
       rename_i equation initial final
       refine EquationInstanceAt.reverse
         (equation := mapEquation symbols equation)
         (initialBindings := mapBindings symbols initial)
         (finalBindings := mapBindings symbols final)
         (mapsEquations equation member) (by rw [readsRaw_mapEquation]; exact raw) ?_ ?_ ?_
+        (by rw [keepsPlace_mapEquation]; exact plain)
       · exact mem_matchPattern_mapPattern symbols matched
       · exact premisesAt_map_of_rewrites mapsRules mapsBaseResults premises
       · show applyBindings (mapBindings symbols final)
@@ -175,6 +151,26 @@ theorem equationInstanceAt_map_of_rewrites
       exact EquationInstanceAt.declared (mapsEquations _ member)
         (by rw [readsRaw_mapEquation]; exact notRaw)
         (declaredInstanceAt_map_of_rewrites mapsRules mapsBaseResults produced)
+  | moving member notPlain read matched premises built =>
+      rename_i equation orientation initial final
+      refine EquationInstanceAt.moving (equation := mapEquation symbols equation) (orientation := orientation)
+        (initialBindings := mapBindings symbols initial) (finalBindings := mapBindings symbols final)
+        (mapsEquations equation member) (by rw [keepsPlace_mapEquation]; exact notPlain)
+        (by rw [readsOriented_mapEquation]; exact read) ?_ ?_ ?_
+      · rw [orientedRule_mapEquation_left]
+        exact mem_matchPattern_mapPattern symbols matched
+      · exact premisesAt_map_of_rewrites mapsRules mapsBaseResults premises
+      · have sites := CaptureScope.applyBindingsScoped_congr
+          (captureSitesOf_map_alike symbols (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule equation orientation).left equation.premises)
+          (mapBindings symbols final) 0 (mapPattern symbols (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule equation orientation).right)
+        have mapped := CaptureScope.applyBindingsScoped_congr
+          (first := mapPattern symbols (Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSitesOf (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule equation orientation).left equation.premises))
+          (second := Mettapedia.OSLF.MeTTaIL.ReferenceStep.captureSitesOf (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule equation orientation).left equation.premises)
+          (fun name => StructuralRenamingSemantics.captureDepth_mapPattern symbols name 0 _)
+          (mapBindings symbols final) 0 (mapPattern symbols (Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.orientedRule equation orientation).right)
+        rw [← built, orientedRule_mapEquation_left, orientedRule_mapEquation_right,
+          show (mapEquation symbols equation).premises = equation.premises.map (mapPremise symbols) from rfl, sites,
+          ← mapped, StructuralRenamingSemantics.applyBindingsScoped_mapPattern]
 
 /-- Bounded authored equation instances map along a structural morphism.
 The premises use the same direct transport as rewrite premises. -/

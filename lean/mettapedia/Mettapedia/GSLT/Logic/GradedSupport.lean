@@ -1,9 +1,11 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.Ring.Int.Defs
-import Mathlib.Algebra.Ring.BooleanRing
-import Mathlib.Data.Rat.Defs
-import Mathlib.Algebra.Order.Ring.Rat
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Ring.Int.Defs
+public import Mathlib.Algebra.Ring.BooleanRing
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Algebra.Order.Ring.Rat
+public import Mathlib.Tactic
 
 /-!
 # Graded rewriting: conservativity and support adequacy
@@ -38,6 +40,8 @@ their clause values and fixes normal forms (the fictitious jump).
   absorption equations (`harmonic_uniformised_iff`) and different one-step
   laws; the continuous-time law itself is not formalised here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

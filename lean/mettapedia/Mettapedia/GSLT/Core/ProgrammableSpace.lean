@@ -1,6 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Forall2
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Logic.Relation
 
 /-!
 # Declared languages and agendas over a shared space
@@ -14,6 +16,8 @@ An event keeps both stores, both residuals, the selected source occurrence,
 scope and source receipt. The generic laws establish no source execution on
 their own: concrete adapters must connect `advance` to their source calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

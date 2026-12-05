@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Rows kept in leaves: bytes in proportion to their numbers
@@ -34,6 +36,8 @@ the power of two each step picks given by its bounds.  This file proves:
   numbers given one number `m` each take at least `rows * (m / 8)` bytes as
   bits up to it, and `rows * 80` in leaves whatever `m`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

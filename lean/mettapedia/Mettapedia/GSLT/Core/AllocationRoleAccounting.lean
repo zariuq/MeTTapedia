@@ -1,6 +1,8 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Data.Finsupp.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Tactic
 
 /-!
 # Exact role accounting for weighted events
@@ -21,6 +23,8 @@ that overlap can count one occurrence twice; a partial classifier can hide an
 unclassified occurrence.  Neither is representable as a total role account
 without making the overlap or the unclassified role explicit.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

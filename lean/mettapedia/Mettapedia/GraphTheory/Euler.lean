@@ -2,9 +2,11 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Trails
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Trails
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!
 # Eulerian graphs
@@ -20,6 +22,8 @@ connectivity.
 * `SimpleGraph.Connected.isEulerian_of_even_degree`: sufficiency.
 * `SimpleGraph.Connected.isEulerian_iff_even_degree`: the characterisation.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

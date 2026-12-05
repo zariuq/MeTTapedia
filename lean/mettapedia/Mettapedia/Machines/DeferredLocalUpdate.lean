@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # What must stay stable while an update is deferred
@@ -15,6 +17,8 @@ A count of active workers is not a reservation of a future interval, and
 a publication history says nothing about native memory ordering, the
 validity of addresses, or the lifetime of a reader's loan.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

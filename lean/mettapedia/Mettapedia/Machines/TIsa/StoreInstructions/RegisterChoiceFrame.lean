@@ -1,4 +1,4 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterProgramP1
+import Mettapedia.Machines.TIsa.StoreInstructions.RegisterProgramTIsa
 import Mettapedia.Machines.TIsa.StoreInstructions.RegisterProgramX86
 import Mettapedia.Machines.TIsa.StoreInstructions.ConditionFrameX86
 
@@ -89,9 +89,9 @@ theorem read_choice_word {op : Operands F T V B} {code : RegisterCode F T} {fiel
   simp only [readTag, if_neg notChoice] at tagRead
   split_ifs at tagRead <;> cases tagRead
 
-private theorem p1_choice_word_eq {exit : RegisterCode.Exit F T V B}
+private theorem tisa_choice_word_eq {exit : RegisterCode.Exit F T V B}
     (plan : Plan M A s codec code seed exit) (chosen : exit = .choice query rest values original)
-    {state : P1WordExecution.State} (report : RegisterPlan.P1.Reports plan state) : state.registers 11 = 2 := by
+    {state : WordExecution.State} (report : RegisterPlan.TIsa.Reports plan state) : state.registers 11 = 2 := by
   induction plan with
   | last =>
     have read := report.1
@@ -99,9 +99,9 @@ private theorem p1_choice_word_eq {exit : RegisterCode.Exit F T V B}
     exact read_choice_word read
   | next _ _ _ _ _ ih => exact ih chosen report
 
-theorem p1_choice_word (plan : Plan M A s codec code seed (.choice query rest values original))
-    {state : P1WordExecution.State} (report : RegisterPlan.P1.Reports plan state) : state.registers 11 = 2 :=
-  p1_choice_word_eq plan rfl report
+theorem tisa_choice_word (plan : Plan M A s codec code seed (.choice query rest values original))
+    {state : WordExecution.State} (report : RegisterPlan.TIsa.Reports plan state) : state.registers 11 = 2 :=
+  tisa_choice_word_eq plan rfl report
 
 private theorem x86_choice_word_eq {exit : RegisterCode.Exit F T V B}
     (plan : Plan M A s codec code seed exit) (chosen : exit = .choice query rest values original)

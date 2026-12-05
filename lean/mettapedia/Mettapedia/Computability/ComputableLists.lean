@@ -1,4 +1,6 @@
-import Mathlib.Computability.Partrec
+module
+
+public import Mathlib.Computability.Partrec
 
 /-!
 # Computable operations on lists with computable arguments
@@ -9,6 +11,8 @@ operations when that function is only computable: a fold is an iteration over th
 folds (`Computable.list_map'`, `Computable.list_foldr'`, `Computable.list_flatMap'`, `Computable.list_filter'`,
 `Computable.list_any'`, `Computable.list_all'`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

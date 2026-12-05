@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.StepFree
-import Mettapedia.GSLT.Logic.HennessyMilnerTransport
-import Mettapedia.GSLT.Core.NonFactorization
-import Mathlib.CategoryTheory.Opposites
+module
+
+public import Mettapedia.GSLT.Core.StepFree
+public import Mettapedia.GSLT.Logic.HennessyMilnerTransport
+public import Mettapedia.GSLT.Core.NonFactorization
+public import Mathlib.CategoryTheory.Opposites
 
 /-!
 # Observer refinement and behavioral refinement
@@ -24,6 +26,8 @@ may still contain additional atoms or labels.  Consequently:
 This is an observer-indexed notion of refinement, not equality reflection.  It does
 not turn behavioral identity into judgmental equality or an identity proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

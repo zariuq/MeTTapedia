@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.ContinualLearning.RetentionSafeUpdate
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.RetentionSafeUpdate
 
 /-!
 # Minimum-change retention-constrained adapter updates
@@ -15,6 +17,8 @@ The scalar projection is not presented as a solution of every nonlinear
 continual-learning problem.  It is the exact local quadratic subproblem that
 the online optimizer must solve at one adapter step.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

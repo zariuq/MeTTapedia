@@ -1,3 +1,5 @@
+import Mettapedia.GSLT.LanguageDef.ModuleSource.StrategySyntax
+import Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
 import Mettapedia.GSLT.LanguageDef.ModuleSource.Elaborate
 import Mettapedia.OSLF.MeTTaIL.Export
 
@@ -173,12 +175,45 @@ def algebra (algebra : Option CollectionAlgebra) (bare : Bool := false) : String
     | _ => ""
   if algebra.isNone && !bare then "" else " ![" ++ commas words ++ label ++ "]"
 
-/-- A constructor row; `bare` when the constructor is declared bare. -/
-def rule (row : GrammarRule) (bare : Bool := false) : String :=
+def presentationPart : PresentationRows.Part → String
+  | .literal v => stringLiteral v
+  | .category c => c
+  | .listCategory c => "[" ++ c ++ "]"
+
+def productionRow (label category : String) (items : List PresentationRows.Part) :=
+  label ++ " . " ++ category ++ " ::= " ++ " ".intercalate (items.map presentationPart) ++ ";"
+
+/-- The delimiter is a single quote. A double quote in the character
+payload is written literally, as required by the LBNF character lexer. -/
+private def regexChar (c : Char) : String :=
+  let encoded := if c = '\'' || c = '\\' then ['\\', c]
+    else if c = '\n' then ['\\', 'n'] else if c = '\t' then ['\\', 't']
+    else if c = '\r' then ['\\', 'r'] else if c.toNat = 12 then ['\\', 'f'] else [c]
+  String.ofList ('\'' :: encoded ++ ['\''])
+
+private def regexItem : PresentationRows.RegexItem → String
+  | .character c => regexChar c
+  | .stringLit text => String.ofList ('"' :: (text.toList.flatMap (fun c =>
+      if c.toNat = 12 then ['\\', 'f'] else if c = '\r' then ['\\', 'r'] else quoteChar c) ++ ['"']))
+  | .name value | .punctuation value => value
+
+def directive : PresentationRows.Directive → String
+  | .comment start stop => "comment " ++ stringLiteral start ++ (stop.map (fun d => " " ++ stringLiteral d)).getD "" ++ ";"
+  | .token category expression => "token " ++ category ++ " " ++ " ".intercalate (expression.map regexItem) ++ ";"
+  | .separator min category sep => "separator " ++ (if min then "nonempty " else "") ++ category ++ " " ++ stringLiteral sep ++ ";"
+  | .terminator min category sep => "terminator " ++ (if min then "nonempty " else "") ++ category ++ " " ++ stringLiteral sep ++ ";"
+  | .coercions category levels => "coercions " ++ category ++ " " ++ toString levels ++ ";"
+  | .layout words => "layout " ++ commas (words.map stringLiteral) ++ ";"
+  | .layoutStop words => "layout stop " ++ commas (words.map stringLiteral) ++ ";"
+  | .layoutToplevel => "layout toplevel;"
+
+def rule (row : GrammarRule) (bare : Bool := false) : String := Id.run do
+  if !bare && row.params.any (fun p => p.bodyName.startsWith "argument:") then
+    if let some items := PresentationRows.parts? row then return productionRow row.label row.category items
   let representation := match row.collectionRepresentation with
     | .bare => ""
     | .wrapped => " ![wrapped]"
-  s!"{stringLiteral row.label} . {commas (row.params.map termParam)} |- {" ".intercalate (syntaxItems row.syntaxPattern)} : " ++
+  return s!"{stringLiteral row.label} . {commas (row.params.map termParam)} |- {" ".intercalate (syntaxItems row.syntaxPattern)} : " ++
     s!"{row.category}{evalPolicy row.evalPolicy?}{representation}{algebra row.algebra? bare};"
 
 private def guarded (premises : List Premise) (body : String) : String :=
@@ -233,6 +268,11 @@ def block : Block → List String
   | .equations rows => blockLines "Equations" (rows.map equation)
   | .rewrites rows => blockLines "Rewrites" (rows.map rewrite)
   | .inductives families => blockLines "Inductives" (families.map InductiveSyntax.Family.print)
+  | .presentation rows => blockLines "Terms" (rows.map fun
+      | .directive d => directive d
+      | .production l c parts => productionRow l c parts
+      | .constructor r bare => rule r bare)
+  | .operations rows => blockLines "Operations" (rows.map ContextualOperationDeclarations.Operation.print)
 
 def path (parts : Path) : String := ".".intercalate parts
 
@@ -255,13 +295,42 @@ def theory (row : Theory) : List String :=
   let params := commas (row.params.map fun param => s!"{param.name}: {path param.theory}")
   ["Theory " ++ row.name ++ "(" ++ params ++ ") {"] ++ (expr 0 row.body).map ("  " ++ ·) ++ ["}"]
 
+private def strategyName := QuotedIdentifier.render
+
+def strategy (b : Control.AuthoredEvaluation.Named.StrategyBlock) : List String := Id.run do
+  let values := b.patterns.map fun (head,marks) =>
+    strategyName head ++ (if marks.isEmpty then "" else "(" ++ commas (marks.map (fun v => if v then "Value" else "_")) ++ ")") ++ ";"
+  let target := ".".intercalate ((b.target.splitOn ".").map strategyName)
+  let header := "Strategy " ++ strategyName b.label ++ " for " ++ target ++ " {"
+  let valuesLine := "  Value { " ++ " ".intercalate values ++ " }"
+  match b.directives with
+    | .seq rows => return [header,valuesLine,"  Eval {"] ++ (rows.map fun (row : String × List String) =>
+        let (h,fs) := row
+        "    seq " ++ strategyName h ++ "(" ++ commas (fs.map strategyName) ++ ");") ++ ["  }","}"]
+    | .focus rows => return [header,valuesLine,"  Focus {"] ++ (rows.map fun (row : String × List Control.AuthoredEvaluation.Focus.Mark) =>
+        let (h,marks) := row
+        "    " ++ strategyName h ++ "(" ++ commas (marks.map fun (m : Control.AuthoredEvaluation.Focus.Mark) =>
+          match m with | .wildcard => "_" | .hole => "■" | .value => "Value") ++ ");") ++ ["  }","}"]
+    | .words finish rows =>
+      let visit (f : String) (m : Option String) := strategyName f ++ (m.map (fun k => "@" ++ strategyName k)).getD ""
+      let item : Control.LocalStrategy.Item String String → String
+        | .root => "root"
+        | .field f m => visit f m
+        | .guarded g f m => visit f m ++ (if g.positive then " when " else " unless ") ++
+            strategyName g.field ++ " is " ++ strategyName g.head
+      let wordRows := rows.map fun (h,w) => "  " ++ strategyName h ++ ": " ++ commas (w.map item) ++ ";"
+      return [header] ++ (if finish == .declaredValue then [valuesLine] else []) ++ wordRows ++ ["}"]
+
 /-- **A module as `.module` text.** -/
-def print (module : Module) : String :=
+def printDocument (d : Document) : String :=
+  let module := d.presentation
   let imports := module.imports.map fun item => s!"import {stringLiteral item.file} as {item.qualifier}"
   let entry := match module.entry with
     | some (target, args) => [s!"theory {path target}(" ++ commas (args.map fun arg => " ".intercalate (expr 0 arg)) ++ ")"]
     | none => []
-  let body := module.theories.flatMap theory ++ entry
+  let body := module.theories.flatMap theory ++ d.strategies.flatMap strategy ++ entry
   "\n".intercalate (imports ++ ["Module " ++ module.name ++ " {"] ++ body.map ("  " ++ ·) ++ ["}"]) ++ "\n"
+
+def print (source : Module) := printDocument ⟨source,[]⟩
 
 end Mettapedia.GSLT.LanguageDef.ModuleSource.Printer

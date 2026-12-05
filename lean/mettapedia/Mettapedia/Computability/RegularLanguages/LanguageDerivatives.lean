@@ -1,4 +1,6 @@
-import Mathlib.Computability.MyhillNerode
+module
+
+public import Mathlib.Computability.MyhillNerode
 
 /-!
 # Left derivatives of formal languages
@@ -10,6 +12,8 @@ semantics and its nonempty-factor description of Kleene star. Continuation
 languages also give a recognition-bisimulation principle for state machines.
 Neither construction presupposes a regex matcher or its derivative algorithm.
 -/
+
+@[expose] public section
 
 open scoped Computability
 

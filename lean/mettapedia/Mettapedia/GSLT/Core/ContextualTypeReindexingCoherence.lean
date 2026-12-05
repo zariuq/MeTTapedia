@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.EqToHom
-import Mathlib.CategoryTheory.Bicategory.Functor.Cat
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
-import Mettapedia.GSLT.Core.ContextualTypeReindexing
+module
+
+public import Mathlib.CategoryTheory.EqToHom
+public import Mathlib.CategoryTheory.Bicategory.Functor.Cat
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+public import Mettapedia.GSLT.Core.ContextualTypeReindexing
 
 /-!
 # Coherence of contextual type reindexing
@@ -19,6 +21,8 @@ and proves the triangle and pentagon coherence laws.  The comparisons are
 not chosen independently of reindexing; their naturality is the cartesian
 square already proved for `reindexFunctor`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

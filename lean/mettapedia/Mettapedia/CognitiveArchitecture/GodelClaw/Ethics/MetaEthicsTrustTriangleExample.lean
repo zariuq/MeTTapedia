@@ -161,8 +161,9 @@ theorem mem_trustTriangle_admissibleCandidates_iff
         trustTrianglePracticalProblem
         trustTriangleCandidateSet.toFinset ↔
       a = .safeEscalation := by
+  simp only [admissibleCandidates, Finset.mem_filter]
   cases a <;>
-    simp [admissibleCandidates, trustTriangleCandidateSet_toFinset,
+    simp [trustTriangleCandidateSet_toFinset,
       trustTriangleCandidates, trustTriangleConflictDiscipline,
       trustTrianglePracticalProblem, trustTrianglePracticalConflictLane,
       trustTriangleActionFormula,

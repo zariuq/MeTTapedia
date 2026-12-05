@@ -1,5 +1,7 @@
-import Mettapedia.Combinatorics.Matching.SixVertexPotential
-import Mathlib
+module
+
+public import Mettapedia.Combinatorics.Matching.SixVertexPotential
+public import Mathlib
 
 /-!
 Exact potential targets for the fixed C6 non-collapse branch.
@@ -15,6 +17,8 @@ facts needed to make the remaining balanced-layer task precise:
 Thus a successful non-collapse harvest must produce diagonal-side chord
 kills; merely accumulating cycle-side adjugate kills cannot close the branch.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Combinatorics.Matching.SixCyclePotential
 

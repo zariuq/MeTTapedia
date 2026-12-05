@@ -49,7 +49,7 @@ def operands (program : Program σ) (store : Derivation.Store (Term σ)) : List 
   RootedObserverLayout.operands program.roots store.occurrences
 
 def source (program : Program σ) (store : Derivation.Store (Term σ)) (facts : SymbolicExecution.Equations σ)
-    (machine : P1WordExecution.State) (entry : Branch σ) (answer : Subst σ) : NativeObserverStep.Source σ :=
+    (machine : WordExecution.State) (entry : Branch σ) (answer : Subst σ) : NativeObserverStep.Source σ :=
   ⟨⟨machine, store, fun _ => {entry with bindings := {entry.bindings with answer := some answer}}⟩,
     facts, answer, 0, SymbolicPortCode.passReg, rfl, program.roots⟩
 
@@ -76,7 +76,7 @@ theorem check_sound (program : Program σ) (store : Derivation.Store (Term σ)) 
     (List.mem_append_right _ (List.mem_reverse.mpr given))⟩
 
 theorem observes_source (tasks : List (ObserverTape.Task (Term σ))) (store : Derivation.Store (Term σ))
-    (facts : SymbolicExecution.Equations σ) (machine : P1WordExecution.State) (entry : Branch σ) (answer : Subst σ) :
+    (facts : SymbolicExecution.Equations σ) (machine : WordExecution.State) (entry : Branch σ) (answer : Subst σ) :
     let src := source (ObserverTape.compile tasks) store facts machine entry answer
     SymbolicTestCode.apply facts store (tasks.map (fun task => .perform task.goal)) (src.frame.levels src.level) =
       (outcome (ObserverTape.compile tasks) store answer).map
@@ -141,7 +141,7 @@ theorem separate_probe_seed {cap floor : ℕ} (agenda : NativeAgendaRecords.Layo
 
 theorem from_routed (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     (program : Program σ) (store : Derivation.Store (Term σ)) (facts : SymbolicExecution.Equations σ)
-    (machine : P1WordExecution.State) (entry : Branch σ) (answer : Subst σ) (symbols : UnifierHeaders.Symbols σ)
+    (machine : WordExecution.State) (entry : Branch σ) (answer : Subst σ) (symbols : UnifierHeaders.Symbols σ)
     (banks : Banks (count program.operations) store.occurrences.length)
     {atSolver retry exhausted malformed : ℕ} {original : PackedTerms.Arena} {before : Native}
     (routed : Routed symbols layout.rootDescriptor roots term map probe trail image base atSolver retry

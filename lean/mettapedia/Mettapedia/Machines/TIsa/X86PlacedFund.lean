@@ -1,12 +1,12 @@
 import Mettapedia.Machines.TIsa.X86PlacedJcc
 import Mettapedia.Machines.TIsa.X86GroupByte
-import Mettapedia.Machines.TIsa.P1WordExecution
+import Mettapedia.Machines.TIsa.WordExecution
 
 /-! # The checked short-immediate FUND prefix
 
 The taken edge leaves the hardware allowance at its reached value.
 Fallthrough pays once. The source balance relates that live allowance
-to p1's explicit budget and spent receipt.
+to t-ISA's explicit budget and spent receipt.
 -/
 
 set_option autoImplicit false
@@ -150,11 +150,11 @@ private theorem source_units (layout : Layout) :
 theorem refines (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
     (vector : VectorOpcodeHandlers) {image : NativeImage.View} {state : State} {base : BitVec 48}
     {layout : Layout} (point : At image state base layout.start) (checked : layout.Checked image)
-    (model : P1WordExecution.State) (known : lookup state 5 = some (model.budget - model.spent)) :
+    (model : WordExecution.State) (known : lookup state 5 = some (model.budget - model.spent)) :
     letI : OtherOpcodeHandlers := handlers other extra
     letI : VectorOpcodeHandlers := vector
     ∃ after, RegisterFrame writes state after ∧
-      match P1WordExecution.fund model layout.sourceUnits with
+      match WordExecution.fund model layout.sourceUnits with
       | .continuing paid =>
         (X86FuelPrefix.fetches 3).run state = .ok () after ∧
           lookup after 5 = some (paid.budget - paid.spent) ∧ Nonempty (At image after base (layout.start + 14))
@@ -166,7 +166,7 @@ theorem refines (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
   let : VectorOpcodeHandlers := vector
   obtain ⟨after, ran, frame, available, next⟩ := executes other extra vector point checked _ known
   refine ⟨after, frame, ?_⟩
-  unfold P1WordExecution.fund
+  unfold WordExecution.fund
   rw [source_units]
   by_cases short : model.budget - model.spent < word layout.units
   · simp only [if_pos short] at ran available next ⊢

@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Representation.Basic
+module
+
+public import Mettapedia.GraphTheory.Representation.Basic
 
 /-!
 # Adjacency-matrix presentation
@@ -7,6 +9,8 @@ An adjacency matrix pays for every possible vertex pair and answers an edge
 query with one cell read.  Symmetry and the empty diagonal are carried as
 representation invariants rather than repaired by the observer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.AdjacencyMatrix
 

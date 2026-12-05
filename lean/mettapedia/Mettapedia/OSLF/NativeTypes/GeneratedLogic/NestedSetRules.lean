@@ -34,7 +34,6 @@ open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchBagRel matchPattern_iff_ma
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon Same arrange arrange_mem canon_idempotent arrange_eq_of_presents)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 
 variable {language : LanguageDef} {sort : String}
 
@@ -266,21 +265,24 @@ theorem premisesTransfer_guards {relEnv : RelationEnv} : ∀ {premises : List Pr
 
 /-- **A nested set language with premises, under bounds by depth**: a hereditary set language whose rules' left sides
 are nested element patterns under the bounds, with distinct names, and whose rules' premises transfer between alike
-captures. -/
+captures, both sides of each rule read by the capture convention. -/
 structure NestedSetLanguageWith (relEnv : RelationEnv) (language : LanguageDef) (carrier : GrammarRule)
     (bounds : List ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧
     (patternNames rule.left).Nodup ∧ PremisesTransfer relEnv language rule.premises
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
+  leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
 /-- **A nested set language, under bounds by depth**: a hereditary set language whose rules' left sides are nested
-element patterns under the bounds, with distinct names, and whose rules have no premises. -/
+element patterns under the bounds, with distinct names, and whose rules have no premises, both sides of each rule read
+by the capture convention. -/
 structure NestedSetLanguage (language : LanguageDef) (carrier : GrammarRule) (bounds : List ℕ) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, NestedElement language carrier.category bounds rule.left ∧
     (patternNames rule.left).Nodup ∧ rule.premises = []
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
+  leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
 variable {relEnv : RelationEnv} {carrier : GrammarRule} {bounds : List ℕ}
 
@@ -292,6 +294,7 @@ theorem NestedSetLanguage.withPremises (lang : NestedSetLanguage language carrie
     obtain ⟨element, distinct, noPremises⟩ := lang.rules rule member
     exact ⟨element, distinct, noPremises ▸ premisesTransfer_nil⟩
   byCapture := lang.byCapture
+  leftByCapture := lang.leftByCapture
 
 /-- **Coherence for nested set languages with premises**: a step from any presentation of a canonical hereditary set
 is matched, with the same labels and up to canonical form, by a step listed at a presentation whose sets hold each
@@ -307,16 +310,17 @@ theorem nested_coherent_with (lang : NestedSetLanguageWith relEnv language carri
   cases valid with
   | @rule _ _ index rule initial final witnesses found matched premises reduced =>
     have reads := lang.byCapture rule (List.mem_of_getElem? found)
+    have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
     rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
     subst reduced
     obtain ⟨element, distinct, transfers⟩ := lang.rules rule (List.mem_of_getElem? found)
-    rw [matchPatternForRule_eq_syntactic] at matched
+    rw [matchRule_eq_matchPattern plain] at matched
     obtain ⟨partner, listed, bindings', matched', same⟩ :=
       nested_transfer element redexHolds (matchPattern_iff_matchRel.mp matched) distinct
     obtain ⟨noSteps, witnesses', final', premises', sameFinal, noSteps'⟩ := transfers same premises
     rw [redexCanon] at listed
-    have matchedFinal : bindings' ∈ matchPatternForRule language rule partner := by
-      rw [matchPatternForRule_eq_syntactic]
+    have matchedFinal : bindings' ∈ matchRule rule partner := by
+      rw [matchRule_eq_matchPattern plain]
       exact matchPattern_iff_matchRel.mpr matched'
     have fired := StepValid.rule (relEnv := relEnv) found matchedFinal premises'
       (ruleReduct?_of_readsByCapture reads _)

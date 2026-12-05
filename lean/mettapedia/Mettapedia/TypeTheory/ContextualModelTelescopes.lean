@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
-import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
+module
+
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
+public import Mettapedia.GSLT.Core.ContextualTypeReindexingCoherence
 
 /-!
 # Finite telescopes in a dependent model
@@ -9,6 +11,8 @@ Its variables are actual sections. A finite array of typed values can be
 checked against its dependent component types and assembled into a model
 substitution. No interpretation of a source judgment is a model field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

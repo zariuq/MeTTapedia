@@ -1,6 +1,8 @@
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.Topology.MetricSpace.Basic
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.MeasureTheory.Measure.MeasureSpace
+public import Mathlib.Topology.MetricSpace.Basic
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Measurable Partitions for Stratified Inference
@@ -19,6 +21,8 @@ which form the foundation for stratified PLN inference.
 * Stratified sampling in survey statistics
 * Histogram regression (Györfi et al., "A Distribution-Free Theory of Nonparametric Regression")
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.Stratified
 

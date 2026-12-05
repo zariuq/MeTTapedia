@@ -125,7 +125,6 @@ theorem answer_append (r₁ r₂ : Bool) (a₁ a₂ : List ℕ) (n : ℕ) :
   simp only [Answer.or, answer, List.mem_append]
   congr 1
   · cases r₁ <;> cases r₂ <;> cases a₁ <;> cases a₂ <;> simp
-  · simp [Bool.decide_or]
   · simp [List.mem_append, or_and_right, exists_or, Bool.decide_or]
   · simp [List.mem_append, or_and_right, exists_or, Bool.decide_or]
 

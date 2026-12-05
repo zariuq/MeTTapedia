@@ -105,16 +105,7 @@ theorem tick_events {Node : Type uNode} {Answer : Type uAnswer}
             match system.emit node with
             | none => []
             | some answer => [⟨node, answer⟩] := by
-  cases h : scheduler.reorder snapshot.frontier with
-  | nil => simp [tick, h]
-  | cons node pending =>
-      cases e : system.emit node with
-      | none =>
-          simp [tick, h, e]
-          rfl
-      | some answer =>
-          simp [tick, h, e]
-          rfl
+  exact BranchingTemporal.tick_events system scheduler snapshot
 
 theorem tick_events_length_le {Node : Type uNode} {Answer : Type uAnswer}
     (system : BranchingSystem Node Answer) (scheduler : Scheduler Node)

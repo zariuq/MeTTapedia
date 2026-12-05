@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRulePolynomialMorphisms
 
 /-!
 # Finite authored premise lists and indexed rule polynomials
@@ -13,6 +15,8 @@ This file concerns recursive step premises. Nonrecursive guards and premises
 that produce new matching assignments require separate data in an authored
 rule constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.checkUnivs false

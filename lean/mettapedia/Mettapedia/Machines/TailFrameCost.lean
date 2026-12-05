@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Tail frames: work per step bounded once a tail step leaves nothing pending
@@ -25,6 +27,8 @@ still answers 0 to N - 1, each once.  This file proves:
 * `pending_exceeds_tail`: past `n = 2 c + 2`, the pending run pays more than
   any tail run with `c`, and the gap grows with `n`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

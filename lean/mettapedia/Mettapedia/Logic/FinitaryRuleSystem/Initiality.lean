@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
-import Mettapedia.Logic.FinitaryRuleSystem.Tree
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+public import Mettapedia.Logic.FinitaryRuleSystem.Tree
 
 /-!
 # Initial algebra of finite derivation trees
@@ -14,6 +16,8 @@ This is a structural initiality result.  It does not compare the
 proof-theoretic strength of object theories capable of reasoning about these
 finite trees.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

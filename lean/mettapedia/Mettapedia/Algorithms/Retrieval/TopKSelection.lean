@@ -1,6 +1,8 @@
-import Mettapedia.Algorithms.Retrieval.RetrievalContract
-import Mettapedia.ProbabilityTheory.MarkovChain.Restart
-import Mathlib.Data.Finset.SymmDiff
+module
+
+public import Mettapedia.Algorithms.Retrieval.RetrievalContract
+public import Mettapedia.ProbabilityTheory.MarkovChain.Restart
+public import Mathlib.Data.Finset.SymmDiff
 
 /-!
 # Top-k utility, approximation regret, and observable stopping certificates
@@ -10,6 +12,8 @@ expected useful hits, with no independence assumption. The algebra also holds
 for arbitrary real utility. Calibration to utility is an explicit hypothesis,
 not a consequence of convergence. Strict-gap certificates need not fire at ties.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace Mettapedia.Algorithms.Retrieval.TopKSelection

@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Executable covers of finite relations
@@ -7,6 +9,8 @@ A returned list enumerates the relation exactly by membership. Its order and
 repeated entries are retained by the combinators. Failure to check a branch
 is separate from a successfully checked branch with no answers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

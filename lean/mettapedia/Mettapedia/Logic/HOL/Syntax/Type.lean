@@ -1,3 +1,8 @@
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+@[expose] public section
+
 namespace Mettapedia.Logic.HOL
 
 universe u
@@ -7,7 +12,8 @@ inductive Ty (Base : Type u) where
   | prop : Ty Base
   | base : Base → Ty Base
   | arr : Ty Base → Ty Base → Ty Base
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.HOL.Ty
 
 scoped infixr:61 " ⇒ " => Ty.arr
 

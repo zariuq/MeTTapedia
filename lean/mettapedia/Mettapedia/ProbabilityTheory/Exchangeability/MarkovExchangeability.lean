@@ -1,6 +1,8 @@
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Fintype.BigOperators
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Data.Fintype.BigOperators
 
 /-!
 # Markov Exchangeability (Transition-Count Sufficiency)
@@ -24,6 +26,8 @@ mixture of Markov chains; the transition counts are sufficient statistics for pr
 only formalize the *sufficiency* direction (probability factors through transition counts), which
 is the key ingredient for building “Markov-PLN”-style finite-dimensional predictors.
 -/
+
+@[expose] public section
 
 noncomputable section
 

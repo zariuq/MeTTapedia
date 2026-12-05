@@ -1,3 +1,5 @@
+module
+
 /-!
 # Parameterized monads
 
@@ -8,6 +10,8 @@ the post-state of the first computation matches the pre-state of the second.
 This interface records the three parameterized monad laws without imposing an
 ordinary endofunctor or collapsing the two state indices.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Effects
 

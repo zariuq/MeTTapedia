@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Data
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Data
 
 /-!
 # Composition of terminating equation computations
@@ -8,6 +10,8 @@ Their introduction laws assemble finite runs, taking the maximum of the
 required fuel amounts. They neither search for proofs nor interpret guest
 operations. Exhaustion remains distinct from a completed result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

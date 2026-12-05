@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Removing by unification: every unifying row goes
@@ -21,6 +23,8 @@ space as a list of rows and any decidable unification relation `u`:
   flat rows, leaves a row the pattern still unifies with, where the scan
   leaves none.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

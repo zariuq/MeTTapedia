@@ -1,4 +1,6 @@
-import Mathlib.Combinatorics.Quiver.Path
+module
+
+public import Mathlib.Combinatorics.Quiver.Path
 
 /-!
 # Exact factor lifting for an embedded one-vertex frame language
@@ -8,6 +10,8 @@ constructors. Any factorization of an embedded path has an embedded middle
 vertex and lifts both complete factors. This property is stronger than mere
 injectivity and supports actual relative-pushout comparison with an extension.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

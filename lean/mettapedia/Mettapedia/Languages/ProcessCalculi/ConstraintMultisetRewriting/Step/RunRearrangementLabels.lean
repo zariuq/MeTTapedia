@@ -61,9 +61,7 @@ def labelledFunctor (start : State) : Groupoid T start ⥤ LabelledFinite.Object
 
 theorem generators_forget (start : State) :
     observation.labelledGenerators start ⋙q LabelledFinite.forget.toPrefunctor = eventGenerators T start := by
-  apply Prefunctor.ext (fun _ => rfl)
-  intro first second witness
-  cases witness <;> rfl
+  rfl
 
 theorem functor_forget (start : State) :
     observation.labelledFunctor start ⋙ LabelledFinite.forget = eventFunctor T start := by

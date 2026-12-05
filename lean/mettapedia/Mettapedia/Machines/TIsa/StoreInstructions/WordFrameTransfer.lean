@@ -1,6 +1,6 @@
 import Mettapedia.Machines.TIsa.StoreInstructions.NativeWords
 import Mettapedia.Machines.TIsa.StoreInstructions.WordRegion
-import Mettapedia.Machines.TIsa.P1WordExecution
+import Mettapedia.Machines.TIsa.WordExecution
 
 /-!
 # Transfer of an immutable frame into an active word frame
@@ -158,11 +158,11 @@ theorem fetched (layout : Layout slots) (contents : Words slots)
 
 end X86
 
-namespace P1
+namespace TIsa
 
-open P1Source (Stmt Reg Region)
-open P1WordExecution (Usable instruction)
-abbrev WordState := P1WordExecution.State
+open SourceSyntax (Stmt Reg Region)
+open WordExecution (Usable instruction)
+abbrev WordState := WordExecution.State
 
 def sourceRegion : Region := 2
 def targetRegion : Region := 0
@@ -213,7 +213,7 @@ private theorem not_at_other_slot (bank : WordRegion.Region slots) (i j : Fin sl
 
 theorem slot_run {layout : Layout slots} {words : Words slots} {state : WordState}
     (ready : Ready layout words state) (i : Fin slots) :
-    P1WordExecution.execute state (slotCode i) = .continuing (copied layout words state i) := by
+    WordExecution.execute state (slotCode i) = .continuing (copied layout words state i) := by
   let disp := BitVec.ofNat 32 (WordRegion.offset i)
   let loaded := state.write scratch (words i)
   have span : WordRegion.offset i + 8 ≤ 8 * slots := by
@@ -222,38 +222,38 @@ theorem slot_run {layout : Layout slots} {words : Words slots} {state : WordStat
     omega
   have aligned : WordRegion.offset i % 8 = 0 := by simp [WordRegion.offset]
   have loadedOk : instruction state (.load .u64 .word64 sourceRegion scratch sourceReg disp) = .ok loaded := by
-    apply P1WordExecution.load_base state sourceRegion (8 * slots) _ ready.sourceRoom span aligned
+    apply WordExecution.load_base state sourceRegion (8 * slots) _ ready.sourceRoom span aligned
       scratch sourceReg disp (offset_fits layout.source i) (ready.source.trans ready.sourceBase.symm)
     rw [ready.sourceBase]
     exact ready.resident i
   have targetRead : loaded.registers targetReg = (loaded.regions targetRegion).base := by
-    simpa [loaded, P1WordExecution.State.write, targetReg, scratch] using ready.target.trans ready.targetBase.symm
+    simpa [loaded, WordExecution.State.write, targetReg, scratch] using ready.target.trans ready.targetBase.symm
   have wrote : instruction loaded (.store .word64 targetRegion targetReg disp scratch) =
       .ok (copied layout words state i) := by
-    have ran := P1WordExecution.store_base loaded targetRegion (8 * slots) _ ready.targetRoom
+    have ran := WordExecution.store_base loaded targetRegion (8 * slots) _ ready.targetRoom
       span aligned targetReg scratch disp (offset_fits layout.target i) targetRead
     have baseRead : (loaded.regions targetRegion).base = layout.target.pointer := ready.targetBase
-    have word : loaded.registers scratch = words i := by simp [loaded, P1WordExecution.State.write]
+    have word : loaded.registers scratch = words i := by simp [loaded, WordExecution.State.write]
     simpa only [baseRead, word, copied, address] using ran
-  change P1WordExecution.execute state
+  change WordExecution.execute state
     (.seq (.instruction (.load .u64 .word64 sourceRegion scratch sourceReg disp))
       (.instruction (.store .word64 targetRegion targetReg disp scratch))) = _
-  simp only [P1WordExecution.execute, loadedOk, P1WordExecution.Flow.thenContinue, wrote]
+  simp only [WordExecution.execute, loadedOk, WordExecution.Flow.thenContinue, wrote]
 
 theorem after_slot {layout : Layout slots} {words : Words slots} {state : WordState}
     (ready : Ready layout words state) (i : Fin slots) :
     Ready layout words (copied layout words state i) := by
   refine ⟨ready.sourceRoom, ready.targetRoom, ready.sourceBase, ready.targetBase, ?_, ?_, ?_⟩
-  · simpa [copied, P1WordExecution.State.store, P1WordExecution.State.write, sourceReg, scratch] using ready.source
-  · simpa [copied, P1WordExecution.State.store, P1WordExecution.State.write, targetReg, scratch] using ready.target
+  · simpa [copied, WordExecution.State.store, WordExecution.State.write, sourceReg, scratch] using ready.source
+  · simpa [copied, WordExecution.State.store, WordExecution.State.write, targetReg, scratch] using ready.target
   · intro j
-    simp only [copied, P1WordExecution.State.store, P1WordExecution.State.write,
+    simp only [copied, WordExecution.State.store, WordExecution.State.write,
       Function.update_of_ne (layout.distinct j i)]
     exact ready.resident j
 
 theorem run_fields {layout : Layout slots} {words : Words slots} {before : WordState}
     (ready : Ready layout words before) (fields : List (Fin slots)) :
-    ∃ after, P1WordExecution.execute before (code fields) = .continuing after ∧
+    ∃ after, WordExecution.execute before (code fields) = .continuing after ∧
       Ready layout words after ∧ Reached layout words fields before after := by
   induction fields generalizing before with
   | nil => exact ⟨before, rfl, ready, ⟨fun _ _ => rfl, rfl, rfl, rfl, rfl,
@@ -261,17 +261,17 @@ theorem run_fields {layout : Layout slots} {words : Words slots} {before : WordS
   | cons first rest ih =>
     let middle := copied layout words before first
     obtain ⟨after, ran, reusable, writes⟩ := ih (after_slot ready first)
-    have firstRan : P1WordExecution.execute before (slotCode first) = .continuing middle := slot_run ready first
+    have firstRan : WordExecution.execute before (slotCode first) = .continuing middle := slot_run ready first
     refine ⟨after, ?_, reusable, ?_⟩
-    · simp only [code, P1WordExecution.execute, firstRan, P1WordExecution.Flow.thenContinue]
+    · simp only [code, WordExecution.execute, firstRan, WordExecution.Flow.thenContinue]
       exact ran
     refine ⟨?_, writes.regions, writes.frame, writes.budget, writes.spent, ?_, ?_⟩
     · intro r independent
       exact (writes.registers r independent).trans
-        (by simp [copied, P1WordExecution.State.store, P1WordExecution.State.write, independent])
+        (by simp [copied, WordExecution.State.store, WordExecution.State.write, independent])
     · intro a outside
       rw [writes.outside a (fun i member => outside i (List.mem_cons_of_mem _ member))]
-      simp only [copied, P1WordExecution.State.store, P1WordExecution.State.write,
+      simp only [copied, WordExecution.State.store, WordExecution.State.write,
         Function.update_of_ne (outside first List.mem_cons_self)]
     · intro i wrote
       rcases List.mem_cons.mp wrote with rfl | later
@@ -279,15 +279,15 @@ theorem run_fields {layout : Layout slots} {words : Words slots} {before : WordS
         · exact writes.outputs i again
         · rw [writes.outside (address layout.target i) (fun j used =>
             not_at_other_slot _ _ _ (fun eq => again (eq.symm ▸ used)))]
-          simp [copied, P1WordExecution.State.store]
+          simp [copied, WordExecution.State.store]
       · exact writes.outputs i later
 
 theorem executes {layout : Layout slots} {words : Words slots} {before : WordState}
     (ready : Ready layout words before) :
-    ∃ after, P1WordExecution.execute before (program slots) = .continuing after ∧
+    ∃ after, WordExecution.execute before (program slots) = .continuing after ∧
       Ready layout words after ∧ Reached layout words (List.finRange slots) before after :=
   run_fields ready (List.finRange slots)
 
-end P1
+end TIsa
 
 end Mettapedia.Machines.TIsa.StoreInstructions.WordFrameTransfer

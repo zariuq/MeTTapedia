@@ -1,5 +1,7 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.SetTheory.Cardinal.Finite
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
 # Observer-indexed distinction and variety
@@ -20,6 +22,8 @@ References:
   distinction-making and complexity analysis* (1990).
 - F. Heylighen, *(Meta)Systems as Constraints on Variation* (1995).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

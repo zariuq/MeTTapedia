@@ -2621,8 +2621,14 @@ theorem applied_printable (lexeme : Lexeme) (items : List (List Lexeme))
     exact ⟨c, rest ++ (openParen :: (separated items ++ [closeParen])).flatMap Lexeme.chars,
       by simp [listed, List.flatMap_cons], notSpace⟩
 
-theorem tuple_reads (text : List Char) : (bare "tuple").Reads ('(' :: text) :=
-  ⟨by decide, by decide, fun next same => by simp at same; rw [← same]; decide⟩
+theorem tuple_reads (text : List Char) : (bare "tuple").Reads ('(' :: text) := by
+  have spelled : bare "tuple" = .identifier 't' ['u', 'p', 'l', 'e'] := by
+    unfold bare
+    rw [show "tuple".toList = ['t', 'u', 'p', 'l', 'e'] from rfl]
+    rfl
+  rw [spelled]
+  exact ⟨rfl, by simp [isIdentifierContinue, Char.isAlphanum, Char.isAlpha, Char.isLower],
+    fun next same => by simp at same; rw [← same]; decide⟩
 
 theorem quoted_applied_reads (name : String) (text : List Char) : (quoted name).Reads ('(' :: text) :=
   fun next same => by simp at same; rw [← same]; decide

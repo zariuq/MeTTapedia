@@ -1,5 +1,7 @@
-import Mathlib.Data.ENNReal.Real
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mathlib.Data.ENNReal.Real
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # Additive World-Model No-Go Theorems
@@ -23,6 +25,8 @@ Negative example:
 - a deduplicating/set-style merge cannot remain both additive and finitely nontrivial
   under the current `BinaryWorldModel.evidence_add` law.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.PLNWorldModelAdditiveNoGo
 

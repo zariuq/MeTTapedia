@@ -1,3 +1,4 @@
+import Mettapedia.Tools.DeclarationScope
 import Mettapedia.Computability.KolmogorovComplexity.FeatureBChain
 import Mettapedia.Examples.Compression.FeatureIncrementalControls
 import Mettapedia.Examples.Compression.FeatureConstrainedSearchControls
@@ -229,27 +230,16 @@ run_cmd do
     `Mettapedia.Examples.Compression.FeatureBControls]
   let allowed := #[``propext, ``Quot.sound, ``Classical.choice]
   let env ← getEnv
-  let mut seen : NameSet := {}
-  let mut regular : NameSet := {}
-  let mut names : Array Name := #[]
-  for moduleName in modules do
-    let some index := env.header.moduleNames.toList.idxOf? moduleName | throwError "missing module {moduleName}"
-    let data := env.header.moduleData[index]!
-    names := names ++ data.constNames ++ data.extraConstNames
-    for name in data.constNames do regular := regular.insert name
-  for (name, _) in env.constants.toList do
-    if namespaces[1]!.isPrefixOf name then
-      names := names.push name
-      regular := regular.insert name
+  let selection ← match Mettapedia.Tools.declarationScope env modules (fun name => namespaces[1]!.isPrefixOf name) with
+    | .ok entries => pure entries
+    | .error moduleName => throwError "missing module {moduleName}"
   let mut safe := 0
   let mut compilerImplementations := 0
   let mut theorems := 0
   let mut audited : Array Json := #[]
-  for name in names do
-    if seen.contains name then continue
-    seen := seen.insert name
+  for name in selection.names do
     let some info := env.checked.get.find? name | do
-      if regular.contains name then throwError "missing declaration {name}"
+      if selection.required.contains name then throwError "missing declaration {name}"
       continue
     if info.isUnsafe || info.isPartial then
       unless name.toString.endsWith "._unsafe_rec" do throwError "nonlogical declaration {name}"

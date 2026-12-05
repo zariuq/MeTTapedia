@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Chapter 7: Proof enumeration utilities
@@ -9,6 +11,8 @@ machinery used in the Chapter 7 developments:
 - `Mettapedia.UniversalAI.TimeBoundedAIXI` (toy/specialized)
 - `Mettapedia.UniversalAI.TimeBoundedAIXI.Core` (core-generic schema)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.TimeBoundedAIXI
 

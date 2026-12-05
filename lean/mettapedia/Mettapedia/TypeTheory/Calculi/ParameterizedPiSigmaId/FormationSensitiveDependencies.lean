@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
 
 /-!
 # Finite requirements of formation-sensitive derivations
@@ -13,6 +15,8 @@ This theorem concerns the existing dependent calculus with varying rule
 packages. It is not an STT inhabitation-reflection theorem, an executable
 minimal-kernel finder, or qualification of arbitrary computation rules.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

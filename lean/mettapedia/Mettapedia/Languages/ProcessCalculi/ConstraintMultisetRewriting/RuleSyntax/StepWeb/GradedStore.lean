@@ -489,7 +489,7 @@ theorem exists_countStore_commit (label : ℕ → G) (present : Finset ℕ) (cat
     apply List.ext_getElem (by simp)
     intro i _ inRows
     simp only [List.getElem_map, List.getElem_range, Function.comp_apply, addRightEmbedding_apply]
-    rw [if_neg (by omega), Nat.add_sub_cancel, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem inRows,
+    rw [ite_eq_right (by omega), Nat.add_sub_cancel, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem inRows,
       Option.getD_some]
 
 end Commits
@@ -502,7 +502,7 @@ variable {K : Type uK} [Semiring K] [PartialOrder K] [CanonicallyOrderedAdd K] [
 
 omit [IsOrderedAddMonoid K] in
 theorem value_mono {S S' : Space K G} (le : S ≤ S') (b : B) : rule.value S b ≤ rule.value S' b :=
-  List.prod_le_prod' fun g _ => Finsupp.le_def.mp le g
+  List.prod_le_prod fun g _ => Finsupp.le_def.mp le g
 
 /-- **Over canonically ordered annotations the firing is monotone in the store**, over any catalogue. -/
 theorem fireOn_mono [DecidableEq G] (cat : Finset B) {S S' : Space K G} (le : S ≤ S') :

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
 # Authored natural-list membership
@@ -8,6 +10,8 @@ List traversal and short-circuiting are equations. The host only views lists
 and compares unbounded natural values. Multiplicity and ordering of the input
 do not change membership, and no sorting or finite-set primitive is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

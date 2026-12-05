@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Propositions.TwoDimensional
+module
+
+public import Mettapedia.Logic.Propositions.TwoDimensional
 
 /-!
 # Views of what a sentence expresses
@@ -49,6 +51,8 @@ commutes.
   (`EnrichedProposition.fregean_russellian_injective`): an enriched proposition
   is a Russellian proposition together with a guise.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

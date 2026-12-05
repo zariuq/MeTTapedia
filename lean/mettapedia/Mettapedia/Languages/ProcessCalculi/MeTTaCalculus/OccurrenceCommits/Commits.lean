@@ -1,7 +1,10 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Filter
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Tactic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Filter
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Tactic
 
 /-!
 # Commits over a located occurrence store
@@ -57,6 +60,8 @@ commit that reads and takes one occurrence is not (`read_take_same_not_enabled`)
 read of a region holds at a store without it and fails once one occurrence is added
 (`absence_holds_empty`, `absence_not_framed`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -428,7 +433,8 @@ inductive Atom where
   | tok
   | lock
   | out
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.ProcessCalculi.MeTTaCalculus.OccurrenceCommits.Controls.Atom
 
 open Atom
 

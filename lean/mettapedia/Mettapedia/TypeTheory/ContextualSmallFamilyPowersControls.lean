@@ -30,7 +30,7 @@ abbrev classified (threshold : Nat) := classify results (afterStage threshold)
 abbrev initialCode (threshold : Nat) := (classified threshold).val (point 0 0)
 
 def arrive (stage : Nat) : point 0 0 ⟶ point stage 0 :=
-  CategoryOfElements.homMk _ _ ((homOfLE (Nat.zero_le stage)).op.op)
+  Functor.Elements.homMk ((homOfLE (Nat.zero_le stage)).op.op)
     (observation.naturality ((homOfLE (Nat.zero_le stage)).op.op) _)
 
 theorem threshold_at_stage (threshold stage : Nat) (argument : results.obj (point stage 0)) :

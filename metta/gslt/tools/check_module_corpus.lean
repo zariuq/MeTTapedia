@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.ModuleSource.Equality
 import Mettapedia.GSLT.LanguageDef.ModuleSource.LbnfDecode
 
 /-! Compare decoded module data before and after a grammar change. Refusals
@@ -37,10 +38,10 @@ def main (arguments : List String) : IO Unit := do
     let .ok previous := decoded before | throw (IO.userError s!"reference grammar: {file}: {reprStr (decoded before)}")
     let .ok current := decoded after | throw (IO.userError s!"current grammar: {file}: {reprStr (decoded after)}")
     if let some accepted := previous then
-      unless current.any (fun result => reprStr result == reprStr accepted) do
+      unless current == some accepted do
         throw (IO.userError s!"previously accepted module changed or lost its parse: {file}")
     rows := rows ++ [Lean.Json.mkObj [
       ("file", .str file), ("previouslyAccepted", .bool previous.isSome),
       ("accepted", .bool current.isSome),
-      ("sameDecodedData", .bool (previous.isSome && reprStr previous == reprStr current))]]
+      ("sameDecodedData", .bool (previous.isSome && previous == current))]]
   IO.println (Lean.Json.arr rows.toArray).compress

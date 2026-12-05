@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Space-mediated reflection is guarded: the revision logic of self-inspection
@@ -33,6 +35,8 @@ These are finite-model statements about the discipline itself, not about a
 full calculus: congruence for a real term language, the transfinite tower,
 and ultraproduct transfer are the successor obligations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.SpaceGuardedReflection
 

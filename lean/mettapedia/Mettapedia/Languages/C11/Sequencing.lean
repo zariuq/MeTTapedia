@@ -1,7 +1,10 @@
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Fintype.Sum
-import Mathlib.Data.List.FinRange
-import Lean.Elab.Tactic.Omega
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Data.List.FinRange
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Finite C evaluation occurrences and sequencing conflicts
@@ -29,6 +32,8 @@ undefined behavior. Atomic, volatile, signal and cross-thread accesses need
 their additional source and interaction rules.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Languages.C11.Sequencing
@@ -40,7 +45,8 @@ inductive Access (Object : Type u) where
   | readValue (object : Object)
   | modify (object : Object)
   | other
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.C11.Sequencing.Access
 
 /-- Designating an object does not by itself use its stored value. -/
 inductive Conflict {Object : Type u} : Access Object → Access Object → Prop where
@@ -333,7 +339,8 @@ inductive CheckResult (Index : Type v) where
   | safe
   | invalidOrder (alternative : Nat)
   | unsequencedConflict (alternative : Nat) (first second : Index)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.C11.Sequencing.CheckResult
 
 def checkOrders {Index : Type v} {Object : Type u} [DecidableEq Index] [DecidableEq Object]
     (enumeration : Enumeration Index) (start : Nat) : List (Evaluation Index Object) → CheckResult Index

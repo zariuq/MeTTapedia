@@ -150,12 +150,12 @@ def originReceipts := paidWitnessMap.receipts
 
 def insert (allowance : Nat) (key : ResourceIndex) (evidence : Evidence key)
     (available : initialResource key evidence ≤ allowance) :
-    nativeFamily.obj ⟨Opposite.op allowance, key⟩ :=
+    nativeFamily.obj { obj := Opposite.op allowance, val := key } :=
   introduce Evidence initialResource allowance key evidence available
 
 def retainResource (allowance : Nat) (key : ResourceIndex) (evidence : Evidence key)
     (available : initialResource key evidence ≤ allowance) :
-    originReceipts.obj ⟨Opposite.op allowance, paidKey key⟩ :=
+    originReceipts.obj { obj := Opposite.op allowance, val := paidKey key } :=
   paidWitnessMap.retain allowance key evidence available
 
 theorem retains_complete_resource (allowance : Nat) (key : ResourceIndex) (evidence : Evidence key)
@@ -166,7 +166,7 @@ theorem retains_complete_resource (allowance : Nat) (key : ResourceIndex) (evide
 
 theorem eliminate_computes_actual_paid_receipt (allowance : Nat) (key : ResourceIndex)
     (evidence : Evidence key) (available : initialResource key evidence ≤ allowance) :
-    paidWitnessMap.eliminate.app ⟨Opposite.op allowance, paidKey key⟩
+    paidWitnessMap.eliminate.app { obj := Opposite.op allowance, val := paidKey key }
       (retainResource allowance key evidence available) =
       introduce SourceEvidence sourceInitial allowance (paidKey key) (paidWitness key evidence)
         ((paidWitnessMap.charge key evidence).le.trans available) :=
@@ -175,8 +175,8 @@ theorem eliminate_computes_actual_paid_receipt (allowance : Nat) (key : Resource
 theorem native_substitution_retains_actual_execution (first second : Nat) (included : first ≤ second)
     (key : ResourceIndex) (evidence : Evidence key) (available : initialResource key evidence ≤ first) :
     nativeFamily.map
-      (CategoryOfElements.homMk (F := (Functor.const BudgetWorldᵒᵖ).obj ResourceIndex)
-        ⟨Opposite.op first, key⟩ ⟨Opposite.op second, key⟩
+      (Functor.Elements.homMk (F := (Functor.const BudgetWorldᵒᵖ).obj ResourceIndex)
+        (x := { obj := Opposite.op first, val := key }) (y := { obj := Opposite.op second, val := key })
         (homOfLE (X := BudgetWorld) included).op rfl)
       (insert first key evidence available) =
       insert second key evidence (available.trans included) :=
@@ -252,7 +252,7 @@ theorem connected_paid_index (atom : Nat) : paidKey (connectedKey atom 7) = comm
   exact congrArg (fun budget => (⟨initial .connected, separatingQuestion, budget, 10, 20, 30, true⟩ : SourceIndex))
     (units_size atom 7)
 
-def retainedConnected (atom : Nat) : originReceipts.obj ⟨Opposite.op 7, commonPaidKey⟩ :=
+def retainedConnected (atom : Nat) : originReceipts.obj { obj := Opposite.op 7, val := commonPaidKey } :=
   (connected_paid_index atom) ▸ retainResource 7 (connectedKey atom 7) (connectedEvidence atom)
     (connectedInitial atom).le
 

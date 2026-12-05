@@ -1,9 +1,11 @@
-import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-import Mathlib.MeasureTheory.Measure.MeasureSpace
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
-import Mathlib.Probability.Kernel.Defs
-import Mathlib.Probability.Kernel.Composition.MeasureComp
-import Mettapedia.ProbabilityTheory.Basic
+module
+
+public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
+public import Mathlib.MeasureTheory.Measure.MeasureSpace
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Probability.Kernel.Defs
+public import Mathlib.Probability.Kernel.Composition.MeasureComp
+public import Mettapedia.ProbabilityTheory.Basic
 
 /-!
 # Parametrized probability laws
@@ -16,6 +18,8 @@ It need not preserve dependence between repeated draws at a shared parameter.
 References: Kyburg (1988), *Higher Order Probabilities*; Giry (1982),
 *A categorical approach to probability theory*.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
+module
+
+public import Mettapedia.PLN.RuleFamilies.QuantaleSemantics.CDLogic
 
 /-!
 # PLN Formal Model Theory
@@ -23,6 +25,8 @@ have BinaryEvidence values that track both positive and negative support.
 - Goertzel et al., "Probabilistic Logic Networks" (2009)
 - Lawvere, "Metric spaces, generalized logic, and closed categories" (1973)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.QuantaleSemantics
 

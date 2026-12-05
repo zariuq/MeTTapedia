@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Decision value of information
@@ -15,6 +17,8 @@ has negative acquisition value while the smaller residual has positive value.
 Thus residual-, entropy-, or surprise-based queues require a separate bridge
 to the safety-relevant loss they are intended to reduce.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.SearchGuidance.ProgramDiscovery
 

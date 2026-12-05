@@ -1,5 +1,7 @@
-import Mettapedia.Enactive.BooleanPresentation
-import Mettapedia.Logic.TheoryModel.Basic
+module
+
+public import Mettapedia.Enactive.BooleanPresentation
+public import Mettapedia.Logic.TheoryModel.Basic
 
 /-!
 # Semantic closure and literal completion freedom
@@ -15,6 +17,8 @@ vocabulary statements. Its fixed points canonically represent world meanings;
 within each such meaning the closed statement has the fewest completions.
 This is a comparison of observations, not a replacement for Bennett's criterion.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

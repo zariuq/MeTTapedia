@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.ContextualOperationDeclarationsSyntax
 import Mettapedia.GSLT.LanguageDef.DependentSignatures
 import Mettapedia.GSLT.LanguageDef.RelativeBindingTelescope
 import Mettapedia.GSLT.LanguageDef.ModuleSource.InductiveMeTTaData
@@ -28,18 +29,6 @@ open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 open DependentSignatures (Scope Projections)
 open RelativeBindingTelescope (Locals)
 open Extension
-
-structure Argument where
-  name : String
-  locals : List Binder
-  result : Term
-  deriving DecidableEq, Repr
-
-structure Operation where
-  name : String
-  arguments : List Argument
-  result : Term
-  deriving DecidableEq, Repr
 
 /-- Bind the local names in telescope order. -/
 def abstractSort : List Binder → Term → Term

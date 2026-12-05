@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Log
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic
 
 /-!
 # Levin search over a weighted portfolio
@@ -21,6 +23,8 @@ So no member is ever more than a factor `4 · 2^ℓ_k` faster than the portfolio
 for the portfolio given. `Family.ofList` builds a finite portfolio from lengths whose Kraft sum is
 at most one (`kraft_of_total`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

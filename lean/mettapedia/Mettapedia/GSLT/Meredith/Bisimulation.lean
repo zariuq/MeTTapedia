@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Meredith.GSLT
+module
+
+public import Mettapedia.GSLT.Meredith.GSLT
 
 /-!
 # Bisimulation Quotient and Distinction Events
@@ -25,6 +27,8 @@ provide a domain on which independently declared quantale weights can be used.
 - Meredith, "Computation, Causality, and Consciousness" (2026), §2, §5
 - Milner, "Communication and Concurrency" (1989)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith.Bisimulation
 

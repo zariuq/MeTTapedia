@@ -1,4 +1,4 @@
-import Mettapedia.Machines.TIsa.X86P1Sub1Exit
+import Mettapedia.Machines.TIsa.X86Sub1Exit
 
 /-!
 # Restoring six saved registers from a prepared native frame
@@ -14,7 +14,7 @@ set_option maxHeartbeats 1500000
 namespace Mettapedia.Machines.TIsa.X86AllowanceRestore
 
 open _root_.X86Registers X86Execution X86RegisterRefinement
-open X86P1Sub1Exit (SavedStack)
+open X86Sub1Exit (SavedStack)
 local instance : MemoryPrimitives := X86Memory.ordinary
 
 def bytes : List Nat := 0x5d :: X86Epilogue.expected

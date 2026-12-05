@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Retrying a refused compilation: every call, or at doubling gaps
@@ -26,6 +28,8 @@ This file proves:
 * `attempt_by`: some attempt falls in `[t, 2 * t]` and in `[t, t + 2 ^ m]`, for
   every `t`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

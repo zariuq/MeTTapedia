@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
 
 /-!
 # Generic generation for cumulative presentation judgments
@@ -14,6 +16,8 @@ they are not a checker and do not assume normalization or confluence.  They
 expose the additional injectivity/coherence results that a fragment authority
 must earn before it can invert an adjustment.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 

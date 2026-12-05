@@ -1,5 +1,7 @@
-import Mathlib.Data.Int.ModEq
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.Int.ModEq
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Truncating C11 integer division and remainder
@@ -11,6 +13,8 @@ division rather than Euclidean division. Both directions hold for arbitrary
 integers. Target-type representability, including minimum signed value divided
 by minus one, is a separate arithmetic check shared by division and remainder.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

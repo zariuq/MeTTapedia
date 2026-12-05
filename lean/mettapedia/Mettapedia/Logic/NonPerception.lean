@@ -1,4 +1,6 @@
-import Mathlib.Basic.Logic.Basic
+module
+
+public import Mathlib.Basic.Logic.Basic
 
 /-!
 # Non-perception: when absence is negation
@@ -39,6 +41,8 @@ Controls: a two-stage frame in which the thing appears only at the later stage i
 in doubt at the earlier one (`Control.early_doubt`) and perceptible at the later
 one (`Control.late_perceptible`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

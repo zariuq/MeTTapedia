@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedContainer
+module
+
+public import Mettapedia.TypeTheory.IndexedContainer
 
 /-!
 # Induction-hypothesis bundles for registered containers
@@ -8,6 +10,8 @@ container position, not one hypothesis for the field as a whole.  This module
 states that requirement independently of any guest syntax and gives the
 ordinary list implementation as a dependent list of hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,7 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # A streaming machine for checked derivation DAGs
@@ -16,6 +19,8 @@ an untrusted compiler cannot hide a disconnected component merely by placing
 it in a topologically ordered stream.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DerivationCheckMachine
@@ -30,7 +35,8 @@ abbrev NodeId := Nat
 structure RelevanceWitness where
   distance : Nat
   towardRoot : Option NodeId
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DerivationCheckMachine.RelevanceWitness
 
 /-- One live, already checked derivation occurrence.  `linked` records that
 the promised child has actually consumed this occurrence as a parent. -/
@@ -39,7 +45,8 @@ structure Node (Formula : Type) where
   formula : Formula
   relevance : RelevanceWitness
   linked : Bool := false
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DerivationCheckMachine.Node
 
 /-- The tiny proof-DAG instruction language.  It contains no calculus opcode:
 `infer` selects a rule supplied by the surrounding calculus instance. -/
@@ -53,7 +60,8 @@ inductive Instruction
   | drop (id : NodeId)
   | root (id : NodeId) (obligation : Obligation)
   | finish
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DerivationCheckMachine.Instruction
 
 /-- The three semantic decisions specialized from the input problem and the
 supplied calculus.  Production lowering specializes these functions; the
@@ -87,18 +95,21 @@ inductive Fault where
   | missingRoot
   | missingFinish
   | trailingAfterFinish
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DerivationCheckMachine.Fault
 
 structure RootClaim (Formula Obligation : Type) where
   id : NodeId
   formula : Formula
   obligation : Obligation
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DerivationCheckMachine.RootClaim
 
 inductive Outcome (Formula Obligation : Type) where
   | verified (root : RootClaim Formula Obligation)
   | fault (failure : Fault)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DerivationCheckMachine.Outcome
 
 structure State
     (Formula Rule Evidence Provenance Obligation ServiceState : Type) where
@@ -108,14 +119,16 @@ structure State
   nextId : NodeId
   root? : Option (RootClaim Formula Obligation)
   serviceState : ServiceState
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DerivationCheckMachine.State
 
 inductive Config
     (Formula Rule Evidence Provenance Obligation ServiceState : Type) where
   | running (state :
       State Formula Rule Evidence Provenance Obligation ServiceState)
   | halted (outcome : Outcome Formula Obligation)
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.DerivationCheckMachine.Config
 
 def initial
     (services :
@@ -846,7 +859,7 @@ theorem execute_verified_sound
 
 /-! ## Positive and negative executable witnesses -/
 
-private def canaryServices :
+def canaryServices :
     Services String String Unit String String Nat where
   initial := 0
   input := fun state provenance formula =>
@@ -858,14 +871,9 @@ private def canaryServices :
   root := fun state formula obligation =>
     state == 2 && formula == "p" && obligation == "goal"
 
-private def linkedTo (distance child : Nat) : RelevanceWitness :=
-  ⟨distance, some child⟩
-
-private def rootWitness : RelevanceWitness := ⟨0, none⟩
-
 def canaryProgram : List (Instruction String String Unit String String) := [
-  .input 0 "p" "problem" (linkedTo 1 1),
-  .infer 1 "copy" [0] () "p" rootWitness,
+  .input 0 "p" "problem" ⟨1, some 1⟩,
+  .infer 1 "copy" [0] () "p" ⟨0, none⟩,
   .root 1 "goal",
   .finish
 ]
@@ -892,8 +900,8 @@ def repeatedParentServices :
 consume the same checked parent occurrence at two distinct argument positions. -/
 def repeatedParentProgram :
     List (Instruction String String Unit String String) := [
-  .input 0 "p" "problem" (linkedTo 1 1),
-  .infer 1 "contract" [0, 0] () "p" rootWitness,
+  .input 0 "p" "problem" ⟨1, some 1⟩,
+  .infer 1 "contract" [0, 0] () "p" ⟨0, none⟩,
   .root 1 "goal",
   .finish
 ]
@@ -904,8 +912,8 @@ theorem repeated_parent_order_and_multiplicity_preserved :
   decide
 
 def wrongRuleProgram : List (Instruction String String Unit String String) := [
-  .input 0 "p" "problem" (linkedTo 1 1),
-  .infer 1 "invent" [0] () "p" rootWitness,
+  .input 0 "p" "problem" ⟨1, some 1⟩,
+  .infer 1 "invent" [0] () "p" ⟨0, none⟩,
   .root 1 "goal",
   .finish
 ]
@@ -917,8 +925,8 @@ theorem wrongRuleProgram_rejected :
 
 def disconnectedProgram :
     List (Instruction String String Unit String String) := [
-  .input 0 "p" "problem" (linkedTo 1 2),
-  .input 1 "p" "problem" rootWitness,
+  .input 0 "p" "problem" ⟨1, some 2⟩,
+  .input 1 "p" "problem" ⟨0, none⟩,
   .root 1 "goal",
   .finish
 ]
@@ -930,7 +938,7 @@ theorem disconnectedProgram_rejected :
 
 def missingParentProgram :
     List (Instruction String String Unit String String) := [
-  .infer 0 "copy" [17] () "p" rootWitness,
+  .infer 0 "copy" [17] () "p" ⟨0, none⟩,
   .root 0 "goal",
   .finish
 ]

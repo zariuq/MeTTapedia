@@ -115,7 +115,7 @@ theorem declared_of_single {evaluator : BasePremiseEvaluator} {language : Langua
     (single : language.equations = [equation]) (notRaw : readsRaw equation = false)
     (instance' : SortedEquationInstanceAt evaluator language bound type fuel source target) :
     ∃ orientation spec scope bindings, (orientedRule equation orientation).bindings = some spec ∧
-      bindings ∈ matchPattern (orientedRule equation orientation).left source ∧
+      bindings ∈ Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule (orientedRule equation orientation) source ∧
       DeclaredTyping language (orientedRule equation orientation) spec scope type ∧
       ruleReduct? (orientedRule equation orientation) bindings = some target := by
   cases instance' with
@@ -139,9 +139,11 @@ def reverseReadLanguage : LanguageDef := { binderLanguage with equations := [rev
 
 /-- The reverse orientation's matched side `L2 (^x. ^y. X)` does not match `L1 (^x. #0)`. -/
 theorem reverse_side_unmatched (equation : Equation) (right : equation.right = deepenEquation.right) :
-    matchPattern (orientedRule equation .reverse).left identitySource = [] := by
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule (orientedRule equation .reverse) identitySource = [] := by
+  unfold Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule
   simp only [orientedRule, right]
-  decide +kernel
+  generalize Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleReading _ = reading
+  rfl
 
 /-- **Negative control: a declaration addressing the sides exchanged loses the instance.** -/
 theorem reverse_read_loses_instance (evaluator : BasePremiseEvaluator) (fuel : Nat) :

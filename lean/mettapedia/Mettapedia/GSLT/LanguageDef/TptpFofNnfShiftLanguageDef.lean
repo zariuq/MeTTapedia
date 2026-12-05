@@ -458,86 +458,18 @@ private theorem constructorLabels_nodup :
     (language.terms.map (·.label)).Nodup := by
   decide +kernel
 
-private theorem rewrite00_checked :
-    RewriteValidationCertificate.check language rewrites[0] = true := by
-  certify_shift_row
-private theorem rewrite01_checked :
-    RewriteValidationCertificate.check language rewrites[1] = true := by
-  certify_shift_row
-private theorem rewrite02_checked :
-    RewriteValidationCertificate.check language rewrites[2] = true := by
-  certify_shift_row
-private theorem rewrite03_checked :
-    RewriteValidationCertificate.check language rewrites[3] = true := by
-  certify_shift_row
-private theorem rewrite04_checked :
-    RewriteValidationCertificate.check language rewrites[4] = true := by
-  certify_shift_row
-private theorem rewrite05_checked :
-    RewriteValidationCertificate.check language rewrites[5] = true := by
-  certify_shift_row
-private theorem rewrite06_checked :
-    RewriteValidationCertificate.check language rewrites[6] = true := by
-  certify_shift_row
-private theorem rewrite07_checked :
-    RewriteValidationCertificate.check language rewrites[7] = true := by
-  certify_shift_row
-private theorem rewrite08_checked :
-    RewriteValidationCertificate.check language rewrites[8] = true := by
-  certify_shift_row
-private theorem rewrite09_checked :
-    RewriteValidationCertificate.check language rewrites[9] = true := by
-  certify_shift_row
-private theorem rewrite10_checked :
-    RewriteValidationCertificate.check language rewrites[10] = true := by
-  certify_shift_row
-private theorem rewrite11_checked :
-    RewriteValidationCertificate.check language rewrites[11] = true := by
-  certify_shift_row
-private theorem rewrite12_checked :
-    RewriteValidationCertificate.check language rewrites[12] = true := by
-  certify_shift_row
-private theorem rewrite13_checked :
-    RewriteValidationCertificate.check language rewrites[13] = true := by
-  certify_shift_row
-private theorem rewrite14_checked :
-    RewriteValidationCertificate.check language rewrites[14] = true := by
-  certify_shift_row
-private theorem rewrite15_checked :
-    RewriteValidationCertificate.check language rewrites[15] = true := by
-  certify_shift_row
-private theorem rewrite16_checked :
-    RewriteValidationCertificate.check language rewrites[16] = true := by
-  certify_shift_row
-private theorem rewrite17_checked :
-    RewriteValidationCertificate.check language rewrites[17] = true := by
-  certify_shift_row
+
+set_option maxHeartbeats 4000000 in
+private theorem rewrites_checked :
+    rewrites.all (RewriteValidationCertificate.check language) = true := by
+  simp only [rewrites, List.all_cons, List.all_nil, Bool.and_eq_true, and_true]
+  repeat' apply And.intro
+  all_goals certify_shift_row
 
 private theorem every_rewrite_checked (rewrite : RewriteRule)
     (membership : rewrite ∈ rewrites) :
-    RewriteValidationCertificate.check language rewrite = true := by
-  simp only [rewrites, List.mem_cons, List.not_mem_nil, or_false] at membership
-  rcases membership with
-    (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-  · simpa [rewrites] using rewrite00_checked
-  · simpa [rewrites] using rewrite01_checked
-  · simpa [rewrites] using rewrite02_checked
-  · simpa [rewrites] using rewrite03_checked
-  · simpa [rewrites] using rewrite04_checked
-  · simpa [rewrites] using rewrite05_checked
-  · simpa [rewrites] using rewrite06_checked
-  · simpa [rewrites] using rewrite07_checked
-  · simpa [rewrites] using rewrite08_checked
-  · simpa [rewrites] using rewrite09_checked
-  · simpa [rewrites] using rewrite10_checked
-  · simpa [rewrites] using rewrite11_checked
-  · simpa [rewrites] using rewrite12_checked
-  · simpa [rewrites] using rewrite13_checked
-  · simpa [rewrites] using rewrite14_checked
-  · simpa [rewrites] using rewrite15_checked
-  · simpa [rewrites] using rewrite16_checked
-  · simpa [rewrites] using rewrite17_checked
+    RewriteValidationCertificate.check language rewrite = true :=
+  List.all_eq_true.mp rewrites_checked rewrite membership
 
 theorem language_validate : language.validate = [] := by
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.ContextualFamilyPresheaf
+module
+
+public import Mettapedia.GSLT.Core.ContextualFamilyPresheaf
 
 /-!
 # The presheaf-level data of a cwf morphism
@@ -15,6 +17,8 @@ terms.  Preservation of the chosen terminal context and context
 comprehension is deliberately kept for the next layer: a natural
 transformation alone is not yet a strict cwf morphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

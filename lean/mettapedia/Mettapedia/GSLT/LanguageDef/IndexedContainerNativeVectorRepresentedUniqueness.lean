@@ -113,13 +113,13 @@ private theorem roundtripFromFields_free {lowerField upperField : Ty Base}
   exact ⟨mapPayload_congr_free raise _ _ _ (mapPayload_congr_free lower _ _ same sameFree),
     roundtrip_at_free lower raise length element shape field fieldFree,sameFree⟩
 
-@[irreducible] def shapeRoundtripCase (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
+@[irreducible] def shapeRoundtripCase (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
     (tag : Term Const Γ N) (payload : Term Const Γ (Payload N E))
-    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse given.encode given.decode))
-    (selected : Fin (constructors (given.payload source)).fields.length) :
-    FieldCase Δ ((constructors (given.payload source)).fields.get selected)
-      ((constructors (given.payload source)).shapeCasePredicate tag payload selected)
-      (.eq (mapPayload given.encode (mapPayload given.decode payload)) payload) := by
+    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse supplied.encode supplied.decode))
+    (selected : Fin (constructors (supplied.payload source)).fields.length) :
+    FieldCase Δ ((constructors (supplied.payload source)).fields.get selected)
+      ((constructors (supplied.payload source)).shapeCasePredicate tag payload selected)
+      (.eq (mapPayload supplied.encode (mapPayload supplied.decode payload)) payload) := by
   have only : selected = ⟨0,by change 0 < 1; decide⟩ := by
     apply Fin.ext
     change selected.val = 0
@@ -128,57 +128,57 @@ private theorem roundtripFromFields_free {lowerField upperField : Ty Base}
     omega
   cases only
   intro Ξ images fields
-  let inventory := (constructors (given.payload source)).subst images
+  let inventory := (constructors (supplied.payload source)).subst images
   let localAssumptions := applyArguments [N,E,N]
-    (HOL.subst images ((constructors (given.payload source)).shapeCasePredicate tag payload ⟨0,by change 0 < 1; decide⟩)) fields ::
+    (HOL.subst images ((constructors (supplied.payload source)).shapeCasePredicate tag payload ⟨0,by change 0 < 1; decide⟩)) fields ::
       Δ.map (HOL.subst images)
   have present : ProofSyntax Const localAssumptions
       (applyArguments [N,E,N] (inventory.shapeCasePredicate (HOL.subst images tag) (HOL.subst images payload) ⟨0,by change 0 < 1; decide⟩) fields) := by
     apply ProofSyntax.castIndices rfl ?_ (.hyp 0)
     change applyArguments [N,E,N]
-      (HOL.subst images ((constructors (given.payload source)).shapeCasePredicate tag payload ⟨0,by change 0 < 1; decide⟩)) fields = _
+      (HOL.subst images ((constructors (supplied.payload source)).shapeCasePredicate tag payload ⟨0,by change 0 < 1; decide⟩)) fields = _
     exact congrArg (fun condition : Term Const Ξ (handlerType [N,E,N]) => applyArguments [N,E,N] condition fields)
-      ((constructors (given.payload source)).shapeCasePredicate_subst images tag payload ⟨0,by change 0 < 1; decide⟩)
+      ((constructors (supplied.payload source)).shapeCasePredicate_subst images tag payload ⟨0,by change 0 < 1; decide⟩)
   have parts := inventory.shapeCase_parts (HOL.subst images tag) (HOL.subst images payload) ⟨0,by change 0 < 1; decide⟩ fields present
   have allowed : ProofSyntax Const localAssumptions (sourceAllowed
-      (HOL.subst images (given.payload source)) fields.1 fields.2.1 fields.2.2.1) := by
+      (HOL.subst images (supplied.payload source)) fields.1 fields.2.1 fields.2.2.1) := by
     apply ProofSyntax.castIndices rfl ?_ (.andEL parts)
-    change applyArguments [N,E,N] (HOL.subst images ((constructors (given.payload source)).allowed (occurrence (given.payload source)))) fields = _
+    change applyArguments [N,E,N] (HOL.subst images ((constructors (supplied.payload source)).allowed (occurrence (supplied.payload source)))) fields = _
     rw [allowed_subst]
     rfl
-  have member := tagMember (HOL.subst images (given.payload source)) fields.1 fields.2.1 fields.2.2.1 allowed
+  have member := tagMember (HOL.subst images (supplied.payload source)) fields.1 fields.2.1 fields.2.2.1 allowed
   have shiftedLaw : ProofSyntax Const localAssumptions
-      (ConstructorFieldRepresentation.leftInverse (HOL.subst images given.encode) (HOL.subst images given.decode)) :=
+      (ConstructorFieldRepresentation.leftInverse (HOL.subst images supplied.encode) (HOL.subst images supplied.decode)) :=
     ProofSyntax.castIndices rfl (leftInverse_subst _ _ images) ((law.subst images).prepend _)
   have field : ProofSyntax Const localAssumptions (.eq
-      (.app (HOL.subst images given.encode) (.app (HOL.subst images given.decode) fields.2.1)) fields.2.1) := by
-    apply ConstructorPredicateRepresentation.recover (HOL.subst images given.encode) (HOL.subst images given.decode)
+      (.app (HOL.subst images supplied.encode) (.app (HOL.subst images supplied.decode) fields.2.1)) fields.2.1) := by
+    apply ConstructorPredicateRepresentation.recover (HOL.subst images supplied.encode) (HOL.subst images supplied.decode)
       (HOL.subst images source) fields.2.1 shiftedLaw
     apply ProofSyntax.castIndices rfl ?_ member
-    exact congrArg (fun predicate => Term.app predicate fields.2.1) (ConstructorPredicateRepresentation.lift_subst images given.encode source)
+    exact congrArg (fun predicate => Term.app predicate fields.2.1) (ConstructorPredicateRepresentation.lift_subst images supplied.encode source)
   have same : ProofSyntax Const localAssumptions (.eq (HOL.subst images payload) (pack fields.1 fields.2.1 fields.2.2.1)) :=
     .andER (.andER parts)
   apply ProofSyntax.castIndices rfl ?_
-    (roundtripFromFields (HOL.subst images given.decode) (HOL.subst images given.encode)
+    (roundtripFromFields (HOL.subst images supplied.decode) (HOL.subst images supplied.encode)
       (HOL.subst images payload) fields.1 fields.2.1 fields.2.2.1 field same)
   simp only [HOL.subst,mapPayload_subst]
 
-@[irreducible] def shapeRoundtrip (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
+@[irreducible] def shapeRoundtrip (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
     (tag : Term Const Γ N) (payload : Term Const Γ (Payload N E))
-    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse given.encode given.decode))
-    (shape : ProofSyntax Const Δ (.app (.app (constructors (given.payload source)).shapeProgram tag) payload)) :
-    ProofSyntax Const Δ (.eq (mapPayload given.encode (mapPayload given.decode payload)) payload) :=
-  (constructors (given.payload source)).shapeProgram_elim tag payload _
-    (shapeRoundtripCase given source tag payload law) shape
+    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse supplied.encode supplied.decode))
+    (shape : ProofSyntax Const Δ (.app (.app (constructors (supplied.payload source)).shapeProgram tag) payload)) :
+    ProofSyntax Const Δ (.eq (mapPayload supplied.encode (mapPayload supplied.decode payload)) payload) :=
+  (constructors (supplied.payload source)).shapeProgram_elim tag payload _
+    (shapeRoundtripCase supplied source tag payload law) shape
 
-theorem shapeRoundtripCase_free (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
+theorem shapeRoundtripCase_free (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
     (tag : Term Const Γ N) (payload : Term Const Γ (Payload N E))
-    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse given.encode given.decode))
+    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse supplied.encode supplied.decode))
     (free : law.FunctionExtensionalityFree)
-    (selected : Fin (constructors (given.payload source)).fields.length)
+    (selected : Fin (constructors (supplied.payload source)).fields.length)
     (images : Subst Const Γ Ξ)
-    (fields : Arguments Const Ξ ((constructors (given.payload source)).fields.get selected)) :
-    (shapeRoundtripCase given source tag payload law selected images fields).FunctionExtensionalityFree := by
+    (fields : Arguments Const Ξ ((constructors (supplied.payload source)).fields.get selected)) :
+    (shapeRoundtripCase supplied source tag payload law selected images fields).FunctionExtensionalityFree := by
   have only : selected = ⟨0,by change 0 < 1; decide⟩ := by
     apply Fin.ext
     change selected.val = 0
@@ -200,56 +200,56 @@ theorem shapeRoundtripCase_free (given : Inputs Γ A) (source : Term Const Γ (A
   · apply IndexedConstructorGuards.ConstructorPrograms.shapeCase_parts_free
     exact (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr True.intro
 
-theorem shapeRoundtrip_free (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
+theorem shapeRoundtrip_free (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
     (tag : Term Const Γ N) (payload : Term Const Γ (Payload N E))
-    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse given.encode given.decode))
-    (shape : ProofSyntax Const Δ (.app (.app (constructors (given.payload source)).shapeProgram tag) payload))
+    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse supplied.encode supplied.decode))
+    (shape : ProofSyntax Const Δ (.app (.app (constructors (supplied.payload source)).shapeProgram tag) payload))
     (lawFree : law.FunctionExtensionalityFree) (shapeFree : shape.FunctionExtensionalityFree) :
-    (shapeRoundtrip given source tag payload law shape).FunctionExtensionalityFree := by
+    (shapeRoundtrip supplied source tag payload law shape).FunctionExtensionalityFree := by
   unfold shapeRoundtrip
-  exact (constructors (given.payload source)).shapeProgram_elim_free tag payload _ _ shape
-    (fun selected {_Ξ} images fields => shapeRoundtripCase_free given source tag payload law lawFree selected images fields) shapeFree
+  exact (constructors (supplied.payload source)).shapeProgram_elim_free tag payload _ _ shape
+    (fun selected {_Ξ} images fields => shapeRoundtripCase_free supplied source tag payload law lawFree selected images fields) shapeFree
 
-@[irreducible] def admittedRoundtrip (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
+@[irreducible] def admittedRoundtrip (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
     (tag : Term Const Γ N) (payload : Term Const Γ (Payload N E)) (children : Term Const Γ (N ⇒ E))
-    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse given.encode given.decode))
+    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse supplied.encode supplied.decode))
     (admitted : ProofSyntax Const Δ (GuardedConstructorProjections.admitted
-      (IndexedContainerNativeVectorConstructorAdmission.domain (given.payload source) given.construct bottom) tag payload children)) :
-    ProofSyntax Const Δ (.eq (mapPayload given.encode (mapPayload given.decode payload)) payload) :=
-  shapeRoundtrip given source tag payload law
-    ((IndexedContainerNativeVectorConstructorAdmission.signature (given.payload source) given.construct bottom).admissionShape
+      (IndexedContainerNativeVectorConstructorAdmission.domain (supplied.payload source) supplied.construct bottom) tag payload children)) :
+    ProofSyntax Const Δ (.eq (mapPayload supplied.encode (mapPayload supplied.decode payload)) payload) :=
+  shapeRoundtrip supplied source tag payload law
+    ((IndexedContainerNativeVectorConstructorAdmission.signature (supplied.payload source) supplied.construct bottom).admissionShape
       tag payload children admitted)
 
-theorem admittedRoundtrip_free (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
+theorem admittedRoundtrip_free (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
     (tag : Term Const Γ N) (payload : Term Const Γ (Payload N E)) (children : Term Const Γ (N ⇒ E))
-    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse given.encode given.decode))
+    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse supplied.encode supplied.decode))
     (admitted : ProofSyntax Const Δ (GuardedConstructorProjections.admitted
-      (IndexedContainerNativeVectorConstructorAdmission.domain (given.payload source) given.construct bottom) tag payload children))
+      (IndexedContainerNativeVectorConstructorAdmission.domain (supplied.payload source) supplied.construct bottom) tag payload children))
     (lawFree : law.FunctionExtensionalityFree) (admittedFree : admitted.FunctionExtensionalityFree) :
-    (admittedRoundtrip given source bottom tag payload children law admitted).FunctionExtensionalityFree := by
+    (admittedRoundtrip supplied source bottom tag payload children law admitted).FunctionExtensionalityFree := by
   unfold admittedRoundtrip
-  exact shapeRoundtrip_free given source tag payload law _ lawFree
-    ((IndexedContainerNativeVectorConstructorAdmission.signature (given.payload source) given.construct bottom).admissionShape_free
+  exact shapeRoundtrip_free supplied source tag payload law _ lawFree
+    ((IndexedContainerNativeVectorConstructorAdmission.signature (supplied.payload source) supplied.construct bottom).admissionShape_free
       tag payload children admitted admittedFree)
 
-def compareAdmitted (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
+def compareAdmitted (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
     (firstTag secondTag : Term Const Γ N) (firstPayload secondPayload : Term Const Γ (Payload N E))
     (firstChildren secondChildren : Term Const Γ (N ⇒ E))
-    (rawLaw : ProofSyntax Const Δ (ConstructorProjections.fieldInjective given.raw))
-    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse given.encode given.decode))
+    (rawLaw : ProofSyntax Const Δ (ConstructorProjections.fieldInjective supplied.raw))
+    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse supplied.encode supplied.decode))
     (firstAdmitted : ProofSyntax Const Δ (GuardedConstructorProjections.admitted
-      (IndexedContainerNativeVectorConstructorAdmission.domain (given.payload source) given.construct bottom) firstTag firstPayload firstChildren))
+      (IndexedContainerNativeVectorConstructorAdmission.domain (supplied.payload source) supplied.construct bottom) firstTag firstPayload firstChildren))
     (secondAdmitted : ProofSyntax Const Δ (GuardedConstructorProjections.admitted
-      (IndexedContainerNativeVectorConstructorAdmission.domain (given.payload source) given.construct bottom) secondTag secondPayload secondChildren))
+      (IndexedContainerNativeVectorConstructorAdmission.domain (supplied.payload source) supplied.construct bottom) secondTag secondPayload secondChildren))
     (same : ProofSyntax Const Δ (.eq
-      (ConstructorProjections.apply given.construct secondTag secondPayload secondChildren)
-      (ConstructorProjections.apply given.construct firstTag firstPayload firstChildren))) :
+      (ConstructorProjections.apply supplied.construct secondTag secondPayload secondChildren)
+      (ConstructorProjections.apply supplied.construct firstTag firstPayload firstChildren))) :
     ProofSyntax Const Δ (.and (.eq secondPayload firstPayload) (.eq secondChildren firstChildren)) := by
-  have parts := ConstructorPayloadTransport.compareLowered given.raw given.decode firstTag secondTag
+  have parts := ConstructorPayloadTransport.compareLowered supplied.raw supplied.decode firstTag secondTag
     firstPayload secondPayload firstChildren secondChildren rawLaw same
-  exact .andI (.eqTrans (.eqSymm (admittedRoundtrip given source bottom secondTag secondPayload secondChildren law secondAdmitted))
-    (.eqTrans (mapPayload_congr given.encode _ _ (.andEL parts))
-      (admittedRoundtrip given source bottom firstTag firstPayload firstChildren law firstAdmitted))) (.andER parts)
+  exact .andI (.eqTrans (.eqSymm (admittedRoundtrip supplied source bottom secondTag secondPayload secondChildren law secondAdmitted))
+    (.eqTrans (mapPayload_congr supplied.encode _ _ (.andEL parts))
+      (admittedRoundtrip supplied source bottom firstTag firstPayload firstChildren law firstAdmitted))) (.andER parts)
 
 @[irreducible] def admissionShapeSubst (predicate : Term Const Γ (E ⇒ .prop))
     (construct : Term Const Γ IndexedContainerNativeVectorConstructorProgram.RawConstructor) (bottom : Term Const Γ E)
@@ -273,18 +273,18 @@ theorem admissionShapeSubst_free (predicate : Term Const Γ (E ⇒ .prop))
   exact (IndexedContainerNativeVectorConstructorAdmission.signature predicate construct bottom).admissionShapeSubst_free
     images tag payload children present free
 
-private theorem shapeProgram_subst_forInputs (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
+private theorem shapeProgram_subst_forInputs (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop))
     (images : Subst Const Γ Ξ) :
-    HOL.subst images (constructors (given.payload source)).shapeProgram =
-      (constructors ((given.substitute images).payload (HOL.subst images source))).shapeProgram := by
+    HOL.subst images (constructors (supplied.payload source)).shapeProgram =
+      (constructors ((supplied.substitute images).payload (HOL.subst images source))).shapeProgram := by
   have first := IndexedConstructorGuards.ConstructorPrograms.shapeProgram_subst
-    (constructors (given.payload source)) images
+    (constructors (supplied.payload source)) images
   have second := congr_arg_heq
     (fun inventory : IndexedConstructorGuards.ConstructorPrograms Const Ξ => inventory.shapeProgram)
-    (constructors_subst (given.payload source) images)
+    (constructors_subst (supplied.payload source) images)
   have third := congrArg (fun predicate : Term Const Ξ (E ⇒ .prop) =>
     (show Term Const Ξ (N ⇒ Payload N E ⇒ .prop) from (constructors predicate).shapeProgram))
-    (given.payload_subst source images)
+    (supplied.payload_subst source images)
   exact first.trans ((eq_of_heq second).trans third)
 
 @[irreducible] private def transportProof {first second : Formula Const Γ}
@@ -297,56 +297,56 @@ private theorem transportProof_free {first second : Formula Const Γ}
   unfold transportProof
   exact (ProofSyntax.functionExtensionalityFree_castIndices rfl same proof).mpr free
 
-@[irreducible] def admittedRoundtripSubst (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
+@[irreducible] def admittedRoundtripSubst (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
     (images : Subst Const Γ Ξ) {assumptions : List (Formula Const Ξ)}
     (tag : Term Const Ξ N) (payload : Term Const Ξ (Payload N E)) (children : Term Const Ξ (N ⇒ E))
     (law : ProofSyntax Const assumptions (ConstructorFieldRepresentation.leftInverse
-      (HOL.subst images given.encode) (HOL.subst images given.decode)))
+      (HOL.subst images supplied.encode) (HOL.subst images supplied.decode)))
     (present : ProofSyntax Const assumptions (GuardedConstructorProjections.admitted
-      (HOL.subst images (IndexedContainerNativeVectorConstructorAdmission.domain (given.payload source) given.construct bottom))
+      (HOL.subst images (IndexedContainerNativeVectorConstructorAdmission.domain (supplied.payload source) supplied.construct bottom))
       tag payload children)) :
     ProofSyntax Const assumptions (.eq
-      (mapPayload (HOL.subst images given.encode) (mapPayload (HOL.subst images given.decode) payload)) payload) := by
-  apply ProofSyntax.castIndices rfl ?_ (shapeRoundtrip (given.substitute images) (HOL.subst images source) tag payload
+      (mapPayload (HOL.subst images supplied.encode) (mapPayload (HOL.subst images supplied.decode) payload)) payload) := by
+  apply ProofSyntax.castIndices rfl ?_ (shapeRoundtrip (supplied.substitute images) (HOL.subst images source) tag payload
     (ProofSyntax.castIndices rfl (congrArg₂ ConstructorFieldRepresentation.leftInverse
-      (given.encode_subst images) (given.decode_subst images)) law)
+      (supplied.encode_subst images) (supplied.decode_subst images)) law)
     (transportProof
       (congrArg (fun program : Term Const Ξ (N ⇒ Payload N E ⇒ .prop) => Term.app (Term.app program tag) payload)
-        (shapeProgram_subst_forInputs given source images))
-      (admissionShapeSubst (given.payload source) given.construct bottom images tag payload children present)))
-  · rw [given.encode_subst,given.decode_subst]
+        (shapeProgram_subst_forInputs supplied source images))
+      (admissionShapeSubst (supplied.payload source) supplied.construct bottom images tag payload children present)))
+  · rw [supplied.encode_subst,supplied.decode_subst]
 
-theorem admittedRoundtripSubst_free (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
+theorem admittedRoundtripSubst_free (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
     (images : Subst Const Γ Ξ) {assumptions : List (Formula Const Ξ)}
     (tag : Term Const Ξ N) (payload : Term Const Ξ (Payload N E)) (children : Term Const Ξ (N ⇒ E))
     (law : ProofSyntax Const assumptions (ConstructorFieldRepresentation.leftInverse
-      (HOL.subst images given.encode) (HOL.subst images given.decode)))
+      (HOL.subst images supplied.encode) (HOL.subst images supplied.decode)))
     (present : ProofSyntax Const assumptions (GuardedConstructorProjections.admitted
-      (HOL.subst images (IndexedContainerNativeVectorConstructorAdmission.domain (given.payload source) given.construct bottom))
+      (HOL.subst images (IndexedContainerNativeVectorConstructorAdmission.domain (supplied.payload source) supplied.construct bottom))
       tag payload children)) (lawFree : law.FunctionExtensionalityFree) (presentFree : present.FunctionExtensionalityFree) :
-    (admittedRoundtripSubst given source bottom images tag payload children law present).FunctionExtensionalityFree := by
+    (admittedRoundtripSubst supplied source bottom images tag payload children law present).FunctionExtensionalityFree := by
   unfold admittedRoundtripSubst
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
   apply shapeRoundtrip_free
   · exact (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr lawFree
   · apply transportProof_free
-    exact admissionShapeSubst_free (given.payload source) given.construct bottom images tag payload children present presentFree
+    exact admissionShapeSubst_free (supplied.payload source) supplied.construct bottom images tag payload children present presentFree
 
-def fieldInjective (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
-    (rawLaw : ProofSyntax Const Δ (ConstructorProjections.fieldInjective given.raw))
-    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse given.encode given.decode)) :
-    ProofSyntax Const Δ (GuardedConstructorProjections.fieldInjective given.construct
-      (IndexedContainerNativeVectorConstructorAdmission.domain (given.payload source) given.construct bottom)) := by
-  apply RepresentedConstructorAdmission.fieldInjective given.raw given.decode given.encode _ rawLaw
+def fieldInjective (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
+    (rawLaw : ProofSyntax Const Δ (ConstructorProjections.fieldInjective supplied.raw))
+    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse supplied.encode supplied.decode)) :
+    ProofSyntax Const Δ (GuardedConstructorProjections.fieldInjective supplied.construct
+      (IndexedContainerNativeVectorConstructorAdmission.domain (supplied.payload source) supplied.construct bottom)) := by
+  apply RepresentedConstructorAdmission.fieldInjective supplied.raw supplied.decode supplied.encode _ rawLaw
   intro Ξ images assumptions transport tag payload children present
-  apply admittedRoundtripSubst given source bottom images tag payload children _ present
+  apply admittedRoundtripSubst supplied source bottom images tag payload children _ present
   exact ProofSyntax.castIndices rfl (leftInverse_subst _ _ images) ((law.subst images).mono transport)
 
-theorem fieldInjective_free (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
-    (rawLaw : ProofSyntax Const Δ (ConstructorProjections.fieldInjective given.raw))
-    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse given.encode given.decode))
+theorem fieldInjective_free (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
+    (rawLaw : ProofSyntax Const Δ (ConstructorProjections.fieldInjective supplied.raw))
+    (law : ProofSyntax Const Δ (ConstructorFieldRepresentation.leftInverse supplied.encode supplied.decode))
     (rawFree : rawLaw.FunctionExtensionalityFree) (lawFree : law.FunctionExtensionalityFree) :
-    (fieldInjective given source bottom rawLaw law).FunctionExtensionalityFree := by
+    (fieldInjective supplied source bottom rawLaw law).FunctionExtensionalityFree := by
   unfold fieldInjective
   apply RepresentedConstructorAdmission.fieldInjective_free
   · exact rawFree
@@ -356,23 +356,23 @@ theorem fieldInjective_free (given : Inputs Γ A) (source : Term Const Γ (A ⇒
         ProofSyntax.functionExtensionalityFree_mono,ProofSyntax.functionExtensionalityFree_subst] using lawFree
     · exact presentFree
 
-def fromSource (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
-    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle given.payloadSelection))
-    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle given.fieldSelection))
-    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement given.raw)) :
-    ProofSyntax Const Δ (GuardedConstructorProjections.fieldInjective given.construct
-      (IndexedContainerNativeVectorConstructorAdmission.domain (given.payload source) given.construct bottom)) :=
-  fieldInjective given source bottom (given.fieldInjectivity sourceLaw) (given.roundtrip payloadChoice fieldChoice sourceLaw)
+def fromSource (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
+    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.payloadSelection))
+    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.fieldSelection))
+    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement supplied.raw)) :
+    ProofSyntax Const Δ (GuardedConstructorProjections.fieldInjective supplied.construct
+      (IndexedContainerNativeVectorConstructorAdmission.domain (supplied.payload source) supplied.construct bottom)) :=
+  fieldInjective supplied source bottom (supplied.fieldInjectivity sourceLaw) (supplied.roundtrip payloadChoice fieldChoice sourceLaw)
 
-theorem fromSource_free (given : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
-    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle given.payloadSelection))
-    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle given.fieldSelection))
-    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement given.raw))
+theorem fromSource_free (supplied : Inputs Γ A) (source : Term Const Γ (A ⇒ .prop)) (bottom : Term Const Γ E)
+    (payloadChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.payloadSelection))
+    (fieldChoice : ProofSyntax Const Δ (SelectionProofs.principle supplied.fieldSelection))
+    (sourceLaw : ProofSyntax Const Δ (ConstructorInjectivity.statement supplied.raw))
     (payloadFree : payloadChoice.FunctionExtensionalityFree) (fieldFree : fieldChoice.FunctionExtensionalityFree)
     (sourceFree : sourceLaw.FunctionExtensionalityFree) :
-    (fromSource given source bottom payloadChoice fieldChoice sourceLaw).FunctionExtensionalityFree :=
-  fieldInjective_free given source bottom _ _ (given.fieldInjectivity_free sourceLaw sourceFree)
-    (given.roundtrip_free payloadChoice fieldChoice sourceLaw payloadFree fieldFree sourceFree)
+    (fromSource supplied source bottom payloadChoice fieldChoice sourceLaw).FunctionExtensionalityFree :=
+  fieldInjective_free supplied source bottom _ _ (supplied.fieldInjectivity_free sourceLaw sourceFree)
+    (supplied.roundtrip_free payloadChoice fieldChoice sourceLaw payloadFree fieldFree sourceFree)
 
 #print axioms tagMember
 #print axioms shapeRoundtrip

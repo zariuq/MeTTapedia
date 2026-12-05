@@ -28,10 +28,13 @@ All theorems are parametric in any valid exceedance function.
 
 All declarations are closed.
 -/
+module
 
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
+
+@[expose] public section
 
 namespace Mettapedia.Examples.PLN.BrokenSensorDemo
 

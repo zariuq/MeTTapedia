@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Subobject.Classifier.Defs
-import Mathlib.CategoryTheory.Limits.Types.Pullbacks
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mathlib.CategoryTheory.Subobject.Classifier.Defs
+public import Mathlib.CategoryTheory.Limits.Types.Pullbacks
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # The Boolean subobject classifier for small types
@@ -10,6 +12,8 @@ range. The pullback proof retains the preimage, and uniqueness follows from
 the pullback's existence and commuting-square properties. This classical
 set model is separate from future-sensitive presheaf classifiers.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

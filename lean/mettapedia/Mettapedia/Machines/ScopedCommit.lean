@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Delimited commitment in finite equation search
@@ -22,6 +24,8 @@ left the world loses and repeats nothing (`select_then_resume`). The token contr
 merely requiring a one-shot token at selected program points. No token scheme
 or public MeTTa syntax is identified with delimited commitment by definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

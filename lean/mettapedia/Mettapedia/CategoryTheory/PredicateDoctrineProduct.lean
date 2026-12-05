@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.PredicateDoctrine
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrine
 
 /-!
 # Products of indexed predicate doctrines
@@ -8,6 +10,8 @@ and evidence of entailment. The product generic predicate classifies the
 declared product fibre through its two actual projection maps. Classification
 does not identify that fibre with the base category's subobjects.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

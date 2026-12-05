@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
 
 /-!
 # Formation-sensitive typing for parameterized dependent calculi
@@ -13,6 +15,8 @@ qualify an arbitrary computation package as consistent or normalizing.
 Universe regularity is an additional, independently checkable property of
 the head rules; it is not implied by the `Rules` record itself.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

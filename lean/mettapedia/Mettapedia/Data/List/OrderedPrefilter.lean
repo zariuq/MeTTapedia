@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Flatten
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Flatten
 
 /-!
 # Exact ordered prefiltering
@@ -13,6 +15,8 @@ This is a law for a fixed per-occurrence producer. It does not license
 reordering effects, changing the producer after a state update, or
 deduplicating rows with equal payloads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -111,17 +115,19 @@ theorem filter_filterMap_eq (keep : Row → Bool) (observe : Row → Option Answ
 
 namespace Controls
 
-private def emit (row : Nat) : List Nat :=
-  if row = 0 then [7, 8] else if row = 1 then [9] else []
+local notation "sampleEmission" => (fun (row : Nat) =>
+  ite (row = 0) ([7, 8] : List Nat) (ite (row = 1) [9] []))
+
+private def emit (row : Nat) : List Nat := sampleEmission row
 
 theorem ordered_pruning_retains_every_answer :
-    ([0, 1, 0] : List Nat).flatMap emit = [0, 2, 1, 0].flatMap emit :=
+    ([0, 1, 0] : List Nat).flatMap sampleEmission = [0, 2, 1, 0].flatMap sampleEmission :=
   (flatMap_eq_iff emit (by decide : [0, 1, 0].Sublist [0, 2, 1, 0])).mpr (by decide)
 
 /-- Value membership cannot detect a lost duplicate occurrence. -/
 theorem matched_value_membership_is_not_enough :
     (∀ row ∈ [0, 1, 0], row ∈ ([0, 1] : List Nat)) ∧
-    ([0, 1] : List Nat).flatMap emit ≠ [0, 1, 0].flatMap emit := by
+    ([0, 1] : List Nat).flatMap sampleEmission ≠ [0, 1, 0].flatMap sampleEmission := by
   constructor
   · simp
   · decide

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.GroundPathCategory
-import Mettapedia.GSLT.Logic.RelativePushout
-import Mathlib.Data.Nat.Find
+module
+
+public import Mettapedia.CategoryTheory.GroundPathCategory
+public import Mettapedia.GSLT.Logic.RelativePushout
+public import Mathlib.Data.Nat.Find
 
 /-!
 # Relative pushouts of actual closed-value/context bounds
@@ -12,6 +14,8 @@ earns all three mediating equations and uniqueness. This proof does not cancel
 the action on closed values or assume that two hole positions have different
 ground readouts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Order.Nat
+module
+
+public import Mathlib.Order.Nat
 
 /-!
 # Orders of universe levels
@@ -18,6 +20,8 @@ Positive examples: the natural numbers, and a table over them. Negative
 examples: doubling plus one is not a least strict upper bound, and the integers
 have no least element.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

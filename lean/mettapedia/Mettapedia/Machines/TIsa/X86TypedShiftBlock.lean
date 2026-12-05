@@ -4,11 +4,11 @@ import Mettapedia.Machines.TIsa.X86WordPrimitive
 import Mettapedia.Machines.TIsa.X86Conditional
 
 /-!
-# Typed narrow shift templates over existing p1 resource recipes
+# Typed narrow shift templates over existing t-ISA resource recipes
 
 The emitted template copies only distinct source/destination registers,
 performs a dword shift, then normalizes the returned carrier. Its source
-meaning is the existing P1Scalar recipe, including count admission.
+meaning is the existing ScalarInstructions recipe, including count admission.
 -/
 
 set_option autoImplicit false
@@ -41,14 +41,14 @@ def rawValue (instruction : Instruction) (values : Fin 12 → Word) : Word :=
   X86Shift32Instruction.evaluate instruction.operation (values instruction.source) (BitVec.ofNat 8 instruction.amount.val)
 def writes (instruction : Instruction) : Finset Register := X86BinBlock.clobbers instruction.destination
 
-def p1 (instruction : Instruction) : P1Source.Instr :=
+def tisa (instruction : Instruction) : SourceSyntax.Instr :=
   .shift instruction.operation (if instruction.signed then .i32s else .u32z)
     instruction.destination instruction.source instruction.amount.val
 
 def effect (instruction : Instruction) : CellEffects.Recipe (Fin 12) :=
-  P1Scalar.recipe (p1 instruction) instruction.destination
+  ScalarInstructions.recipe (tisa instruction) instruction.destination
 
-def lower? : P1Source.Instr → Option Instruction
+def lower? : SourceSyntax.Instr → Option Instruction
   | .shift operation .u32z destination source amount =>
       if valid : amount < 32 ∧ destination ≠ 0 then
         some ⟨operation,false,destination,source,⟨amount,valid.1⟩,valid.2⟩ else none
@@ -57,13 +57,13 @@ def lower? : P1Source.Instr → Option Instruction
         some ⟨operation,true,destination,source,⟨amount,valid.1⟩,valid.2⟩ else none
   | _ => none
 
-theorem lower?_roundtrip (instruction : Instruction) : lower? (p1 instruction) = some instruction := by
+theorem lower?_roundtrip (instruction : Instruction) : lower? (tisa instruction) = some instruction := by
   cases instruction with
   | mk operation signed destination source amount unlocked =>
-    cases signed <;> simp [p1,lower?,amount.isLt,unlocked]
+    cases signed <;> simp [tisa,lower?,amount.isLt,unlocked]
 
-theorem lower?_source {source : P1Source.Instr} {instruction : Instruction}
-    (accepted : lower? source = some instruction) : p1 instruction = source := by
+theorem lower?_source {source : SourceSyntax.Instr} {instruction : Instruction}
+    (accepted : lower? source = some instruction) : tisa instruction = source := by
   cases source <;> simp only [lower?] at accepted <;> try contradiction
   split at accepted
   · split at accepted
@@ -88,10 +88,10 @@ theorem lower?_protected_refused (operation : Shift) (signed : Bool) (source : F
   cases signed <;> simp [lower?]
 
 theorem computes (instruction : Instruction) (values : Fin 12 → Word) :
-    P1Scalar.evaluate (p1 instruction) ((p1 instruction).reads.map values) = some (evaluate instruction values) := by
+    ScalarInstructions.evaluate (tisa instruction) ((tisa instruction).reads.map values) = some (evaluate instruction values) := by
   cases signed : instruction.signed <;>
-    simp [p1,P1Source.Instr.reads,P1Scalar.evaluate,P1Scalar.shiftWord,P1Scalar.narrow,
-      P1Scalar.normalize,ScalarType.normalize,evaluate,signed,instruction.amount.isLt,
+    simp [tisa,SourceSyntax.Instr.reads,ScalarInstructions.evaluate,ScalarInstructions.shiftWord,ScalarInstructions.narrow,
+      ScalarInstructions.normalize,ScalarType.normalize,evaluate,signed,instruction.amount.isLt,
       show ∀ value : BitVec 32, low32 (value.zeroExtend 64) = value from low32_extend32 false]
 
 theorem rawValue_eq (instruction : Instruction) (values : Fin 12 → Word) :
@@ -115,8 +115,8 @@ theorem source_step_iff (instruction : Instruction) (keys : Finset (Fin 12))
     (CellEffects.profile [effect instruction]).theory.rewrites (Cells.encode keys values) world ↔
       (effect instruction).support ⊆ keys ∧
         world = Cells.encode keys (Function.update values instruction.destination (evaluate instruction values)) := by
-  rw [show effect instruction = P1Scalar.recipe (p1 instruction) instruction.destination from rfl,
-    P1Scalar.rewrite_iff]
+  rw [show effect instruction = ScalarInstructions.recipe (tisa instruction) instruction.destination from rfl,
+    ScalarInstructions.rewrite_iff]
   simp only [computes,Option.some.injEq]
   constructor
   · rintro ⟨result,included,same,endpoint⟩

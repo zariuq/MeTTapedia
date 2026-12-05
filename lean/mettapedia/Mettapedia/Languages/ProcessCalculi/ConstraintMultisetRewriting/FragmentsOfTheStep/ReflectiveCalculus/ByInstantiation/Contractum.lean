@@ -362,7 +362,7 @@ theorem substName_quote {m k : Nat} {p : Pattern} (Q : Pattern)
     SubstitutionCanonicalCommutation.canonicalize_ne_bvar_of_nameWellSorted (.quote typed)
       (depth := 0) (by simpa [binderSafeAt, rhoReflectivePresentation] using safe)
       (fun _ same => by cases same) k
-  rw [semanticSubstNameMark, if_neg miss]
+  rw [semanticSubstNameMark, ite_eq_right miss]
 
 /-- **Instantiation is the calculus's substitution, up to its equations.** For every sealed term
 in a context of pairs and every substitution of the `k`-th pair, the read-back of the

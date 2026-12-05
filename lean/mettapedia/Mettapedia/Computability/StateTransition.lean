@@ -1,4 +1,6 @@
-import Mathlib.Computability.StateTransition
+module
+
+public import Mathlib.Computability.StateTransition
 
 /-!
 # Composition of operational refinements
@@ -8,6 +10,8 @@ path and preserves terminal states. These refinements compose, retaining the
 intermediate-state witnesses. Mathlib's execution and termination transport
 lemmas then apply to the composed relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConstraintPropagation.Readiness
+module
+
+public import Mettapedia.Machines.ConstraintPropagation.Readiness
 
 /-!
 # Residual checks and conditional answers
@@ -9,6 +11,8 @@ its failure refutes that store, while a nonempty residual is not a proof that
 all its eventual checks succeed. Probe correctness is relative to a fixed
 world and one completion of the partial bindings.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

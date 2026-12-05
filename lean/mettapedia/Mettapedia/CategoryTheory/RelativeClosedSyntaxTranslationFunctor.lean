@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslation
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxCategory
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxTranslation
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxCategory
 
 /-!
 # Complete generated translation and typed-arrow descent
@@ -10,6 +12,8 @@ composition equations and all supplied equalizer commutativity trees.
 The complete translated arrows descend through the generated equation
 quotient and retain their independently authored target expressions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

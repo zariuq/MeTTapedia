@@ -1,7 +1,9 @@
-import Mettapedia.Logic.Derivation
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Erase
-import Mathlib.Data.Nat.Find
+module
+
+public import Mettapedia.Logic.Derivation
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Erase
+public import Mathlib.Data.Nat.Find
 
 /-!
 # Generating and irredundant bases of finitary inference rules
@@ -17,6 +19,8 @@ Minimal subsets need not be unique, and a least generating subset need not
 exist. These are semantic statements; they supply no effective minimizer,
 certificate compiler, or execution bound.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

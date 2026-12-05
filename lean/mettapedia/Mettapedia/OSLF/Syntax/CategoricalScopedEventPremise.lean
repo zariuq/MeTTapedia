@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Monoidal.Closed.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
+module
+
+public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
 
 /-!
 # A binder-local operational premise in a closed target
@@ -15,6 +17,8 @@ authored rule requires a morphism from its full ordered premise domain to
 the target event object, compatible with the declared conclusion and
 substitution. Such rule actions belong to the operational model contract.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

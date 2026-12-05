@@ -1,7 +1,9 @@
-import Mathlib.Order.Ideal
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.Order.ScottContinuity
-import Mathlib.Order.Zorn
+module
+
+public import Mathlib.Order.Ideal
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Order.ScottContinuity
+public import Mathlib.Order.Zorn
 
 /-!
 # Open-ended growth as an ideal completion of finite presentations
@@ -31,6 +33,8 @@ growing family. A profile `p` sits inside as its principal ideal
   Every compatible family still extends to a maximal one
   (`exists_maximal_above`): a top exists per maximal compatible family.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

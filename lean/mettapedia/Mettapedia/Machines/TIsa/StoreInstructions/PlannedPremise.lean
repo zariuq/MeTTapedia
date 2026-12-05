@@ -30,7 +30,7 @@ def planned (role : Role) (pattern : Term σ) (entry : Match (GroundTerm σ) (Bi
 theorem executed (codes : PackedOccurrences.Codes (GroundTerm σ))
     (st : StoreInstructions.State (GroundTerm σ) (Bindings σ))
     {memory : PackedOccurrences.Layout} (packed : PackedOccurrences.pack codes st.store = some memory)
-    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : P1Source.Reg)
+    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : SourceSyntax.Reg)
     (candidate : ℕ × GroundTerm σ) (row : PackedOccurrences.at? codes memory (st.machine.registers index).toNat = some candidate)
     (table : Table σ) (represented : Represents (σ := σ) table (st.levels level).bindings) :
     ∃ after, executeInstruction (matcher (σ := σ)) st (.transform (.premise role pattern level index dst)) = .ok after ∧
@@ -40,7 +40,7 @@ theorem executed (codes : PackedOccurrences.Codes (GroundTerm σ))
           after = (st.setLevel (level + 1) ((st.levels level).select role candidate.1 bindings)).write dst 1 ∧
           Represents (σ := σ) following bindings := by
   rw [PackedOccurrences.at_exact codes packed] at row
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, StoreProfile.ground, row, attempt, planned]
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, StoreProfile.ground, row, attempt, planned]
   cases permitted : role.allows (st.levels level) candidate.1 with
   | false => exact ⟨st.write dst 0, rfl, rfl⟩
   | true =>
@@ -67,21 +67,21 @@ theorem executed (codes : PackedOccurrences.Codes (GroundTerm σ))
 theorem out_of_range_refuses (codes : PackedOccurrences.Codes (GroundTerm σ))
     (st : StoreInstructions.State (GroundTerm σ) (Bindings σ))
     {memory : PackedOccurrences.Layout} (packed : PackedOccurrences.pack codes st.store = some memory)
-    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : P1Source.Reg)
+    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : SourceSyntax.Reg)
     (missing : PackedOccurrences.at? codes memory (st.machine.registers index).toNat = none) :
     executeInstruction (matcher (σ := σ)) st (.transform (.premise role pattern level index dst)) = .error .invalidInput := by
   rw [PackedOccurrences.at_exact codes packed] at missing
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, missing]
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, missing]
 
 theorem unavailable_occurrence_refuses (codes : PackedOccurrences.Codes (GroundTerm σ))
     (st : StoreInstructions.State (GroundTerm σ) (Bindings σ))
     {memory : PackedOccurrences.Layout} (packed : PackedOccurrences.pack codes st.store = some memory)
-    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : P1Source.Reg) (identity : ℕ) (term : GroundTerm σ)
+    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : SourceSyntax.Reg) (identity : ℕ) (term : GroundTerm σ)
     (row : PackedOccurrences.at? codes memory (st.machine.registers index).toNat = some (identity, term))
     (used : role.allows (st.levels level) identity = false) :
     executeInstruction (matcher (σ := σ)) st (.transform (.premise role pattern level index dst)) = .ok (st.write dst 0) := by
   rw [PackedOccurrences.at_exact codes packed] at row
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, StoreProfile.ground, row, attempt, used,
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, StoreProfile.ground, row, attempt, used,
     Bool.false_eq_true, if_false]
 
 end Mettapedia.Machines.TIsa.StoreInstructions.PlannedPremise

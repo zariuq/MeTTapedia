@@ -49,6 +49,36 @@ def Family.solver (family : Family levels) (fuel : Nat) : Solver levels where
   rank := family.rank
   round := family.round fuel
 
+/-- At every joint budget above a threshold, the run is the same and returns a
+principal answer or a certified refutation. The budget limits both a solver
+round's internal computations and the number of rounds. -/
+abbrev Family.DecidesAtJointBudget (family : Family levels) {Γ : Context rules}
+    (problem : EquationStore (TotalTerm Γ)) : Prop :=
+  ∃ budget, ∀ larger, budget ≤ larger →
+    run (family.solver larger) problem larger = run (family.solver budget) problem budget ∧
+    ((∃ state finished, run (family.solver larger) problem larger = .solved state finished ∧
+        (frames levels).Principal problem state.answer) ∨
+      (∃ absent, run (family.solver larger) problem larger = .refuted absent))
+
+/-- The decision observation depends only on the joint runs at sufficiently large budgets. -/
+theorem Family.decidesAtJointBudget_congr {first second : Family levels} {Γ : Context rules}
+    {problem : EquationStore (TotalTerm Γ)}
+    (same : ∃ cutoff, ∀ larger, cutoff ≤ larger →
+      run (first.solver larger) problem larger = run (second.solver larger) problem larger) :
+    first.DecidesAtJointBudget problem ↔ second.DecidesAtJointBudget problem := by
+  obtain ⟨cutoff, agreement⟩ := same
+  have transfer {a b : Family levels}
+      (agree : ∀ larger, cutoff ≤ larger → run (a.solver larger) problem larger = run (b.solver larger) problem larger)
+      (decides : a.DecidesAtJointBudget problem) : b.DecidesAtJointBudget problem := by
+    obtain ⟨budget, outcomes⟩ := decides
+    refine ⟨max cutoff budget, fun larger enough => ?_⟩
+    have current := agree larger (le_of_max_le_left enough)
+    have chosen := agree (max cutoff budget) (le_max_left cutoff budget)
+    obtain ⟨stable, answer⟩ := outcomes larger (le_of_max_le_right enough)
+    have stableChosen := (outcomes (max cutoff budget) (le_max_right _ _)).1
+    exact ⟨current.symm.trans (stable.trans (stableChosen.symm.trans chosen)), current ▸ answer⟩
+  exact ⟨transfer agreement, transfer fun larger enough => (agreement larger enough).symm⟩
+
 /-- **A class on which a family decides**: at each nonempty store of it the round eventually settles
 on one round that is not stuck, and when that round progresses it stays in the class. -/
 structure Settled (family : Family levels) where
@@ -158,11 +188,7 @@ theorem eventually (state : Update levels original) (inside : settled.holds stat
 same number for the executable budget and the rounds, reaches a principal answer or a certified
 refutation, and the same outcome at every larger joint budget. -/
 theorem decided (inside : settled.holds original) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (family.solver larger) original larger = run (family.solver budget) original budget ∧
-      ((∃ state finished, run (family.solver larger) original larger = .solved state finished ∧
-          (frames levels).Principal original state.answer) ∨
-        (∃ absent, run (family.solver larger) original larger = .refuted absent)) := by
+    family.DecidesAtJointBudget original := by
   obtain ⟨fuel₀, rounds₀, eventual⟩ := settled.eventually (Update.pending levels original) inside
   refine ⟨max fuel₀ rounds₀, fun larger enough => ?_⟩
   obtain ⟨atLarger, decidedAt⟩ := eventual larger (le_of_max_le_left enough) larger (le_of_max_le_right enough)

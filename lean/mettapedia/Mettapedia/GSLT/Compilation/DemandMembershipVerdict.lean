@@ -54,10 +54,10 @@ theorem early_eq_completion_readout (source : AnswerSource R) (rules : Rules) (t
     by_cases present : hits targets rows = true
     · obtain ⟨r, declared, member⟩ := (hits_iff _ _).mp present
       have persists := (hits_iff targets _).mpr ⟨r,declared,run_retains source rules (n+1) budget rows r member⟩
-      simp only [askFrom, present, if_true, readout, persists]
+      simp only [askFrom, present, ite_true, readout, persists]
     · by_cases done : finished source rules budget rows (round (source.answers budget) rules rows) = true
       · simp [askFrom, runFrom, present, done, readout, RunResult.rows]
-      · simpa only [askFrom, runFrom, if_neg present, if_neg done] using
+      · simpa only [askFrom, runFrom, ite_eq_right present, ite_eq_right done] using
           ih (budget+1) (round (source.answers budget) rules rows)
 
 theorem yes_iff (source : AnswerSource R) (rules : Rules) (seed targets : List Expr) (fuel : Nat) :

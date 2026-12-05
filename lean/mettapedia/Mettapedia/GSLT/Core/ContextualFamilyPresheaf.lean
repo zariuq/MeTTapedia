@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Opposites
-import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
+module
+
+public import Mathlib.CategoryTheory.Opposites
+public import Mettapedia.GSLT.Core.ContextualLadderBaseCategory
 
 /-!
 # The family-valued presheaf of a contextual core
@@ -19,6 +21,8 @@ The term component is essential data.  The negative canary at the end gives
 two family morphisms with the same index map and different fibre maps, so a
 type-only translation cannot masquerade as a morphism of families.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

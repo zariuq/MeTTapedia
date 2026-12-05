@@ -2,12 +2,14 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Paths
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
-import Mathlib.Combinatorics.SimpleGraph.Girth
-import Mathlib.Combinatorics.SimpleGraph.Metric
-import Mathlib.Combinatorics.SimpleGraph.Diam
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Decomp
+public import Mathlib.Combinatorics.SimpleGraph.Girth
+public import Mathlib.Combinatorics.SimpleGraph.Metric
+public import Mathlib.Combinatorics.SimpleGraph.Diam
 
 /-!
 # Long paths, long cycles and short cycles
@@ -23,6 +25,8 @@ Diestel, *Graph Theory*, Propositions 1.3.1 and 1.3.2, for finite graphs.
   a graph with a cycle has girth at most `2 · diam + 1` (two TODOs of Mathlib's
   `SimpleGraph/Girth.lean`, here for finite graphs).
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

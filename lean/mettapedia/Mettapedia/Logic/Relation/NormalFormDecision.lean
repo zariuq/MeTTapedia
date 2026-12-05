@@ -1,6 +1,8 @@
-import Mettapedia.Logic.Relation.Normalization
-import Mathlib.Algebra.Group.Action.Defs
-import Mathlib.Data.Set.Image
+module
+
+public import Mettapedia.Logic.Relation.Normalization
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Data.Set.Image
 
 /-!
 # When conversion is decided by normal forms
@@ -42,6 +44,8 @@ whichever normal forms are chosen.
 No termination is assumed anywhere: normal forms are required to exist on `S`
 only, and the decision is a statement about the normal forms that exist.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

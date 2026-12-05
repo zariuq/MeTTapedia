@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Elements
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mathlib.CategoryTheory.Elements
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Dependent sections with separate world and value universes
@@ -9,6 +11,8 @@ maps may have different value universes, so the universal property also
 tests wider dependent consumers. The section carrier has its explicit
 maximum universe; a smaller carrier requires a separate proved comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

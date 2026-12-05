@@ -1,3 +1,5 @@
+module
+
 /-!
 # Exact decimal integer and rational lexemes
 
@@ -10,6 +12,8 @@ rejected except for the single spelling `0`.
 The structures retain both source text and mathematical value.  A later
 policy may discard spelling while occurrence metadata retains it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

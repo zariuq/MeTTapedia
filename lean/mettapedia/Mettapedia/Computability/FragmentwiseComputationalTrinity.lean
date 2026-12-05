@@ -1,4 +1,6 @@
-import Mettapedia.Computability.ComputationalTrinity
+module
+
+public import Mettapedia.Computability.ComputationalTrinity
 
 /-!
 # Fragmentwise computational trinity
@@ -21,6 +23,8 @@ source elements, no constraint pulled back from its target can distinguish
 them.  An intensional distinction inside such a fibre must therefore remain
 on the source side or force a refinement of the target and its interpretation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Computability.FragmentwiseComputationalTrinity
 

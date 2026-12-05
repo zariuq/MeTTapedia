@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.RelationalAnswerEvaluation
-import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
+module
+
+public import Mettapedia.GSLT.Dynamics.RelationalAnswerEvaluation
+public import Mettapedia.OSLF.Framework.GSLTTypeSynthesis
 
 /-!
 # OSLF types from relational answer evaluation
@@ -14,6 +16,8 @@ not install a particular authored type system as universal: a dialect may use
 syntax shapes, provenance, resource facts, an authored typing judgment, or a
 combination as its base observations.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.Framework.RelationalAnswerTypeSynthesis
 

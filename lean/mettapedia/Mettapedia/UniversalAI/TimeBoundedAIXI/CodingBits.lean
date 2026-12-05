@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Bits
-import Mathlib.Logic.Encodable.Basic
+module
+
+public import Mathlib.Data.Nat.Bits
+public import Mathlib.Logic.Encodable.Basic
 
 /-!
 # Chapter 7: Bitstring ↔ ℕ coding utilities (extracted)
@@ -10,6 +12,8 @@ uses them to decode programs (as `Encodable` objects) from bitstrings.
 They are extracted so other modules can use `Coding.decodeEncodableBits` without importing the full
 Chapter 7 development file.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.UniversalAI.TimeBoundedAIXI.Coding
 

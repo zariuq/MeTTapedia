@@ -65,12 +65,11 @@ theorem placed_of_emitted (image : NativeImage.View) (target : BitVec 32 → ℕ
       omega, installed⟩
   | test condition left right yes no iy ino =>
     let alternate := start + 9 + width yes
-    obtain ⟨check, children⟩ := NativeWords.code_append (show Code image start
-      (compareBytes condition left right start alternate ++
-        (emit target yes (start + 9) ++ emit target no alternate)) from installed)
-    rw [compare_size] at children
-    obtain ⟨passed, failed⟩ := NativeWords.code_append children
-    rw [emit_size] at failed
+    obtain ⟨check, passed, failed⟩ := (NativeImage.encodedAt_blocks image (BitVec.ofNat 8) start
+      [compareBytes condition left right start alternate, emit target yes (start + 9)]
+      (emit target no alternate)).mp installed
+    rw [compare_size] at passed
+    rw [compare_size, emit_size] at failed
     change start + (9 + width yes + width no) ≤ image.size at size
     exact .test (compare_placed image condition left right start alternate (by omega)
       (by dsimp only [alternate]; omega) short check) (iy _ (by omega) passed)
@@ -101,17 +100,17 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
       (frame.lookup r (by fin_cases r <;> decide)).trans (operands r member)
     cases value : condition.evaluate (registers left) (registers right) with
     | true =>
-      simp only [value, if_true] at atNext
+      simp only [value, ite_true] at atNext
       obtain ⟨after, loop, later, endpoint⟩ := iy atNext
         (fun r member => preserved r (by simp [Tree.reads, member]))
-      simp only [cost, Tree.answer, value, if_true]
+      simp only [cost, Tree.answer, value, ite_true]
       exact ⟨after, X86FuelPrefix.fetches_then 2 _ before tested after ran loop,
         ((X86StateFrame.registerOnly frame).trans later).mono (by simp) (by simp), endpoint⟩
     | false =>
-      simp only [value, Bool.false_eq_true, if_false] at atNext
+      simp only [value, Bool.false_eq_true, ite_false] at atNext
       obtain ⟨after, loop, later, endpoint⟩ := ino atNext
         (fun r member => preserved r (by simp [Tree.reads, member]))
-      simp only [cost, Tree.answer, value, Bool.false_eq_true, if_false]
+      simp only [cost, Tree.answer, value, Bool.false_eq_true, ite_false]
       exact ⟨after, X86FuelPrefix.fetches_then 2 _ before tested after ran loop,
         ((X86StateFrame.registerOnly frame).trans later).mono (by simp) (by simp), endpoint⟩
 

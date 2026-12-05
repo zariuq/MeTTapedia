@@ -1,7 +1,9 @@
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.List.OfFn
-import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.Basic
+module
+
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
+public import Mettapedia.UniversalAI.UniversalPrediction.FiniteAlphabet.Basic
 
 /-!
 # Prefix Measures (Finite Alphabet)
@@ -15,6 +17,8 @@ such that:
 
 This file also defines the induced finite-horizon distribution `prefixPMF μ n : PMF (Fin n → α)`.
 -/
+
+@[expose] public section
 
 noncomputable section
 

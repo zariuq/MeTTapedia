@@ -160,7 +160,7 @@ theorem lower_size_word {T : Type u} {B : Type w} [DecidableEq V] (matcher : Mat
     (aligned : (facts.pointer.toNat + code.offset.val) % 8 = 0)
     (header : st.machine.memory (facts.pointer.toNat + code.offset.val) = some packed.sizeWord) :
     ∃ next, executeInstruction matcher st (.transform (.size code.destination)) = .ok next ∧
-      P1WordExecution.execute st.machine (.instruction (X86PlacedQwordLoad.source code)) =
+      WordExecution.execute st.machine (.instruction (X86PlacedQwordLoad.source code)) =
         .continuing next.machine := by
   refine ⟨st.write code.destination packed.sizeWord, ?_,
     X86PlacedQwordLoad.source_reads facts st.machine view inside aligned _ header⟩

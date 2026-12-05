@@ -1,7 +1,9 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic
 
 /-!
 # No deterministic consensus in an asynchronous system with one crash
@@ -55,6 +57,8 @@ and therefore fails termination after a crash (`Controls.leaderDecides_crash_fai
   bivalent configurations only (`stage`). The run so built is fair, and no process ever decides in
   it (`fair_run_never_decides`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

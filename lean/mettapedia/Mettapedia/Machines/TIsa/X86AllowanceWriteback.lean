@@ -1,9 +1,9 @@
-import Mettapedia.Machines.TIsa.X86P1Sub1Fuel
+import Mettapedia.Machines.TIsa.X86Sub1Fuel
 
 /-!
 # Receipt writeback at an admitted native epilogue
 
-The proof uses the p1 allowance epilogue's actual three instructions. Its
+The proof uses the t-ISA allowance epilogue's actual three instructions. Its
 entry address and placement are parameters. R14 loads the budget, subtracts
 the remaining allowance held in RBP, and stores the receipt. Other frame
 fields and RAX are retained.
@@ -18,11 +18,11 @@ namespace Mettapedia.Machines.TIsa.X86AllowanceWriteback
 open _root_.X86Registers X86Execution X86RegisterRefinement
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-abbrev handlers := X86P1Sub1Fuel.Receipt.handlers
+abbrev handlers := X86Sub1Fuel.Receipt.handlers
 
-def bytes : List Nat := X86P1Sub1Fuel.Controls.writebackBytes.map BitVec.toNat
+def bytes : List Nat := X86Sub1Fuel.Controls.writebackBytes.map BitVec.toNat
 
-structure Entry (native : State) extends X86P1Sub1Fuel.Receipt.Facts native where
+structure Entry (native : State) extends X86Sub1Fuel.Receipt.Facts native where
   origin : X86LegacyFetch.Basis native
   upper : origin.address.toInt + 17 < (2^47 : Int)
   loaded : codeLoaded native origin.address.toInt bytes

@@ -1,3 +1,5 @@
+module
+
 /-!
 # Coinductive Trie — Canonical Semantics for PathMap
 
@@ -19,6 +21,8 @@ map (see `TrieRefinement.lean`).
 - Abel, "Formal Languages, Coinductively Formalized in Agda" (Ljubljana 2017)
 - Brzozowski, "Derivatives of Regular Expressions" (1964)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

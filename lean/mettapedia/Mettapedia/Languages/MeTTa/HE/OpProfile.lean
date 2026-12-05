@@ -1,3 +1,6 @@
+module
+
+meta import Mettapedia.Tools.ExposedRepr
 /-!
 # HE MeTTa Operator Classification
 
@@ -28,6 +31,8 @@ rewrite rules in HELanguageDef.lean — they must NOT be handwritten in Rust.
 - MeTTaMinimalInstance.lean — OSLF minimal instruction set
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Languages.MeTTa.HE.OpProfile
 
 /-- Classification of how an HE MeTTa operator is implemented. -/
@@ -42,7 +47,8 @@ inductive OpCategory where
   | minimalInstruction
   /-- Dispatched via MC_Grounded (executable grounded atoms). -/
   | groundedBuiltin
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.OpProfile.OpCategory
 
 /-- An operator's formal classification entry. -/
 structure OpEntry where
@@ -54,7 +60,7 @@ structure OpEntry where
   interpreterRef : String
   /-- Which HELanguageDef rule (if any) currently covers this. -/
   languageDefRule : Option String := none
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Languages.MeTTa.HE.OpProfile.OpEntry
 
 /-- Complete classification of HE MeTTa Tier 1 operators.
 

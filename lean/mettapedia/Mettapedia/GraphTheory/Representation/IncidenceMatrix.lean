@@ -1,4 +1,6 @@
-import Mettapedia.GraphTheory.Representation.Basic
+module
+
+public import Mettapedia.GraphTheory.Representation.Basic
 
 /-!
 # Incidence-matrix presentation
@@ -9,6 +11,8 @@ observation and is therefore a natural base for edge-centric constraints and
 for later hypergraph generalisation.  Recovering adjacency may require a scan
 over all edge columns.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.IncidenceMatrix
 

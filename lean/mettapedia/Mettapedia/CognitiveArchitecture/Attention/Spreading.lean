@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Attention.ThreeTimescale
-import Mettapedia.ProbabilityTheory.MarkovChain.FiniteMassTransport
+module
+
+public import Mettapedia.CognitiveArchitecture.Attention.ThreeTimescale
+public import Mettapedia.ProbabilityTheory.MarkovChain.FiniteMassTransport
 
 /-!
 # Conservative activation spreading in a three-timescale attention bank
@@ -9,6 +11,8 @@ spread fraction and round count. STI moves across items while MTI, LTI and
 all reserves remain unchanged. Evidence, confidence and proof status are not
 attention balances. This is a semantic model, not a command admission policy.
 -/
+
+@[expose] public section
 
 noncomputable section
 namespace Mettapedia.CognitiveArchitecture.Attention.Spreading

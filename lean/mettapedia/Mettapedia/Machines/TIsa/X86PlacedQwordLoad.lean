@@ -1,6 +1,6 @@
 import Mettapedia.Machines.TIsa.X86PlacedScalar
 import Mettapedia.Machines.TIsa.X86BoundedLoad
-import Mettapedia.Machines.TIsa.P1WordExecution
+import Mettapedia.Machines.TIsa.WordExecution
 
 /-! # Qword loads at a placed program point
 
@@ -66,11 +66,11 @@ def input {image : NativeImage.View} {native : State} {base : BitVec 48} {offset
       omega
     loaded := point.bytes _ (by have := checked.1; omega) _ checked.2.2.2.2.2 }
 
-def source (code : Instruction) : P1Source.Instr :=
+def source (code : Instruction) : SourceSyntax.Instr :=
   .load .u64 .word64 code.region code.destination code.base (displacement code)
 
 structure CapabilityView {code : Instruction} {native : State}
-    (facts : X86Bounds.Facts (layout code) native) (model : P1WordExecution.State) : Prop where
+    (facts : X86Bounds.Facts (layout code) native) (model : WordExecution.State) : Prop where
   pointer : facts.pointer = model.registers code.base
   base : facts.base = (model.regions code.region).base
   length : facts.length = (model.regions code.region).length
@@ -80,16 +80,16 @@ structure CapabilityView {code : Instruction} {native : State}
   upper : facts.pointer.toNat ≤ facts.base.toNat + facts.length.toNat
 
 theorem access {code : Instruction} {native : State}
-    (facts : X86Bounds.Facts (layout code) native) (model : P1WordExecution.State)
+    (facts : X86Bounds.Facts (layout code) native) (model : WordExecution.State)
     (view : CapabilityView facts model) :
     let location := facts.pointer.toNat + code.offset.val
-    P1WordExecution.wordAddress (model.regions code.region) (model.registers code.base) (displacement code) =
+    WordExecution.wordAddress (model.regions code.region) (model.registers code.base) (displacement code) =
       if (facts.pointer - facts.base).toNat + code.offset.val + 8 ≤ facts.length.toNat ∧ location % 8 = 0
       then some location else none := by
   dsimp only
   have sourceBounds := X86BoundsArithmetic.source_guard facts.base facts.length facts.pointer
     code.offset (8 : Fin 128) view.range view.lower view.upper
-  unfold P1WordExecution.wordAddress
+  unfold WordExecution.wordAddress
   rw [← view.pointer, ← view.base, ← view.length]
   by_cases fits : (facts.pointer - facts.base).toNat + code.offset.val + 8 ≤ facts.length.toNat
   · rw [show Memory.access? facts.base facts.length facts.pointer (displacement code).toInt 8 =
@@ -100,7 +100,7 @@ theorem access {code : Instruction} {native : State}
       cases fetched : Memory.access? facts.base facts.length facts.pointer (displacement code).toInt 8 with
       | none => rfl
       | some location =>
-        have observed := (P1Memory.access?_iff_inside facts.base facts.length facts.pointer
+        have observed := (MemoryInstructions.access?_iff_inside facts.base facts.length facts.pointer
           (displacement code) 8 location view.range view.lower view.upper).mp fetched
         have exactLocation := observed.2.2
         have natural := X86BoundsArithmetic.offset_toInt code.offset
@@ -113,24 +113,24 @@ theorem access {code : Instruction} {native : State}
     rfl
 
 theorem source_reads {code : Instruction} {native : State}
-    (facts : X86Bounds.Facts (layout code) native) (model : P1WordExecution.State)
+    (facts : X86Bounds.Facts (layout code) native) (model : WordExecution.State)
     (view : CapabilityView facts model)
     (inside : (facts.pointer - facts.base).toNat + code.offset.val + 8 ≤ facts.length.toNat)
     (aligned : (facts.pointer.toNat + code.offset.val) % 8 = 0)
     (value : Word) (present : model.memory (facts.pointer.toNat + code.offset.val) = some value) :
-    P1WordExecution.execute model (.instruction (source code)) = .continuing (model.write code.destination value) := by
+    WordExecution.execute model (.instruction (source code)) = .continuing (model.write code.destination value) := by
   have location := (access facts model view).trans (if_pos ⟨inside, aligned⟩)
-  simp only [source, P1WordExecution.execute.eq_2, P1WordExecution.instruction, if_neg view.active,
+  simp only [source, WordExecution.execute.eq_2, WordExecution.instruction, if_neg view.active,
     location, Option.bind_some, present]
   rfl
 
 theorem source_refuses {code : Instruction} {native : State}
-    (facts : X86Bounds.Facts (layout code) native) (model : P1WordExecution.State)
+    (facts : X86Bounds.Facts (layout code) native) (model : WordExecution.State)
     (view : CapabilityView facts model)
     (outside : ¬ (facts.pointer - facts.base).toNat + code.offset.val + 8 ≤ facts.length.toNat) :
-    P1WordExecution.execute model (.instruction (source code)) = P1WordExecution.fail .invalidInput model := by
+    WordExecution.execute model (.instruction (source code)) = WordExecution.fail .invalidInput model := by
   have location := (access facts model view).trans (if_neg (fun yes => outside yes.1))
-  simp only [source, P1WordExecution.execute.eq_2, P1WordExecution.instruction, if_neg view.active,
+  simp only [source, WordExecution.execute.eq_2, WordExecution.instruction, if_neg view.active,
     location, Option.bind_none]
 
 theorem reads (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)

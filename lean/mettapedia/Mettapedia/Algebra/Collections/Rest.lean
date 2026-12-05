@@ -1,8 +1,10 @@
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.List
-import Mathlib.Data.Multiset.Powerset
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.List
+public import Mathlib.Data.Multiset.Powerset
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # Rest patterns over lists, bags and sets
@@ -31,6 +33,8 @@ collection's free structure: `named ++ rest = value` for lists,
   (`set_select_iff_bag_select`; several variables, which must choose distinct
   elements: `set_selections_iff_bag_selections`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

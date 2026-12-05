@@ -1,3 +1,5 @@
+module
+
 /-!
 # Laws of Form: faithful finite syntax and the Primary Arithmetic
 
@@ -21,6 +23,8 @@ theories of hereditarily finite multisets*); Lean cannot nest an inductive
 type through `Multiset`, so lists with a hereditary permutation quotient are
 the faithful route.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LawsOfForm
 

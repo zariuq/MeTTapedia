@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.IndexedPolynomial
-import Mathlib.Logic.Equiv.Fin.Basic
-import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomial
+public import Mathlib.Logic.Equiv.Fin.Basic
+public import Mettapedia.TypeTheory.IndexedPolynomialEquivalence
 
 /-!
 # Finite descriptions of indexed constructor telescopes
@@ -15,6 +17,8 @@ The interpretation into indexed polynomials is compared with an independent
 ordered argument interpretation. Constructor inventory positions remain part
 of the polynomial shape, preserving distinct authored occurrences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

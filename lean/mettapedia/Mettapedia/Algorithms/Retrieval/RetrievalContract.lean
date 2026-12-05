@@ -1,10 +1,12 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Max
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.Field.Rat
-import Mathlib.Algebra.Order.BigOperators.Group.List
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Algebra.Order.BigOperators.Group.List
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
 
 /-!
 # One retrieval contract: sound candidates, exact refinement and fusion
@@ -43,6 +45,8 @@ Main results:
   preferences. It gives positive score exactly to items that some ranking
   returned, and its scores are bounded.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

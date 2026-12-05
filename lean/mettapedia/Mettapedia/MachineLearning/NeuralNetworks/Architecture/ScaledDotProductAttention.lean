@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Scaled dot-product attention
@@ -15,6 +17,8 @@ invariant under a common score shift, and that constant values are preserved.
 A negative fixture shows an important multiset boundary: duplicating one
 equally scored key changes the readout even though no new value is introduced.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

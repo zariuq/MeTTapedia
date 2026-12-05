@@ -1,8 +1,10 @@
-import Mathlib.Order.Lattice
-import Mathlib.Order.Basic
-import Mathlib.Data.Finset.Lattice.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Logic.Function.Basic
+module
+
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.Basic
+public import Mathlib.Data.Finset.Lattice.Basic
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Logic.Function.Basic
 
 /-!
 # Exactly when coordination is needed: invariant confluence
@@ -63,6 +65,8 @@ are safe inside an owned scope.
 * **Uniqueness needs coordination** (`Controls.names_not_confluent`), **except in an owned scope**
   (`Controls.ownedNames_valid`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ElementaryToposStableEpimorphisms
-import Mettapedia.CategoryTheory.MonoArrowFibration
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposStableEpimorphisms
+public import Mettapedia.CategoryTheory.MonoArrowFibration
 
 /-!
 # Image preserves Cartesian arrows in an elementary topos
@@ -9,6 +11,8 @@ pullback arrow. Its first factor is a pullback of the original image's
 epimorphism, so it is again a strong epimorphism. The resulting image
 isomorphism identifies the actual image-map square with a pullback.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

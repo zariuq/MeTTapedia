@@ -57,11 +57,36 @@ theorem focus_agreement :
     decide +kernel
   · decide +kernel
 
-theorem runtime_agreement : ProgramAgreementOn proofHeads library.runtime runtime := by
+private theorem scan_runtime :
+    ProgramAgreementOn RetainedConstructors.proofHeads library.runtime runtime := by
+  have inherited : ProgramAgreementOn RetainedConstructors.proofHeads
+      library.runtime RetainedConstructors.proofLibrary.runtime :=
+    ⟨fun h ok => (focus_agreement.dispatch h ok).symm,
+     fun h i ok => (focus_agreement.demand h i ok).symm,
+     fun h args ok => (focus_agreement.bodies h args ok).symm⟩
+  have advance := appended_program_agreement_of_all RetainedConstructors.proofHeads RetainedOperations.runtime
+    AllocationAdvance.source.program (by decide +kernel) (by decide +kernel)
+  have children := appended_program_agreement_of_all RetainedConstructors.proofHeads AllocationAdvance.runtime
+    source.program (by decide +kernel) (by decide +kernel)
+  exact agreement_trans inherited (agreement_trans RetainedTransitionJoin.scan_agreement (agreement_trans advance children))
+
+private def childHeads (head : String) : Bool :=
+  head == "gslt:automata:append" || head.startsWith "gslt:collection-presentation:view-allocation-child"
+
+/-- The append and child rows, including their call declarations, occur in their original order. -/
+private theorem child_tables : ProgramAgreementOn childHeads library.runtime runtime := by
   apply programAgreementOn_of_retained_rows
   · apply List.map_injective_iff.mpr rowFields_injective
     decide +kernel
   · decide +kernel
+
+theorem runtime_agreement : ProgramAgreementOn proofHeads library.runtime runtime := by
+  have cases' (head : String) (ok : proofHeads head = true) :
+      RetainedConstructors.proofHeads head = true ∨ childHeads head = true := by
+    simpa only [proofHeads,childHeads,Bool.or_eq_true,or_assoc] using ok
+  exact ⟨fun h ok => (cases' h ok).elim (scan_runtime.dispatch h) (child_tables.dispatch h),
+    fun h i ok => (cases' h ok).elim (scan_runtime.demand h i) (child_tables.demand h i),
+    fun h args ok => (cases' h ok).elim (scan_runtime.bodies h args) (child_tables.bodies h args)⟩
 
 theorem focus_within (head : String) (supported : RetainedConstructors.proofHeads head = true) :
     proofHeads head = true := by simp [proofHeads,supported]
@@ -131,7 +156,7 @@ theorem child_returns (host : Effects.State) (category : String) (schemaBound : 
               CettaWireAtom.encode,CettaWireAtom.encodeMany,
               Mettapedia.Languages.ProcessCalculi.MORK.applySubst,
               Mettapedia.Languages.ProcessCalculi.MORK.Subst.lookup,List.find?]
-          all_goals rfl
+          rfl
       | cons first later => allocation_child_eval using (agreement) [projected] unfolding [selected]
   | some name => allocation_child_eval using (agreement) [projected]
 

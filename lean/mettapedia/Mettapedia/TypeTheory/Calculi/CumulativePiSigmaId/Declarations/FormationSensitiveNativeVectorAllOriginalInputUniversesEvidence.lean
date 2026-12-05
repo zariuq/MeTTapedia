@@ -140,14 +140,8 @@ private def e1443 : decoder.Code 10 :=
 private def e1444 : S 10 :=
 .root (e1443)
 
-private def e1447 : S 9 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_8e89dd299081fb77d3c3 e1444
-
-private def e1450 : S 6 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_435979cda34283230632 e1447
-
 private def e1452 : S 5 :=
-Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_2c1c6474647ed38b1abe e1450
+Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.NativeVectorStepContexts.place_bd2725ccdb78bd08d6b1 e1444
 
 declare_private_scoped_replay [
   e1453 : C 5 := .single (e1452),

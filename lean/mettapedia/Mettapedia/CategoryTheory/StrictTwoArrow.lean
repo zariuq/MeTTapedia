@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.StrictTwoCoslice
+module
+
+public import Mettapedia.CategoryTheory.StrictTwoCoslice
 
 /-!
 # The strict arrow two-category
@@ -8,6 +10,8 @@ commuting squares, and two-cells are pairs of actual endpoint two-cells
 whose whiskerings agree across that square. In particular, neither a
 lax commuting cell nor a freely chosen square comparison is admitted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

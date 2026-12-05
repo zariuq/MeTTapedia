@@ -1,6 +1,6 @@
 import Mettapedia.Machines.TIsa.X86BranchCompiler
 import Mettapedia.Machines.TIsa.X86MemoryFieldLoad
-import Mettapedia.Machines.TIsa.X86P1IfCapture
+import Mettapedia.Machines.TIsa.X86IfCapture
 
 /-!
 # Generated source branches with logical continuation names
@@ -212,9 +212,9 @@ theorem captured_register : X86MemoryFieldLoad.physical 7 = 11 := by decide
 R_DERIVE_IS_PROP image emits: its first IF is the fused IF-FLAGS JNE at 74, opening with the escape
 byte `0x0f` rather than the REX prefix `0x4d`, and the bytes before it are the CMP-FLAGS span. -/
 theorem image_branch_is_fused :
-    (X86BranchGate.code 11 (472#32))[0]? = some 0x4d ∧ X86P1IfCapture.code[0]? = some 0x0f ∧
-    X86P1LoadCapture.propImage.view.read 74 = some (0x0f#8) ∧
-    X86P1LoadCapture.propImage.view.read 67 = some (0x41#8) := by
+    (X86BranchGate.code 11 (472#32))[0]? = some 0x4d ∧ X86IfCapture.code[0]? = some 0x0f ∧
+    X86LoadCapture.propImage.view.read 74 = some (0x0f#8) ∧
+    X86LoadCapture.propImage.view.read 67 = some (0x41#8) := by
   refine ⟨by decide, by decide, ?_, ?_⟩ <;> kernel_reflexivity
 
 end Mettapedia.Machines.TIsa.X86BranchCompiler.Controls

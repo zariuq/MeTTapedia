@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalMembershipProgram
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalMembershipProgram
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
 
 /-!
 # Authored removal of every selected natural-list occurrence
@@ -7,6 +9,8 @@ import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramSuffix
 Membership and filtering are equation computations. Every matching occurrence
 is removed; order and multiplicity of retained entries are preserved.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+module
+
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Discrete Optimal Transport (PMF)
@@ -16,6 +18,8 @@ We work with probability mass functions `PMF α` and define:
 This is intentionally lightweight: we do **not** attempt to prove the full Wasserstein
 metric properties here; we only set up robust definitions and basic lemmas.
 -/
+
+@[expose] public section
 
 noncomputable section
 

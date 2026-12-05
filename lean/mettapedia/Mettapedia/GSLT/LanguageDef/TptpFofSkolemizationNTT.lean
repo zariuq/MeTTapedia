@@ -374,8 +374,8 @@ theorem generatedLanguage_validate :
   apply LanguageDef.validate_eq_nil_of_concreteSyntaxAndRewrites
   · rw [generatedDefinition_equations]
     rfl
-  all_goals try decide +kernel
-  exact generatedDefinition_rewrites_validate
+  case hrewriteValid => exact generatedDefinition_rewrites_validate
+  all_goals decide +kernel
 
 /-- Every source-indexed formation and introduction row is locally valid by
 the shared generator-family theorem. -/

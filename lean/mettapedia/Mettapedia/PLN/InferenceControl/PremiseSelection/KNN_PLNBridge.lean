@@ -1,5 +1,7 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.KNN
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # PLN Bridge for k-NN Premise Selection
@@ -8,6 +10,8 @@ This file connects the k-NN relevance formula to PLN evidence combination.
 We show that a natural PLN evidence aggregation (using hplus) produces a
 positive-evidence total equal to the k-NN relevance score (ENNReal version).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 

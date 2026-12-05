@@ -1,3 +1,5 @@
+module
+
 /-!
 # Admission of concurrent jobs under a memory budget
 
@@ -18,6 +20,8 @@ admitted once nothing else runs (`capped_admission_progress`).
 The safety result needs no knowledge of the jobs' growth: the bound comes
 from the caps, which the admission rule controls.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

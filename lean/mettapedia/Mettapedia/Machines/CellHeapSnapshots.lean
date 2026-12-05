@@ -30,8 +30,8 @@ theorem EqualLive.of_cells {left right : Heap Term} (top : left.top = right.top)
   unfold Heap.read
   rw [← top]
   by_cases inside : slot < left.top
-  · rw [if_pos inside, if_pos inside, cells slot inside]
-  · rw [if_neg inside, if_neg inside]
+  · rw [ite_eq_left inside, ite_eq_left inside, cells slot inside]
+  · rw [ite_eq_right inside, ite_eq_right inside]
 
 def savedHeap (machine : Machine Term) (depth : Nat) : Option (Heap Term) :=
   (machine.backtrackTo depth).map Machine.heap
@@ -139,7 +139,7 @@ theorem cut_marks (machine : Machine Term) (bypass : Nat) :
     (machine.cut bypass).choices.map ChoicePoint.heapMark = (machine.choices.map ChoicePoint.heapMark).drop bypass := by
   rw [← List.map_drop]
   cases remaining : machine.choices.drop bypass <;> simp only [Machine.cut, remaining]
-  all_goals rfl
+  rfl
 
 /-- New depth `n` after the cut observes precisely old depth `bypass + n`,
 including when no such old choice exists. -/

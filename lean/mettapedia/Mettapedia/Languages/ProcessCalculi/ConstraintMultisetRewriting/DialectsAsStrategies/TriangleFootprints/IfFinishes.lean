@@ -67,9 +67,7 @@ theorem fine_invocations_nil {expected : Atom} {signature : SelectedTypePolicy}
     (next : Fine dispatch lookup policy ⟨space, .returning [], stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space,
       .work (.invocations live scope expected signature operator arguments []), stack, emitted⟩ :=
-  fine_det (.internal .invocationsNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_invocations_cons {expected : Atom} {signature : SelectedTypePolicy}
     {operator : Entry.Value} {arguments : List Entry.Value} {activation : Frame}
@@ -83,9 +81,7 @@ theorem fine_invocations_cons {expected : Atom} {signature : SelectedTypePolicy}
     Fine dispatch lookup policy ⟨space,
       .work (.invocations live scope expected signature operator arguments
         (activation :: activations)), stack, emitted⟩ :=
-  fine_det (.internal .invocationsCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_functionStart {expected : Atom} {signature : SelectedTypePolicy}
     {operator : Entry.Value} {arguments : List Entry.Value} {activation : Frame}
@@ -108,17 +104,13 @@ theorem fine_functionHeads_frame {requests : List Completed.ArgumentRequest} {he
       stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning heads,
       .functionHeads live scope requests :: stack, emitted⟩ :=
-  fine_det (.internal .functionHeads) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_functionBranches_nil {requests : List Completed.ArgumentRequest}
     (next : Fine dispatch lookup policy ⟨space, .returning [], stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .work (.functionBranches live scope requests []), stack,
       emitted⟩ :=
-  fine_det (.internal .functionBranchesNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_functionBranches_continue {requests : List Completed.ArgumentRequest}
     {head : Result} {heads : List Result} (notStopped : ¬ IsEmptyOrErrorRel head.1.erase)
@@ -139,17 +131,13 @@ theorem fine_functionAssemble {head : Entry.Value} {R : List Result}
     (next : Fine dispatch lookup policy ⟨space,
       .returning (R.map (Completed.functionAssemble head)), stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning R, .functionAssemble head :: stack, emitted⟩ :=
-  fine_det (.internal .functionAssemble) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_argumentsNil {activation : Frame}
     (next : Fine dispatch lookup policy ⟨space,
       .returning [(Entry.Value.argumentPacket [], activation)], stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .work (.arguments live scope [] activation), stack, emitted⟩ :=
-  fine_det (.internal .argumentsNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_argumentsCons {request : Completed.ArgumentRequest}
     {requests : List Completed.ArgumentRequest} {activation : Frame}
@@ -158,9 +146,7 @@ theorem fine_argumentsCons {request : Completed.ArgumentRequest}
       .arguments live scope request.1 requests :: stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space,
       .work (.arguments live scope (request :: requests) activation), stack, emitted⟩ :=
-  fine_det (.internal .argumentsCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_arguments_frame {original : Entry.Value} {requests : List Completed.ArgumentRequest}
     {heads : List Result}
@@ -168,18 +154,14 @@ theorem fine_arguments_frame {original : Entry.Value} {requests : List Completed
       .work (.argumentBranches live scope original requests heads), stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning heads,
       .arguments live scope original requests :: stack, emitted⟩ :=
-  fine_det (.internal .arguments) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_argumentBranches_nil {original : Entry.Value}
     {requests : List Completed.ArgumentRequest}
     (next : Fine dispatch lookup policy ⟨space, .returning [], stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space,
       .work (.argumentBranches live scope original requests []), stack, emitted⟩ :=
-  fine_det (.internal .argumentBranchesNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_argumentBranches_continue {original : Entry.Value}
     {requests : List Completed.ArgumentRequest} {head : Result} {heads : List Result}
@@ -201,9 +183,7 @@ theorem fine_argumentTail {head : Entry.Value} {R : List Result}
     (next : Fine dispatch lookup policy ⟨space,
       .returning (R.map (Completed.argumentPrepend head)), stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning R, .argumentTail head :: stack, emitted⟩ :=
-  fine_det (.internal .argumentTail) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 /-- Discharge an append using a proof plan for an empty remaining batch. -/
 private theorem fine_append_empty {remaining : Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual.Task}

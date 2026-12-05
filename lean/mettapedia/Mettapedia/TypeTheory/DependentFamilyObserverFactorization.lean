@@ -1,5 +1,7 @@
-import Mathlib.Logic.Equiv.Basic
-import Mettapedia.TypeTheory.ExtensionalReadout
+module
+
+public import Mathlib.Logic.Equiv.Basic
+public import Mettapedia.TypeTheory.ExtensionalReadout
 
 /-!
 # Dependent families over extensional observations
@@ -21,6 +23,8 @@ This is a type-level factorization statement.  It does not assert equality of
 fibres, choose a type theory, or add descent coherence beyond the displayed
 fibre equivalences.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

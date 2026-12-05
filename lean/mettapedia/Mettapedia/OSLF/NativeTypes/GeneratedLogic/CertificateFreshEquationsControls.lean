@@ -3,18 +3,19 @@ import Mettapedia.OSLF.NativeTypes.GeneratedLogic.CertificateFreshEquations
 /-!
 # Controls: a certificate for the η-law
 
-A language of abstractions and applications with the η-law `Lam (λx. App F x) = F` (`etaCalc`). Read with fresh values
-(`freshReading`), `F` stands for a closed term: the law's side condition, `x` not free in `F`.
+A language of abstractions and applications with the η-law `Lam (λx. App F x) = F` (`etaCalc`). The value of `F` on the
+left side could use `x`, which the right side does not bind, so the law is read from right to left (`eta_read`): every
+term is its expansion, and an abstraction is contracted when it is the expansion of a term, so when `x` is not free in
+`F`.
 
-- **The certificate passes the fresh check** (`eta_checked`). Its model reads an abstraction as whether it is constant,
-  `Lam` as negation, and `App f a` as `a` when `f` holds and as true otherwise. Both directions of η hold under every
-  fresh table, where `F` is a constant. So it respects the fresh reading (`eta_respected`).
-- **The law relates what it should**: `Lam (λx. App K x)` is `K` in the fresh reading (`eta_instance`).
-- **The certificate separates what the law must not relate**: `Lam (λy. Lam (λx. App x x))` and `Lam (λy. y)` have
-  different values (`apart`), so they are not equivalent in the fresh reading (`fresh_apart`).
-- **The syntax theory relates them** (`syntax_relates`): matched by the scoped instantiation, `F` is bound to `x`, and
-  put back under one binder fewer it names `y`. So no certificate that separates them respects the syntax theory
-  (`syntax_not_respected`).
+- **The certificate passes the check** (`eta_checked`). Its model reads an abstraction as whether it is constant, `Lam`
+  as negation, and `App f a` as `a` when `f` holds and as true otherwise. So it respects every reading of the law
+  (`eta_respected`).
+- **The law relates what it should**: every function is its expansion (`eta_expands`), so `Lam (λx. App K x)` is `K`
+  (`eta_closed`), and below a binder `y`, `Lam (λx. App y x)` is `y` (`eta_open`).
+- **It does not relate what it should not**: `Lam (λx. App x x)` is not a variable. Below a binder the certificate tells
+  `Lam (λy. Lam (λx. App x x))` from `Lam (λy. y)` (`apart`), so they are not equivalent in any reading
+  (`self_application_apart`), the syntax theory included.
 - **A model that breaks η is refused** (`identity_refused`): with `Lam` read as the identity, the check fails.
 -/
 
@@ -27,8 +28,9 @@ open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.DerivedContexts (OneHoleContext)
 open Mettapedia.OSLF.Framework.FiniteModels (FiniteModel value)
-open Mettapedia.OSLF.MeTTaIL.Match (applyBindings applyBindingsScoped captureDepth captureDepthList)
-open Mettapedia.GSLT.LanguageDef.WellSorted (HasType FreeTypeContext UsesBareCollection)
+open Mettapedia.OSLF.MeTTaIL.Match (applyBindingsScoped)
+open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars)
+open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern)
 
 /-- `Lam (λ. body)`. -/
 def lam (body : Pattern) : Pattern := .apply "Lam" [.lambda none body]
@@ -55,8 +57,8 @@ def etaCalc : LanguageDef :=
       { label := "K", category := "Term", params := [], syntaxPattern := [] }],
     equations := [eta], rewrites := [] }
 
-/-- The reading of η with fresh values. -/
-def freshReading : LanguageReading := { equations := .instances .fresh }
+/-- **The law is read from right to left only**: from left to right it would take the value of `F` out from under `x`. -/
+theorem eta_read : readsOriented eta .reverse = true ∧ readsOriented eta .forward = false := by decide +kernel
 
 /-! ## The certificate -/
 
@@ -78,59 +80,39 @@ def etaCertificate : Mettapedia.OSLF.Framework.FiniteModels.Certificate Bool whe
 theorem eta_contextual : etaCertificate.contextualValid etaCalc = true := by
   decide +kernel
 
-/-- **The certificate passes the fresh check for η.** -/
-theorem eta_checked : Certificate.freshEquationsValid etaCertificate etaCalc = true := by
+/-- **The certificate passes the check for η.** -/
+theorem eta_checked : Certificate.binderEquationsValid etaCertificate etaCalc = true := by
   decide +kernel
 
-/-- **It respects η read with fresh values.** -/
-theorem eta_respected : RespectsEquations etaCertificate RelationEnv.empty etaCalc freshReading :=
-  respectsEquations_of_freshEquationsValid eta_contextual eta_checked (by decide)
+/-- **It respects η**, in every reading. -/
+theorem eta_respected (reading : LanguageReading) :
+    RespectsEquations etaCertificate RelationEnv.empty etaCalc reading :=
+  respectsEquations_of_binderEquationsValid eta_contextual eta_checked reading
 
 /-! ## What the law relates -/
 
-/-- A single binding reads its metavariable. -/
-theorem applyBindings_single (name : String) (value : Pattern) :
-    applyBindings [(name, value)] (.fvar name) = value := by
-  simp [applyBindings, List.find?]
+/-- **Every term is its expansion**, anywhere in a term. -/
+theorem eta_expands (context : OneHoleContext) (function : Pattern) :
+    EquationStep RelationEnv.empty etaCalc (context.fill function)
+      (context.fill (lam (app (liftBVars 0 1 function) (.bvar 0)))) := by
+  have expanded := AuthoredEquation.reverse (relEnv := RelationEnv.empty) (language := etaCalc) (equation := eta)
+    (source := function) (initial := [("F", function)]) (List.mem_singleton_self _) eta_read.1
+    (by simp [eta, Mettapedia.OSLF.MeTTaIL.Match.matchPattern]) (PremisesValid.nil _)
+  have target : applyBindingsScoped (captureSitesOf eta.right eta.premises) [("F", function)] 0 eta.left =
+      lam (app (liftBVars 0 1 function) (.bvar 0)) := by
+    simp [eta, lam, app, applyBindingsScoped, captureSitesOf, Mettapedia.OSLF.MeTTaIL.Match.captureDepth,
+      Mettapedia.OSLF.MeTTaIL.Match.captureDepthList, List.find?]
+  rw [target] at expanded
+  exact .inContext context (.inl expanded)
 
-theorem applyBindings_other {name other : String} (value : Pattern) (differs : other ≠ name) :
-    applyBindings [(name, value)] (.fvar other) = .fvar other := by
-  have notSame : (name == other) = false := by simpa [beq_eq_false_iff_ne] using Ne.symm differs
-  simp only [applyBindings, List.find?, notSame]
+/-- **`Lam (λx. App K x)` is `K`.** -/
+theorem eta_closed : ObjectEquivalent RelationEnv.empty etaCalc .syntax (lam (app konst (.bvar 0))) konst :=
+  .symm _ _ (.rel _ _ ⟨rfl, rfl, eta_expands .hole konst⟩)
 
-/-- The matcher binds `F` to the function an η-redex applies. -/
-theorem eta_matched (function : Pattern) :
-    [("F", function)] ∈ Mettapedia.OSLF.MeTTaIL.Match.matchPattern eta.left (lam (app function (.bvar 0))) :=
-  Mettapedia.OSLF.MeTTaIL.MatchSpec.matchRel_complete
-    (.apply (.cons (.lambda (.apply (.cons .fvar (.cons .bvar .nil rfl) rfl) rfl)) .nil rfl) rfl)
-
-/-- `K` is a term. -/
-theorem konst_typed : HasType etaCalc FreeTypeContext.empty [] konst (.base "Term") :=
-  HasType.constructor (rule := { label := "K", category := "Term", params := [], syntaxPattern := [] })
-    (by simp [etaCalc]) (by simp [UsesBareCollection, GrammarRule.bareParams]) .nil
-
-/-- **`Lam (λx. App K x)` is `K`**, in the fresh reading. -/
-theorem eta_instance : ObjectStep RelationEnv.empty etaCalc freshReading (lam (app konst (.bvar 0))) konst := by
-  refine ⟨rfl, rfl, ?_⟩
-  show DisciplinedStep RelationEnv.empty etaCalc .fresh _ _
-  have step := DisciplinedStep.inContext (relEnv := RelationEnv.empty) (language := etaCalc) (discipline := .fresh)
-    .hole (Or.inl (DisciplinedEquation.forward (equation := eta) (source := lam (app konst (.bvar 0)))
-      (initial := [("F", konst)]) (List.mem_singleton_self _) rfl (eta_matched konst) (PremisesValid.nil _)
-      (fun name type member => by
-        simp only [eta, List.mem_singleton, Prod.mk.injEq] at member
-        obtain ⟨rfl, rfl⟩ := member
-        rw [applyBindings_single]
-        exact ⟨FreeTypeContext.empty, [], konst_typed⟩)
-      (by
-        intro name captured _ _
-        by_cases same : name = "F"
-        · subst same
-          rw [applyBindings_single]
-          rfl
-        · rw [applyBindings_other konst same]
-          rfl)))
-  simpa [OneHoleContext.fill, applyBindingsScoped, eta, captureSitesOf, captureDepth, captureDepthList,
-    Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars, applyBindings_single, List.find?] using step
+/-- **Below a binder `y`, `Lam (λx. App y x)` is `y`**: the value may use the variables of the context. -/
+theorem eta_open : ObjectEquivalent RelationEnv.empty etaCalc .syntax (lam (lam (app (.bvar 1) (.bvar 0))))
+    (lam (.bvar 0)) :=
+  .symm _ _ (.rel _ _ ⟨rfl, rfl, eta_expands (.apply "Lam" [] (.lambda none .hole) []) (.bvar 0)⟩)
 
 /-! ## What the law must not relate -/
 
@@ -144,26 +126,10 @@ def identityLam : Pattern := lam (.bvar 0)
 theorem apart : value etaModel selfApplier ≠ value etaModel identityLam := by
   decide +kernel
 
-/-- **So they are not equivalent in the fresh reading.** -/
-theorem fresh_apart : ¬ ObjectEquivalent RelationEnv.empty etaCalc freshReading selfApplier identityLam :=
-  not_objectEquivalent_of_value eta_respected apart
-
-/-- **The syntax theory relates them**: the scoped instantiation binds `F` to `x` and puts it back under one binder
-fewer, where it names `y`. -/
-theorem syntax_relates : ObjectStep RelationEnv.empty etaCalc .syntax selfApplier identityLam := by
-  refine ⟨rfl, rfl, ?_⟩
-  show EquationStep RelationEnv.empty etaCalc selfApplier identityLam
-  have step := EquationStep.inContext (relEnv := RelationEnv.empty) (language := etaCalc)
-    (.apply "Lam" [] (.lambda none .hole) [])
-    (Or.inl (AuthoredEquation.forward (equation := eta) (source := lam (app (.bvar 0) (.bvar 0)))
-      (initial := [("F", .bvar 0)]) (List.mem_singleton_self _) rfl (eta_matched (.bvar 0)) (PremisesValid.nil _)))
-  simpa [OneHoleContext.fill, applyBindingsScoped, eta, captureSitesOf, captureDepth, captureDepthList,
-    Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars, selfApplier, identityLam, lam, app, applyBindings_single]
-    using step
-
-/-- **No certificate that separates them respects the syntax theory.** -/
-theorem syntax_not_respected : ¬ RespectsEquations etaCertificate RelationEnv.empty etaCalc .syntax :=
-  fun respects => apart (respects _ _ (Relation.EqvGen.rel _ _ syntax_relates))
+/-- **`Lam (λx. App x x)` is not the variable `y`**, in any reading of the law. -/
+theorem self_application_apart (reading : LanguageReading) :
+    ¬ ObjectEquivalent RelationEnv.empty etaCalc reading selfApplier identityLam :=
+  not_objectEquivalent_of_value (eta_respected reading) apart
 
 /-! ## A model that breaks η -/
 
@@ -178,7 +144,7 @@ def identityCertificate : Mettapedia.OSLF.Framework.FiniteModels.Certificate Boo
   { etaCertificate with model := identityModel }
 
 /-- **The check refuses it.** -/
-theorem identity_refused : Certificate.freshEquationsValid identityCertificate etaCalc = false := by
+theorem identity_refused : Certificate.binderEquationsValid identityCertificate etaCalc = false := by
   decide +kernel
 
 end Mettapedia.OSLF.NativeTypes.GeneratedLogic.FreshEquationControls

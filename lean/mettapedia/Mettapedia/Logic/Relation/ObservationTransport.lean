@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Relation.Normalization
+module
+
+public import Mettapedia.Logic.Relation.Normalization
 
 /-!
 # Observations along exact embeddings of reduction relations
@@ -13,6 +15,8 @@ a syntax, a language, or an evaluator.
 -/
 
 set_option autoImplicit false
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Relation.ObservationTransport
 
@@ -101,6 +105,10 @@ theorem reach_iff (term : Term) (reduct' : Term') :
     | tail _ stepped inductionHypothesis =>
         exact inductionHypothesis.tail ((embedding.exact _ _).mpr ⟨_, stepped, rfl⟩)
 
+/-- The same embedding identifies the successors of the finite-path relation. -/
+def reflTransGen : ExactEmbedding (ReflTransGen step) (ReflTransGen step') :=
+  ⟨embedding.embed, embedding.injective, embedding.reach_iff⟩
+
 theorem imageClaim_embed_iff (claim : Term → Prop) (term : Term) :
     imageClaim embedding.embed claim (embedding.embed term) ↔ claim term := by
   constructor
@@ -146,23 +154,11 @@ theorem must_transportInvariant : TransportInvariant Must := by
 
 theorem mayReach_transportInvariant : TransportInvariant MayReach := by
   intro Term Term' step step' embedding claim term
-  constructor
-  · rintro ⟨reduct', reaches, holds⟩
-    obtain ⟨reduct, reachesReduct, rfl⟩ := (embedding.reach_iff term reduct').mp reaches
-    exact ⟨reduct, reachesReduct, (embedding.imageClaim_embed_iff claim reduct).mp holds⟩
-  · rintro ⟨reduct, reaches, holds⟩
-    exact ⟨embedding.embed reduct, (embedding.reach_iff term _).mpr ⟨reduct, reaches, rfl⟩,
-      reduct, rfl, holds⟩
+  exact may_transportInvariant embedding.reflTransGen claim term
 
 theorem mustReach_transportInvariant : TransportInvariant MustReach := by
   intro Term Term' step step' embedding claim term
-  constructor
-  · intro must reduct reaches
-    exact (embedding.imageClaim_embed_iff claim reduct).mp
-      (must _ ((embedding.reach_iff term _).mpr ⟨reduct, reaches, rfl⟩))
-  · intro must reduct' reaches
-    obtain ⟨reduct, reachesReduct, rfl⟩ := (embedding.reach_iff term reduct').mp reaches
-    exact ⟨reduct, rfl, must reduct reachesReduct⟩
+  exact must_transportInvariant embedding.reflTransGen claim term
 
 theorem deterministic_transportInvariant : TransportInvariant Deterministic := by
   intro Term Term' step step' embedding claim term

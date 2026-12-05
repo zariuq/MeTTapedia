@@ -1,12 +1,14 @@
-import Mathlib.Tactic
-import Mathlib.Order.GaloisConnection.Defs
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.ENNReal.Real
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.Evidence.EvidenceClass
-import Mettapedia.NARS.TruthFunctions
-import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
-import Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
+module
+
+public import Mathlib.Tactic
+public import Mathlib.Order.GaloisConnection.Defs
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.ENNReal.Real
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mettapedia.NARS.TruthFunctions
+public import Mettapedia.NARS.Bridges.PLN.EvidenceTranslation
+public import Mettapedia.NARS.Bridges.PLN.SecondOrderProbability
 
 /-!
 # A finite confidence-weight Galois connection between NARS and PLN
@@ -25,6 +27,8 @@ an arbitrary PLN prior. Infinite count mass has its separately stated boundary.
 References: Goertzel et al., "PLN and NARS Comparison" (2024); Wang,
 "Non-Axiomatic Logic" (2013).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.NARS.Bridges.PLN.InformationAdjunction
 

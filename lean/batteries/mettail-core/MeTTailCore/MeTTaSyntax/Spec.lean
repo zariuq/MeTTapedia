@@ -1,4 +1,7 @@
+import MeTTailCore.ArtifactText
 namespace MeTTailCore.MeTTaSyntax
+
+open MeTTailCore.ArtifactText (jsonStr jsonNat jsonBool jsonOptStr)
 
 structure LexerSpec where
   lineCommentStart : Option String := some ";"
@@ -93,33 +96,6 @@ structure GrammarSpec where
   tokens : List GrammarToken := []
   productions : List GrammarProduction := []
 deriving Repr, DecidableEq, BEq
-
-private def jsonEscape (s : String) : String :=
-  s.foldl
-    (fun acc c =>
-      acc ++
-      match c with
-      | '"' => "\\\""
-      | '\\' => "\\\\"
-      | '\n' => "\\n"
-      | '\r' => "\\r"
-      | '\t' => "\\t"
-      | _ => String.singleton c)
-    ""
-
-private def jsonStr (s : String) : String :=
-  "\"" ++ jsonEscape s ++ "\""
-
-private def jsonBool (b : Bool) : String :=
-  if b then "true" else "false"
-
-private def jsonNat (n : Nat) : String :=
-  toString n
-
-private def jsonOptStr (s : Option String) : String :=
-  match s with
-  | some x => jsonStr x
-  | none => "null"
 
 private def jsonOptNat (n : Option Nat) : String :=
   match n with
@@ -265,12 +241,7 @@ def GrammarSpec.renderTreeSitterJs (g : GrammarSpec) : String :=
   ++ "});\n"
 
 def GrammarSpec.checksum (g : GrammarSpec) : UInt64 :=
-  let fnv64Offset : UInt64 := 14695981039346656037
-  let fnv64Prime : UInt64 := 1099511628211
-  let text := g.renderJson ++ "\n---\n" ++ g.renderTreeSitterJs
-  text.toList.foldl
-    (fun h c => (h ^^^ (UInt64.ofNat c.toNat)) * fnv64Prime)
-    fnv64Offset
+  MeTTailCore.ArtifactText.checksumText (g.renderJson ++ "\n---\n" ++ g.renderTreeSitterJs)
 
 def GrammarSpec.checksumString (g : GrammarSpec) : String :=
   toString g.checksum
@@ -408,13 +379,7 @@ def petta : SyntaxSpec :=
 def pettaGrammar : GrammarSpec :=
   petta.toGrammarSpec
 
-private def fnv64Offset : UInt64 := 14695981039346656037
-private def fnv64Prime : UInt64 := 1099511628211
-
-def checksumText (text : String) : UInt64 :=
-  text.toList.foldl
-    (fun h c => (h ^^^ (UInt64.ofNat c.toNat)) * fnv64Prime)
-    fnv64Offset
+def checksumText (text : String) : UInt64 := MeTTailCore.ArtifactText.checksumText text
 
 def SyntaxSpec.checksum (s : SyntaxSpec) : UInt64 :=
   checksumText (s.renderJson)

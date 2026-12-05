@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgments
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalJudgments
 
 /-!
 # Admitted substitutions for external generated judgments
@@ -8,6 +10,8 @@ Substitution components and their equations are interpreted as the authored
 typing and equality judgments. The complete substitution judgment is recovered
 from these ordered components; no model interpretation is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -118,7 +118,7 @@ theorem displayed_reindex {replacement : Face.{u, v, w + 1} Context}
 /-- The incidence carrier of a context value and a material member. -/
 abbrev IncidenceAt (context : Contextᵒᵖ) :=
   { pair : base.obj context × HSet.{w} //
-    pair.2 ∈ family.sets ⟨context, pair.1⟩ }
+    pair.2 ∈ family.sets { obj := context, val := pair.1 } }
 
 /-- Comprehension's dependent pair and material incidence encode the same
 context value and member, with explicit inverse maps. -/
@@ -213,19 +213,18 @@ def memberTermEquiv :
 theorem memberTermEquiv_value (term : family.displayed.sections)
     (context : Contextᵒᵖ) (value : base.obj context) :
     ((family.memberTermEquiv term).left.app context value).val.2 =
-      (term.val ⟨context, value⟩).val := by
+      (term.val { obj := context, val := value }).val := by
   rfl
 
 /-- This predicate states existence of a material member. It does not
 supply a natural member section or select one member from each fibre. -/
 def inhabitedPredicate : Subfunctor base where
-  obj context := { value | ∃ member, member ∈ family.sets ⟨context, value⟩ }
+  obj context := { value | ∃ member, member ∈ family.sets { obj := context, val := value } }
   map {source target} arrow := by
     rintro value ⟨member, belongs⟩
     let transported := family.restriction
-      (CategoryOfElements.homMk
-        (⟨source, value⟩ : base.Elements)
-        (⟨target, base.map arrow value⟩ : base.Elements) arrow rfl) ⟨member, belongs⟩
+      (Functor.Elements.homMk (x := ({ obj := source, val := value } : base.Elements))
+        (y := ({ obj := target, val := base.map arrow value } : base.Elements)) arrow rfl) ⟨member, belongs⟩
     exact ⟨transported.val, transported.property⟩
 
 /-- Support of the existing displayed family is exactly inhabited material
@@ -282,11 +281,11 @@ def base : Face.{0, 0, 1} StageContext where
   map_id _ := rfl
   map_comp _ _ := rfl
 
-def zeroPoint : base.Elements := ⟨Opposite.op (0 : StageContext), PUnit.unit⟩
-def onePoint : base.Elements := ⟨Opposite.op (1 : StageContext), PUnit.unit⟩
+def zeroPoint : base.Elements := { obj := Opposite.op (0 : StageContext), val := PUnit.unit }
+def onePoint : base.Elements := { obj := Opposite.op (1 : StageContext), val := PUnit.unit }
 
 def step : zeroPoint ⟶ onePoint :=
-  CategoryOfElements.homMk _ _
+  Functor.Elements.homMk
     (homOfLE (show (1 : StageContext) ≤ 0 from by decide)).op rfl
 
 /-- An inclusion of material sets gives a nonconstant two-stage family.
@@ -298,7 +297,7 @@ def twoStage (first second : HSet.{0})
     (fun point => if point.1.unop = 0 then first else second)
     (by
       intro source target arrow member belongs
-      have stages := leOfHom arrow.val.unop
+      have stages := leOfHom arrow.hom.unop
       change source.1.unop.val ≤ target.1.unop.val at stages
       by_cases sourceZero : source.1.unop = 0
       · by_cases targetZero : target.1.unop = 0

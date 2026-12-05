@@ -1,5 +1,8 @@
-import Mathlib.Logic.Relation
-import Mettapedia.Logic.FinCases
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Logic.Relation
+public import Mettapedia.Logic.FinCases
 
 /-!
 # Parameterized dependent Pi/Sigma/identity syntax and judgments
@@ -10,6 +13,8 @@ reflexivity are primitive; eliminators may be supplied by declarations with thei
 own typing and computation qualifications. No universe profile or language is
 selected here. Concrete profiles are in `Instances.UniverseProfiles`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
@@ -32,7 +37,8 @@ inductive Tm (Head : Type) : Nat → Type where
   | fst : Tm Head n → Tm Head n
   | snd : Tm Head n → Tm Head n
   | refl : Tm Head n → Tm Head n
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.Tm
 
 /-- The free outer-context indices of a scoped term. Under a binder, index
 zero is bound and each outer index is seen at its successor. This is a
@@ -221,7 +227,8 @@ theorem Tm.mapHead_liftSub (f : Head₁ → Head₂) (σ : Sub Head₁ n m) :
 inductive Ctx (Head : Type) : Nat → Type where
   | nil : Ctx Head 0
   | snoc : Ctx Head n → Tm Head n → Ctx Head (n + 1)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.Ctx
 
 def Ctx.lookup : Ctx Head n → Fin n → Tm Head n
   | .nil, i => nomatch i

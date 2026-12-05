@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSyntax
 
 /-!
 # Actions on propositions, refinement annotations and dependent binders
@@ -7,6 +9,8 @@ The simultaneous operations traverse the independently authored type, term
 and proposition grammars. Refinement predicates and quantified formulas protect
 one variable; a dependent pair branch protects both component variables.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

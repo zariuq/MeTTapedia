@@ -1,6 +1,8 @@
-import Mathlib.Data.Set.Basic
-import Mathlib.Data.Set.Lattice
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.List.Basic
 
 /-!
 # List-Set Bridge Lemmas
@@ -20,6 +22,8 @@ This module provides lemmas bridging List.foldl operations with Set operations.
 - NoncrossingPartitions.lean: Finset union examples
 
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Lists.SetFold
 

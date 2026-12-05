@@ -482,10 +482,15 @@ noncomputable def helperTransport : Transport (helperStep levels O).toStep where
 
 /-! ## Diamonds close up to the block exchange -/
 
-/-- **The diamond of two telescope firings closes whenever both orders are admitted**: the two
-composites are isomorphic along the block exchange. -/
-theorem helper_closes : (helperTransport levels O).Closes := by
-  intro s f g first second afterFirst afterSecond
+/-- The two admitted orders agree along their actual telescope exchange,
+retaining the map that moves knowledge, occurrences and labels. -/
+theorem helper_agrees_along_exchange {s : State rules O} (f g : HelperFiring levels O s)
+    (first : (helperStep levels O).Admits f) (second : (helperStep levels O).Admits g)
+    (afterFirst : (helperStep levels O).Admits (helperResidual f first g))
+    (afterSecond : (helperStep levels O).Admits (helperResidual g second f)) :
+    Local.AgreeAlong (levels := levels) (exchange f.helpers g.helpers)
+      ((helperStep levels O).result (helperResidual f first g) afterFirst).toLocal
+      ((helperStep levels O).result (helperResidual g second f) afterSecond).toLocal := by
   obtain ⟨H₁, d₁⟩ := f
   obtain ⟨H₂, d₂⟩ := g
   have localFirst := (Natural.admits_withHelpers H₁ d₁).mp first
@@ -557,7 +562,14 @@ theorem helper_closes : (helperTransport levels O).Closes := by
     unfold Local.AgreeAlong
     rw [one, two]
     exact ⟨knowledge, present, label⟩
-  exact ⟨(PlainIso.ofAgree (exchangeIso H₁ H₂) agree).symm⟩
+  exact agree
+
+/-- **The diamond of two telescope firings closes whenever both orders are admitted**: the two
+composites are isomorphic along the block exchange. -/
+theorem helper_closes : (helperTransport levels O).Closes := by
+  intro s f g first second afterFirst afterSecond
+  exact ⟨(PlainIso.ofAgree (exchangeIso f.helpers g.helpers)
+    (helper_agrees_along_exchange f g first second afterFirst afterSecond)).symm⟩
 
 /-- **The interface's independence is the admission of both orders.** -/
 theorem helper_independent_iff {s : State rules O} {f g : HelperFiring levels O s} :

@@ -1,8 +1,10 @@
-import Mettapedia.TypeTheory.IndexedContainer
-import Mettapedia.TypeTheory.IndexedPolynomialDescription
-import Mettapedia.TypeTheory.IndexedPolynomialInduction
-import Mathlib.Data.Fintype.Option
-import Mathlib.Data.Fintype.Sum
+module
+
+public import Mettapedia.TypeTheory.IndexedContainer
+public import Mettapedia.TypeTheory.IndexedPolynomialDescription
+public import Mettapedia.TypeTheory.IndexedPolynomialInduction
+public import Mathlib.Data.Fintype.Option
+public import Mathlib.Data.Fintype.Sum
 
 /-!
 # Staged admission of mutual and registered-nested positive blocks
@@ -25,6 +27,8 @@ families selected by the index.  It is not yet Lean's complete nested-inductive
 admission algorithm, a textual `.module` decoder, or guest judgmental
 computation authority.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

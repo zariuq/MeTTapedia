@@ -6,15 +6,15 @@ import Mettapedia.Machines.CellHeapEnvironment
 The two machines advance by different means: one writes a representative
 and trails its old payload, while the other substitutes over a finite map.
 A representation-preserving write such as path compression does not change
-the reference environment. Refusing a non-representative write is a local
-transition precondition, not MeTTa's failure or error policy.
+the reference environment. Class updates apply to representatives; a refused
+update is not an observation of an absent name.
 -/
 
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.CellHeapEnvSteps
 
-open OrderedCellHeap CellHeapTrail CellHeapEnvironment
+open OrderedCellHeap CellHeapTrail CellHeapEnvironment FiniteBindingEnvironment
 
 universe u
 variable {Term : Type u}
@@ -40,20 +40,10 @@ def heapFree (heap : Heap Term) (slot : Nat) : Bool :=
   | some .free => true
   | _ => false
 
-def envFree (env : FiniteEnv Term) (slot : Nat) : Bool :=
-  match env[slot]? with
-  | some (.openClass root) => root == slot
-  | _ => false
-
 theorem heapFree_iff (heap : Heap Term) (slot : Nat) : heapFree heap slot = true ↔ heap.read slot = some .free := by
   cases stored : heap.read slot with
   | none => simp [heapFree, stored]
   | some cell => cases cell <;> simp [heapFree, stored]
-
-theorem envFree_iff (env : FiniteEnv Term) (slot : Nat) : envFree env slot = true ↔ env[slot]? = some (.openClass slot) := by
-  cases found : env[slot]? with
-  | none => simp [envFree, found]
-  | some value => cases value <;> simp [envFree, found]
 
 theorem same_free_test {heap : Heap Term} {env : FiniteEnv Term} (related : Represents heap env) (slot : Nat) :
     heapFree heap slot = envFree env slot := by
@@ -122,13 +112,17 @@ def Edit.onHeap (machine : Machine Term) : Edit Term → Option (Machine Term)
     if heapFree machine.heap left && heapFree machine.heap right then some (linkRepresentatives machine left right) else none
   | .compress slot => some (machine.compress slot)
 
-def Edit.onEnv (env : FiniteEnv Term) : Edit Term → Option (FiniteEnv Term)
-  | .allocate => some env.extend
-  | .assign representative value =>
-    if envFree env representative then some (env.replace representative (.bound value)) else none
-  | .identify left right =>
-    if envFree env left && envFree env right then some (env.union left right) else none
-  | .compress _ => some env
+/-- Compression induces no class update. -/
+def Edit.update : Edit Term → Option (Update Term)
+  | .allocate => some .fresh
+  | .assign representative value => some (.assign representative value)
+  | .identify left right => some (.identify left right)
+  | .compress _ => none
+
+def Edit.onEnv (env : FiniteEnv Term) (edit : Edit Term) : Option (FiniteEnv Term) :=
+  match edit.update with
+  | none => some env
+  | some update => update.apply env
 
 def Related (machine : Machine Term) (env : FiniteEnv Term) : Prop :=
   Backwards machine.heap ∧ Represents machine.heap env
@@ -141,9 +135,9 @@ theorem edit_simulates {machine : Machine Term} {env : FiniteEnv Term} (before :
   | allocate => exact .some ⟨allocate_decreases before.1, allocate_refines before.2⟩
   | assign representative value =>
     have sync := same_free_test before.2 representative
-    simp only [Edit.onHeap, Edit.onEnv, ← sync]
+    simp only [Edit.onHeap, Edit.onEnv, Edit.update, Update.apply, ← sync]
     by_cases vacant : heapFree machine.heap representative = true
-    · simp only [vacant, if_true]
+    · simp only [vacant, ite_true]
       have free := (heapFree_iff _ _).mp vacant
       have both : Backwards (machine.heap.write representative (.value value)) ∧
           Represents (machine.heap.write representative (.value value))
@@ -155,9 +149,9 @@ theorem edit_simulates {machine : Machine Term} {env : FiniteEnv Term} (before :
   | identify left right =>
     have sync := same_free_test before.2 left
     have other := same_free_test before.2 right
-    simp only [Edit.onHeap, Edit.onEnv, ← sync, ← other]
+    simp only [Edit.onHeap, Edit.onEnv, Edit.update, Update.apply, ← sync, ← other]
     by_cases free : (heapFree machine.heap left && heapFree machine.heap right) = true
-    · simp only [free, if_true]
+    · simp only [free, ite_true]
       obtain ⟨first, second⟩ := Bool.and_eq_true_iff.mp free
       have one := (heapFree_iff _ _).mp first
       have two := (heapFree_iff _ _).mp second
@@ -190,17 +184,17 @@ theorem edits_simulate {machine : Machine Term} {env : FiniteEnv Term} (before :
     | none => exact .none
     | some paired => exact ih paired
 
-theorem observe_eq_lookup {machine : Machine Term} {env : FiniteEnv Term} (related : Related machine env)
-    (slot : Nat) : observe machine.heap slot = env[slot]? := by
+theorem observe_eq_lookup {heap : Heap Term} {env : FiniteEnv Term} (ordered : Backwards heap)
+    (related : Represents heap env) (slot : Nat) : observe heap slot = env[slot]? := by
   cases known : env[slot]? with
-  | some value => exact observe_of_denotes related.1 ((related.2.read slot value).mp known)
+  | some value => exact observe_of_denotes ordered ((related.read slot value).mp known)
   | none =>
-    cases seen : observe machine.heap slot with
+    cases seen : observe heap slot with
     | none => rfl
     | some value =>
       have looked := Option.bind_eq_some_iff.mp seen
       obtain ⟨root, ran, ends⟩ := looked
-      have impossible := (related.2.read slot value).mpr ⟨root, derefFuel_sound ran, ends⟩
+      have impossible := (related.read slot value).mpr ⟨root, derefFuel_sound ran, ends⟩
       rw [known] at impossible
       cases impossible
 
@@ -218,7 +212,7 @@ theorem local_report_eq {machine : Machine Term} {env : FiniteEnv Term} (before 
   | none => rfl
   | some paired =>
     apply congrArg some
-    exact List.map_congr_left fun slot _ => observe_eq_lookup paired slot
+    exact List.map_congr_left fun slot _ => observe_eq_lookup paired.1 paired.2 slot
 
 namespace Examples
 

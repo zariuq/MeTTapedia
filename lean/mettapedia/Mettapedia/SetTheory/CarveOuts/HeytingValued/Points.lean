@@ -1,6 +1,8 @@
-import Mettapedia.SetTheory.CarveOuts.HeytingValued.Names
-import Mathlib.Order.Atoms
-import Mathlib.SetTheory.ZFC.Basic
+module
+
+public import Mettapedia.SetTheory.CarveOuts.HeytingValued.Names
+public import Mathlib.Order.Atoms
+public import Mathlib.SetTheory.ZFC.Basic
 
 /-!
 # Points of the frame: two-valued readings and the principal collapse
@@ -31,6 +33,8 @@ Choice enters only through the atom: that an atom is completely prime and passes
 implication uses excluded middle. The quotient, the congruence and the positive transfer
 are choice-free.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

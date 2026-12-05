@@ -34,8 +34,12 @@ or ordinal recursion explicitly when a theorem pays for it.  Nothing here
 claims semantic self-consistency or supplies a model — longer indices give
 longer stratification, not soundness.
 -/
-import Mathlib.SetTheory.Ordinal.Arithmetic
-import Mathlib.Order.Max
+module
+
+public import Mathlib.SetTheory.Ordinal.Arithmetic
+public import Mathlib.Order.Max
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.DescentInterface
 

@@ -1,4 +1,4 @@
-import Mettapedia.Machines.TIsa.StoreInstructions.RegisterChoiceP1
+import Mettapedia.Machines.TIsa.StoreInstructions.RegisterChoiceTIsa
 
 /-! The actual x86 choice exit installs the condition frame. -/
 

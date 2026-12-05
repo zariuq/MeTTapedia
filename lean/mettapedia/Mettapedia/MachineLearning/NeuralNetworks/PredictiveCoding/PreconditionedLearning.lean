@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BacktrackingDescent
-import Mathlib.Analysis.CStarAlgebra.Matrix
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.BacktrackingDescent
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 
 /-!
 # Preconditioned predictive-coding weight updates
@@ -17,6 +19,8 @@ This is a controlled statement; it does not assert that arbitrary matrix
 preconditioners or nonlinear networks are ordered solely by distance from the
 identity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

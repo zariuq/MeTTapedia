@@ -81,7 +81,7 @@ def dependentProfileFunctor : Bᵒᵖ ⥤ AddCommMonCat.{u} where
 
 /-- Evidence that depends only on the world gives back the profile functor. -/
 theorem dependentProfileFunctor_of_world (E' : Bᵒᵖ ⥤ AddCommMonCat.{u}) :
-    dependentProfileFunctor Q ((CategoryOfElements.π Q).op ⋙ E') = profileFunctor Q E' :=
+    dependentProfileFunctor Q ((Functor.Elements.π Q).op ⋙ E') = profileFunctor Q E' :=
   CategoryTheory.Functor.ext (fun _ => rfl) (fun _ _ _ => by
     ext p
     rfl)

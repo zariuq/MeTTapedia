@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.Conditional
-import Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Conditional
+public import Mettapedia.Computability.KolmogorovComplexity.ConditionalProgramModel
 
 /-!
 # A computable universal interpreter with auxiliary input
@@ -16,6 +18,8 @@ requires an effective enumeration that preserves prefix-free program domains.
 Keeping that stronger construction separate prevents a plain interpreter from
 silently being advertised as prefix-free.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

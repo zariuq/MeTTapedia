@@ -1,10 +1,12 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mathlib.Algebra.Group.Basic
-import Mathlib.Algebra.Ring.Nat
-import Mathlib.Algebra.Order.Monoid.Defs
-import Mathlib.Algebra.Group.Defs
-import Mathlib.Algebra.Group.Pi.Basic
-import Mathlib.Data.Nat.Basic
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mathlib.Algebra.Group.Basic
+public import Mathlib.Algebra.Ring.Nat
+public import Mathlib.Algebra.Order.Monoid.Defs
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Data.Nat.Basic
 
 /-!
 # Resource Algebras and Cost Maps
@@ -31,6 +33,8 @@ zero on closed paths. Exact coboundary costs satisfy it; see
 
 - Meredith, "Computation, Causality, and Consciousness" (2026), §§6–7
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 

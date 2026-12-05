@@ -110,8 +110,8 @@ theorem perform_preserves_barrier (state : Generations (TermNode Label)) (action
         | none => simpa only [perform, stored, reached] using before
         | some root =>
           by_cases unchanged : root = direct
-          · simpa only [perform, stored, reached, unchanged, if_true] using before
-          · simpa only [perform, stored, reached, if_neg unchanged] using
+          · simpa only [perform, stored, reached, unchanged, ite_true] using before
+          · simpa only [perform, stored, reached, ite_eq_right unchanged] using
               state.write_preserves_barrier TermNode.children before slot (.alias root)
 
 structure Limits where
@@ -412,7 +412,7 @@ theorem writes_history (count : Nat) :
     obtain ⟨height, choice, stack, mark, recorded⟩ := ih
     have known : current.heap.read 0 = some (current.heap.cells 0) := by
       have allocated : 0 < current.heap.top := by rw [show current.heap.top = 1 from height]; decide
-      exact if_pos allocated
+      exact ite_eq_left allocated
     have grew : (current.write 0 (.value ⟨7, []⟩)).choices = [choice.record 0 (current.heap.cells 0)] := by
       have stack' : current.choices = [choice] := stack
       simp only [Machine.write, known, stack']

@@ -216,31 +216,12 @@ theorem account_tick (system : BranchingSystem Node Answer) (depth : Nat)
     (sound : snapshot.Sound system roots) :
     account system depth (BranchingTemporal.tick system scheduler snapshot) =
       account system depth snapshot := by
-  cases ordered : scheduler.reorder snapshot.frontier with
-  | nil => simp [BranchingTemporal.tick, ordered]
-  | cons node pending =>
-      have member : node ∈ snapshot.frontier :=
-        scheduler.mem_reorder_iff.mp (by simp [ordered])
-      have nodeCertified := generated_certified system depth roots certified node
-        (sound.1 node member)
-      have reorderValue := foldValues_perm (finiteBag system depth)
-        (scheduler.reorder_complete snapshot.frontier)
-      have integrateValue := foldValues_perm (finiteBag system depth)
-        (scheduler.integrate_complete pending (system.successors node))
-      unfold account
-      rw [← reorderValue, ordered]
-      simp only [BranchingTemporal.tick, ordered, eventBag_append, foldValues,
-        integrateValue, foldValues_append]
-      have emitted : eventBag
-          (match system.emit node with | none => [] | some answer => [⟨node, answer⟩]) =
-          optionBag (system.emit node) := by
-        cases system.emit node <;> simp [eventBag, optionBag]
-      change (eventBag snapshot.events + eventBag
-        (match system.emit node with | none => [] | some answer => [⟨node, answer⟩])) +
-          (foldValues (finiteBag system depth) pending +
-            foldValues (finiteBag system depth) (system.successors node)) = _
-      rw [emitted, bag_unfold system depth node nodeCertified]
-      ac_rfl
+  apply BranchingTemporal.account_tick_of_selected system scheduler (finiteBag system depth) snapshot
+  intro node pending ordered
+  have member : node ∈ snapshot.frontier :=
+    scheduler.mem_reorder_iff.mp (by simp [ordered])
+  exact bag_unfold system depth node (generated_certified system depth roots certified node
+    (sound.1 node member))
 
 /-- The native controller may change policy and memory at every turn. All
 completed source trees remain accounted for by emitted and pending work. -/

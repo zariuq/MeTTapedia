@@ -1045,6 +1045,24 @@ theorem flattenRaw_labels_unique (sourceName : String) (value : Value)
   rw [firstBody, secondBody] at sameBody
   exact Decl.term.inj sameBody
 
+/-- Coercion-level projection changes parameter and result sorts while preserving
+labels. Hence the projected grammar still has a unique rule at each label. -/
+theorem presentationGrammar_labels_unique (sourceName : String) (value : Value)
+    (coherent : ∀ item ∈ value.entries, ∀ rule,
+      item.body = .term rule → item.label = (.term, rule.label))
+    (valid : ModuleAlgebra.Valid value.entries.toFinset) :
+    ∀ first ∈ (presentationGrammar sourceName value).terms,
+      ∀ second ∈ (presentationGrammar sourceName value).terms,
+        first.label = second.label → first = second := by
+  have unique := flattenRaw_labels_unique sourceName value coherent valid
+  unfold presentationGrammar
+  split
+  · exact unique
+  · intro first one second two equal
+    obtain ⟨x,hx,rfl⟩ := List.mem_map.mp one
+    obtain ⟨y,hy,rfl⟩ := List.mem_map.mp two
+    exact congrArg _ (unique x hx y hy equal)
+
 theorem retained_labels_unique (language : LanguageDef) (binaryLabels : List String)
     (labels : ∀ first ∈ language.terms, ∀ second ∈ language.terms,
       first.label = second.label → first = second) :
@@ -1104,23 +1122,23 @@ theorem flatten_deleted_instances (sourceName : String) (value : Value)
     (coherent : ∀ item ∈ value.entries, ∀ rule,
       item.body = .term rule → item.label = (.term, rule.label))
     (accepted : recheck value.entries = .ok checked)
-    (member : row ∈ (flattenRaw sourceName value).equations)
+    (member : row ∈ (presentationGrammar sourceName value).equations)
     (deleted : unwrapEquation (bareLabels (keepDeclaredBare value.declaredBare
-        (retainSharedCollectionLabels (flattenRaw sourceName value) (binaryCollectionLabels value)))) row ∉
+        (retainSharedCollectionLabels (presentationGrammar sourceName value) (binaryCollectionLabels value)))) row ∉
       (flatten sourceName value).equations) :
     Relation.EqvGen (LawStep (CollectionLaws.declared (flatten sourceName value)))
       (unwrap (bareLabels (keepDeclaredBare value.declaredBare
-          (retainSharedCollectionLabels (flattenRaw sourceName value) (binaryCollectionLabels value))))
+          (retainSharedCollectionLabels (presentationGrammar sourceName value) (binaryCollectionLabels value))))
         (applyBindings bindings row.left))
       (unwrap (bareLabels (keepDeclaredBare value.declaredBare
-          (retainSharedCollectionLabels (flattenRaw sourceName value) (binaryCollectionLabels value))))
+          (retainSharedCollectionLabels (presentationGrammar sourceName value) (binaryCollectionLabels value))))
         (applyBindings bindings row.right)) := by
   have labels := kept_labels_unique value.declaredBare _
-    (retained_labels_unique (flattenRaw sourceName value) (binaryCollectionLabels value)
-      (flattenRaw_labels_unique sourceName value coherent (recheck_input_valid accepted)))
+    (retained_labels_unique (presentationGrammar sourceName value) (binaryCollectionLabels value)
+      (presentationGrammar_labels_unique sourceName value coherent (recheck_input_valid accepted)))
   refine declareAlgebras_deleted_instances
     (keepDeclaredBare value.declaredBare
-      (retainSharedCollectionLabels (flattenRaw sourceName value) (binaryCollectionLabels value)))
+      (retainSharedCollectionLabels (presentationGrammar sourceName value) (binaryCollectionLabels value)))
     _ row bindings labels member fun kept => deleted ?_
   change _ ∈ (declareAlgebras _ _).equations.map (unwrapEquation (bareLabels (declareAlgebras _ _)))
   rw [declareAlgebras_bareLabels]

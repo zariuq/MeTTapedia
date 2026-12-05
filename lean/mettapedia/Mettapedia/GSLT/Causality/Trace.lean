@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Traces and the Reversible Envelope
@@ -31,6 +33,8 @@ appears entirely in the boundary condition (empty trace = initial state).
 - Danos & Krivine, "Reversible CCS"
 - Phillips & Ulidowski, "Reversible process calculi"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 

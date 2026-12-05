@@ -349,7 +349,8 @@ def orientationConverse (equation : Equation) (orientation : Orientation) : Opti
 /-- **Whether the clauses under its binding declaration read an orientation** (`DeclaredTriples.declaredReads`). -/
 def orientationDeclaredReads (equation : Equation) (orientation : Orientation) : Bool :=
   match (orientedRule equation orientation).bindings with
-  | some spec => DeclaredTriples.declaredReads (orientedRule equation orientation) spec
+  | some spec => DirectLeftMatching.admits (orientedRule equation orientation) &&
+      DeclaredTriples.declaredReads (orientedRule equation orientation) spec
   | none => false
 
 /-- **The clauses of one orientation of an equation, read as its rule, at its sorts**: its triple and its converse
@@ -757,7 +758,19 @@ theorem orientationDeclaredReads_spec {equation : Equation} {orientation : Orien
       DeclaredTriples.declaredReads (orientedRule equation orientation) spec = true := by
   unfold orientationDeclaredReads at reads
   split at reads
-  · exact ⟨_, ‹_›, reads⟩
+  · exact ⟨_, ‹_›, (Bool.and_eq_true_iff.mp reads).2⟩
+  · cases reads
+
+/-- The selected orientation may match its left side with the ordinary row
+matcher. Its produced side retains its own declared renaming. -/
+theorem orientation_match_eq {equation : Equation} {orientation : Orientation}
+    (reads : orientationDeclaredReads equation orientation = true) (source : Pattern) :
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule (orientedRule equation orientation) source =
+      matchPattern (orientedRule equation orientation).left source := by
+  apply DirectLeftMatching.matchRule_eq_matchPattern
+  unfold orientationDeclaredReads at reads
+  split at reads
+  · exact (Bool.and_eq_true_iff.mp reads).1
   · cases reads
 
 /-- **A generator clause**: a clause of an orientation of an equation, or the clause of the laws. -/
@@ -1708,7 +1721,7 @@ theorem ruleClauses_canonical : ∀ {rules : List RewriteRule},
         unfold DemandRules.ruleClause
         split
         · exact tripleChecked_canonical (canonical rule List.mem_cons_self) other
-        · simp
+        · split <;> simp
       have later := ruleClauses_canonical (fun r inside => canonical r (List.mem_cons_of_mem _ inside)) other
       simp only [ruleClauses]
       generalize DemandRules.ruleClause rule = first at here
@@ -3794,7 +3807,6 @@ theorem putBag_closes : SplicesClose RelationEnv.empty splicing putBag := by
   cases valid with
   | rule found matched passed _reduced =>
       rename_i index rule initial final witnesses
-      rw [Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.matchPatternForRule_eq_syntactic] at matched
       cases index with
       | succ _ => simp [splicing] at found
       | zero =>
@@ -3802,7 +3814,7 @@ theorem putBag_closes : SplicesClose RelationEnv.empty splicing putBag := by
           subst found
           have one : matchPattern spliceWhole.left putBag =
               [[("r", .collection .hashBag [.apply "b" []] none), ("x", .apply "a" [])]] := by decide +kernel
-          rw [one, List.mem_singleton] at matched
+          rw [StepPremises.captureCompatible_match (rule := spliceWhole) (by decide +kernel), one, List.mem_singleton] at matched
           subst matched
           cases passed
           decide +kernel

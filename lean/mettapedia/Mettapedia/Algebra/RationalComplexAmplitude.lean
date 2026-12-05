@@ -1,7 +1,9 @@
-import Mathlib.Algebra.QuadraticAlgebra.Basic
-import Mathlib.Data.Complex.Basic
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.QuadraticAlgebra.Basic
+public import Mathlib.Data.Complex.Basic
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic
 
 /-!
 # Exact rational complex amplitudes
@@ -15,6 +17,8 @@ alternative amplitudes may interfere. Consequently normalization and support
 must be declared observations, rather than silent changes of coefficient
 algebra.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

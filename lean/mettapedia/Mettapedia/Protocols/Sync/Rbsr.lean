@@ -1,9 +1,11 @@
-import Mathlib.Data.Finset.SymmDiff
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Nat.Log
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.Finset.SymmDiff
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Range-based set reconciliation, with fingerprints that can collide
@@ -47,6 +49,8 @@ fingerprints agree breaks the split bound (`splitMutant_exceeds`).
 Not modelled here: the messages between the two parties, bucket counts other
 than two, and frame limits.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -92,12 +92,12 @@ theorem liftImage_computable {assignment : ℕ → Assignment}
   beta_reduce
   by_cases inside : input.2 < input.1.unpair.2
   · have image : lift input.1.unpair.2 (assignment input.1.unpair.1) input.2 = .bvar input.2 := by
-      simp only [lift, if_pos inside]
-    rw [image, patternCode_bvar, decide_eq_true inside, cond_true]
+      simp only [lift, ite_eq_left inside]
+    rw [image, patternCode_bvar, decide_eq_true inside, Bool.cond_true]
   · have image : lift input.1.unpair.2 (assignment input.1.unpair.1) input.2 =
         Substitution.liftBVars 0 input.1.unpair.2 (assignment input.1.unpair.1 (input.2 - input.1.unpair.2)) := by
-      simp only [lift, if_neg inside]
-    rw [image, ← liftCode_patternCode, decide_eq_false inside, cond_false]
+      simp only [lift, ite_eq_right inside]
+    rw [image, ← liftCode_patternCode, decide_eq_false inside, Bool.cond_false]
 
 /-- **Substituting by a member of a family of assignments is computable on codes**, as a function of the member and
 the pattern, when the codes of the family's images are. -/
@@ -137,7 +137,7 @@ theorem occurrenceAssignment_images (dependencies depth : ℕ) (arguments : List
       (Primrec.nat_sub.to_comp.comp Computable.id (Computable.const dependencies)))
   refine (Computable.cond below argument ambient).of_eq fun index => ?_
   by_cases inside : index < dependencies
-  · simp only [occurrenceAssignment, if_pos inside, patternCode_getD, decide_eq_true inside, cond_true]
+  · simp only [occurrenceAssignment, ite_eq_left inside, patternCode_getD, decide_eq_true inside, Bool.cond_true]
   · simp [occurrenceAssignment, inside, patternCode_bvar]
 
 /-- The codes of a binding occurrence's inverse spine are computable, as a function of the ambient context. -/
@@ -279,7 +279,7 @@ theorem instantiateValue?_computable (dependencies : List TypeExpr) (depth : ℕ
     simp only [instantiateValue?, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, lengths]
   · exact option_none.of_eq fun input => by
       simp only [instantiateValue?, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
-      rw [if_pos (by simpa using lengths)]
+      rw [ite_eq_left (by simpa using lengths)]
 
 /-! ## The instance of a contextual value at an occurrence -/
 

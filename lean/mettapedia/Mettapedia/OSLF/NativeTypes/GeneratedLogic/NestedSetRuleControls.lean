@@ -62,6 +62,7 @@ theorem deep_nested : NestedSetLanguage deepSets hfRule [1, 1, 3] where
     subst member
     exact ⟨deepLeft_nested deepSets, by decide, rfl⟩
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 abbrev deepForms : CanonicalForms RelationEnv.empty deepSets 2 := nestedForms deep_nested 2
 
@@ -112,6 +113,7 @@ theorem guardedDeep_nested (relEnv : RelationEnv) : NestedSetLanguageWith relEnv
     subst member
     exact ⟨deepLeft_nested guardedDeep, by decide, premisesTransfer_guards (by decide)⟩
   byCapture := List.all_eq_true.mp (by decide +kernel)
+  leftByCapture := List.all_eq_true.mp (by decide +kernel)
 
 /-- **Where `enabled` holds, the guarded rule fires at `{{1}}`**, at a presentation with a copy. -/
 theorem guarded_fires :

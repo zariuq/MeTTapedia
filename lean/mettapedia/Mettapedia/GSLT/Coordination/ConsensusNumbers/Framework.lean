@@ -1,6 +1,8 @@
-import Mathlib.Data.ENat.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.ENat.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic
 
 /-!
 # Wait-free consensus from shared objects
@@ -70,6 +72,8 @@ such type.
 * `Controls.ownInput_disagrees_two`: for two processes with inputs `false` and `true`, the same
   protocol violates agreement at the start.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

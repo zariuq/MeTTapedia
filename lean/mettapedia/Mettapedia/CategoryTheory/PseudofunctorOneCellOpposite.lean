@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Bicategory.Functor.Pseudofunctor
-import Mathlib.CategoryTheory.Bicategory.Opposites
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Functor.Pseudofunctor
+public import Mathlib.CategoryTheory.Bicategory.Opposites
 
 /-!
 # The one-cell opposite of a pseudofunctor
@@ -12,6 +14,8 @@ This construction is useful for indexed semantics.  A covariant semantic
 pseudofunctor into `Cat` becomes contravariant after taking one-cell
 opposites, and can then be composed with bicategorical Yoneda.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Comma.Over.Pullback
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
-import Mathlib.CategoryTheory.Limits.Preserves.Finite
+module
+
+public import Mathlib.CategoryTheory.Comma.Over.Pullback
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+public import Mathlib.CategoryTheory.Limits.Preserves.Finite
 
 /-!
 # Complete pullback comparisons of finite-limit functors
@@ -10,6 +12,8 @@ pullback. Its comparison with the target's choice is the unique complete
 pullback isomorphism. Both projection readouts and naturality retain the
 original display and base arrows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

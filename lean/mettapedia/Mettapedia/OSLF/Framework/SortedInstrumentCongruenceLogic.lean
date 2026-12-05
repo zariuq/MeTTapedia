@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceSystem
-import Mathlib.Data.Set.Finite.Basic
+module
+
+public import Mettapedia.OSLF.Framework.SortedInstrumentCongruenceSystem
+public import Mathlib.Data.Set.Finite.Basic
 
 /-!
 # The structural-modal logic of an instrument kit, and its adequacy
@@ -36,6 +38,8 @@ conjunction or branching hypothesis is unavoidable there. On supported
 terms the structural connectives suffice without conjunction, negation or
 any branching hypothesis.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

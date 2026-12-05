@@ -47,7 +47,7 @@ lemma restrict_realizeAssign (S : Finset V)
   simp [restrictToSet, realizeAssign, hp]
 
 /-- The atom on which the coordinates in `S` equal `xS`. -/
-def assignEvent (S : Finset V)
+noncomputable def assignEvent (S : Finset V)
     (xS : ∀ p : ((S : Finset V) : Set V), bn.stateSpace p.1) : Set bn.JointSpace :=
   eventOfConstraints (bn := bn)
     (constraintsOfRestrict (bn := bn) (S : Set V) xS)

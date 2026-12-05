@@ -30,7 +30,7 @@ open Mettapedia.GSLT.LanguageDef.EquationSemantics (EquationGenerator EquationIn
 open Mettapedia.GSLT.LanguageDef.RestrictionBlocks (BaseContext HoleType ObjectChain ObjectShapes ProcEquiv PlainLaws
   closeTails closeTailsList substFree substFreeList derived_mono objectChain_mono final_of_premises_nil)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Full (AmbShape ambient_instance_shape ambient_derived_shape
-  ambient_premises_nil ambient_raw_notDeeper ambientRepBlock ambientBlock)
+  ambient_premises_nil ambient_raw_notDeeper ambient_raw_read ambientRepBlock ambientBlock)
 open Mettapedia.Languages.ProcessCalculi.Ambient.Encoding (procType cap_apply_inv shape_not_cap)
 
 /-! ## The shapes -/
@@ -115,6 +115,10 @@ theorem comm_premises_nil {equation : Equation} (member : equation ∈ ambientCo
 plainly. -/
 theorem comm_plain : PlainLaws ambientCommCalc where
   premises _ member := comm_premises_nil member
+  read equation member raw orientation := by
+    rcases comm_laws_cases member with core | path
+    · exact ambient_raw_read core raw orientation
+    · rcases pathLaw_cases path with rfl | rfl | ⟨cap, fused, -, rfl⟩ <;> cases orientation <;> rfl
   aligned equation member raw := by
     rcases comm_laws_cases member with core | path
     · exact ambient_raw_notDeeper core raw
@@ -134,18 +138,18 @@ theorem comm_instance_shape {base : BasePremiseEvaluator} {fuel : Nat} {source t
     (equationInstance : EquationInstanceAt base ambientCommCalc fuel source target) :
     CommShape source target ∨ CommShape target source := by
   cases equationInstance with
-  | forward member raw matched premises applied =>
+  | forward member raw matched premises applied plain =>
       rcases comm_laws_cases member with core | path
       · rcases ambient_instance_shape (.forward core raw matched
-          (premises_transfer (ambient_premises_nil core) premises) applied) with shape | shape
+          (premises_transfer (ambient_premises_nil core) premises) applied plain) with shape | shape
         · exact .inl (.core shape)
         · exact .inr (.core shape)
       · rw [final_of_premises_nil (comm_premises_nil member) premises] at applied
         exact .inl (.path (path_forward path matched applied))
-  | reverse member raw matched premises applied =>
+  | reverse member raw matched premises applied plain =>
       rcases comm_laws_cases member with core | path
       · rcases ambient_instance_shape (.reverse core raw matched
-          (premises_transfer (ambient_premises_nil core) premises) applied) with shape | shape
+          (premises_transfer (ambient_premises_nil core) premises) applied plain) with shape | shape
         · exact .inl (.core shape)
         · exact .inr (.core shape)
       · rw [final_of_premises_nil (comm_premises_nil member) premises] at applied
@@ -161,6 +165,14 @@ theorem comm_instance_shape {base : BasePremiseEvaluator} {fuel : Nat} {source t
         · exact .inr (.core shape)
       · rcases pathLaw_cases path with rfl | rfl | ⟨cap, fused, -, rfl⟩ <;>
           exact absurd (readsRaw_of_none rfl) (by rw [notRaw]; decide)
+  | moving member notPlain read matched premises applied =>
+      rcases comm_laws_cases member with core | path
+      · rcases ambient_instance_shape (.moving core notPlain read matched
+          (premises_transfer (ambient_premises_nil core) premises) applied) with shape | shape
+        · exact .inl (.core shape)
+        · exact .inr (.core shape)
+      · simp only [pathLaws, List.mem_cons, List.not_mem_nil, or_false] at path
+        rcases path with rfl | rfl | rfl | rfl | rfl <;> exact absurd notPlain (by decide +kernel)
 
 /-- **Every generator of the static theory with paths has a shape**, one way or the other. -/
 theorem comm_generator_shape {base : BasePremiseEvaluator} {source target : Pattern}

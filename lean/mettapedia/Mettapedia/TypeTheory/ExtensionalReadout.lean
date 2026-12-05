@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
+module
+
+public import Mettapedia.TypeTheory.DependencyExtensionalityOrthogonality
 
 /-!
 # Split extensional readouts and observer descent
@@ -18,6 +20,8 @@ The Boolean canary instantiates the construction with a function carrier that
 retains an unobserved route tag.  Extensional behavior is complete and has a
 canonical section, but the tag neither descends nor can be reconstructed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

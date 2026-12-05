@@ -137,6 +137,11 @@ private theorem rhoEquationInstanceAt_canonicalize_eq
         | tail _ impossible => cases impossible
       rw [equationEquality, readsRaw_of_none rfl] at notRaw
       cases notRaw
+  | moving membership notPlain _ _ _ _ =>
+      change List.Mem _ [rhoQuoteDropEquation] at membership
+      cases membership with
+      | head => exact absurd notPlain (by decide +kernel)
+      | tail _ impossible => cases impossible
 
 /-- Rho declares exactly one collection algebra: the parallel bag with unit
 `PZero`, flattening on. -/

@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRelations
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRelations
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Limits.Constructions.FiniteProductsOfBinaryProducts
 
 /-!
 # The category of admitted relative arrows
@@ -16,6 +18,8 @@ preservation of base limits and exponentials requires additional relative
 diagram comparisons; it does not follow merely from adjoining formal limit
 and exponential expressions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

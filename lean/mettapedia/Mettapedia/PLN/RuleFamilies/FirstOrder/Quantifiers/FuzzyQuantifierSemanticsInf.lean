@@ -1,4 +1,6 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SugenoIntegral
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SugenoIntegral
 
 /-!
 # Arbitrary-Domain Fuzzy Quantifier Semantics
@@ -6,6 +8,8 @@ import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.SugenoIntegral
 General-domain fuzzy quantifier semantics based on capacities of proxy cuts,
 with a Sugeno-integral quantitative hook living alongside the Chapter-11 proxy layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPremises
-import Mathlib.Data.Finset.Pi
-import Mathlib.Data.Fintype.OfMap
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteBranchingGSOSPremises
+public import Mathlib.Data.Finset.Pi
+public import Mathlib.Data.Fintype.OfMap
 
 /-!
 # Natural finite behavior from independent GSOS clauses
@@ -16,6 +18,8 @@ positive occurrence separately. Clause identifiers and their complete
 selected inputs remain available as firing receipts; equal target trees
 and variable identifications may collapse their extensional outputs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

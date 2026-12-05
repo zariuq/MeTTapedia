@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Dynamics.WeightCost
-import Mathlib.Data.Complex.Basic
+module
+
+public import Mettapedia.GSLT.Dynamics.WeightCost
+public import Mathlib.Data.Complex.Basic
 
 /-!
 # Finite-Support Path Integrals over GSLTs
@@ -30,6 +32,8 @@ This is the right small kernel for later work:
 - Meredith, "Computation, Causality, and Consciousness" (2026), §9
 - Feynman & Hibbs, "Quantum Mechanics and Path Integrals"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT
 

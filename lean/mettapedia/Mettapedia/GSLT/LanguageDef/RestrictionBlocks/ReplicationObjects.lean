@@ -261,7 +261,7 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
   | restrictionNil binder =>
       exact .ofInstance ⟨0, .forward (initialBindings := []) (finalBindings := []) signature.nil_mem
         (readsRaw_of_none rfl) (by simp [restrictionNilOf, matchPattern, matchArgs, mergeBindings]) (.nil _)
-        (by simp [restrictionNilOf, applyBindings])⟩ sourceTyped targetTyped sourceObject targetObject
+        (by simp [restrictionNilOf, applyBindings]) (nil_keepsPlace _)⟩ sourceTyped targetTyped sourceObject targetObject
   | exchange outerBinder innerBinder body =>
       obtain ⟨outerBody, -, rfl⟩ := signature.restriction_typed sourceTyped
       obtain ⟨bodyTyped, -, rfl⟩ := signature.restriction_typed outerBody
@@ -356,7 +356,8 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
       exact .symm _ _ (ObjectChain.ofInstance ⟨0, .forward (initialBindings := [("P", process)])
         (finalBindings := [("P", process)]) (ReplicationSignature.unfold_mem (block := block)) (readsRaw_of_none rfl)
         (by simp [replicationUnfoldOf, matchPattern, matchArgs, mergeBindings]) (.nil _)
-        (by simp [replicationUnfoldOf, applyBindings])⟩ targetTyped sourceTyped targetObject sourceObject)
+        (by simp [replicationUnfoldOf, applyBindings])
+        (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩ targetTyped sourceTyped targetObject sourceObject)
   | unfoldSwap process rest =>
       cases collection_tail_none sourceObject
       obtain ⟨-, sortIs, membersTyped⟩ := signature.bag_members sourceTyped
@@ -375,17 +376,20 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
       exact .trans _ _ _ reordered (.symm _ _ (ObjectChain.ofInstance ⟨0, .forward (initialBindings := [("P", process)])
         (finalBindings := [("P", process)]) (ReplicationSignature.unfold_mem (block := block)) (readsRaw_of_none rfl)
         (by simp [replicationUnfoldOf, matchPattern, matchArgs, mergeBindings]) (.nil _)
-        (by simp [replicationUnfoldOf, applyBindings])⟩ targetTyped middleTyped targetObject middleObject))
+        (by simp [replicationUnfoldOf, applyBindings])
+        (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩ targetTyped middleTyped targetObject middleObject))
   | replicationNil =>
       exact .ofInstance ⟨0, .forward (initialBindings := []) (finalBindings := [])
         (ReplicationSignature.nil_mem (block := block)) (readsRaw_of_none rfl)
         (by simp [replicationNilOf, matchPattern, matchArgs, mergeBindings]) (.nil _)
-        (by simp [replicationNilOf, applyBindings])⟩ sourceTyped targetTyped sourceObject targetObject
+        (by simp [replicationNilOf, applyBindings])
+        (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩ sourceTyped targetTyped sourceObject targetObject
   | twice process =>
       exact .ofInstance ⟨0, .forward (initialBindings := [("P", process)]) (finalBindings := [("P", process)])
         (ReplicationSignature.twice_mem (block := block)) (readsRaw_of_none rfl)
         (by simp [replicationTwiceOf, matchPattern, matchArgs, mergeBindings]) (.nil _)
-        (by simp [replicationTwiceOf, applyBindings])⟩ sourceTyped targetTyped sourceObject targetObject
+        (by simp [replicationTwiceOf, applyBindings])
+        (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩ sourceTyped targetTyped sourceObject targetObject
   | par first second rest swapped =>
       have tailNone : rest = none := by
         simp only [isObjectPattern, isObjectPatternList, Bool.and_true, Bool.and_eq_true] at sourceObject
@@ -396,7 +400,8 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
         (finalBindings := [("Q", second), ("P", first)]) (ReplicationSignature.par_mem (block := block))
         (readsRaw_of_none rfl)
         (by simp [replicationParOf, matchPattern, matchArgs, mergeBindings, matchBag]) (.nil _)
-        (by simp [replicationParOf, applyBindings])⟩ sourceTyped targetTyped sourceObject targetObject
+        (by simp [replicationParOf, applyBindings])
+        (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩ sourceTyped targetTyped sourceObject targetObject
   | parReverse first second rest swapped =>
       cases collection_tail_none sourceObject
       cases swapped <;>
@@ -404,13 +409,15 @@ theorem shape_objectChain_base {free : FreeTypeContext} {bound : List TypeExpr} 
         (finalBindings := [("Q", second), ("P", first)]) (ReplicationSignature.par_mem (block := block))
         (readsRaw_of_none rfl)
         (by simp [replicationParOf, matchPattern, matchArgs, mergeBindings, matchBag]) (.nil _)
-        (by simp [replicationParOf, applyBindings])⟩ sourceTyped targetTyped sourceObject targetObject
+        (by simp [replicationParOf, applyBindings])
+        (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩ sourceTyped targetTyped sourceObject targetObject
   | idempotent process rest =>
       cases collection_tail_none sourceObject
       exact .ofInstance ⟨0, .forward (initialBindings := [("P", process)]) (finalBindings := [("P", process)])
         (ReplicationSignature.idempotent_mem (block := block)) (readsRaw_of_none rfl)
         (by simp [replicationIdempotentOf, matchPattern, matchArgs, mergeBindings, matchBag]) (.nil _)
-        (by simp [replicationIdempotentOf, applyBindings])⟩ sourceTyped targetTyped sourceObject targetObject
+        (by simp [replicationIdempotentOf, applyBindings])
+        (replicationLaws_keepPlace block _ (by simp [replicationLaws]))⟩ sourceTyped targetTyped sourceObject targetObject
   | bagPerm permutation =>
       exact .ofDerived (Mettapedia.GSLT.LanguageDef.EquationSemantics.DerivedInstance.bagPerm_of_sorted
         ⟨free, bound, sourceTyped⟩ permutation) sourceTyped targetTyped sourceObject targetObject

@@ -137,7 +137,7 @@ theorem bisimilar_iff_sat (finite : ∀ ℓ s, {f : Fir s | offers ℓ s f}.Fini
   classical
   refine ⟨(fun f : {f : Fir s // offers ℓ s f ∧ P.Admits f} => P.result f.1 f.2.2) '' Set.univ, ?_, ?_⟩
   · have : Finite {f : Fir s // offers ℓ s f ∧ P.Admits f} :=
-      ((finite ℓ s).subset fun f member => member.1).to_subtype
+      ((finite ℓ s).subset (t := {f : Fir s | offers ℓ s f ∧ P.Admits f}) fun f member => member.1).to_subtype
     exact Set.finite_univ.image _
   · rintro t ⟨f, admitted, offered, rfl⟩
     exact ⟨_, ⟨⟨f, offered, admitted⟩, Set.mem_univ _, rfl⟩, rfl⟩

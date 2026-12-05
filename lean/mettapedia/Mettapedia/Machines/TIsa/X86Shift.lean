@@ -1,7 +1,7 @@
 import Mettapedia.Machines.TIsa.X86SubByteImmediate
 import Mettapedia.Machines.TIsa.X86MaskedFlags
 import Mettapedia.Machines.TIsa.X86SignExtension
-import Mettapedia.Machines.TIsa.P1Scalar
+import Mettapedia.Machines.TIsa.ScalarInstructions
 
 /-!
 # Original fetched 64-bit immediate SHL, SHR and SAR
@@ -17,7 +17,7 @@ set_option autoImplicit false
 section
 variable [X86Registers.MemoryPrimitives]
 tisa_model_file% "Mettapedia/Machines/TIsa/Models/X86Registers/ShiftFunctions.lean.inc"
-  sha256 "24c26d340b825c300ff27b0c5e2b312af985cc033a07587ae194c28ee896b24d"
+  sha256 "684f0d6e1ad2e5953c7f58e42757febeb9f3e8bfa0253d7589a0b9f3faa8bb66"
   imports [Sail, X86Registers.Defs, X86Registers.SpecializationV1]
 end
 
@@ -473,14 +473,14 @@ theorem result_frame (state : State) (destination : Fin 16) (value : Word)
 
 theorem source_value (operation : Shift) (value : Word) (destination : Fin 12)
     (count : BitVec 8) (admitted : count.toNat < 64) :
-    P1Scalar.evaluate (.shift operation .u64 destination destination count.toNat) [value] =
+    ScalarInstructions.evaluate (.shift operation .u64 destination destination count.toNat) [value] =
       some (evaluate operation value (count.setWidth 6)) := by
   cases operation <;>
-    simp [P1Scalar.evaluate,P1Scalar.shiftWord,P1Scalar.narrow,evaluate,
+    simp [ScalarInstructions.evaluate,ScalarInstructions.shiftWord,ScalarInstructions.narrow,evaluate,
       Shift.evaluate,admitted,BitVec.toNat_setWidth,Nat.mod_eq_of_lt admitted]
 
 theorem source_rejects64 (operation : Shift) (value : Word) (destination : Fin 12) :
-    P1Scalar.evaluate (.shift operation .u64 destination destination 64) [value] = none := by rfl
+    ScalarInstructions.evaluate (.shift operation .u64 destination destination 64) [value] = none := by rfl
 
 theorem native_masks64 (operation : Shift) (value : Word) :
     evaluate operation value ((64#8).setWidth 6) = value := by

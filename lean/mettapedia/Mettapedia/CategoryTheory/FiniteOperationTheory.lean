@@ -1,8 +1,10 @@
-import Mathlib.CategoryTheory.Category.KleisliCat
-import Mathlib.CategoryTheory.InducedCategory
-import Mathlib.CategoryTheory.Opposites
-import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
-import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+module
+
+public import Mathlib.CategoryTheory.Category.KleisliCat
+public import Mathlib.CategoryTheory.InducedCategory
+public import Mathlib.CategoryTheory.Opposites
+public import Mathlib.CategoryTheory.Limits.Shapes.BinaryProducts
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Finite-arity operation theories of lawful monads
@@ -18,6 +20,8 @@ theories. It preserves the explicit projections and tupling. Whether such
 computations are finitary, and which operational enrichment they carry, are
 additional qualifications; neither property is imposed on arbitrary monads.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

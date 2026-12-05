@@ -1,7 +1,11 @@
-import Mathlib.Algebra.Ring.Basic
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Ring.Basic
+public import Mathlib.Tactic.Ring
 
 /-! Cofactor elimination for a transversal monomial. -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.Polynomial.Certificate.Transversal
 

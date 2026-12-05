@@ -1,6 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.Ring.Basic
-import Mathlib.Algebra.Group.Units.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Ring.Basic
+public import Mathlib.Algebra.Group.Units.Basic
 
 /-!
 # Layouts of list values and representation independence
@@ -29,6 +32,8 @@ abstraction (`Layout`).
   operation that reads it would make programs depend on the layout.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.Collections.Layouts
@@ -40,7 +45,8 @@ inductive Terminal (A : Type u) (V : Type v) where
   | nil
   | var (v : V)
   | improper (tail : A)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.Collections.Layouts.Terminal
 
 /-- The meaning of a list value: its explicit elements and how it ends. -/
 abbrev Abstract (A : Type u) (V : Type v) := List A × Terminal A V

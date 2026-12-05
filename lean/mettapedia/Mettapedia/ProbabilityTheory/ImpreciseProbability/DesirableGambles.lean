@@ -1,9 +1,11 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.Real.Archimedean
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
-import Mathlib.Algebra.Order.Group.Cone
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.Real.Archimedean
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+public import Mathlib.Algebra.Order.Group.Cone
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Desirable Gambles: A Minimal Foundation for Credal Sets
@@ -47,6 +49,8 @@ Stanford Encyclopedia of Philosophy:
 Key insight (informal): The D1-D4 axioms are a lean way to axiomatize coherent imprecise
 probability. Stronger algebraic theories add exact additive structure on top of this.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.ImpreciseProbability.DesirableGambles
 

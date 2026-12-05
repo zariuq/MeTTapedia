@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.InternalCategoryDiagram
-import Mathlib.CategoryTheory.Category.Quiv
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryDiagram
+public import Mathlib.CategoryTheory.Category.Quiv
 
 /-!
 # The internal category of retained event paths
@@ -11,6 +13,8 @@ chosen-pullback construction makes it an internal presheaf category.
 Operational edges remain distinct from identities and from their endpoint
 pair; no edge is identified with equality of vertices.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

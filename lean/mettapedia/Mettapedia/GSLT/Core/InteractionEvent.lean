@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.GSLT
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Functor.Basic
+module
+
+public import Mettapedia.GSLT.Core.GSLT
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Functor.Basic
 
 /-!
 # Proof-relevant interaction events
@@ -15,6 +17,8 @@ only the interactions relevant to one observer or physical profile.  Cost is
 also separate: it decorates an event and erases without changing the step that
 the event authorizes.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core.InteractionEvent
 

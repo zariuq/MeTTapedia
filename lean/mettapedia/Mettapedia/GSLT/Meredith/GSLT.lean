@@ -1,5 +1,7 @@
-import Mathlib.Logic.Relation
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mathlib.Logic.Relation
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # GSLT: Paper-Aligned Abstract Framework
@@ -15,6 +17,8 @@ This file layers on top of `Mettapedia.GSLT.Core.GSLT`:
 
 - Meredith, "Computation, Causality, and Consciousness" (2026), §2, Defs 2.1–2.2
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Meredith
 

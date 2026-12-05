@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LP.Substitution
+module
+
+public import Mettapedia.Logic.LP.Substitution
 
 /-!
 # Logic Programming Kernel: Unification (Martelli-Montanari)
@@ -20,6 +22,8 @@ First-order unification over LP signatures with function symbols.
 - Lloyd, *Foundations of Logic Programming*, Ch. 1
 - Ribeiro et al., "A Mechanized Textbook Proof of a Unification Algorithm" (SBMF 2015)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

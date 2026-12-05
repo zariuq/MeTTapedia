@@ -1,4 +1,6 @@
-import Mettapedia.Logic.Relation.Normalization
+module
+
+public import Mettapedia.Logic.Relation.Normalization
 
 /-!
 # Componentwise development
@@ -7,6 +9,8 @@ An inverted constructor step recovers the reductions of its operands.
 The same one-step law supports complete developments and finite path
 decomposition, including operands from different binding contexts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.Substitution
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.Logic.LP.Substitution
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Logic Programming Kernel: Matching (One-Sided Unification)
@@ -22,6 +24,8 @@ across the pattern list.
 
 - Lloyd, *Foundations of Logic Programming*, Ch. 1 (matching in T_P)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

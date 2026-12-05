@@ -1,8 +1,10 @@
-import Mettapedia.Logic.GunkyMereology
-import Mathlib.Algebra.Ring.BooleanRing
-import Mathlib.RingTheory.Spectrum.Prime.Topology
-import Mathlib.Topology.Perfect
-import Mathlib.Topology.Separation.Basic
+module
+
+public import Mettapedia.Logic.GunkyMereology
+public import Mathlib.Algebra.Ring.BooleanRing
+public import Mathlib.RingTheory.Spectrum.Prime.Topology
+public import Mathlib.Topology.Perfect
+public import Mathlib.Topology.Separation.Basic
 
 /-!
 # Stone duality for gunky Boolean algebras: atomless ⟺ perfect
@@ -22,6 +24,8 @@ an atom of `B` is an isolated point of `S(B)`. Two concrete corollaries tie the 
 to the gunky witnesses of `GunkyMereology`: Cantor space is perfect (`perfectSpace_cantor`),
 matching the gunky Boolean algebra of Cantor clopens.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Foundations.Gunk
 

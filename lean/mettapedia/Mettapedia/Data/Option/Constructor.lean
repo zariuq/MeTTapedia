@@ -1,6 +1,10 @@
-import Mathlib.Data.Option.Basic
+module
+
+public import Mathlib.Data.Option.Basic
 
 /-! # Presence and relations of independently checked constructor arguments -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

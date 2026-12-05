@@ -1,7 +1,9 @@
-import Mathlib.Combinatorics.Quiver.Path
-import Mathlib.Order.WellFounded
-import Mathlib.Data.Nat.Find
-import Mathlib.Tactic
+module
+
+public import Mathlib.Combinatorics.Quiver.Path
+public import Mathlib.Order.WellFounded
+public import Mathlib.Data.Nat.Find
+public import Mathlib.Tactic
 
 /-!
 # Productive observations of infinite event executions
@@ -13,6 +15,8 @@ observed events arbitrarily far along it. This concerns existing executions;
 existence, source adequacy, scheduling fairness and terminal outcomes are separate.
 `NonZeno` here is observation productivity; no physical clock is specified.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -619,19 +619,22 @@ theorem equationInstanceAt_base {base base' : Mettapedia.OSLF.MeTTaIL.Contextual
     {fuel : ℕ} {source target : Pattern} (instance_ : EquationInstanceAt base rhoCalc fuel source target) :
     EquationInstanceAt base' rhoCalc fuel source target := by
   cases instance_ with
-  | forward member raw matched premises applied =>
+  | forward member raw matched premises applied plain =>
     have none := rhoCalc_unconditional _ member
     rw [none] at premises
     cases premises
-    exact .forward member raw matched (by rw [none]; exact PremisesAt.nil _) applied
-  | reverse member raw matched premises applied =>
+    exact .forward member raw matched (by rw [none]; exact PremisesAt.nil _) applied plain
+  | reverse member raw matched premises applied plain =>
     have none := rhoCalc_unconditional _ member
     rw [none] at premises
     cases premises
-    exact .reverse member raw matched (by rw [none]; exact PremisesAt.nil _) applied
+    exact .reverse member raw matched (by rw [none]; exact PremisesAt.nil _) applied plain
   | declared member notRaw _ =>
-    exact absurd (Mettapedia.OSLF.MeTTaIL.ReferenceStep.equationAligned_parts (rhoCalc_equationsAligned _ member)).1
+    exact absurd (Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_equationAligned (rhoCalc_equationsAligned _ member))
       (by simp [notRaw])
+  | moving member notPlain _ _ _ _ =>
+    exact absurd (Mettapedia.OSLF.MeTTaIL.ReferenceStep.keepsPlace_of_equationAligned (rhoCalc_equationsAligned _ member))
+      (by simp [notPlain])
 
 /-- **A step of the syntax theory keeps the canonical form**, whatever it binds its variables to. -/
 theorem canonicalize_eq_of_equationStep {source target : Pattern} (step : EquationStep relEnv rhoCalc source target) :

@@ -29,21 +29,21 @@ open MemoryBinding (Native)
 universe u p
 variable {σ : LPSignature.{u,u,p,u}} {rules : Rules σ} {world : LiveWorld σ}
 
-def pending (trial : Attempt rules world) (machine : P1WordExecution.State) : SymbolicExecution.Frame σ :=
+def pending (trial : Attempt rules world) (machine : WordExecution.State) : SymbolicExecution.Frame σ :=
   (enter machine world).setLevel (SymbolicPrepared.level trial) (SymbolicFiringCode.beforeSolve trial)
 
 def operands (trial : Attempt rules world) : List (Term σ) :=
   RootedObserverLayout.operands (compile trial).roots (storeOf world).occurrences
 
-theorem source_operands (trial : Attempt rules world) (machine : P1WordExecution.State) (answer : Subst σ) :
+theorem source_operands (trial : Attempt rules world) (machine : WordExecution.State) (answer : Subst σ) :
     (source trial machine answer).operands = operands trial := rfl
 
-theorem equation_problem (trial : Attempt rules world) (machine : P1WordExecution.State) :
+theorem equation_problem (trial : Attempt rules world) (machine : WordExecution.State) :
     ((pending trial machine).levels (SymbolicPrepared.level trial)).bindings.problem world.state.knowledge =
       problem trial.seed := by
   simpa only [pending, StoreInstructions.State.setLevel, Function.update_self] using SymbolicFiringCode.beforeSolve_problem trial
 
-theorem same_level (trial : Attempt rules world) (machine : P1WordExecution.State) (answer : Subst σ) :
+theorem same_level (trial : Attempt rules world) (machine : WordExecution.State) (answer : Subst σ) :
     (sourceResult (pending trial machine) (SymbolicPrepared.level trial) SymbolicPortCode.passReg (some answer)).levels
       (SymbolicPrepared.level trial) = ((source trial machine answer).frame.levels (SymbolicPrepared.level trial)) := by
   simp only [sourceResult, source, pending, SymbolicFiringCode.checked, StoreInstructions.State.setLevel,
@@ -58,7 +58,7 @@ variable {image : NativeImage.View} {base : BitVec 48}
     observation input. Even an empty tape retains its
     roots and zero/one register palette. -/
 theorem ready {state : Native} {start refused : ℕ} {sourceGraph : PackedTerms.Arena}
-    (trial : Attempt rules world) (machine : P1WordExecution.State)
+    (trial : Attempt rules world) (machine : WordExecution.State)
     (symbols : UnifierHeaders.Symbols σ) (answer : Subst σ)
     (arrived : Routed symbols layout.rootDescriptor roots term map agenda trail image base start refused
         (operands trial) sourceGraph state (some answer)) :

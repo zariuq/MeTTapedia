@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
+module
+
+public import Mettapedia.TypeTheory.DependentFamilyObserverFactorization
 
 /-!
 # Equality families over observations
@@ -19,6 +21,8 @@ This result concerns Lean equality families.  It does not identify them with
 an arbitrary object-language identity type, assume equality reflection, or
 choose a proof-irrelevance policy.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.HigherOrderInternalPredicateObject
-import Mettapedia.CategoryTheory.InternalPredicateQuantifier
-import Mettapedia.CategoryTheory.InternalPredicateExistential
+module
+
+public import Mettapedia.CategoryTheory.HigherOrderInternalPredicateObject
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifier
+public import Mettapedia.CategoryTheory.InternalPredicateExistential
 
 /-!
 # Earned higher-order instances of the finite quantifier diagrams
@@ -12,6 +14,8 @@ scope then earns the local monotonicity diagram; the original quantifier
 adjunction earns the two local unit/counit diagrams. These instantiate the
 finite contract without assuming a whole generated interpretation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

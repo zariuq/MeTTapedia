@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.FiniteActionTreeBisimulation
+module
+
+public import Mettapedia.CategoryTheory.FiniteActionTreeBisimulation
 
 /-!
 # Coiteration and uniqueness for unordered finite action trees
@@ -9,6 +11,8 @@ finite enumeration. A colour-preserving coalgebra map is unique: its raw
 representatives and the constructed raw coiterations form a two-sided
 bisimulation. No branch order is required of that map or its enumeration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

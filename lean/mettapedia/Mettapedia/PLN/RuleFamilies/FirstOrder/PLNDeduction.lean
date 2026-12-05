@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # PLN Deduction Rule Formalization
@@ -41,6 +43,8 @@ With the independence assumption P(C|A,B) ≈ P(C|B), this becomes the formula.
 - Goertzel, Ikle, et al. "Probabilistic Logic Networks" (2009)
 - MeTTa PLN: metta/common/formula/DeductionFormula.metta
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
 

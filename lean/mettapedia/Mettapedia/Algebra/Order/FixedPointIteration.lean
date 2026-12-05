@@ -1,5 +1,7 @@
-import Mathlib.Order.FixedPoints
-import Mathlib.Order.OrderIsoNat
+module
+
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Order.OrderIsoNat
 
 /-!
 # Bottom and top iteration of monotone maps
@@ -9,6 +11,8 @@ iterate is the least fixed point; a stable top iterate is the greatest. The
 appropriate chain condition gives eventual stabilization. No fairness or bound
 on the work of one iteration is inferred from these order laws.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

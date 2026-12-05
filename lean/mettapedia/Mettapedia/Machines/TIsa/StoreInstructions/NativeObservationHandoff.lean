@@ -103,7 +103,7 @@ variable {image : NativeImage.View} {base : BitVec 48}
 
 theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {refused exhausted malformed start : ℕ} {before : Native}
-    (trial : Attempt rules world) (machine : P1WordExecution.State) (answer : Subst σ)
+    (trial : Attempt rules world) (machine : WordExecution.State) (answer : Subst σ)
     (principal : unifyTotal (problem trial.seed) = some answer)
     (symbols : UnifierHeaders.Symbols σ) (banks : Banks (bankCount trial) (storeOf world).occurrences.length)
     (size : words.size = (compile trial).roots.length + (storeOf world).occurrences.length)

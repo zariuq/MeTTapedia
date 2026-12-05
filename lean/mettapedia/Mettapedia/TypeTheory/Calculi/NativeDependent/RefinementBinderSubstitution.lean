@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementSubstitution
 
 /-!
 # Opening proposition and refinement binders
@@ -8,6 +10,8 @@ Its newest value packs the two component variables with their renamed type
 annotations. The resulting commuting square earns substitution of a motive
 over a complete pair and of the corresponding two-component branch.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

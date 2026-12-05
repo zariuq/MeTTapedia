@@ -1,3 +1,5 @@
+module
+
 /-!
 # Generic Reflexive-Transitive Closure for Process Calculi
 
@@ -30,6 +32,8 @@ abbrev MultiStep := RTClosure Reduces
 Named `RTClosure` / `RTClosureProp` to avoid conflict with Mathlib's
 `Star` typeclass (star operations on algebraic structures).
 -/
+
+@[expose] public section
 
 universe u
 

@@ -1,6 +1,9 @@
-import Mettapedia.CategoryTheory.RunAccount
-import Mathlib.CategoryTheory.PathCategory.Basic
-import Mathlib.Algebra.FreeMonoid.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.CategoryTheory.RunAccount
+public import Mathlib.CategoryTheory.PathCategory.Basic
+public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-!
 # Visible traces and costs are both run accounts
@@ -25,6 +28,8 @@ answering, although their raw traces differ and their costs agree
 (`fault_erasure_identifies`).  Whether an observer may forget an event is a
 declared contract, not a consequence of the account.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -66,7 +71,9 @@ end Paths
 inductive Event where
   | fault
   | served
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.Contracts.Accounts.Event
 
 /-- Traces of events are compared as lists. -/
 instance : DecidableEq (FreeMonoid Event) := FreeMonoid.toListEquiv.decidableEq
@@ -86,7 +93,9 @@ inductive Node where
   | faulted
   | working
   | done
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr _root_.Mettapedia.GSLT.Contracts.Accounts.Node
 
 /-- Edges: a fault then the answer, or administrative work then the answer. -/
 inductive Edge : Node → Node → Type where

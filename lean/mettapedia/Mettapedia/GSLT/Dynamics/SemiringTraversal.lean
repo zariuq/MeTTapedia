@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Dynamics.UnfoldingTraversal
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Algebra.Ring.Defs
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.Algebra.BigOperators.Group.Multiset.Defs
+module
+
+public import Mettapedia.GSLT.Dynamics.UnfoldingTraversal
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Algebra.Ring.Defs
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Defs
 
 /-!
 # Semiring-weighted traversals: one invariance theorem for every answer algebra
@@ -44,6 +46,8 @@ consume only `Complete` (bag-respecting) traversals, so a weighted query means
 the same thing under an eager engine, a backtracking engine, and a
 demand-driven engine.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.SemiringTraversal
 

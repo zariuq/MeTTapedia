@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.EquationSemantics
 import Mettapedia.GSLT.LanguageDef.PartialRecursivePresentation
 import Mettapedia.OSLF.MeTTaIL.ReferenceStepAgreement
 import Mettapedia.OSLF.MeTTaIL.ContextualStepFuel
@@ -1069,34 +1070,7 @@ theorem numeral_step_iff {m : ℕ} {target : Pattern} :
 section Alignment
 
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep (notDeeper notDeeperList extraNotDeeper extraNotDeeperList sourceAligned
-  premiseAligned ruleAligned ReferenceProfile)
-
-mutual
-  theorem notDeeper_of_binderFree (sites : Pattern) :
-      ∀ pattern : Pattern, binderFree pattern = true → notDeeper sites 0 pattern = true
-    | .fvar _, _ => by simp only [notDeeper]; split <;> simp
-    | .bvar _, _ => by simp [notDeeper]
-    | .apply _ arguments, free => by
-        simp only [notDeeper]
-        exact notDeeperList_of_binderFree sites arguments free
-    | .lambda _ _, free => by simp [binderFree] at free
-    | .multiLambda _ _ _, free => by simp [binderFree] at free
-    | .subst _ _, free => by simp [binderFree] at free
-    | .collection _ elements rest, free => by
-        simp only [notDeeper, Bool.and_eq_true]
-        refine ⟨notDeeperList_of_binderFree sites elements free, ?_⟩
-        cases rest with
-        | none => rfl
-        | some _ => simp only; split <;> simp
-
-  theorem notDeeperList_of_binderFree (sites : Pattern) :
-      ∀ patterns : List Pattern, binderFreeList patterns = true → notDeeperList sites 0 patterns = true
-    | [], _ => by simp [notDeeperList]
-    | pattern :: patterns, free => by
-        simp only [binderFreeList, Bool.and_eq_true] at free
-        simp only [notDeeperList, notDeeper_of_binderFree sites pattern free.1,
-          notDeeperList_of_binderFree sites patterns free.2, Bool.and_self]
-end
+  premiseAligned ruleAligned ReferenceProfile notDeeper_of_binderFree)
 
 mutual
   theorem extraNotDeeper_of_binderFree (lhs : Pattern) (extra : List Pattern) :
@@ -1131,15 +1105,18 @@ theorem sourceAligned_of_binderFree (sites : Pattern) (source : Pattern) (free :
   | fvar _ => rfl
   | _ => exact notDeeper_of_binderFree sites _ free
 
-/-- **A rule read by the capture convention, of binder-free congruence premises, is aligned.** -/
+/-- **A rule read by the capture convention, without a declaration, with binder-free sides and binder-free
+congruence premises, is aligned.** -/
 theorem ruleAligned_of_binderFree (rule : RewriteRule)
     (byCapture : Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture rule = true)
     (premises : ∀ premise ∈ rule.premises, ∃ source target, premise = .congruence source target ∧
       binderFree source = true)
-    (right : binderFree rule.right = true) : ruleAligned rule = true := by
+    (right : binderFree rule.right = true) (undeclared : rule.bindings = none)
+    (left : binderFree rule.left = true) : ruleAligned rule = true := by
   unfold ruleAligned
-  rw [Bool.and_eq_true, Bool.and_eq_true, List.all_eq_true]
-  refine ⟨⟨byCapture, fun premise inside => ?_⟩, extraNotDeeper_of_binderFree _ _ _ right⟩
+  rw [Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, List.all_eq_true]
+  refine ⟨⟨⟨byCapture, fun premise inside => ?_⟩, extraNotDeeper_of_binderFree _ _ _ right⟩,
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture_of_binderFree undeclared left⟩
   obtain ⟨source, target, rfl, free⟩ := premises premise inside
   exact sourceAligned_of_binderFree _ source free
 
@@ -1161,13 +1138,13 @@ theorem profile : ReferenceProfile (universal c) := by
   rcases member with (generator | ⟨inference, inRules, rfl⟩) | rfl
   · simp only [generatorRules, List.mem_cons, List.not_mem_nil, or_false] at generator
     rcases generator with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
-  · obtain ⟨_, premiseSchemas, _⟩ := rules_schemas inference inRules
-    refine ruleAligned_of_binderFree _ rfl (fun premise inside => ?_) rfl
+  · obtain ⟨conclusion, premiseSchemas, _⟩ := rules_schemas inference inRules
+    refine ruleAligned_of_binderFree _ rfl (fun premise inside => ?_) rfl rfl (Schema.binderFree conclusion)
     simp only [judgmentRule, valuePremises, List.mem_append, List.mem_map] at inside
     rcases inside with ⟨entry, _, rfl⟩ | ⟨pattern, inPremises, rfl⟩
     · exact ⟨_, _, rfl, binderFree_valuesP _⟩
     · exact ⟨_, _, rfl, Schema.binderFree (Schemas.member premiseSchemas inPremises)⟩
-  · refine ruleAligned_of_binderFree _ rfl (fun premise inside => ?_) rfl
+  · refine ruleAligned_of_binderFree _ rfl (fun premise inside => ?_) rfl rfl rfl
     simp only [relationRule, List.mem_cons, List.not_mem_nil, or_false] at inside
     rcases inside with rfl | rfl | rfl | rfl | rfl
     · exact ⟨_, _, rfl, rfl⟩

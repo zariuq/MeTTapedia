@@ -1,4 +1,7 @@
-import Mettapedia.Tools.KernelReflexivity
+module
+
+public import Mettapedia.Tools.KernelReflexivity
+public meta import Mettapedia.Tools.KernelReflexivity
 
 /-!
 # Kernel checks along a captured list's concatenations
@@ -7,22 +10,25 @@ The leaves are checked by the existing closed equality tactic. The
 concatenation law proves the same Boolean assertion for the original list.
 -/
 
+public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Tools.KernelListChecks
 
 open Lean Meta Elab Tactic
 
-private theorem all_append_of_true {α : Type _} (test : α → Bool) (left right : List α)
+/-- The append proof emitted by `kernel_all_reflexivity` in the importing module. -/
+theorem all_append_of_true {α : Type _} (test : α → Bool) (left right : List α)
     (checkedLeft : left.all test = true) (checkedRight : right.all test = true) :
     (left ++ right).all test = true := by
   simp only [List.all_append, checkedLeft, checkedRight, Bool.true_and]
 
-private def exposeAppend (list : Expr) : MetaM Expr :=
+private meta def exposeAppend (list : Expr) : MetaM Expr :=
   withTransparency .all <|
     withCanUnfoldPred (fun _ info => pure (info.name != ``List.append)) (whnf list)
 
-private partial def proveAll (all element test list : Expr) : TacticM Expr := do
+private meta partial def proveAll (all element test list : Expr) : TacticM Expr := do
   let exposed ← withCurrHeartbeats (exposeAppend list)
   if exposed.isAppOfArity ``List.append 3 then
     let arguments := exposed.getAppArgs

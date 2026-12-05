@@ -1,3 +1,5 @@
+module
+
 /-!
 # Shared Process Algebra Vocabulary
 
@@ -8,6 +10,8 @@ Minimal typeclasses for the common algebraic structure shared by
 - `HasNu` — restriction / new-name
 - `HasNil` — inactive process
 -/
+
+@[expose] public section
 
 universe u
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
 
 /-!
 # Primitive-catalogue agreement on a program's calls
@@ -8,6 +10,8 @@ on every primitive or constructor call reachable from the authored program.
 The comparison preserves every outcome at every fuel, including faults and
 exhaustion. Bound values are not recursively executed when they are read.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -106,17 +110,19 @@ theorem Applies.host_iff (program : Program) {source target : Host}
 
 namespace HostExtensionControls
 
-private def sourceHost : Host := ⟨fun _ _ => .unhandled⟩
-private def extraHost : Host := ⟨fun head _ => if head = "new" then .value (.sym "new-result") else .unhandled⟩
-private def capturedHost : Host := ⟨fun head _ => if head = "old-data" then .fault else .unhandled⟩
-private def program : Program := [⟨"old", "old", [], .expr [.sym "old-data"]⟩]
+local notation "sourceHost" => Host.mk (fun _ _ => PrimitiveResult.unhandled)
+local notation "extraHost" => Host.mk (fun head _ =>
+  ite (head = "new") (PrimitiveResult.value (Term.sym "new-result")) PrimitiveResult.unhandled)
+local notation "capturedHost" => Host.mk (fun head _ =>
+  ite (head = "old-data") PrimitiveResult.fault PrimitiveResult.unhandled)
+local notation "program" => ([Equation.mk "old" "old" [] (Term.expr [Term.sym "old-data"])] : Program)
 
 theorem unrelated_primitive_preserves_call (fuel : Nat) :
     apply program sourceHost fuel "old" [] = apply program extraHost fuel "old" [] := by
   apply apply_host_eq program (head := "old")
   · intro head used arguments
     have cases' : head = "old" ∨ head = "old-data" := by
-      simpa [Program.calledHeads, program, calledHeads, calledHeadsList] using used
+      simpa [Program.calledHeads, calledHeads, calledHeadsList] using used
     rcases cases' with rfl | rfl <;> rfl
   · decide
 
@@ -124,7 +130,7 @@ theorem claiming_a_constructor_changes_the_result :
     apply program sourceHost 2 "old" [] = .value (.expr [.sym "old-data"]) ∧
       apply program capturedHost 2 "old" [] = .failure := by constructor <;> rfl
 
-theorem capturing_host_does_not_agree : ¬ sourceHost.AgreesOn capturedHost program.calledHeads := by
+theorem capturing_host_does_not_agree : ¬ Host.AgreesOn sourceHost capturedHost (Program.calledHeads program) := by
   intro agreement
   have impossible := agreement "old-data" (by decide) []
   cases impossible

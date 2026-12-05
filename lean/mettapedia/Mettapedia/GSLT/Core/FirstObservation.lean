@@ -1,4 +1,6 @@
-import Mathlib.Data.Nat.Find
+module
+
+public import Mathlib.Data.Nat.Find
 
 /-! # First certified reply within a window
 
@@ -6,6 +8,8 @@ Time zero is observable. The fuel counts additional transitions. A reply is
 retained with the first time at which it was issued. The semantic contract
 associated with a reply is supplied by the observer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.FirstObservation
 

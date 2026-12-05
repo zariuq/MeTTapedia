@@ -2,7 +2,9 @@
 Knuth–Skilling slice of the probability hypercube. See the aggregator
 `Mettapedia/ProbabilityTheory/Hypercube/KnuthSkilling.lean` for the overview.
 -/
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Toy Model: Free Monoid on Two Generators (List Bool)
@@ -16,6 +18,8 @@ sanity-check example that:
 - associativity + identity do **not** imply commutativity, and
 - “scaling” identities like `(a ⊕ b)^2 = a^2 ⊕ b^2` can fail without commutativity.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube.KnuthSkilling
 

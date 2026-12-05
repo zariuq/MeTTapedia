@@ -40,7 +40,7 @@ def left : Claim := projectionFirst 5 6
 def right : Claim := projectionSecond 5 6
 def packed : Claim := ⟨7,4,5,6⟩
 def transferred : Claim := ⟨7,2,5,6⟩
-def axioms : Set Claim := fun claim => claim = main ∨ claim = packed
+def axioms : Set Claim := {claim | claim = main ∨ claim = packed}
 
 theorem source_seeds_hold : ∀ claim ∈ axioms, Holds boolAssignment claim := by
   intro claim member

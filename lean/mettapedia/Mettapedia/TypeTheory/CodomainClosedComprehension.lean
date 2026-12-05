@@ -1,8 +1,10 @@
-import Mettapedia.CategoryTheory.CodomainStrongSum
-import Mettapedia.CategoryTheory.CodomainSliceFibres
-import Mettapedia.CategoryTheory.CanonicalSliceAdjointComparisons
-import Mettapedia.TypeTheory.SliceBeckChevalley
-import Mathlib.CategoryTheory.Adjunction.Unique
+module
+
+public import Mettapedia.CategoryTheory.CodomainStrongSum
+public import Mettapedia.CategoryTheory.CodomainSliceFibres
+public import Mettapedia.CategoryTheory.CanonicalSliceAdjointComparisons
+public import Mettapedia.TypeTheory.SliceBeckChevalley
+public import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
 # Closed codomain comprehension from chosen dependent products
@@ -13,6 +15,8 @@ dependent-product functors and their adjunctions to the actual pullback.
 Their unit, composition and Beck--Chevalley comparisons are derived here,
 with no preservation laws supplied as model fields.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

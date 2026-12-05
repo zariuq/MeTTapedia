@@ -1,7 +1,9 @@
-import Mathlib
-import Mettapedia.Combinatorics.Matching.Amplitude
-import Mettapedia.Combinatorics.Matching.Sum
-import Mettapedia.Combinatorics.Matching.EdgeColoring
+module
+
+public import Mathlib
+public import Mettapedia.Combinatorics.Matching.Amplitude
+public import Mettapedia.Combinatorics.Matching.Sum
+public import Mettapedia.Combinatorics.Matching.EdgeColoring
 
 /-!
 # Low-rank structure in weighted matching blocks
@@ -9,6 +11,8 @@ import Mettapedia.Combinatorics.Matching.EdgeColoring
 Finite-dimensional annihilators, the two-free-vertex matching decomposition,
 and generic consequences for edge-coloured and weighted matching systems.
 -/
+
+@[expose] public section
 
 namespace MatchingBlockRank
 

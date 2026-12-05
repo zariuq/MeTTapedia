@@ -87,9 +87,9 @@ theorem step (environment : Engine.RelationEnv) (kind : Kind) (payload : Pattern
       (bindings payload) := by
     rw [rule_premises]
     exact .nil _
-  have matched : bindings payload ∈
-      ReflectiveCanonical.matchPatternForRule language (rule kind) (call kind payload) := by
-    simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, cross_match, ↓reduceIte]
+  have matched : bindings payload ∈ ReferenceStep.matchRule (rule kind) (call kind payload) := by
+    rw [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? (rule_at kind))]
+    simp only [cross_match, ↓reduceIte]
     exact List.mem_singleton_self _
   exact ⟨_, ReferenceStep.StepValid.rule (rule_at kind) matched premises (rule_reduct kind payload)⟩
 
@@ -99,8 +99,8 @@ theorem step_only_result (environment : Engine.RelationEnv) (kind : Kind) (paylo
   obtain ⟨witness, valid⟩ := stepped
   cases valid with
   | @rule _ _ ruleIndex selected initial final witnesses found matched premises reduced =>
-    have candidate := candidate_of_match found
-      (by simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, call] using matched)
+    rw [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? found)] at matched
+    have candidate := candidate_of_match found (by simpa only [call] using matched)
     rw [constant_candidates] at candidate
     have selectedKind : ∃ selectedKind : Kind, ruleIndex = index selectedKind := by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at candidate
@@ -112,7 +112,7 @@ theorem step_only_result (environment : Engine.RelationEnv) (kind : Kind) (paylo
     obtain ⟨selectedKind, rfl⟩ := selectedKind
     rw [rule_at] at found
     cases Option.some.inj found
-    simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, cross_match] at matched
+    simp only [cross_match] at matched
     by_cases same : selectedKind = kind
     · subst selectedKind
       simp only [↓reduceIte, List.mem_singleton] at matched
@@ -164,7 +164,8 @@ theorem source_readback (environment : Engine.RelationEnv) {source target : Patt
   cases valid with
   | @rule _ _ ruleIndex selected initial final witnesses found matched premises _ =>
     have ordinary : initial ∈ matchPattern selected.left (.apply "ProjectConstant" [source]) := by
-      simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic] using matched
+      rwa [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? found)]
+        at matched
     have candidate := candidate_of_match found ordinary
     rw [constant_candidates] at candidate
     have selectedKind : ∃ selectedKind : Kind, ruleIndex = index selectedKind := by

@@ -1,4 +1,6 @@
-import Mettapedia.Coalgebra.StreamFinality
+module
+
+public import Mettapedia.Coalgebra.StreamFinality
 
 /-!
 # Coherent prefix towers and resumable trajectories
@@ -7,6 +9,8 @@ Compatible finite prefixes determine exactly one stream. The tower uses the
 general inverse-system carrier. A resumable trajectory additionally supplies
 a runner and an exact continuation law: coherence alone is not execution.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

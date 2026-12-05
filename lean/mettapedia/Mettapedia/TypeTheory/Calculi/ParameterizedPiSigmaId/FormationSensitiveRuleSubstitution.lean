@@ -1,6 +1,8 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSignature
-import Mathlib.Tactic.FinCases
-import Mathlib.Data.Fintype.Basic
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRuleSignature
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Data.Fintype.Basic
 
 /-!
 # Substitution on retained formation-sensitive rule trees
@@ -11,6 +13,8 @@ binder those component trees are weakened and the new variable is supplied
 directly. No proof-irrelevant typing derivation is used to select a replacement
 tree.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

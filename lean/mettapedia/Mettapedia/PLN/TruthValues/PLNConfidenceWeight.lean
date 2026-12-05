@@ -1,5 +1,7 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
 
 /-!
 # Confidence charts: weight, confidence and the credal width
@@ -67,6 +69,8 @@ This file explains the PLN bug discovered in early 2025 where
 - `PLNFrechetBounds.lean`: Measure-theoretic Fréchet bounds (proven)
 - `BinaryEvidence.lean`: Quantale structure on BinaryEvidence
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNConfidenceWeight
 

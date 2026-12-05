@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
 # An authored list append program
@@ -8,6 +10,8 @@ Traversal is performed by equations. The primitive boundary supplies only
 typed list viewing and construction. Elements are passed as values without
 being executed, and their order and multiplicity are retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

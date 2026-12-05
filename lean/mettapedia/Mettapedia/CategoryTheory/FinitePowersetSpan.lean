@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.FinitePowerset
+module
+
+public import Mettapedia.CategoryTheory.FinitePowerset
 
 /-!
 # Relation coverage of finite span images
@@ -7,6 +9,8 @@ A finite set of actual span points supplies both successor images. If each
 point satisfies the declared endpoint relation, the images satisfy complete
 two-sided coverage. Collisions do not require a unique original span point.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

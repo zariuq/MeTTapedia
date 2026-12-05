@@ -1,4 +1,4 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 import Mettapedia.OSLF.Framework.TypeSynthesis
 
 /-!
@@ -29,10 +29,13 @@ open scoped Commands
 #module_file "../../../../../../../metta/gslt/module/tcalc.module"
 #module_roundtrip Tcalc
 
-def language : LanguageDef :=
-  (elaborateTheory Tcalc.library Tcalc.module ["Events"]).toOption.get (by decide +kernel)
+open scoped ComputedViews
 
-theorem elaborates : elaborateTheory Tcalc.library Tcalc.module ["Events"] = .ok language := rfl
+def language : LanguageDef := module_language_view% ((elaborateTheory Tcalc.library Tcalc.module ["Events"]).toOption)
+
+theorem elaborates : elaborateTheory Tcalc.library Tcalc.module ["Events"] = .ok language := by
+  have reading : (elaborateTheory Tcalc.library Tcalc.module ["Events"]).toOption = some language := by decide +kernel
+  cases h : elaborateTheory Tcalc.library Tcalc.module ["Events"] <;> simp_all [Except.toOption]
 
 def oslf (relations : RelationEnv) := langOSLFUsing relations language "Proc"
 

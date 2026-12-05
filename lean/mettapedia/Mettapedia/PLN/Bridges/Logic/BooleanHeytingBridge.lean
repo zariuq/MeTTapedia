@@ -25,12 +25,15 @@ De Finetti's theorem provides the bridge: exchangeable observations
 - MacLane, "Categories for the Working Mathematician" (1971)
 - nLab: Boolean algebra, Heyting algebra, forgetful functor
 -/
+module
 
-import Mathlib.Order.Heyting.Basic
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.CategoryTheory.Category.Basic
-import Mathlib.CategoryTheory.Functor.Basic
-import Mathlib.Tactic
+public import Mathlib.Order.Heyting.Basic
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.CategoryTheory.Category.Basic
+public import Mathlib.CategoryTheory.Functor.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.Logic.BooleanHeytingBridge
 

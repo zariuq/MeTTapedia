@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A cursor's facts of a relation, held at their size
@@ -18,6 +20,8 @@ This file proves:
 * `levels_exact`: `d` levels holding cursors of `k` facts hold `d` times the
   exact cells.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

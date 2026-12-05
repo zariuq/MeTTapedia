@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalRenaming
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.ExternalRenaming
 
 /-!
 # Simultaneous substitution for external dependent syntax
@@ -7,6 +9,8 @@ Substitution replaces variables throughout types, term annotations and ordered
 primitive arguments. Every dependent binder is protected by lifting, including
 both component binders of full dependent pair elimination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

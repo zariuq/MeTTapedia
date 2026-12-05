@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.Principles
+module
+
+public import Mettapedia.SetTheory.Profiles.Principles
 
 /-!
 # Diaconescu's theorem, in set form
@@ -17,6 +19,8 @@ that reads the code. Agreement of members does not force the selected elements
 to agree. That shows where this argument uses substitutive equality. It does
 not show that excluded middle is underivable from the other principles.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

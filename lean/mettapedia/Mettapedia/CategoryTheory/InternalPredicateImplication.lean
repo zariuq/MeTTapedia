@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalConjunctiveObject
+module
+
+public import Mettapedia.CategoryTheory.InternalConjunctiveObject
 
 /-!
 # Finite local diagrams for predicate implication
@@ -9,6 +11,8 @@ unit/counit diagrams derive the meet/implication adjunction in every context.
 The antecedent remains fixed during monotonicity and is retained by all
 substitution maps. No all-context implication law is an input field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

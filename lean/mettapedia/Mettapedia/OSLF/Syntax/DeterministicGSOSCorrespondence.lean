@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSGuardedRules
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSGuardedRules
 
 /-!
 # Complete guarded presentations and actual natural laws
@@ -9,6 +11,8 @@ a natural law on those generic inputs recovers its complete guarded rule.
 The two roundtrips use arbitrary variable maps, including identifications.
 No finiteness condition on action carriers is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Personalized PageRank for associative recall
@@ -34,6 +36,8 @@ Main results:
   cannot reach from the seed within `k` steps is at most `(1 - α)^(k+1)` times
   the seed's mass. A bounded-hop computation therefore loses a controlled amount.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

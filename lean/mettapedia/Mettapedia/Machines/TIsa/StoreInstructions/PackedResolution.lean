@@ -133,7 +133,7 @@ theorem zero_does_not_return_a_word (symbols : Symbols σ) (terms : PackedTerms.
 
 theorem test_returns (fuel : ℕ) (symbols : Symbols σ) (terms : PackedTerms.Arena) (arena : PackedEquations.Arena)
     (head : Word) (base : SymbolicExecution.Equations σ) (st : SymbolicExecution.Frame σ) (level : ℕ)
-    (destination : P1Source.Reg) {decoded : Array (Term σ)}
+    (destination : SourceSyntax.Reg) {decoded : Array (Term σ)}
     (interned : PackedTerms.decode symbols terms = some decoded)
     (held : PackedEquations.read (PackedTerms.codebook decoded) arena head = some (st.levels level).bindings.newer)
     {solution : Option (Subst σ)}
@@ -148,14 +148,14 @@ theorem test_returns (fuel : ℕ) (symbols : Symbols σ) (terms : PackedTerms.Ar
   have exact := Derivation.FiniteUnifier.start_exact fuel ((st.levels level).bindings.problem base)
   rw [run_exact fuel symbols terms arena head base (st.levels level).bindings interned held] at finished
   have solved := (answer_exact finished).symm.trans exact
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, SymbolicExecution.profile,
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, SymbolicExecution.profile,
     SymbolicExecution.test, SymbolicExecution.resolve_exact, ← solved]
   cases solution <;> rfl
 
 theorem packed_test_completes (symbols : Symbols σ) (terms : PackedTerms.Arena)
     (arena : PackedEquations.Arena) (head : Word) (words : PackedWorklist.Words)
     (base : SymbolicExecution.Equations σ) (st : SymbolicExecution.Frame σ) (level : ℕ)
-    (destination : P1Source.Reg) {decoded : Array (Term σ)}
+    (destination : SourceSyntax.Reg) {decoded : Array (Term σ)}
     (interned : PackedTerms.decode symbols terms = some decoded)
     (baseRead : PackedWorklist.readEquations symbols terms words = some base)
     (held : PackedEquations.read (PackedTerms.codebook decoded) arena head = some (st.levels level).bindings.newer)
@@ -184,7 +184,7 @@ theorem packed_test_completes (symbols : Symbols σ) (terms : PackedTerms.Arena)
     | solved _ => exact congrArg some same
     | inconsistent _ => exact congrArg some same
   refine ⟨fuel, packed, _, by simp [runPacked, loaded, ran], terminal, readback, ?_⟩
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, SymbolicExecution.profile,
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, SymbolicExecution.profile,
     SymbolicExecution.test, SymbolicExecution.resolve_exact]
   cases unifyTotal ((st.levels level).bindings.problem base) <;> rfl
 

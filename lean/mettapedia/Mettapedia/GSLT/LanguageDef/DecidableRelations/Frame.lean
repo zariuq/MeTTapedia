@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.DecidableRelations.Membership
+import Mettapedia.OSLF.MeTTaIL.DeclaredMatching
 
 /-!
 # Frame monotonicity: non-membership needs a premise over the rest
@@ -27,7 +28,6 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.Engine
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
 open Mettapedia.OSLF.MeTTaIL.MatchSpec
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical
 
 /-! ## Bindings with an extended rest -/
 
@@ -452,6 +452,90 @@ theorem appendFrame_collection (kind : CollType) (elements frame : List Pattern)
 
 open Mettapedia.OSLF.MeTTaIL
 
+/-- Patterns without binders form a list without binders. -/
+theorem binderFreeList_of_forall : ∀ {patterns : List Pattern},
+    (∀ pattern ∈ patterns, binderFree pattern = true) → binderFreeList patterns = true
+  | [], _ => rfl
+  | pattern :: patterns, free => by
+      simp only [binderFreeList, Bool.and_eq_true]
+      exact ⟨free pattern (List.mem_cons_self ..),
+        binderFreeList_of_forall fun other member => free other (List.mem_cons_of_mem _ member)⟩
+
+/-- A pattern avoiding a name has no binders. -/
+theorem binderFree_of_avoids {rest : String} {pattern : Pattern} (avoids : Avoids rest pattern) :
+    binderFree pattern = true := by
+  induction avoids with
+  | fvar _ => rfl
+  | apply _ inner =>
+      simp only [binderFree]
+      exact binderFreeList_of_forall inner
+
+/-- A local rule's left side has no binders. -/
+theorem LocalRule.left_binderFree {rule : RewriteRule} {kind : CollType} {rest : String}
+    (local_ : LocalRule rule kind rest) : binderFree rule.left = true := by
+  obtain ⟨taken, leftShape, takenAvoid⟩ := local_.left
+  rw [leftShape]
+  simp only [binderFree]
+  exact binderFreeList_of_forall fun pattern member => binderFree_of_avoids (takenAvoid pattern member)
+
+/-- Recovery under no binders takes no arguments. -/
+private theorem arguments_nil_of_recoverValue? {dependencies : List TypeExpr} {ambient : Nat}
+    {arguments : List Pattern} {target : Pattern} {value : RuleBinding.ContextualValue}
+    (recovered : RuleBinding.recoverValue? dependencies ambient 0 arguments target = some value) : arguments = [] := by
+  unfold RuleBinding.recoverValue? at recovered
+  split at recovered <;> try cases recovered
+  simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at recovered
+  obtain ⟨indices, spine, -⟩ := recovered
+  obtain ⟨shape, local_, -⟩ := RuleBinding.variableSpine?_arguments spine
+  cases indices with
+  | nil => exact shape
+  | cons index _ => exact absurd (local_ index (List.mem_cons_self ..)) (Nat.not_lt_zero _)
+
+/-- **A local rule that matches some term reads its left side by capture**: under no binders, an occurrence reads only
+when its declaration gives it no arguments, as its binding occurrence, and a match reads every occurrence. -/
+theorem LocalRule.leftByCapture_of_matched {rule : RewriteRule} {kind : CollType} {rest : String}
+    (local_ : LocalRule rule kind rest) {source : Pattern} {initial : Bindings}
+    (matched : initial ∈ matchRule rule source) : leftByCapture rule = true := by
+  have free := local_.left_binderFree
+  cases declared : rule.bindings with
+  | none => exact leftByCapture_of_binderFree declared free
+  | some spec =>
+      simp only [leftByCapture, declared, List.all_eq_true, Bool.and_eq_true, beq_iff_eq]
+      intro entry inside
+      have atDepth := depth_of_mem_spineOccurrences_of_binderFree _ .left [] 0 rule.left free entry inside
+      obtain ⟨depth, captured⟩ := Option.isSome_iff_exists.mp
+        (captureDepth_isSome_of_mem_spineOccurrences _ .left [] 0 rule.left entry inside)
+      have zero := captureDepth_of_binderFree _ 0 _ free depth captured
+      subst zero
+      refine ⟨by rw [captured, atDepth], ?_⟩
+      obtain ⟨met, reads⟩ := DeclaredInstantiation.exists_read_of_mem_matchPatternReading
+        (· == ·) (ruleReading rule) (leftCapture rule) .left rule.left source [] 0 initial matched entry inside
+      rw [ruleReading_of_declared declared, atDepth] at reads
+      obtain ⟨read, readsSome⟩ := Option.isSome_iff_exists.mp reads
+      simp only [declaredReading, captured, Option.getD_some, Option.bind_eq_bind, Option.bind_eq_some_iff]
+        at readsSome
+      obtain ⟨dependencies, declaredDependencies, arguments, supplied, contextual, recovered, binding, bound,
+        instantiated⟩ := readsSome
+      have noArguments := arguments_nil_of_recoverValue? recovered
+      subst noArguments
+      obtain ⟨dependencies', declaredDependencies', lengths⟩ := RuleBinding.arguments?_length supplied
+      rw [declaredDependencies] at declaredDependencies'
+      cases declaredDependencies'
+      have bindingLength := (DeclaredInstantiation.instantiateValue?_eq_some instantiated).1
+      rw [(RuleBinding.recoverValue?_context _ _ _ _ _ _ recovered).1, ← lengths, List.length_nil,
+        List.length_eq_zero_iff] at bindingLength
+      subst bindingLength
+      unfold receivesCaptureBinders
+      rw [supplied, atDepth, bound]
+      decide
+
+/-- **A local rule that matches some term is matched plainly** on every term. -/
+theorem LocalRule.matchRule_eq {rule : RewriteRule} {kind : CollType} {rest : String}
+    (local_ : LocalRule rule kind rest) {source : Pattern} {initial : Bindings}
+    (matched : initial ∈ matchRule rule source) (term : Pattern) :
+    matchRule rule term = matchPattern rule.left term :=
+  matchRule_eq_matchPattern (local_.leftByCapture_of_matched matched) term
+
 private theorem substitute_firstOrder (assignment : ContextSubstitution.Assignment)
     {term : Pattern} (ground : FirstOrder term) :
     ContextSubstitution.substitute assignment term = term := by
@@ -721,10 +805,12 @@ with the same extra elements. -/
 theorem frame_step {relEnv : RelationEnv} {language : LanguageDef} {rule : RewriteRule} {kind : CollType}
     {rest : String} (local_ : LocalRule rule kind rest) (member : rule ∈ language.rewrites)
     {stored frame : List Pattern} (storedFirst : ∀ x ∈ stored, FirstOrder x) (frameFirst : ∀ x ∈ frame, FirstOrder x)
-    {initial : Bindings} (matched : initial ∈ matchPattern rule.left (.collection kind stored none))
+    {initial : Bindings} (matched : initial ∈ matchRule rule (.collection kind stored none))
     {target : Pattern} (reduced : ruleReduct? rule initial = some target) :
     ∃ witness, StepValid relEnv language (.collection kind (stored ++ frame) none) witness
       (appendFrame frame target) := by
+  have plain := local_.matchRule_eq matched
+  rw [plain] at matched
   obtain ⟨taken, leftShape, takenAvoid⟩ := local_.left
   rw [leftShape] at matched
   have related := matchPattern_sound matched
@@ -743,20 +829,18 @@ theorem frame_step {relEnv : RelationEnv} {language : LanguageDef} {rule : Rewri
     have remainingFirst : ∀ x ∈ remaining, FirstOrder x := fun x inRemaining => storedFirst x (remainingIn x inRemaining)
     have framed := ruleReduct?_local_frame local_ (frame := frame) found remainingFirst frameFirst
     rw [reduced] at framed
-    exact ⟨_, .rule rulePosition (by rw [matchPatternForRule_eq_syntactic]; exact frameMatched)
-      premises framed⟩
+    exact ⟨_, .rule rulePosition (by rw [plain]; exact frameMatched) premises framed⟩
   | vectorRest _ _ => exact absurd rfl local_.notVector
 
 /-- The data of a step: a rule of the language matched the term, its premises held, and the target is its right side. -/
 theorem stepValid_rule_cases {relEnv : RelationEnv} {language : LanguageDef} {term target : Pattern}
     {witness : Witness} (step : StepValid relEnv language term witness target) :
-    ∃ rule ∈ language.rewrites, ∃ initial final witnesses, initial ∈ matchPattern rule.left term ∧
+    ∃ rule ∈ language.rewrites, ∃ initial final witnesses, initial ∈ matchRule rule term ∧
       PremisesValid relEnv language (captureSites rule) initial rule.premises witnesses final ∧
       ruleReduct? rule final = some target := by
   cases step with
   | rule found matched premises reduced =>
-      exact ⟨_, List.mem_of_getElem? found, _, _, _, by rwa [matchPatternForRule_eq_syntactic] at matched,
-        premises, reduced⟩
+      exact ⟨_, List.mem_of_getElem? found, _, _, _, matched, premises, reduced⟩
 
 /-- **A language whose rules are local is frame monotone**: each step from a bag of first-order elements is matched by a
 step from the bag with extra first-order elements to the result with them. -/
@@ -792,6 +876,8 @@ def copyRule : RewriteRule :=
   ⟨"CopyOnce", [], [nonMemberPremise], .collection .hashBag [.fvar "p"] (some "rest"),
     .collection .hashBag [.fvar "p", .fvar "p"] (some "rest"), none⟩
 
+theorem copyRule_leftByCapture : leftByCapture copyRule = true := leftByCapture_of_binderFree rfl rfl
+
 /-- The copying rule, with the equality and disequality of its signature. -/
 def language : LanguageDef := ⟨"CopyOnce", [], [], [], disequalityRules signature ++ [copyRule]⟩
 
@@ -800,7 +886,8 @@ theorem private_ : Private language signature := by
   simp only [language, List.mem_append, List.mem_singleton] at member
   rcases member with generated | rfl
   · exact absurd generated notGenerated
-  · constructor <;> simp [copyRule, matchPattern]
+  · simp only [matchRule_eq_matchPattern copyRule_leftByCapture]
+    constructor <;> simp [copyRule, matchPattern]
 
 /-- The copying rule applied to an element and the rest of a bag of first-order elements. -/
 theorem copy_result {lhs element : Pattern} {elements : List Pattern} (elementFirst : FirstOrder element)
@@ -831,7 +918,8 @@ theorem copy_step (relEnv : RelationEnv) :
   have reduced : ruleReduct? copyRule (nonMemberBindings a (.collection .hashBag [] none)) =
       some (.collection .hashBag [a, a] none) := by
     rw [ruleReduct?_of_undeclared (rfl : copyRule.bindings = none), copy_result a_firstOrder (by simp)]
-  exact ⟨_, .rule position (by rw [matchPatternForRule_eq_syntactic]; exact matched) premises reduced⟩
+  exact ⟨_, .rule position (by rw [matchRule_eq_matchPattern copyRule_leftByCapture]; exact matched) premises
+    reduced⟩
 
 /-- **Nothing steps from `{a, a}`**: the copying rule binds the rest to `{a}`, where `a` is a member, and the
 disequality rules do not match a bag. -/
@@ -841,9 +929,11 @@ theorem no_step_from_pair (relEnv : RelationEnv) {witness : Witness} {target : P
   obtain ⟨rule, member, initial, final, witnesses, matched, premises, -⟩ := stepValid_rule_cases step
   simp only [language, List.mem_append, List.mem_singleton] at member
   rcases member with generated | rfl
-  · rcases mem_disequalityRules generated with rfl | ⟨first, _, second, _, _, rfl⟩ | ⟨constructor, _, position, _, rfl⟩
+  · rw [matchRule_of_mem_disequalityRules generated] at matched
+    rcases mem_disequalityRules generated with rfl | ⟨_, _, _, _, _, rfl⟩ | ⟨_, _, _, _, rfl⟩
     all_goals simp [equalRule, clashRule, argumentRule, constructorPattern, matchPattern] at matched
-  · have bound : initial = nonMemberBindings a (.collection .hashBag [a] none) := by
+  · rw [matchRule_eq_matchPattern copyRule_leftByCapture] at matched
+    have bound : initial = nonMemberBindings a (.collection .hashBag [a] none) := by
       simp [copyRule, matchPattern, matchBag, mergeBindings, a] at matched
       exact matched
     subst bound

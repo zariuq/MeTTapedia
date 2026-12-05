@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A presence set in the form its density allows
@@ -21,6 +23,8 @@ forms' costs and proves:
 * `chosen_eq_bits_dense`: a set whose table would cost more than its bits is
   kept as bits, at exactly the bitset's cost.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

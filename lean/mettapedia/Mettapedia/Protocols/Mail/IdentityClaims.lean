@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Nodup
+module
+
+public import Mathlib.Data.List.Nodup
 
 /-!
 # Agent identities: claims, fencing and adoption
@@ -33,6 +35,8 @@ The theorems:
   length shows as idle. Idleness is shown, not enforced: adopting an identity
   that still has a live holder is allowed, and that holder is told.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Mail.IdentityClaims
 

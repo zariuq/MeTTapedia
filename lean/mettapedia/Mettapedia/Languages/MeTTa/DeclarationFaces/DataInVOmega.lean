@@ -150,7 +150,7 @@ theorem code_mem_omega (t : Tm S) : code t ∈ ZFSet.vonNeumann Ordinal.omega0 :
   exact lt_of_lt_of_le hn (le_of_lt (Ordinal.natCast_lt_omega0 n))
 
 /-- **The set a sort denotes, read in `V_ω`.** -/
-def denotesSet [DecidableEq S] (sig : Signature S) (τ : Sort') : Set ZFSet.{0} :=
+noncomputable def denotesSet [DecidableEq S] (sig : Signature S) (τ : Sort') : Set ZFSet.{0} :=
   code '' sig.Denotes τ
 
 theorem denotesSet_subset_omega [DecidableEq S] (sig : Signature S) (τ : Sort') :

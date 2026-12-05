@@ -1,5 +1,10 @@
-import Mathlib.Data.List.Nodup
-import Std.Data.HashSet.Lemmas
+module
+
+public import Mathlib.Data.List.Nodup
+import Mettapedia.Data.List.EraseDups
+public import Std.Data.HashSet.Lemmas
+
+@[expose] public section
 
 /-!
 # Linear hash-indexed list predicates
@@ -24,6 +29,7 @@ private def eraseDupsFastAux {alpha : Type} [BEq alpha] [Hashable alpha]
 
 /-- Hash-indexed stable duplicate removal.  It retains the first occurrence
 of each value, exactly like `List.eraseDups`. -/
+@[no_expose]
 def eraseDupsFast {alpha : Type} [BEq alpha] [Hashable alpha]
     (values : List alpha) : List alpha :=
   eraseDupsFastAux {} values []
@@ -83,81 +89,17 @@ theorem eraseDupsFast_eq
     eraseDupsFastAux_eq (alpha := alpha) ({} : Std.HashSet alpha) values []
       (by simp)
 
-private theorem eraseDups_sublist
-    {alpha : Type} [BEq alpha] [LawfulBEq alpha] :
-    forall values : List alpha, values.eraseDups.Sublist values
-  | [] => by simp
-  | value :: values => by
-      rw [List.eraseDups_cons]
-      exact List.Sublist.cons_cons value
-        ((eraseDups_sublist
-            (values.filter fun other => !other == value)).trans
-          List.filter_sublist)
-  termination_by values => values.length
-  decreasing_by
-    have shorter :=
-      List.length_filter_le (fun other => !other == value) values
-    simp only [List.length_cons]
-    omega
-
-private theorem nodup_eraseDups
-    {alpha : Type} [BEq alpha] [LawfulBEq alpha] :
-    forall values : List alpha, values.eraseDups.Nodup
-  | [] => by simp
-  | value :: values => by
-      rw [List.eraseDups_cons]
-      refine List.nodup_cons.mpr
-        ⟨?_, nodup_eraseDups
-          (values.filter fun other => !other == value)⟩
-      intro member
-      rw [List.mem_eraseDups, List.mem_filter] at member
-      simp at member
-  termination_by values => values.length
-  decreasing_by
-    have shorter :=
-      List.length_filter_le (fun other => !other == value) values
-    simp only [List.length_cons]
-    omega
-
 /-- Stable duplicate removal produces a duplicate-free list. -/
 theorem eraseDups_nodup {alpha : Type} [BEq alpha] [LawfulBEq alpha]
-    (values : List alpha) : values.eraseDups.Nodup := nodup_eraseDups values
-
-private theorem eraseDups_of_nodup
-    {alpha : Type} [BEq alpha] [LawfulBEq alpha] :
-    forall {values : List alpha}, values.Nodup -> values.eraseDups = values
-  | [], _ => by simp
-  | value :: values, nodup => by
-      rw [List.eraseDups_cons]
-      obtain ⟨absent, tailNodup⟩ := List.nodup_cons.mp nodup
-      have filterAll :
-          (values.filter fun other => !other == value) = values := by
-        rw [List.filter_eq_self]
-        intro other member
-        simp only [Bool.not_eq_eq_eq_not, Bool.not_true,
-          beq_eq_false_iff_ne, ne_eq]
-        intro equal
-        exact absent (equal ▸ member)
-      rw [filterAll, eraseDups_of_nodup tailNodup]
-  termination_by values => values.length
-  decreasing_by
-    simp only [List.length_cons]
-    omega
+    (values : List alpha) : values.eraseDups.Nodup := List.nodup_eraseDups values
 
 /-- The conventional executable length test for duplicate freedom is exactly
 `List.Nodup`. -/
 theorem eraseDupsLength_eq_true_iff_nodup
     {alpha : Type} [BEq alpha] [LawfulBEq alpha]
     (values : List alpha) :
-    (values.eraseDups.length == values.length) = true <-> values.Nodup := by
-  constructor
-  · intro lengths
-    have equal : values.eraseDups = values :=
-      (eraseDups_sublist values).eq_of_length (beq_iff_eq.mp lengths)
-    exact equal ▸ nodup_eraseDups values
-  · intro nodup
-    rw [eraseDups_of_nodup nodup]
-    exact beq_iff_eq.mpr rfl
+    (values.eraseDups.length == values.length) = true <-> values.Nodup :=
+  beq_iff_eq.trans (List.length_eraseDups_eq_iff_nodup values)
 
 /-- Scan the remaining values while retaining the values already observed.
 With a lawful hash function this performs one expected-constant-time lookup

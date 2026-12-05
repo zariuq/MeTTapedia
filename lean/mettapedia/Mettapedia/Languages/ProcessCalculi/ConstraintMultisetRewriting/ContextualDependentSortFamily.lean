@@ -264,17 +264,8 @@ theorem sort_decided_of_firing
         sortRound facts roots heads algebra rigid complete declared choices reducer root normalizes
           certifyNormal headTypingUnique rootComplete strengthening candidates larger problem ≠ .stuck)
     {Θ : Context S.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run ((sortFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete strengthening candidates).solver larger) problem larger =
-        run ((sortFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
-          certifyNormal headTypingUnique rootComplete strengthening candidates).solver budget) problem budget ∧
-      ((∃ state finished, run ((sortFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete strengthening candidates).solver larger) problem
-              larger = .solved state finished ∧ (frames S.levels).Principal problem state.answer) ∨
-        (∃ absent, run ((sortFamily facts roots heads algebra rigid complete declared choices reducer root
-            normalizes certifyNormal headTypingUnique rootComplete strengthening candidates).solver larger) problem
-              larger = .refuted absent)) :=
+    (sortFamily facts roots heads algebra rigid complete declared choices reducer root normalizes
+      certifyNormal headTypingUnique rootComplete strengthening candidates).DecidesAtJointBudget problem :=
   (sortSettledOfConst facts roots heads algebra rigid complete declared choices reducer root normalizes
     certifyNormal headTypingUnique rootComplete strengthening candidates stable
     (fun problem => PermutedMiller S.levels problem)
@@ -339,11 +330,7 @@ theorem tower_sort_decided_of_firing
     (firing : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)}, PermutedMiller setting.levels problem →
       problem ≠ [] → ∃ bound, ∀ larger, bound ≤ larger → sortTower.round larger problem ≠ .stuck)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (sortTower.solver larger) problem larger = run (sortTower.solver budget) problem budget ∧
-      ((∃ state finished, run (sortTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (sortTower.solver larger) problem larger = .refuted absent)) :=
+    sortTower.DecidesAtJointBudget problem :=
   sort_decided_of_firing (S := setting) TowerModel.facts TowerModel.roots TowerModel.heads TowerModel.algebra
     ContextualDependentPiSpine.Controls.rigid TowerModel.complete
     ContextualDependentInversion.Controls.declarations_formed ExecutableTowerChoices.choices
@@ -360,11 +347,7 @@ theorem tower_sort_decided_of_reads
     (reads : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)}, PermutedMiller setting.levels problem →
       problem ≠ [] → ∃ bound, ∀ larger, bound ≤ larger → TowerSortReads larger problem)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (sortTower.solver larger) problem larger = run (sortTower.solver budget) problem budget ∧
-      ((∃ state finished, run (sortTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (sortTower.solver larger) problem larger = .refuted absent)) :=
+    sortTower.DecidesAtJointBudget problem :=
   tower_sort_decided_of_firing (fun held nonempty => by
     obtain ⟨bound, read⟩ := reads held nonempty
     exact ⟨bound, fun larger enough => sortRound_not_stuck_of_reads (S := setting) TowerModel.facts TowerModel.roots
@@ -390,35 +373,13 @@ A reader of the family is a reader of the family with the occurs rule at a bound
 store with every equation at its least annotation, or the refutation of a universe on the prepared store. -/
 theorem tower_sort_decided_of_uncovered
     (uncovered : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)},
-      PermutedMiller setting.levels problem → problem ≠ [] → ∀ threshold,
-        (∀ larger, threshold ≤ larger → towerPrepare larger problem = towerPrepare threshold problem) →
-        ∀ equation ∈ (towerPrepare threshold problem).remaining,
-          ContextualDependentNormalizing.NormalEquation (fun _ => (0 : Nat)) equation → ClassifiedHead equation →
-          ContextualDependentShortClosure.FragmentSidesMiller equation →
-          Kind (openedFlexible (piCount equation.1.1.code))
-            (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
-              (expandTo (piCount equation.1.1.code) equation.1.2.code))
-            (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
-              (expandTo (piCount equation.1.1.code) equation.2.2.code)) →
-          ¬ MixedCoveredHead equation → ∃ bound, ∀ larger, bound ≤ larger → TowerSortReads larger problem)
+      PermutedMiller setting.levels problem → problem ≠ [] →
+        TowerUncoveredHeadReads problem @MixedCoveredHead (fun larger => TowerSortReads larger problem))
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (sortTower.solver larger) problem larger = run (sortTower.solver budget) problem budget ∧
-      ((∃ state finished, run (sortTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (sortTower.solver larger) problem larger = .refuted absent)) :=
-  tower_sort_decided_of_reads (fun {_} {problem} permuted nonempty => by
-      obtain ⟨threshold, constant, equation, member, normal, head⟩ := tower_stable_classified_head permuted nonempty
-      by_cases covered : MixedCoveredHead equation
-      · obtain ⟨bound, mixed⟩ := tower_mixedReads_of_covered constant member normal head.1 covered
-        exact ⟨bound, fun larger enough => .inl (.inl (.inl (.inl (mixed larger enough))))⟩
-      · have prepared := ContextualDependentCumulativeClosure.prepare_keeps (S := setting) (fun _ => none)
-          (ContextualDependentNormalizing.tower_rootComplete (fun _ => (0 : Nat))) TowerModel.facts TowerModel.roots
-          TowerModel.heads ContextualDependentPiSpine.Controls.rigid tower_stronglyNormalizing threshold problem
-          permuted
-        have sides := PermutedMiller.sides_of_mem prepared member
-        exact uncovered permuted nonempty threshold constant equation member normal head sides
-          (eta_kind sides normal.2.1 normal.2.2.2) covered)
+    sortTower.DecidesAtJointBudget problem :=
+  tower_sort_decided_of_reads (fun permuted nonempty =>
+      tower_eventually_reads_of_mixed permuted nonempty
+        (fun read => .inl (.inl (.inl (.inl (read))))) (uncovered permuted nonempty))
     inside
 
 end ContextualDependentEtaDepth

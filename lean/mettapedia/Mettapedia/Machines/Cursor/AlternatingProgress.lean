@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Tactic
 
 /-!
 # Progress cost for alternating ordered iterators
@@ -14,6 +16,8 @@ The native range/ordering correspondence must establish strict progress and
 rotation. These laws do not bound an arbitrary intersection implementation or
 replace its semantic correctness proof.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

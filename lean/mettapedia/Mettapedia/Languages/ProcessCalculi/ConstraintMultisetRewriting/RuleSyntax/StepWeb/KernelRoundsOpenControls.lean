@@ -28,7 +28,7 @@ variable {signature : LPSignature} {O : Type} [DecidableEq O]
 
 theorem complete_match_realized (s : State (Terms (Term signature)) O)
     (bag : Bag O (ext (FirstOrder.action signature)) P s.frame)
-    (complete : bag.AdmitsEveryBy (frames (FirstOrder.action signature)) s identity Set.univ)
+    (complete : bag.AdmitsEveryBy (frames (FirstOrder.action signature)) s identity (· ∈ (Set.univ : Set _)))
     (assignment : Subst signature)
     (solved : Unifies assignment (bag.information (frames (FirstOrder.action signature)) s))
     (candidate : Firing O (ext (FirstOrder.action signature)) P s.frame)
@@ -54,7 +54,7 @@ abbrev X := frames action
 
 theorem complete_forces_value
     (bag : SetStore.Candidate program)
-    (complete : bag.AdmitsEveryBy X (SetStore.represent source) identity Set.univ)
+    (complete : bag.AdmitsEveryBy X (SetStore.represent source) identity (· ∈ (Set.univ : Set _)))
     (assignment : Subst atoms)
     (solved : Unifies assignment (bag.information X (SetStore.represent source)))
     (n : Nat) (which : n = 5 ∨ n = 6) : assignment.applyTerm v = c n := by
@@ -65,7 +65,7 @@ theorem complete_forces_value
   simpa only [SetStore.represent, c, Subst.applyTerm] using equation.symm
 
 theorem no_every_bag (bag : SetStore.Candidate program) :
-    ¬ bag.AdmitsEveryBy X (SetStore.represent source) identity Set.univ := by
+    ¬ bag.AdmitsEveryBy X (SetStore.represent source) identity (· ∈ (Set.univ : Set _)) := by
   intro complete
   obtain ⟨b, assignment, solved⟩ := complete.1.2.2.1
   cases b

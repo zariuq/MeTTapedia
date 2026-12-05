@@ -1,6 +1,8 @@
-import Mathlib.Data.String.Lemmas
-import Mathlib.Data.List.TakeWhile
-import Std.Data.String.ToNat
+module
+
+public import Mathlib.Data.String.Lemmas
+public import Mathlib.Data.List.TakeWhile
+public import Std.Data.String.ToNat
 
 /-!
 # String representation of activation-scoped identities
@@ -10,6 +12,8 @@ digits in the original name are preserved. Different activations have disjoint
 images; callers must scope source names as well as generated local names.
 No reserved source spelling supplies freshness.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

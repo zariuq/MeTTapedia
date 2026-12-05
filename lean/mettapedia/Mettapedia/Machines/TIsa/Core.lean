@@ -10,9 +10,9 @@ import Mettapedia.Machines.TIsa.Layout
 import Mettapedia.Machines.TIsa.Memory
 import Mettapedia.Machines.TIsa.RegisterProfile
 import Mettapedia.Machines.TIsa.Typing
-import Mettapedia.Machines.TIsa.P1Source
-import Mettapedia.Machines.TIsa.P1Scalar
-import Mettapedia.Machines.TIsa.P1Memory
+import Mettapedia.Machines.TIsa.SourceSyntax
+import Mettapedia.Machines.TIsa.ScalarInstructions
+import Mettapedia.Machines.TIsa.MemoryInstructions
 import Mettapedia.Machines.TIsa.Loop
 import Mettapedia.Machines.TIsa.Outcome
 import Mettapedia.Machines.TIsa.Fuel

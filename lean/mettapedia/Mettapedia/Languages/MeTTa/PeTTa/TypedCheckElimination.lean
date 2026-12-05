@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Forall2
-import Mathlib.Order.Defs.Unbundled
+module
+
+public import Mathlib.Data.List.Forall2
+public import Mathlib.Order.Defs.Unbundled
 
 /-!
 # Type checks on typed PeTTa calls that can be eliminated
@@ -77,6 +79,8 @@ element by element, not through its type.  Against a named type the two do coinc
   answer that leaves the continuation unchanged can be erased from an ordered answer
   pipeline.  A guard with two answers cannot (`flatMap_pair`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.PeTTa.TypedCheckElimination
 

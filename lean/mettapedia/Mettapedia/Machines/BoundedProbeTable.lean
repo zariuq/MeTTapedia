@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Open addressing with a probe bound: exact membership in at most `L` probes
@@ -24,6 +26,8 @@ This file proves:
   the invariant;
 * `insert_found`: after such a placement, the lookup finds the key.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

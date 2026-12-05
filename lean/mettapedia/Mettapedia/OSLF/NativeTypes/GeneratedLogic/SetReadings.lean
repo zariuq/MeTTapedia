@@ -340,14 +340,13 @@ section KeepAddsMembers
 
 open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.MatchSpec (MatchRel MatchBagRel matchPattern_iff_matchRel mergeBindings_subsumed_right)
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule_eq_syntactic)
 open Mettapedia.OSLF.MeTTaIL.Substitution (liftBVars liftBVars_zero)
 open Mettapedia.OSLF.MeTTaIL.CanonicalBags (arrange arrange_mem arrange_eq_of_presents)
 
-/-- A rule that rewrites a set at the root and puts its rest back, with no premises:
-`{p…, ...rest} ⇒ {q…, ...rest}`. -/
+/-- A rule, both sides read by the capture convention, that rewrites a set at the root and puts its rest back, with
+no premises: `{p…, ...rest} ⇒ {q…, ...rest}`. -/
 def keepsRest (rule : RewriteRule) : Bool :=
-  readsByCapture rule &&
+  readsByCapture rule && leftByCapture rule &&
     match rule.left, rule.right with
     | .collection .hashSet _ (some rest), .collection .hashSet _ (some rest') => rest == rest' && rule.premises.isEmpty
     | _, _ => false
@@ -358,11 +357,12 @@ def members : Pattern → List Pattern
   | _ => []
 
 theorem keepsRest_shape {rule : RewriteRule} (keeps : keepsRest rule = true) :
-    readsByCapture rule = true ∧ ∃ patterns results rest, rule.left = .collection .hashSet patterns (some rest) ∧
-      rule.right = .collection .hashSet results (some rest) ∧ rule.premises = [] := by
+    readsByCapture rule = true ∧ leftByCapture rule = true ∧ ∃ patterns results rest,
+      rule.left = .collection .hashSet patterns (some rest) ∧
+        rule.right = .collection .hashSet results (some rest) ∧ rule.premises = [] := by
   unfold keepsRest at keeps
-  obtain ⟨reads, keeps⟩ := Bool.and_eq_true_iff.mp keeps
-  refine ⟨reads, ?_⟩
+  obtain ⟨⟨reads, plain⟩, keeps⟩ := by simpa only [Bool.and_eq_true] using keeps
+  refine ⟨reads, plain, ?_⟩
   split at keeps
   · rename_i patterns rest results rest' leftIs rightIs
     simp only [Bool.and_eq_true, beq_iff_eq, List.isEmpty_iff] at keeps
@@ -483,13 +483,13 @@ theorem keep_keeps_members (rules : language.rewrites.all keepsRest = true) {ele
   subst reached
   cases valid with
   | @presentedRule _ _ _ index rule initial final witnesses found matched premises reduced =>
-    obtain ⟨reads, patterns, results, rest, leftIs, rightIs, noPremises⟩ :=
+    obtain ⟨reads, plain, patterns, results, rest, leftIs, rightIs, noPremises⟩ :=
       keepsRest_shape (List.all_eq_true.mp rules rule (List.mem_of_getElem? found))
     rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
     subst reduced
     rw [noPremises] at premises
     cases premises
-    rw [matchPatternForRule_eq_syntactic, leftIs] at matched
+    rw [matchRule_eq_matchPattern plain, leftIs] at matched
     have related := matchPattern_iff_matchRel.mp matched
     simp only [saturate, ite_true, saturateList_eq_map] at related
     cases related with

@@ -1,4 +1,6 @@
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Logic.Relation
 
 /-!
 # Certified normalization of an arbitrary reduction relation
@@ -12,6 +14,8 @@ This construction abstracts the accessibility recursion originally used by the
 regular two-sort dependent calculus. Relation closures and joinability are
 Mathlib's `ReflTransGen`, `EqvGen`, and `Join`.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Relation
 

@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TheoryModel.Forgetting
+module
+
+public import Mettapedia.Logic.TheoryModel.Forgetting
 
 /-!
 # Identity proofs: a theory with and without identification of proofs
@@ -30,6 +32,8 @@ considered: the five groupoid laws, `uip` (parallel proofs are equal),
   admits `xorModel` as a model of the observed theory of `eqModel PUnit`, while
   the axiom `uip` excludes it.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

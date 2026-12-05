@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Core.LambdaTheoryCategory
-import Mathlib.Order.GaloisConnection.Defs
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.BicartesianSq
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheoryCategory
+public import Mathlib.Order.GaloisConnection.Defs
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.BicartesianSq
 
 /-!
 # Change-of-Base Functors
@@ -25,6 +27,8 @@ In a fibration over a category C:
 - Meredith & Stay, "Operational Semantics in Logical Form"
 - Jacobs, "Categorical Logic and Type Theory", Chapter 1
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Core
 

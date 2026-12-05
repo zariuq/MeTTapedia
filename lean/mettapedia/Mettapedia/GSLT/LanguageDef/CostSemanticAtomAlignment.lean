@@ -1077,80 +1077,25 @@ the two finite semantic-key lists. -/
 def ofFunctions {leftCount rightCount : Nat}
     (leftKey : Fin leftCount -> CostStaticAtomKey)
     (rightKey : Fin rightCount -> CostStaticAtomKey) :
-    CostStaticAtomKeyCospan leftKey rightKey where
-  commonKeys := (List.ofFn leftKey ++ List.ofFn rightKey).dedup
-  commonNodup := List.nodup_dedup _
-  leftSlot := fun slot =>
-    let membership : leftKey slot ∈
-        (List.ofFn leftKey ++ List.ofFn rightKey).dedup := by
-      simp
-    ⟨List.idxOf (leftKey slot)
-        (List.ofFn leftKey ++ List.ofFn rightKey).dedup,
-      List.idxOf_lt_length_of_mem membership⟩
-  rightSlot := fun slot =>
-    let membership : rightKey slot ∈
-        (List.ofFn leftKey ++ List.ofFn rightKey).dedup := by
-      simp
-    ⟨List.idxOf (rightKey slot)
-        (List.ofFn leftKey ++ List.ofFn rightKey).dedup,
-      List.idxOf_lt_length_of_mem membership⟩
-  leftCommutes := by
-    intro slot
-    exact List.idxOf_get
-      (List.idxOf_lt_length_of_mem (by simp :
-        leftKey slot ∈
-          (List.ofFn leftKey ++ List.ofFn rightKey).dedup))
-  rightCommutes := by
-    intro slot
-    exact List.idxOf_get
-      (List.idxOf_lt_length_of_mem (by simp :
-        rightKey slot ∈
-          (List.ofFn leftKey ++ List.ofFn rightKey).dedup))
-  leftExtensional := by
-    intro first second
-    constructor
-    · intro equalSlot
-      have equalValue := congrArg
-        (fun slot => (List.ofFn leftKey ++
-          List.ofFn rightKey).dedup.get slot) equalSlot
-      simpa only [List.idxOf_get] using equalValue
-    · intro equalValue
-      apply Fin.ext
-      change List.idxOf (leftKey first)
-          (List.ofFn leftKey ++ List.ofFn rightKey).dedup =
-        List.idxOf (leftKey second)
-          (List.ofFn leftKey ++ List.ofFn rightKey).dedup
-      rw [equalValue]
-  rightExtensional := by
-    intro first second
-    constructor
-    · intro equalSlot
-      have equalValue := congrArg
-        (fun slot => (List.ofFn leftKey ++
-          List.ofFn rightKey).dedup.get slot) equalSlot
-      simpa only [List.idxOf_get] using equalValue
-    · intro equalValue
-      apply Fin.ext
-      change List.idxOf (rightKey first)
-          (List.ofFn leftKey ++ List.ofFn rightKey).dedup =
-        List.idxOf (rightKey second)
-          (List.ofFn leftKey ++ List.ofFn rightKey).dedup
-      rw [equalValue]
-  crossExtensional := by
-    intro left right
-    constructor
-    · intro equalSlot
-      have equalValue := congrArg
-        (fun slot => (List.ofFn leftKey ++
-          List.ofFn rightKey).dedup.get slot) equalSlot
-      simpa only [List.idxOf_get] using equalValue
-    · intro equalValue
-      apply Fin.ext
-      change List.idxOf (leftKey left)
-          (List.ofFn leftKey ++ List.ofFn rightKey).dedup =
-        List.idxOf (rightKey right)
-          (List.ofFn leftKey ++ List.ofFn rightKey).dedup
-      rw [equalValue]
+    CostStaticAtomKeyCospan leftKey rightKey := by
+  let keys := (List.ofFn leftKey ++ List.ofFn rightKey).dedup
+  let slotOf (key : CostStaticAtomKey) (member : key ∈ keys) : Fin keys.length :=
+    ⟨List.idxOf key keys, List.idxOf_lt_length_of_mem member⟩
+  have leftMem (i : Fin leftCount) : leftKey i ∈ keys := by simp [keys]
+  have rightMem (i : Fin rightCount) : rightKey i ∈ keys := by simp [keys]
+  have slot_eq_iff {a b} (ha : a ∈ keys) (hb : b ∈ keys) :
+      slotOf a ha = slotOf b hb ↔ a = b :=
+    Fin.ext_iff.trans (List.idxOf_inj ha)
+  exact {
+    commonKeys := keys
+    commonNodup := List.nodup_dedup _
+    leftSlot := fun i => slotOf _ (leftMem i)
+    rightSlot := fun i => slotOf _ (rightMem i)
+    leftCommutes := fun i => List.idxOf_get (List.idxOf_lt_length_of_mem (leftMem i))
+    rightCommutes := fun i => List.idxOf_get (List.idxOf_lt_length_of_mem (rightMem i))
+    leftExtensional := fun i j => slot_eq_iff (leftMem i) (leftMem j)
+    rightExtensional := fun i j => slot_eq_iff (rightMem i) (rightMem j)
+    crossExtensional := fun i j => slot_eq_iff (leftMem i) (rightMem j) }
 
 @[simp]
 theorem ofFunctions_commonKeys {leftCount rightCount : Nat}
@@ -3089,78 +3034,12 @@ theorem reifyWith_canonicalizeByAt_semanticPatternKeyAt
     using environment.reifyWith_canonicalizeByDepths_semanticPatternKeyAt
       cospan leg commutes declaration availableDepth 0 pattern covered
 
-/-- If two covered endpoint frames already agree in the common semantic
-namespace, their production semantic-key canonical representatives agree
-there as well.  This is the reusable canonical-frame square: endpoint sort
-orders are never compared directly. -/
-theorem commonCanonicalFrames_eq_of_commonFrames_eq
-    {source : CIGSLT} {leftColor rightColor : CostStaticColor}
-    {targetFree : WellSorted.FreeTypeContext}
-    {leftOccurrences rightOccurrences : List CostRegionOccurrence}
-    {leftTable : TypedCostRegionBoundaryTable source leftColor targetFree
-      leftOccurrences}
-    {rightTable : TypedCostRegionBoundaryTable source rightColor targetFree
-      rightOccurrences}
-    {leftValues : TypedCostRegionBoundaryTable.Values source leftColor
-      targetFree leftTable}
-    {rightValues : TypedCostRegionBoundaryTable.Values source rightColor
-      targetFree rightTable}
-    {leftRoot rightRoot : Pattern}
-    {leftInventory : CostStaticParameterInventory source leftColor targetFree
-      leftTable leftValues leftRoot}
-    {rightInventory : CostStaticParameterInventory source rightColor targetFree
-      rightTable rightValues rightRoot}
-    (left : CostStaticAtomEnvironment source leftColor targetFree leftInventory)
-    (right : CostStaticAtomEnvironment source rightColor targetFree
-      rightInventory)
-    (cospan : CostStaticAtomKeyCospan
-      (fun slot => (left.atomValue slot).key)
-      (fun slot => (right.atomValue slot).key))
-    (declaration : ReflectivePresentationDecl) (availableDepth : Nat)
-    (leftFrame rightFrame : Pattern)
-    (leftCovered : left.Covers leftFrame)
-    (rightCovered : right.Covers rightFrame)
-    (commonFramesEq :
-      cospan.reifyWith left.lookupAtom? cospan.leftSlot leftFrame =
-        cospan.reifyWith right.lookupAtom? cospan.rightSlot rightFrame) :
-    cospan.reifyWith left.lookupAtom? cospan.leftSlot
-        (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt
-          (CostStaticRegionNode.semanticPatternKeyAt left) declaration
-          availableDepth leftFrame) =
-      cospan.reifyWith right.lookupAtom? cospan.rightSlot
-        (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt
-          (CostStaticRegionNode.semanticPatternKeyAt right) declaration
-          availableDepth rightFrame) := by
-  calc
-    _ = Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt
-          (cospan.commonSemanticPatternKeyAt source) declaration
-          availableDepth
-          (cospan.reifyWith left.lookupAtom? cospan.leftSlot leftFrame) :=
-      left.reifyWith_canonicalizeByAt_semanticPatternKeyAt cospan
-        cospan.leftSlot cospan.leftCommutes declaration availableDepth
-        leftFrame leftCovered
-    _ = Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt
-          (cospan.commonSemanticPatternKeyAt source) declaration
-          availableDepth
-          (cospan.reifyWith right.lookupAtom? cospan.rightSlot rightFrame) :=
-      congrArg
-        (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt
-          (cospan.commonSemanticPatternKeyAt source) declaration
-          availableDepth)
-        commonFramesEq
-    _ = _ :=
-      (right.reifyWith_canonicalizeByAt_semanticPatternKeyAt cospan
-        cospan.rightSlot cospan.rightCommutes declaration availableDepth
-        rightFrame rightCovered).symm
-
 /-- If two covered endpoint frames have the same canonical representative in
 the common semantic namespace, then their endpoint semantic-key canonical
 representatives agree after reification through the cospan legs.
 
-Unlike `commonCanonicalFrames_eq_of_commonFrames_eq`, this theorem permits an
-authored generator to be absorbed by the canonicalizer at the common apex.
-The premise is stated entirely in that apex; endpoint occurrence orderings
-remain observationally irrelevant. -/
+An authored generator may be absorbed by the canonicalizer at the common
+apex. The premise compares the resulting common representatives. -/
 theorem commonCanonicalFrames_eq_of_commonCanonicalFrames_eq
     {source : CIGSLT} {leftColor rightColor : CostStaticColor}
     {targetFree : WellSorted.FreeTypeContext}
@@ -3222,6 +3101,55 @@ theorem commonCanonicalFrames_eq_of_commonCanonicalFrames_eq
       (right.reifyWith_canonicalizeByAt_semanticPatternKeyAt cospan
         cospan.rightSlot cospan.rightCommutes declaration availableDepth
         rightFrame rightCovered).symm
+
+/-- If two covered endpoint frames already agree in the common semantic
+namespace, their production semantic-key canonical representatives agree
+there as well.  This is the reusable canonical-frame square: endpoint sort
+orders are never compared directly. -/
+theorem commonCanonicalFrames_eq_of_commonFrames_eq
+    {source : CIGSLT} {leftColor rightColor : CostStaticColor}
+    {targetFree : WellSorted.FreeTypeContext}
+    {leftOccurrences rightOccurrences : List CostRegionOccurrence}
+    {leftTable : TypedCostRegionBoundaryTable source leftColor targetFree
+      leftOccurrences}
+    {rightTable : TypedCostRegionBoundaryTable source rightColor targetFree
+      rightOccurrences}
+    {leftValues : TypedCostRegionBoundaryTable.Values source leftColor
+      targetFree leftTable}
+    {rightValues : TypedCostRegionBoundaryTable.Values source rightColor
+      targetFree rightTable}
+    {leftRoot rightRoot : Pattern}
+    {leftInventory : CostStaticParameterInventory source leftColor targetFree
+      leftTable leftValues leftRoot}
+    {rightInventory : CostStaticParameterInventory source rightColor targetFree
+      rightTable rightValues rightRoot}
+    (left : CostStaticAtomEnvironment source leftColor targetFree leftInventory)
+    (right : CostStaticAtomEnvironment source rightColor targetFree
+      rightInventory)
+    (cospan : CostStaticAtomKeyCospan
+      (fun slot => (left.atomValue slot).key)
+      (fun slot => (right.atomValue slot).key))
+    (declaration : ReflectivePresentationDecl) (availableDepth : Nat)
+    (leftFrame rightFrame : Pattern)
+    (leftCovered : left.Covers leftFrame)
+    (rightCovered : right.Covers rightFrame)
+    (commonFramesEq :
+      cospan.reifyWith left.lookupAtom? cospan.leftSlot leftFrame =
+        cospan.reifyWith right.lookupAtom? cospan.rightSlot rightFrame) :
+    cospan.reifyWith left.lookupAtom? cospan.leftSlot
+        (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt
+          (CostStaticRegionNode.semanticPatternKeyAt left) declaration
+          availableDepth leftFrame) =
+      cospan.reifyWith right.lookupAtom? cospan.rightSlot
+        (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt
+          (CostStaticRegionNode.semanticPatternKeyAt right) declaration
+          availableDepth rightFrame) := by
+  exact commonCanonicalFrames_eq_of_commonCanonicalFrames_eq left right cospan
+    declaration availableDepth leftFrame rightFrame leftCovered rightCovered
+    (congrArg
+      (Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical.canonicalizeByAt
+        (cospan.commonSemanticPatternKeyAt source) declaration availableDepth)
+      commonFramesEq)
 
 /-- Two covered endpoint frames have the same restored canonical result when
 their common-apex presentations are parallel frames whose recursively

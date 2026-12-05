@@ -179,17 +179,7 @@ theorem read_decided_of_firing
       problem ≠ [] → ∃ bound, ∀ larger, bound ≤ larger →
         readRound facts roots heads algebra rigid complete below reading readingRank larger problem ≠ .stuck)
     {Θ : Context S.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run ((readFamily facts roots heads algebra rigid complete below reading readingRank).solver larger) problem
-          larger =
-        run ((readFamily facts roots heads algebra rigid complete below reading readingRank).solver budget) problem
-          budget ∧
-      ((∃ state finished,
-          run ((readFamily facts roots heads algebra rigid complete below reading readingRank).solver larger)
-            problem larger = .solved state finished ∧ (frames S.levels).Principal problem state.answer) ∨
-        (∃ absent,
-          run ((readFamily facts roots heads algebra rigid complete below reading readingRank).solver larger)
-            problem larger = .refuted absent)) :=
+    (readFamily facts roots heads algebra rigid complete below reading readingRank).DecidesAtJointBudget problem :=
   (Settled.ofConst (readFamily facts roots heads algebra rigid complete below reading readingRank)
     (fun problem => readRound_const facts roots heads algebra rigid complete below reading readingRank belowConst
       readingConst problem)

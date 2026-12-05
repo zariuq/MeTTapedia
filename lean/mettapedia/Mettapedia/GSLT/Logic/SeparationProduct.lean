@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Logic.SeparationAlgebra
-import Mathlib.Algebra.Group.Prod
+module
+
+public import Mettapedia.GSLT.Logic.SeparationAlgebra
+public import Mathlib.Algebra.Group.Prod
 
 /-!
 # Products of separation algebras
@@ -22,6 +24,8 @@ some cells without the header.
 * **Negative.**  Two pairs that both own the left component are not separate,
   whatever they hold on the right (`excl_pair_not_separate`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

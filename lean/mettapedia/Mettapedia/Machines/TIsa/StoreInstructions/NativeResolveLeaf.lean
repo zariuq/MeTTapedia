@@ -170,7 +170,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (baseChain : readWords arena common = some baseWords.reverse)
     (trailEmpty : readWords oldTrail (NativeBindingTrail.root oldTrail) = some [])
     (facts : SymbolicExecution.Equations σ) (baseRead : PackedWorklist.readEquations symbols terms baseWords = some facts)
-    (machine : P1WordExecution.State) (target : P1Source.Reg)
+    (machine : WordExecution.State) (target : SourceSyntax.Reg)
     (values : Array Word) (original : List (Term σ)) (scratch : Scratch term map d agenda trail roots terms oldTrail values before)
     (readRoots : PackedRootedMeaning.roots symbols terms values = some original)
     (fuel : ℕ) (wordBudget : PackedWorklist.Reserve fuel terms.nodes.size terms.children.size)

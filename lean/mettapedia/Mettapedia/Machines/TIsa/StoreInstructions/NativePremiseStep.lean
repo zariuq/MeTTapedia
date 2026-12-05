@@ -104,7 +104,7 @@ theorem selected (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (v
     ⟨(NativeEquationAgenda.records_iff memory positive short _ _).mp (same ▸ records), root, bindings, uses⟩, ?_, endpoint⟩
   · simp only [Op.record, selected, Option.bind_some, SymbolicExecution.propose, if_pos allowed, Option.map_some,
       NativeSymbolicPremise.extended]
-  · simpa [flag, advance, StoreInstructions.State.setLevel, StoreInstructions.State.write, P1WordExecution.State.write] using bit
+  · simpa [flag, advance, StoreInstructions.State.setLevel, StoreInstructions.State.write, WordExecution.State.write] using bit
 
 theorem told (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {start : ℕ} (point : At image before base start) (controls : Controls before)
@@ -150,6 +150,6 @@ theorem told (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vecto
   refine ⟨after, ran, frame, exactExecution, rfl,
     ⟨(NativeEquationAgenda.records_iff memory positive short _ _).mp (same ▸ records), root, bindings,
       NativeRoleGate.Ports.preserved selected frame keepsUses⟩, ?_, endpoint⟩
-  simpa [flag, advance, StoreInstructions.State.setLevel, StoreInstructions.State.write, P1WordExecution.State.write] using flagRead
+  simpa [flag, advance, StoreInstructions.State.setLevel, StoreInstructions.State.write, WordExecution.State.write] using flagRead
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativePremiseStep

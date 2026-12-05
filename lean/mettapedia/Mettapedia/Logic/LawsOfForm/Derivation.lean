@@ -1,4 +1,6 @@
-import Mettapedia.Logic.LawsOfForm.Form
+module
+
+public import Mettapedia.Logic.LawsOfForm.Form
 
 /-!
 # Laws of Form: the Primary Algebra with proof-relevant derivations
@@ -23,6 +25,8 @@ value observation and unlawful for the step-count observation.  Route
 erasure is admissible exactly where the declared observation is constant on
 the erased fibre.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LawsOfForm
 

@@ -1,5 +1,7 @@
-import Mettapedia.Combinatorics.Matching.GHZ.Configurations
-import Mettapedia.Combinatorics.Matching.Sum
+module
+
+public import Mettapedia.Combinatorics.Matching.GHZ.Configurations
+public import Mettapedia.Combinatorics.Matching.Sum
 
 /-!
 # Krenn–Gu matching-sum consequences
@@ -8,6 +10,8 @@ The reusable subset matching sum, deletion calculus, locality, relabelling, and
 perturbation theory live in `Mettapedia.Combinatorics.Matching.Sum`.  This file
 retains the three-colour GHZ equations and descent statements.
 -/
+
+@[expose] public section
 
 namespace GHZ.MatchingSum
 

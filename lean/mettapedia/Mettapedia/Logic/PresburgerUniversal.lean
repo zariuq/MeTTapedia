@@ -1,7 +1,9 @@
-import Mathlib.ModelTheory.Arithmetic.Presburger.Basic
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic.Linarith
+module
+
+public import Mathlib.ModelTheory.Arithmetic.Presburger.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic.Linarith
 
 /-!
 # An executable standard-natural arithmetic fragment
@@ -16,6 +18,8 @@ This decides universally quantified, hypothesis-free affine inequalities.
 It is not a decision procedure for arbitrary Boolean combinations or
 quantifier alternation in Presburger arithmetic.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.PresburgerUniversal
 

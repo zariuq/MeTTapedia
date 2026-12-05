@@ -1,6 +1,8 @@
-import Mathlib.Data.Real.Basic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # PLN Weight-Based Truth Values
@@ -42,6 +44,8 @@ STV (strength, confidence) ← for users/interfaces
 - PLNInferenceCalculus.lean: Inference rules (being refactored to use WTV)
 - PLNBugAnalysis.lean: Documents why weight-space operations are correct
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PLNWeightTV
 

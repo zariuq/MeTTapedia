@@ -138,7 +138,7 @@ def originReceipts := compressionWitness.receipts
 
 def insert (allowance : Nat) (key : SourceIndex) (receipt : SourceEvidence key)
     (affordable : sourceInitial key receipt ≤ allowance) :
-    nativeFamily.obj ⟨Opposite.op allowance, key⟩ :=
+    nativeFamily.obj { obj := Opposite.op allowance, val := key } :=
   introduce SourceEvidence sourceInitial allowance key receipt affordable
 
 /-- The ordinary comprehension mapping exposes the actual compressed
@@ -153,7 +153,7 @@ theorem comprehension_maps_actual_receipt (allowance : Nat) (key : SourceIndex)
 
 def retainOrigin (allowance : Nat) (key : SourceIndex) (receipt : SourceEvidence key)
     (affordable : sourceInitial key receipt ≤ allowance) :
-    originReceipts.obj ⟨Opposite.op allowance, coreIndex key⟩ :=
+    originReceipts.obj { obj := Opposite.op allowance, val := coreIndex key } :=
   compressionWitness.retain allowance key receipt affordable
 
 theorem retains_complete_origin (allowance : Nat) (key : SourceIndex)
@@ -164,7 +164,7 @@ theorem retains_complete_origin (allowance : Nat) (key : SourceIndex)
 
 theorem eliminate_computes_actual_compression (allowance : Nat) (key : SourceIndex)
     (receipt : SourceEvidence key) (affordable : sourceInitial key receipt ≤ allowance) :
-    compressionWitness.eliminate.app ⟨Opposite.op allowance, coreIndex key⟩
+    compressionWitness.eliminate.app { obj := Opposite.op allowance, val := coreIndex key }
       (retainOrigin allowance key receipt affordable) =
       introduce CoreEvidence coreInitial allowance (coreIndex key) (compressReceipt key receipt)
         ((compressionWitness.charge key receipt).le.trans affordable) :=
@@ -173,8 +173,8 @@ theorem eliminate_computes_actual_compression (allowance : Nat) (key : SourceInd
 theorem budget_substitution_retains_witness (first second : Nat) (included : first ≤ second)
     (key : SourceIndex) (receipt : SourceEvidence key) (affordable : sourceInitial key receipt ≤ first) :
     nativeFamily.map
-      (CategoryOfElements.homMk (F := (Functor.const BudgetWorldᵒᵖ).obj SourceIndex)
-        ⟨Opposite.op first, key⟩ ⟨Opposite.op second, key⟩
+      (Functor.Elements.homMk (F := (Functor.const BudgetWorldᵒᵖ).obj SourceIndex)
+        (x := { obj := Opposite.op first, val := key }) (y := { obj := Opposite.op second, val := key })
         (homOfLE (X := BudgetWorld) included).op rfl)
       (insert first key receipt affordable) =
       insert second key receipt (affordable.trans included) :=
@@ -220,7 +220,7 @@ def answerSigma := answerReceipts SourceEvidence sourceInitial (fun key => key.a
 
 def retainBooleanOrigin (allowance : Nat) (key : SourceIndex) (receipt : SourceEvidence key)
     (affordable : sourceInitial key receipt ≤ allowance) :
-    answerSigma.obj ⟨Opposite.op allowance, key.answer⟩ :=
+    answerSigma.obj { obj := Opposite.op allowance, val := key.answer } :=
   retainAnswer SourceEvidence sourceInitial (fun key => key.answer)
     allowance key receipt affordable
 
@@ -240,7 +240,7 @@ theorem same_boolean_answer_distinct_receipts :
   omega
 
 theorem source_receipt_not_available_at_six :
-    ¬ Nonempty (nativeFamily.obj ⟨Opposite.op 6, countedKey 0⟩) := by
+    ¬ Nonempty (nativeFamily.obj { obj := Opposite.op 6, val := countedKey 0 }) := by
   rintro ⟨receipt⟩
   have original : receipt.val.val.1 = countedKey 0 := receipt.property
   have funded := receipt.val.property

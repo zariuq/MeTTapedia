@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Basic
-import Mettapedia.Logic.Derivation
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mettapedia.Logic.Derivation
 
 /-!
 # Finite semantic models of finitary rule systems
@@ -15,6 +17,8 @@ semantic datum that proves that judgment underivable.  Finiteness makes global
 validity executable, but no claim is made that every rule system has a finite
 model or enjoys a finite-model property.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

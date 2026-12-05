@@ -9,7 +9,7 @@ A program of rules compiles to one t-ISA program with store instructions (`progr
 one firing of the derived machine: it searches the rules in order, matches each rule's premises
 against the store, asks its determinate goals, and publishes the first firing it finds.
 
-The derived machine's control becomes p1 control:
+The derived machine's control becomes t-ISA control:
 
 * the choice point of a premise is an `EARLY_EXIT_LOOP` over the store's indices, whose body
   matches the occurrence at the loop index (`premise`) and, when it matches, runs the rest of the
@@ -45,7 +45,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.Machines.TIsa.StoreInstructions
 
-open P1Source
+open SourceSyntax
 open Derivation
 
 universe u v w
@@ -281,7 +281,7 @@ theorem publication_searched (s : Store V) (level : ℕ) (m : Match V B) (st : S
     refine ⟨?_, ?_, rfl, rfl, rfl, rfl, rfl⟩
     · simp only [List.drop_zero, State.write, taken, paid, ready.store]
       rfl
-    · simp [State.write, P1WordExecution.State.write]
+    · simp [State.write, WordExecution.State.write]
 
 end Publication
 
@@ -298,12 +298,12 @@ theorem indexReg_val {level : ℕ} (small : level ≤ 7) : (indexReg level).val 
 omit [DecidableEq V] in
 theorem write_same (st : State V B) (r : Reg) (value : Word) :
     (st.write r value).machine.registers r = value := by
-  simp [State.write, P1WordExecution.State.write]
+  simp [State.write, WordExecution.State.write]
 
 omit [DecidableEq V] in
 theorem write_other (st : State V B) {r r' : Reg} (value : Word) (different : r' ≠ r) :
     (st.write r value).machine.registers r' = st.machine.registers r' := by
-  simp [State.write, P1WordExecution.State.write, different]
+  simp [State.write, WordExecution.State.write, different]
 
 theorem execute_branch_one (st : State V B) (c : Reg) (yes no : Source T)
     (one : st.machine.registers c = 1) : execute M st (.branch c yes no) = execute M st yes := by
@@ -410,7 +410,7 @@ theorem loop_searched (cap : BitVec 32) (s : Store V) (capped : s.occurrences.le
       | none =>
           have matched : execute M st (.instruction (.transform (.premise role pattern level (indexReg level) testReg))) =
               .continuing (st.write testReg 0) := by
-            simp [executeWith, executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, StoreProfile.ground, occurrence, ready.current, tried]
+            simp [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, StoreProfile.ground, occurrence, ready.current, tried]
           rw [matched]
           simp only [Flow.thenContinue, List.nil_append]
           rw [execute_branch_zero M _ _ _ _ (write_same st testReg 0)]
@@ -422,7 +422,7 @@ theorem loop_searched (cap : BitVec 32) (s : Store V) (capped : s.occurrences.le
           let st₁ := (st.setLevel (level + 1) m').write testReg 1
           have matched : execute M st (.instruction (.transform (.premise role pattern level (indexReg level) testReg))) =
               .continuing st₁ := by
-            simp [executeWith, executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, StoreProfile.ground, occurrence, ready.current, tried, st₁]
+            simp [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, StoreProfile.ground, occurrence, ready.current, tried, st₁]
           rw [matched]
           simp only [Flow.thenContinue]
           rw [execute_branch_one M _ _ _ _ (write_same _ testReg 1)]
@@ -494,7 +494,7 @@ theorem body_searched (cap : BitVec 32) (s : Store V) (capped : s.occurrences.le
       | none =>
           have tested : execute M st (.instruction (.transform (.test d level testReg))) =
               .continuing (st.write testReg 0) := by
-            simp [executeWith, executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, StoreProfile.ground, ready.store, ready.current, applied]
+            simp [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, StoreProfile.ground, ready.store, ready.current, applied]
           rw [tested]
           simp only [Flow.thenContinue]
           rw [execute_branch_zero M _ _ _ _ (write_same st testReg 0)]
@@ -505,7 +505,7 @@ theorem body_searched (cap : BitVec 32) (s : Store V) (capped : s.occurrences.le
           let st₁ := (st.setLevel level m').write testReg 1
           have tested : execute M st (.instruction (.transform (.test d level testReg))) =
               .continuing st₁ := by
-            simp [executeWith, executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, StoreProfile.ground, ready.store, ready.current, applied, st₁]
+            simp [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, StoreProfile.ground, ready.store, ready.current, applied, st₁]
           rw [tested]
           simp only [Flow.thenContinue]
           rw [execute_branch_one M _ _ _ _ (write_same _ testReg 1)]

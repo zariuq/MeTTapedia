@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.SealedCode.Reduction
+module
+
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Reduction
 
 /-!
 # Confluence: names do not depend on the route
@@ -12,6 +14,8 @@ Consequently a term has at most one normal form. In particular, every route by
 which a program becomes a name reaches the same name: sealing waits for code
 that is closed and normal, and a normal form is unique.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

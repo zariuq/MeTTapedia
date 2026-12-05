@@ -1,5 +1,7 @@
-import Mathlib.Algebra.BigOperators.Group.List.Lemmas
-import Mettapedia.GraphTheory.Representation.Basic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.List.Lemmas
+public import Mettapedia.GraphTheory.Representation.Basic
 
 /-!
 # Compressed sparse row presentation
@@ -9,6 +11,8 @@ table to delimit each vertex row.  It is the cache-oriented refinement of
 adjacency rows: row traversal remains degree-local, while dynamic insertion
 is intentionally not hidden by the interface.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GraphTheory.Representation.CSR
 

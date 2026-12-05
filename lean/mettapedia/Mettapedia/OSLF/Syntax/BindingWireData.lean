@@ -1,4 +1,9 @@
-import Mathlib.Logic.Equiv.Defs
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Logic.Equiv.Defs
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -7,7 +12,8 @@ namespace Mettapedia.OSLF.Binding.WireCodec
 inductive Data where
   | atom (value : Nat)
   | pair (first second : Data)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.OSLF.Binding.WireCodec.Data
 
 structure Codec (α : Type) where
   put : α → Data

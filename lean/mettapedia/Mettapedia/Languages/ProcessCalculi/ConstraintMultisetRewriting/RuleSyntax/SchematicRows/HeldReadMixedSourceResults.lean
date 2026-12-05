@@ -71,7 +71,7 @@ theorem decode_present (temporaryFresh : temporary ∉ (encode source filler).pr
     temporary output temporaryFresh
   have held := HeldReadGenericFirings.consumer_rules X (encode source filler).toState
     (encode source filler).rules (fun o => closure (source.label o)) selected extension ruleOpening datumOpening temporary output
-  change _ ∪ _ = _
+  change (_ : Finset _) ∪ _ = _
   unfold nativeFinal
   rw [ordinary, held, original_present]
   have partition := (resource_partition source filler).1

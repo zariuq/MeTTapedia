@@ -1,7 +1,9 @@
-import Mettapedia.MachineLearning.ContinualLearning.QuadraticTwoTask
-import Mathlib.Analysis.Calculus.Gradient.Basic
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Mettapedia.MachineLearning.ContinualLearning.QuadraticTwoTask
+public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Retention-safe finite updates
@@ -13,6 +15,8 @@ certificate, proves geometric backtracking termination, and records the
 mandatory counterexample at a stationary point.  The scalar quadratic model
 at the end is an exact fixture, not the scope of the main result.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.ContinualLearning
 

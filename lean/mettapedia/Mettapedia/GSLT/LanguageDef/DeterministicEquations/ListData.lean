@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalArithmetic
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.NaturalArithmetic
 
 /-!
 # Typed list views and the shared computational host
@@ -7,6 +9,8 @@ List viewing returns the actual head and list tail; list construction requires
 a list tail. The fallback host is the small unbounded natural catalogue.
 Neither operation interprets guest terms, symbol signatures or proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Equation stores for constraint multiset rewriting
@@ -11,6 +13,8 @@ An equation store denotes all of its solutions. Adding equations refines this
 set; a solver may change the representation only while preserving that set.
 The substitution action is also used to state principality and residualization.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

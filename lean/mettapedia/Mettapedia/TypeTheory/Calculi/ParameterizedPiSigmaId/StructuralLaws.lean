@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
 /-!
 # Structural laws for the shared presentation grammar
@@ -8,6 +10,8 @@ substitution algebra is therefore independent of the Legacy/Tower choice and
 is proved once here.  These laws are the binding substrate used by universe
 codes and schema elaboration.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 

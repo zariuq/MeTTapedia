@@ -4,8 +4,10 @@ LLM Context:
 - Reuses `pln_is_bayes_optimal_for_exchangeable` from EvidenceBeta.lean
 - Error bound O(1/n) per bin from `strength_vs_uniform_difference`
 -/
-import Mettapedia.PLN.RuleFamilies.Stratified.Partition
-import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
+module
+
+public import Mettapedia.PLN.RuleFamilies.Stratified.Partition
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceBeta
 
 /-!
 # Local Exchangeability for Stratified PLN
@@ -37,6 +39,8 @@ This justifies applying PLN separately per bin, giving us a consistent estimator
 * Histogram regression (Györfi et al., "A Distribution-Free Theory of Nonparametric Regression")
 * de Finetti's theorem connecting exchangeability to i.i.d. Bernoulli
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.Stratified
 

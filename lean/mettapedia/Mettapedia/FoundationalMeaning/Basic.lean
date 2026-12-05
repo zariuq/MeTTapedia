@@ -1,7 +1,9 @@
-import Mathlib.Order.BoundedOrder.Lattice
-import Mathlib.Order.Fin.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.Order.BoundedOrder.Lattice
+public import Mathlib.Order.Fin.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Foundational meaning: causal chains and grounding
@@ -39,6 +41,8 @@ The theory concerns agents in the physical world. Reading formal derivations
 as causal models of an agent's knowledge is an extension; see
 `FoundationalMeaning.ReflectionByEvidence`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

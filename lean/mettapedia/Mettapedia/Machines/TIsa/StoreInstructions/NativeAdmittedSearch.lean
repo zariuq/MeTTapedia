@@ -151,7 +151,7 @@ theorem closing (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (geometry : Geometry w short layout probe tip common uses program shared.store banks image base)
     (positive : 0 < ac) (agendaExtent : 24 * ac ≤ 2 ^ 31)
     (bank : shared.bank = NativeEquationAgenda.bank w.agenda positive agendaExtent)
-    (machine : P1WordExecution.State) (target : P1Source.Reg)
+    (machine : WordExecution.State) (target : SourceSyntax.Reg)
     (symbols : UnifierHeaders.Symbols σ) {interned : Array (Term σ)}
     (decode : PackedTerms.decode symbols w.terms = some interned) (codebook : shared.codes = PackedTerms.codebook interned)
     (readRoots : PackedRootedMeaning.roots symbols w.terms w.values = some (operands program shared.store))

@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.CoinductiveTrie
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
 
 /-!
 # Trie Refinement — FTrie ↪ CTrie Homomorphism
@@ -13,6 +15,8 @@ up to `Bisim`, when the FTrie is well-sorted.
 - CoinductiveTrie.lean: canonical coinductive semantics
 - FiniteTrie.lean: finite inductive operations
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

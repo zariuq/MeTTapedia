@@ -569,6 +569,10 @@ theorem instance_declared (allowed : List Token) {fuel : Nat} {source target : P
   | @declared equation orientation ambient _ _ authored _ declared =>
     rw [authored_equation_unique authored] at declared
     exact ⟨ambient, orientation, declared⟩
+  | moving authored _ read =>
+    have raw := Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_readsOriented read
+    rw [authored_equation_unique authored, extrusion_not_raw] at raw
+    cases raw
 
 theorem inert_no_instance (allowed : List Token) {source target : Pattern}
     (inert : EquationInert source) (equationInstance : EquationInstance (base allowed) language source target) :

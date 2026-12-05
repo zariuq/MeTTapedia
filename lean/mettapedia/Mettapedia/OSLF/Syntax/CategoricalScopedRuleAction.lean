@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.CategoricalScopedEventPremise
+module
+
+public import Mettapedia.OSLF.Syntax.CategoricalScopedEventPremise
 
 /-!
 # Ordered conditional rule inputs in a closed target
@@ -13,6 +15,8 @@ its observed endpoints equal to the authored conclusion. This is the
 target-side semantic contract for conditional operational rules; a free
 classifier must generate its initial lawful instance.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

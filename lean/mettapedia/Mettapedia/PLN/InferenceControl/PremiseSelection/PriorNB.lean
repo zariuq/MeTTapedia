@@ -1,5 +1,7 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.OperatorRoles
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.OperatorRoles
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Optimality
 
 /-!
 # Concrete Prior-NB Premise-Selection Theorems
@@ -11,6 +13,8 @@ This module instantiates the operator-role layer with the concrete Prior-NB stru
 
 It provides theorem statements directly aligned with the current selector semantics.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 

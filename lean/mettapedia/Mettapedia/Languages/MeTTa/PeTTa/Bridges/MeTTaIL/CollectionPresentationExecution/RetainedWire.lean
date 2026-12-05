@@ -1,4 +1,4 @@
-import Mettapedia.GSLT.LanguageDef.BagEquationDecision
+import Mettapedia.GSLT.LanguageDef.BagEquationDecision.SourceMatching
 import Mettapedia.GSLT.LanguageDef.InferenceCettaWireFormat
 import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
 

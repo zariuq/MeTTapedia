@@ -272,6 +272,12 @@ theorem ambient_instance_shape {base : BasePremiseEvaluator} {fuel : Nat} {sourc
         obtain ⟨process, rfl, rfl⟩ := idempotent_reverse matched applied
         exact .inr (.law (.idempotent process none))
       · exact absurd raw (by decide)
+  | moving member notPlain read _ _ _ =>
+      have raw := Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsRaw_of_readsOriented read
+      rcases ambientLaws_cases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+        first
+        | exact absurd notPlain (by decide +kernel)
+        | exact absurd raw (by decide +kernel)
   | @declared equation orientation ambient _ _ member notRaw declared =>
       obtain ⟨spec, captured, final, bound, _, sourceScoped, matched, premises, applied, _⟩ := declared
       rcases ambientLaws_cases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
@@ -390,12 +396,28 @@ theorem ambient_raw_notDeeper {equation : Equation} (member : equation ∈ ambie
       captureDepthList]
   · exact absurd raw (by decide)
 
-/-- **The laws of the ambient calculus are plain**, in any language with them: none has premises, and a raw one
-instantiates its other side plainly. -/
+/-- **A raw law of the ambient calculus is read in both orientations**: no metavariable leaves a binder. -/
+theorem ambient_raw_read {equation : Equation} (member : equation ∈ ambientCoreCalc.equations)
+    (raw : readsRaw equation = true) (orientation : Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution.Orientation) :
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsOriented equation orientation = true := by
+  rcases ambientLaws_cases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  · cases orientation <;> rfl
+  · exact absurd raw (by rw [exchange_raw]; decide)
+  · exact absurd raw (by rw [extrusion_raw]; decide)
+  · cases orientation <;> rfl
+  · cases orientation <;> rfl
+  · cases orientation <;> rfl
+  · cases orientation <;> rfl
+  · cases orientation <;> rfl
+  · exact absurd raw (by decide)
+
+/-- **The laws of the ambient calculus are plain**, in any language with them: none has premises, and a raw one is read
+in both orientations and instantiates its other side plainly. -/
 theorem ambient_plain {language : LanguageDef} (laws : language.equations = ambientCoreCalc.equations) :
-    PlainLaws language :=
-  ⟨fun _ member => ambient_premises_nil (laws ▸ member),
-    fun _ member raw => ambient_raw_notDeeper (laws ▸ member) raw⟩
+    PlainLaws language where
+  premises _ member := ambient_premises_nil (laws ▸ member)
+  read _ member raw orientation := ambient_raw_read (laws ▸ member) raw orientation
+  aligned _ member raw := ambient_raw_notDeeper (laws ▸ member) raw
 
 /-! ## The laws of replication -/
 

@@ -2,6 +2,7 @@ import Mettapedia.Algebra.MatrixAffineSummary
 import Mettapedia.GSLT.LanguageDef.AffineExpression
 import Mathlib.Algebra.Tropical.Basic
 import Mathlib.Data.ENat.Basic
+import Mathlib.Data.ENat.Monoid
 
 /-!
 # Affine fold compilation: PeTTa `foldall` as a list homomorphism
@@ -605,13 +606,13 @@ end Recognizer
 
 section Tropical
 
-open Tropical Matrix
+open MinTropical Matrix
 
 variable {ι : Type*} [DecidableEq ι] {T : Type*} [LinearOrderedAddCommMonoidWithTop T]
 
 /-- Relax the edge `u → v` of weight `w`. In min-plus notation this is
 `d v := min (d v) (d u + w)`: tropical `+` is `min` and tropical `*` is `+`. -/
-def relax (u v : ι) (w : T) (d : ι → Tropical T) : ι → Tropical T :=
+def relax (u v : ι) (w : T) (d : ι → MinTropical T) : ι → MinTropical T :=
   Function.update d v (d v + trop w * d u)
 
 /-- A weighted directed edge. -/
@@ -621,17 +622,17 @@ structure Edge (ι T : Type*) where
   weight : T
 
 /-- The fold step of one relaxation pass. -/
-def relaxStep (e : Edge ι T) (d : ι → Tropical T) : ι → Tropical T :=
+def relaxStep (e : Edge ι T) (d : ι → MinTropical T) : ι → MinTropical T :=
   relax e.src e.dst e.weight d
 
 variable [Fintype ι]
 
 /-- Edge relaxation as a linear-state update: the tropical identity plus one
 entry. -/
-def relaxation (u v : ι) (w : T) : MatrixAffineSummary ι (Tropical T) :=
+def relaxation (u v : ι) (w : T) : MatrixAffineSummary ι (MinTropical T) :=
   ⟨1 + Matrix.single v u (trop w), 0⟩
 
-theorem act_relaxation (u v : ι) (w : T) (d : ι → Tropical T) :
+theorem act_relaxation (u v : ι) (w : T) (d : ι → MinTropical T) :
     (relaxation u v w).act d = relax u v w d := by
   ext i
   simp only [relaxation, relax, MatrixAffineSummary.act, add_mulVec, one_mulVec,
@@ -642,7 +643,7 @@ theorem act_relaxation (u v : ι) (w : T) (d : ι → Tropical T) :
   · exact add_zero (d i)
 
 /-- The coefficient of one relaxation step. -/
-def relaxCoeff (e : Edge ι T) : MatrixAffineSummary ι (Tropical T) :=
+def relaxCoeff (e : Edge ι T) : MatrixAffineSummary ι (MinTropical T) :=
   relaxation e.src e.dst e.weight
 
 theorem relaxStep_represents : Represents (relaxStep (ι := ι) (T := T)) relaxCoeff :=
@@ -650,7 +651,7 @@ theorem relaxStep_represents : Represents (relaxStep (ι := ι) (T := T)) relaxC
 
 /-- **A relaxation pass is one linear-state product.** Relaxing an ordered
 edge list equals applying the ordered product of the relaxation matrices. -/
-theorem relaxation_pass_eq (edges : List (Edge ι T)) (d : ι → Tropical T) :
+theorem relaxation_pass_eq (edges : List (Edge ι T)) (d : ι → MinTropical T) :
     foldall relaxStep edges d = (edges.map relaxCoeff).prod.act d :=
   foldall_eq relaxStep_represents edges d
 
@@ -658,7 +659,7 @@ theorem relaxation_pass_eq (edges : List (Edge ι T)) (d : ι → Tropical T) :
 def exampleEdges : List (Edge (Fin 3) ℕ∞) := [⟨0, 1, 4⟩, ⟨1, 2, 1⟩, ⟨0, 2, 7⟩]
 
 /-- Distance `0` at the source and `⊤` (unreached) elsewhere. -/
-def exampleStart : Fin 3 → Tropical ℕ∞ := ![trop 0, trop ⊤, trop ⊤]
+def exampleStart : Fin 3 → MinTropical ℕ∞ := ![trop 0, trop ⊤, trop ⊤]
 
 /-- In this order one pass finds the shortest distances `0, 4, 5`. -/
 theorem relaxation_pass_control :

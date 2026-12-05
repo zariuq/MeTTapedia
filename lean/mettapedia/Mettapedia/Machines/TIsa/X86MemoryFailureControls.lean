@@ -7,7 +7,7 @@ namespace Mettapedia.Machines.TIsa.X86MemoryFailure.Controls
 open _root_.X86Registers X86RegisterRefinement X86Execution X86MemoryView Cells CellEffects Control
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-private def width (wide : Bool) : P1Source.Width := if wide then .word64 else .word32
+private def width (wide : Bool) : SourceSyntax.Width := if wide then .word64 else .word32
 private def layout (wide : Bool) : X86Bounds.Layout := ⟨6,0,⟨0,by decide⟩,if wide then 8 else 4,256⟩
 private def pointer (fault : Fin 3) : Word := if fault.val = 1 then 12287 else if fault.val = 2 then 12321 else 12289
 private def length (fault : Fin 3) : Word := if fault.val = 0 then 0 else 32
@@ -147,10 +147,10 @@ private def entry (write wide : Bool) (fault : Fin 3) :
 private theorem source_firing (write wide : Bool) (fault : Fin 3) :
     (CellEffects.profile [recipe write (width wide) (layout wide) 1]).theory.rewrites
       (encode keys (values write fault)) (encode keys (values write fault)) := by
-  apply (P1Memory.bounds_failure_rewrite_iff write (width wide) 0 1 0 keys (values write fault) _).mpr
+  apply (MemoryInstructions.bounds_failure_rewrite_iff write (width wide) 0 1 0 keys (values write fault) _).mpr
   refine ⟨?_,?_,?_,rfl⟩
   · intro observed member
-    simpa [Recipe.support,Recipe.writes,P1Memory.boundsFailureRecipe,Memory.capabilityKeys,keys] using member
+    simpa [Recipe.support,Recipe.writes,MemoryInstructions.boundsFailureRecipe,Memory.capabilityKeys,keys] using member
   · cases write <;> simp [values]
   · change Memory.access? (12288#64) (length fault) (pointer fault) 0 (width wide).bytes = none
     cases wide <;> fin_cases fault <;> decide
@@ -211,7 +211,7 @@ theorem fitting_access_cannot_refuse (write wide : Bool) (following : World) :
   dsimp only
   intro step
   obtain ⟨_included,_mode,access,_endpoint⟩ :=
-    (P1Memory.bounds_failure_rewrite_iff write (width wide) 0 1 0 keys _ following).mp step
+    (MemoryInstructions.bounds_failure_rewrite_iff write (width wide) 0 1 0 keys _ following).mp step
   have accepted : Memory.access? (12288#64) (32#64) (12288#64) 0 (width wide).bytes = some 12288 := by cases wide <;> decide
   have impossible : Memory.access? (12288#64) (32#64) (12288#64) 0 (width wide).bytes = none := by simpa [values] using access
   rw [accepted] at impossible

@@ -1203,23 +1203,10 @@ theorem worker_equations_cons_run
           .prepend [(wVal, wBMid)] :: wStack, wEmitted⟩ =
       some (.silent
         ⟨space, .returning ((wVal, wBMid) :: remBodyResults), wStack, wEmitted⟩) := rfl
-  calc
-    (Checked.machine dispatch scopedTypes).run ((remEqSteps + 3) + budget) _ =
-        (Checked.machine dispatch scopedTypes).run
-          (((remEqSteps + (budget + 1)) + 1) + 1) _ := by
-            rw [show (remEqSteps + 3) + budget =
-              ((remEqSteps + (budget + 1)) + 1) + 1 by omega]
-    _ = (Checked.machine dispatch scopedTypes).run
-          ((remEqSteps + (budget + 1)) + 1) _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-    _ = (Checked.machine dispatch scopedTypes).run
-          (remEqSteps + (budget + 1)) _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-    _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-          tailRun (budget + 1)
-    _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-
+  have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+    |>.trans tailRun
+    |>.trans (Machine.ResumesAfter.one wStep3)
+  exact (prefixRun.recount (by omega)) budget
 /-- Pass one remains stack-polymorphic: equation matching itself never
 consults the configuration-sensitive type lookup. -/
 theorem ScopedConcreteEquationWorksSpine.equations_run
@@ -1295,22 +1282,10 @@ theorem ScopedConcreteEquationWorksSpine.equations_run
           (Checked.machine dispatch scopedTypes).step
             ⟨space, .returning bodyResults,.prepend [] :: wStack,wEmitted⟩ =
           some (.silent ⟨space, .returning bodyResults,wStack,wEmitted⟩) := rfl
-      calc
-        (Checked.machine dispatch scopedTypes).run ((remEqSteps + 3) + budget) _
-            = (Checked.machine dispatch scopedTypes).run
-                (((remEqSteps + (budget + 1)) + 1) + 1) _ := by
-                rw [show (remEqSteps + 3) + budget =
-                  ((remEqSteps + (budget + 1)) + 1) + 1 by omega]
-        _ = (Checked.machine dispatch scopedTypes).run
-              ((remEqSteps + (budget + 1)) + 1) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-        _ = (Checked.machine dispatch scopedTypes).run
-              (remEqSteps + (budget + 1)) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-        _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-              ih (.prepend [] :: wStack) (budget + 1)
-        _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
+      have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+        |>.trans (ih (.prepend [] :: wStack))
+        |>.trans (Machine.ResumesAfter.one wStep3)
+      exact (prefixRun.recount (by omega)) budget
   | cons_ordinary_notReducible wRetStack cEqStack rhs selected wBMid work
       ctxProdVal cFrameMid remEqSteps remProdSteps remRetSteps remRows remWorks
       remBodyResults remProdResults remCtxProdResults remFinalResults
@@ -1375,23 +1350,10 @@ theorem ScopedConcreteEquationWorksSpine.equations_run
               .prepend [(wBodyVal,wBMid)] :: wStack,wEmitted⟩ =
           some (.silent
             ⟨space, .returning ((wBodyVal,wBMid) :: remBodyResults),wStack,wEmitted⟩) := rfl
-      calc
-        (Checked.machine dispatch scopedTypes).run ((remEqSteps + 3) + budget) _
-            = (Checked.machine dispatch scopedTypes).run
-                (((remEqSteps + (budget + 1)) + 1) + 1) _ := by
-                rw [show (remEqSteps + 3) + budget =
-                  ((remEqSteps + (budget + 1)) + 1) + 1 by omega]
-        _ = (Checked.machine dispatch scopedTypes).run
-              ((remEqSteps + (budget + 1)) + 1) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-        _ = (Checked.machine dispatch scopedTypes).run
-              (remEqSteps + (budget + 1)) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-        _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-              ih (.prepend [(wBodyVal,wBMid)] :: wStack) (budget + 1)
-        _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-
+      have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+        |>.trans (ih (.prepend [(wBodyVal,wBMid)] :: wStack))
+        |>.trans (Machine.ResumesAfter.one wStep3)
+      exact (prefixRun.recount (by omega)) budget
 /-- One ordinary raw producer row followed by the remaining production pass. -/
 theorem worker_productions_cons_run
     (space : Space) (dispatch : HE.GroundedDispatch)
@@ -1442,26 +1404,11 @@ theorem worker_productions_cons_run
           .prepend [(wVal, wB)] :: wStack, wEmitted⟩ =
       some (.silent
         ⟨space, .returning ((wVal, wB) :: remProdResults), wStack, wEmitted⟩) := rfl
-  calc
-    (Checked.machine dispatch scopedTypes).run ((1 + remProdSteps + 3) + budget) _ =
-        (Checked.machine dispatch scopedTypes).run
-          ((((remProdSteps + (budget + 1)) + 1) + 1) + 1) _ := by
-            rw [show (1 + remProdSteps + 3) + budget =
-              (((remProdSteps + (budget + 1)) + 1) + 1) + 1 by omega]
-    _ = (Checked.machine dispatch scopedTypes).run
-          (((remProdSteps + (budget + 1)) + 1) + 1) _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-    _ = (Checked.machine dispatch scopedTypes).run
-          ((remProdSteps + (budget + 1)) + 1) _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent wRaw
-    _ = (Checked.machine dispatch scopedTypes).run
-          (remProdSteps + (budget + 1)) _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-    _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-          tailRun (budget + 1)
-    _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-
+  have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wRaw)
+    |>.trans (Machine.ResumesAfter.one wStep2)
+    |>.trans tailRun
+    |>.trans (Machine.ResumesAfter.one wStep3)
+  exact (prefixRun.recount (by omega)) budget
 /-- Pass two remains stack-polymorphic for the ordinary non-function producer
 profile; each body value is returned raw in one semantic step. -/
 theorem ScopedConcreteEquationWorksSpine.productions_run
@@ -1552,27 +1499,11 @@ theorem ScopedConcreteEquationWorksSpine.productions_run
               .prepend [(wBodyVal,wBMid)] :: wStack,wEmitted⟩ =
           some (.silent
             ⟨space, .returning ((wBodyVal,wBMid) :: remProdResults),wStack,wEmitted⟩) := rfl
-      calc
-        (Checked.machine dispatch scopedTypes).run
-            ((1 + remProdSteps + 3) + budget) _ =
-          (Checked.machine dispatch scopedTypes).run
-            ((((remProdSteps + (budget + 1)) + 1) + 1) + 1) _ := by
-            rw [show (1 + remProdSteps + 3) + budget =
-              (((remProdSteps + (budget + 1)) + 1) + 1) + 1 by omega]
-        _ = (Checked.machine dispatch scopedTypes).run
-              (((remProdSteps + (budget + 1)) + 1) + 1) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-        _ = (Checked.machine dispatch scopedTypes).run
-              ((remProdSteps + (budget + 1)) + 1) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wRaw
-        _ = (Checked.machine dispatch scopedTypes).run
-              (remProdSteps + (budget + 1)) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-        _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-              ih (.prepend [(wBodyVal,wBMid)] :: wStack) (budget + 1)
-        _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-
+      have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wRaw)
+        |>.trans (Machine.ResumesAfter.one wStep2)
+        |>.trans (ih (.prepend [(wBodyVal,wBMid)] :: wStack))
+        |>.trans (Machine.ResumesAfter.one wStep3)
+      exact (prefixRun.recount (by omega)) budget
 /-- One non-recursive returned value followed by the remaining return pass. -/
 theorem worker_returns_leaf_cons_run
     (space : Space) (dispatch : HE.GroundedDispatch)
@@ -1624,26 +1555,11 @@ theorem worker_returns_leaf_cons_run
           .prepend headResults :: wRetStack, wEmitted⟩ =
       some (.silent
         ⟨space, .returning (headResults ++ remFinalResults), wRetStack, wEmitted⟩) := rfl
-  calc
-    (Checked.machine dispatch scopedTypes).run ((1 + remRetSteps + 3) + budget) _ =
-        (Checked.machine dispatch scopedTypes).run
-          (((remRetSteps + (budget + 1)) + 1) + 1 + 1) _ := by
-            rw [show (1 + remRetSteps + 3) + budget =
-              ((remRetSteps + (budget + 1)) + 1) + 1 + 1 by omega]
-    _ = (Checked.machine dispatch scopedTypes).run
-          (((remRetSteps + (budget + 1)) + 1) + 1) _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-    _ = (Checked.machine dispatch scopedTypes).run
-          ((remRetSteps + (budget + 1)) + 1) _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent leafStep
-    _ = (Checked.machine dispatch scopedTypes).run
-          (remRetSteps + (budget + 1)) _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-    _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ :=
-          tailRun (budget + 1)
-    _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-          (Checked.machine dispatch scopedTypes).run_succ_silent wStep4
-
+  have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one leafStep)
+    |>.trans (Machine.ResumesAfter.one wStep3)
+    |>.trans tailRun
+    |>.trans (Machine.ResumesAfter.one wStep4)
+  exact (prefixRun.recount (by omega)) budget
 /-- Pass three follows the concrete saved return stack.  Each equation body may
 produce an arbitrary recursive result batch, which is prepended before the
 remaining equation rows. -/
@@ -1767,35 +1683,12 @@ theorem ScopedConcreteEquationWorksSpine.returns_run
           some (.silent
             ⟨space, .returning (headFinalResults ++ remFinalResults),
               wRetStack,wEmitted⟩) := rfl
-      calc
-        (Checked.machine dispatch scopedTypes).run
-            (((childSteps + 1) + remRetSteps + 3) + budget) _ =
-          (Checked.machine dispatch scopedTypes).run
-            (((childSteps + ((remRetSteps + (budget + 1)) + 1)) + 1) + 1) _ := by
-            rw [show ((childSteps + 1) + remRetSteps + 3) + budget =
-              ((childSteps + ((remRetSteps + (budget + 1)) + 1)) + 1) + 1 by omega]
-        _ = (Checked.machine dispatch scopedTypes).run
-              ((childSteps + ((remRetSteps + (budget + 1)) + 1)) + 1) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-        _ = (Checked.machine dispatch scopedTypes).run
-              (childSteps + ((remRetSteps + (budget + 1)) + 1))
-              ⟨space, .work (.atom wBodyVal expected wBMid (depth + 1) live),
-                .append (.returns expr expected (depth + 1) remProdResults live) ::
-                  wRetStack,wEmitted⟩ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-        _ = (Checked.machine dispatch scopedTypes).run
-              ((remRetSteps + (budget + 1)) + 1)
-              ⟨space, .returning headFinalResults,
-                .append (.returns expr expected (depth + 1) remProdResults live) ::
-                  wRetStack,wEmitted⟩ :=
-              childRun.worker_run ((remRetSteps + (budget + 1)) + 1)
-        _ = (Checked.machine dispatch scopedTypes).run
-              (remRetSteps + (budget + 1)) _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-        _ = (Checked.machine dispatch scopedTypes).run (budget + 1) _ := ih (budget + 1)
-        _ = (Checked.machine dispatch scopedTypes).run budget _ :=
-              (Checked.machine dispatch scopedTypes).run_succ_silent wStep4
-
+      have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+        |>.trans childRun.worker_run
+        |>.trans (Machine.ResumesAfter.one wStep3)
+        |>.trans ih
+        |>.trans (Machine.ResumesAfter.one wStep4)
+      exact (prefixRun.recount (by omega)) budget
 /-- Contextual traversal of one non-recursive ordinary equation result followed
 by the remaining equation rows. -/
 theorem contextual_equations_leaf_localSteps
@@ -2214,41 +2107,14 @@ theorem ScopedConcreteEquationWorksSpine.call_run
         ((eqSteps + prodSteps + retSteps + 5) + budget) wStart =
       (Checked.machine dispatch scopedTypes).run budget wFinal := by
     intro budget
-    calc
-      (Checked.machine dispatch scopedTypes).run
-          ((eqSteps + prodSteps + retSteps + 5) + budget) wStart =
-        (Checked.machine dispatch scopedTypes).run
-          (((eqSteps + (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1)) + 1) + 1)
-          wStart := by
-            rw [show (eqSteps + prodSteps + retSteps + 5) + budget =
-              ((eqSteps + (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1)) + 1) + 1
-              by omega]
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((eqSteps + (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1)) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep1
-      _ = (Checked.machine dispatch scopedTypes).run
-            (eqSteps + (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep2
-      _ = (Checked.machine dispatch scopedTypes).run
-            (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1) _ :=
-            spine.equations_run
-              (.producerResults (.ordinary expected) expr wBIn (depth + 1) live
-                Atom.notReducible :: wStack)
-              (((prodSteps + ((retSteps + budget) + 1)) + 1) + 1)
-      _ = (Checked.machine dispatch scopedTypes).run
-            ((prodSteps + ((retSteps + budget) + 1)) + 1) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep3
-      _ = (Checked.machine dispatch scopedTypes).run
-            (prodSteps + ((retSteps + budget) + 1)) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep4
-      _ = (Checked.machine dispatch scopedTypes).run ((retSteps + budget) + 1) _ :=
-            spine.productions_run
-              (.invocationReturn (.ordinary expected) expr (depth + 1) live :: wStack)
-              ((retSteps + budget) + 1)
-      _ = (Checked.machine dispatch scopedTypes).run (retSteps + budget) _ :=
-            (Checked.machine dispatch scopedTypes).run_succ_silent wStep5
-      _ = (Checked.machine dispatch scopedTypes).run budget wFinal :=
-            spine.returns_run budget
+    have prefixRun := Machine.ResumesAfter.trans (Machine.ResumesAfter.one wStep1) (Machine.ResumesAfter.one wStep2)
+      |>.trans (spine.equations_run (.producerResults (.ordinary expected) expr wBIn (depth + 1) live Atom.notReducible :: wStack))
+      |>.trans (Machine.ResumesAfter.one wStep3)
+      |>.trans (Machine.ResumesAfter.one wStep4)
+      |>.trans (spine.productions_run (.invocationReturn (.ordinary expected) expr (depth + 1) live :: wStack))
+      |>.trans (Machine.ResumesAfter.one wStep5)
+      |>.trans spine.returns_run
+    exact (prefixRun.recount (by omega)) budget
   have wRun0 :
       (Checked.machine dispatch scopedTypes).run
         (eqSteps + prodSteps + retSteps + 5) wStart = ([],.exhausted wFinal) :=
@@ -2544,99 +2410,26 @@ theorem ScopedTaskRun.selected_function_of_parts
             (fuel + 2) [wBSelected] live), .filter :: wStack, wEmitted⟩ =
       (Checked.machine dispatch scopedTypes).run budget
           ⟨space, .returning (successPriority finalResults), wStack, wEmitted⟩ := by
-    intro budget
-    calc
-      (Checked.machine dispatch scopedTypes).run
-          ((opSteps + argSteps + (eqSteps + prodSteps + retSteps + 5) + 17) + budget) _ =
-        (Checked.machine dispatch scopedTypes).run
-          (opSteps + argSteps + (eqSteps + prodSteps + retSteps + 5) + 16 + budget) _ := by
-            rw [show (opSteps + argSteps + (eqSteps + prodSteps + retSteps + 5) + 17) + budget =
-              (opSteps + argSteps + (eqSteps + prodSteps + retSteps + 5) + 16 + budget) + 1
-              by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepInv
-      _ = (Checked.machine dispatch scopedTypes).run
-          (opSteps + argSteps + (eqSteps + prodSteps + retSteps + 5) + 15 + budget) _ := by
-            rw [show opSteps + argSteps + (eqSteps + prodSteps + retSteps + 5) + 16 + budget =
-              (opSteps + argSteps + (eqSteps + prodSteps + retSteps + 5) + 15 + budget) + 1
-              by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepFunc
-      _ = (Checked.machine dispatch scopedTypes).run
-          (argSteps + (eqSteps + prodSteps + retSteps + 5) + 15 + budget) _ :=
-            by
-              simpa only [resultType, wOperatorStack, wCallStack, wInvAppend,
-                Nat.add_assoc] using
-                opRun.worker_run (argSteps + (eqSteps + prodSteps + retSteps + 5) + 15 + budget)
-      _ = (Checked.machine dispatch scopedTypes).run
-          (argSteps + (eqSteps + prodSteps + retSteps + 5) + 14 + budget) _ := by
-            rw [show argSteps + (eqSteps + prodSteps + retSteps + 5) + 15 + budget =
-              (argSteps + (eqSteps + prodSteps + retSteps + 5) + 14 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepHeads
-      _ = (Checked.machine dispatch scopedTypes).run
-          (argSteps + (eqSteps + prodSteps + retSteps + 5) + 13 + budget) _ := by
-            rw [show argSteps + (eqSteps + prodSteps + retSteps + 5) + 14 + budget =
-              (argSteps + (eqSteps + prodSteps + retSteps + 5) + 13 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepArgs
-      _ = (Checked.machine dispatch scopedTypes).run
-          ((eqSteps + prodSteps + retSteps + 5) + 13 + budget) _ :=
-            by
-              simpa only [resultType, wArgsStack, wCallStack, wInvAppend,
-                Nat.add_assoc] using
-                argsRun.worker_run ((eqSteps + prodSteps + retSteps + 5) + 13 + budget)
-      _ = (Checked.machine dispatch scopedTypes).run
-          ((eqSteps + prodSteps + retSteps + 5) + 12 + budget) _ := by
-            rw [show (eqSteps + prodSteps + retSteps + 5) + 13 + budget =
-              ((eqSteps + prodSteps + retSteps + 5) + 12 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepFunctionTail
-      _ = (Checked.machine dispatch scopedTypes).run
-          ((eqSteps + prodSteps + retSteps + 5) + 11 + budget) _ := by
-            rw [show (eqSteps + prodSteps + retSteps + 5) + 12 + budget =
-              ((eqSteps + prodSteps + retSteps + 5) + 11 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepAppendHeads
-      _ = (Checked.machine dispatch scopedTypes).run
-          ((eqSteps + prodSteps + retSteps + 5) + 10 + budget) _ := by
-            rw [show (eqSteps + prodSteps + retSteps + 5) + 11 + budget =
-              ((eqSteps + prodSteps + retSteps + 5) + 10 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepHeadsNil
-      _ = (Checked.machine dispatch scopedTypes).run
-          ((eqSteps + prodSteps + retSteps + 5) + 9 + budget) _ := by
-            rw [show (eqSteps + prodSteps + retSteps + 5) + 10 + budget =
-              ((eqSteps + prodSteps + retSteps + 5) + 9 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepPrependHead
-      _ = (Checked.machine dispatch scopedTypes).run
-          ((eqSteps + prodSteps + retSteps + 5) + 8 + budget) _ := by
-            rw [show (eqSteps + prodSteps + retSteps + 5) + 9 + budget =
-              ((eqSteps + prodSteps + retSteps + 5) + 8 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepCalls
-      _ = (Checked.machine dispatch scopedTypes).run
-          ((eqSteps + prodSteps + retSteps + 5) + 7 + budget) _ := by
-            rw [show (eqSteps + prodSteps + retSteps + 5) + 8 + budget =
-              ((eqSteps + prodSteps + retSteps + 5) + 7 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepCallsCons
-      _ = (Checked.machine dispatch scopedTypes).run (7 + budget) _ :=
-            by
-              simpa only [resultType, outAtom, ctxCall, wDrainStack, wInvAppend,
-                Nat.add_assoc] using callRun.2.1 (7 + budget)
-      _ = (Checked.machine dispatch scopedTypes).run (6 + budget) _ := by
-            rw [show 7 + budget = (6 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepDrain1
-      _ = (Checked.machine dispatch scopedTypes).run (5 + budget) _ := by
-            rw [show 6 + budget = (5 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepDrain2
-      _ = (Checked.machine dispatch scopedTypes).run (4 + budget) _ := by
-            rw [show 5 + budget = (4 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepDrain3
-      _ = (Checked.machine dispatch scopedTypes).run (3 + budget) _ := by
-            rw [show 4 + budget = (3 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepDrain4
-      _ = (Checked.machine dispatch scopedTypes).run (2 + budget) _ := by
-            rw [show 3 + budget = (2 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepDrain5
-      _ = (Checked.machine dispatch scopedTypes).run (1 + budget) _ := by
-            rw [show 2 + budget = (1 + budget) + 1 by omega]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepDrain6
-      _ = (Checked.machine dispatch scopedTypes).run budget _ := by
-            rw [Nat.add_comm 1 budget]
-            exact (Checked.machine dispatch scopedTypes).run_succ_silent wStepPublish
+    have combined := (Machine.ResumesAfter.one wStepInv).trans (Machine.ResumesAfter.one wStepFunc)
+      |>.trans opRun.worker_run
+      |>.trans (Machine.ResumesAfter.one wStepHeads)
+      |>.trans (Machine.ResumesAfter.one wStepArgs)
+      |>.trans argsRun.worker_run
+      |>.trans (Machine.ResumesAfter.one wStepFunctionTail)
+      |>.trans (Machine.ResumesAfter.one wStepAppendHeads)
+      |>.trans (Machine.ResumesAfter.one wStepHeadsNil)
+      |>.trans (Machine.ResumesAfter.one wStepPrependHead)
+      |>.trans (Machine.ResumesAfter.one wStepCalls)
+      |>.trans (Machine.ResumesAfter.one wStepCallsCons)
+      |>.trans callRun.2.1
+      |>.trans (Machine.ResumesAfter.one wStepDrain1)
+      |>.trans (Machine.ResumesAfter.one wStepDrain2)
+      |>.trans (Machine.ResumesAfter.one wStepDrain3)
+      |>.trans (Machine.ResumesAfter.one wStepDrain4)
+      |>.trans (Machine.ResumesAfter.one wStepDrain5)
+      |>.trans (Machine.ResumesAfter.one wStepDrain6)
+      |>.trans (Machine.ResumesAfter.one wStepPublish)
+    exact combined.recount (by omega)
   have workerRun : ∀ budget,
       (Checked.machine dispatch scopedTypes).run
         ((opSteps + argSteps + eqSteps + prodSteps + retSteps + 25) + budget)
@@ -2644,11 +2437,7 @@ theorem ScopedTaskRun.selected_function_of_parts
             wStack, wEmitted⟩ =
       (Checked.machine dispatch scopedTypes).run budget
           ⟨space, .returning (successPriority finalResults), wStack, wEmitted⟩ := by
-    intro budget
-    rw [show (opSteps + argSteps + eqSteps + prodSteps + retSteps + 25) + budget =
-        3 + ((opSteps + argSteps + (eqSteps + prodSteps + retSteps + 5) + 17) + budget)
-        by omega,
-      entryBlock.2.1 _, afterEntryRun budget]
+    exact (Machine.ResumesAfter.trans entryBlock.2.1 afterEntryRun).recount (by omega)
   exact ⟨by omega, publishedRel, workerRun,
     RecursiveExecution.Contextual.atom_complete source cStack⟩
 

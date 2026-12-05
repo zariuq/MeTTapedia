@@ -17,6 +17,9 @@ only, before the loop with the full barrier when there is no process-wide
 barrier: `fallback_safe`), and with clause GC runs that give up without
 scanning (`gcAbort`, revision 3b).
 -/
+module
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

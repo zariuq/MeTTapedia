@@ -1,0 +1,181 @@
+import Mettapedia.GSLT.Control.LocalStrategyProjection
+import Mettapedia.GSLT.Control.StructuralValueExecution
+import Mettapedia.GSLT.Compilation.EvaluationPremiseDescent
+import Mettapedia.GSLT.LanguageDef.ModuleSource.LocalStrategies
+import Mettapedia.GSLT.Compilation.ModuleProgram
+
+/-! # Compiling a selected value grammar and demand strategy to a frame machine
+
+The value grammar determines which arguments must be values. A separate
+demand declaration orders their evaluation. Compilation checks that these
+sets coincide for each value constructor. The guest scan uses source rule
+occurrences, including the witnesses of structurally descending premises.
+-/
+set_option autoImplicit false
+namespace Mettapedia.GSLT.Compilation.EvaluationStructuralValues
+open Mettapedia.OSLF.MeTTaIL
+open Syntax ReferenceStep
+open Control (TermView)
+open Control.AuthoredEvaluation (Spec Order issues WellScoped issues_iff Declared)
+open Control.AuthoredEvaluation.Named (StrategyBlock resolveOrders focusOrders resolveValue)
+open Control.StructuralValues (Strategy Scanner Accurate Coherent Evaluates Runs Job State Value next publications)
+open LanguageDef.ModuleSource (ApplicationPolicy Document selectStrategy elaborate)
+
+structure Code where
+  dataRows : List Order
+  orders : List Order
+  deriving Repr, DecidableEq
+
+def Code.demand (c : Code) : Spec :=
+  ⟨(c.dataRows.filter (fun row => row.positions.isEmpty)).map Order.head,c.orders⟩
+
+def Code.Scoped (c : Code) (l : LanguageDef) : Prop :=
+  (c.dataRows.map Order.head).Nodup ∧ (∀ r ∈ c.dataRows, Declared l r.head) ∧ WellScoped l c.demand
+
+def Code.checkScope (c : Code) (l : LanguageDef) : Except String Unit :=
+  if (c.dataRows.map Order.head).Nodup then
+    match c.dataRows.find? (fun row => !decide (Declared l row.head)) with
+    | some row => .error s!"unknown value constructor {row.head}"
+    | none =>
+      match issues l c.demand with
+      | [] => .ok ()
+      | problems => .error s!"invalid demand declaration: {reprStr problems}"
+  else .error "a value constructor is declared twice"
+
+theorem checkScope_iff (c : Code) (l : LanguageDef) : c.checkScope l = .ok () ↔ c.Scoped l := by
+  unfold Code.checkScope Code.Scoped
+  split
+  next distinct =>
+    cases h : c.dataRows.find? (fun row => !decide (Declared l row.head)) with
+    | none =>
+      have known : ∀ row ∈ c.dataRows, Declared l row.head := by simpa [List.find?_eq_none] using h
+      rw [← issues_iff]
+      cases problems : issues l c.demand with
+      | nil => exact ⟨fun _ => ⟨distinct,known,rfl⟩,fun _ => rfl⟩
+      | cons => simp
+    | some row =>
+      have missing : ¬ Declared l row.head := by simpa using List.find?_some h
+      constructor
+      · intro no; cases no
+      · intro ok; exact (missing (ok.2.1 row (List.mem_of_find?_eq_some h))).elim
+  next dup => simp [dup]
+
+def Code.fields (code : Code) (c : String) : Option (List Nat) :=
+  ((code.dataRows.find? (fun row => row.head == c)).map Order.positions)
+
+def Code.Agrees (code : Code) := ∀ row ∈ code.dataRows, row.positions.Perm (code.demand.order row.head)
+
+def Code.checkOrders (code : Code) : Except String Unit :=
+  match code.dataRows.find? (fun row => !decide (row.positions.Perm (code.demand.order row.head))) with
+  | none => .ok ()
+  | some row => .error s!"demand for {row.head} must visit exactly the recursive value fields"
+
+theorem checkOrders_iff (code : Code) : code.checkOrders = .ok () ↔ code.Agrees := by
+  unfold Code.checkOrders Code.Agrees
+  cases h : code.dataRows.find? _ with
+  | none => simpa [List.find?_eq_none] using h
+  | some row =>
+    have bad : ¬ row.positions.Perm (code.demand.order row.head) := by simpa using List.find?_some h
+    simp only [reduceCtorEq,false_iff]
+    exact fun agree => bad (agree row (List.mem_of_find?_eq_some h))
+
+def Code.strategy (code : Code) (l : LanguageDef) (env : Engine.RelationEnv) : Strategy TermView.ofPattern Witness :=
+  ⟨code.fields,code.demand.order,fun t w u => StepValid env l t w u⟩
+
+theorem coherent {code : Code} (ok : code.Agrees) (l : LanguageDef) (env : Engine.RelationEnv) :
+    Coherent (code.strategy l env) := by
+  intro c fs declared i
+  change ((code.dataRows.find? (fun row => row.head == c)).map Order.positions) = some fs at declared
+  cases found : code.dataRows.find? (fun row => row.head == c) with
+  | none => simp [found] at declared
+  | some row =>
+    have same : row.head = c := by simpa using List.find?_some found
+    have fields : row.positions = fs := by simpa [found] using declared
+    simpa [Code.strategy,same,fields] using (ok row (List.mem_of_find?_eq_some found)).mem_iff (a := i)
+
+def readValue (l : LanguageDef) (v : String × List Bool) : Except String Order := do
+  let c ← resolveValue l (v.1,v.2.length)
+  return ⟨c,(List.range v.2.length).filter (fun i => v.2[i]? == some true)⟩
+
+def readCode (target : String) (l : LanguageDef) (b : StrategyBlock) : Except String Code := do
+  unless b.target = target do throw s!"strategy expects {b.target}, selected {target}"
+  let dataRows ← b.patterns.mapM (readValue l)
+  let orders ← match b.directives with
+    | .seq rs => resolveOrders l rs
+    | .focus rs => focusOrders l rs
+    | .words finish rows => do
+      let rs ← Control.LocalStrategy.projectRows l ⟨b.label,rows,if finish == .declaredValue then some b.patterns else none⟩
+      resolveOrders l (rs.filter fun row => !row.2.isEmpty)
+  return ⟨dataRows,orders⟩
+
+/-- The selected source rows must admit the independent guest scanner. -/
+def sourceClass (l : LanguageDef) : Prop :=
+  l.validate = [] ∧ l.isEquationFree = true ∧ EvaluationPremiseMachine.Admitted l
+
+structure Program where
+  language : LanguageDef
+  code : Code
+  source : sourceClass language
+  wellScoped : code.Scoped language
+  agreement : code.Agrees
+
+def compile (l : LanguageDef) (code : Code) : Except String Program :=
+  if valid : l.validate = [] then
+    if eqs : l.isEquationFree = true then
+      if good : ∀ r ∈ l.rewrites, (EvaluationPremiseMachine.requests? r).isSome = true then
+        match scopedOk : code.checkScope l with
+        | .error msg => .error msg
+        | .ok () =>
+          match ok : code.checkOrders with
+          | .ok () => .ok ⟨l,code,⟨valid,eqs,good⟩,(checkScope_iff ..).mp scopedOk,(checkOrders_iff _).mp ok⟩
+          | .error msg => .error msg
+      else .error "a guest premise is outside the structurally descending class"
+    else .error "guest equations need a qualified scanner"
+  else .error s!"invalid presentation: {reprStr l.validate}"
+
+theorem coverage (l : LanguageDef) (code : Code) :
+    (∃ p, compile l code = .ok p) ↔ sourceClass l ∧ code.Scoped l ∧ code.Agrees := by
+  unfold compile sourceClass EvaluationPremiseMachine.Admitted
+  split <;> rename_i v
+  · split <;> rename_i e
+    · split <;> rename_i g
+      · split
+        next msg k =>
+          have no : ¬ code.Scoped l := fun sc => by simpa [k] using (checkScope_iff ..).mpr sc
+          simp [no]
+        next k =>
+          split
+          next h => exact ⟨fun _ => ⟨⟨v,e,g⟩,(checkScope_iff ..).mp k,(checkOrders_iff _).mp h⟩,fun _ => ⟨_,rfl⟩⟩
+          next msg h =>
+            have no : ¬ code.Agrees := fun agree => by simpa [h] using (checkOrders_iff _).mpr agree
+            simp [no]
+      · simp [g]
+    · simp [e]
+  · simp [v]
+
+def compileLocal (lib : ModuleProgram.Library) (d : Document) (key : String)
+    (target : Option String := none) (policy : ApplicationPolicy := .nominal) : Except String Program := do
+  let some src := d.atTheory target | throw "no selected theory"
+  let lang ← (elaborate lib src policy).mapError reprStr
+  let theoryName := (src.entry.map (String.intercalate "." ·.1)).getD ""
+  let block ← (selectStrategy d.strategies theoryName key).mapError reprStr
+  compile lang (← readCode theoryName lang block)
+
+def Program.scan (p : Program) : Scanner TermView.ofPattern Witness := EvaluationPremiseMachine.run (EvaluationPremiseMachine.table p.language)
+
+theorem Program.accurate (p : Program) (env : Engine.RelationEnv) :
+    Accurate (p.code.strategy p.language env) p.scan :=
+  fun t w u => EvaluationPremiseMachine.run_iff _ env p.source.2.2 t u w
+
+theorem Program.answers (p : Program) (env : Engine.RelationEnv) (t v : Pattern) (w : List Witness) :
+    (∃ n, (w,v) ∈ publications (p.code.strategy p.language env) p.scan n (.run (.eval t) [])) ↔
+      Evaluates (p.code.strategy p.language env) (.eval t) w v :=
+  Control.StructuralValues.execution_iff (p.accurate env) t v w
+
+theorem Program.returned (p : Program) (env : Engine.RelationEnv) {n : Nat} {t v : Pattern} {w : List Witness}
+    (seen : (w,v) ∈ publications (p.code.strategy p.language env) p.scan n (.run (.eval t) [])) :
+    Value (V := TermView.ofPattern) p.code.fields v :=
+  Control.StructuralValues.returned_value (coherent p.agreement p.language env)
+    ((Control.StructuralValues.finite_publication_iff (p.accurate env) ..).mp ⟨n,seen⟩)
+
+end Mettapedia.GSLT.Compilation.EvaluationStructuralValues

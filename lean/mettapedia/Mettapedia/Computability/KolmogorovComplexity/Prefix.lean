@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.Basic
-import Mettapedia.UniversalAI.SolomonoffPrior.Basic
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.Basic
+public import Mettapedia.UniversalAI.SolomonoffPrior.Basic
 
 /-!
 # Prefix-free binary codes and Kraft bounds
@@ -12,6 +14,8 @@ References: Cover & Thomas, *Elements of Information Theory* (2006), Chapter 5;
 Li & Vitányi, *An Introduction to Kolmogorov Complexity* (2019), Chapter 1;
 Shen, *Around Kolmogorov Complexity* (arXiv:1504.04955), Section 2.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

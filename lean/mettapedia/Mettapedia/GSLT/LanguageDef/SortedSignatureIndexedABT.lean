@@ -1,3 +1,5 @@
+module
+
 /-!
 # Sorted signature-indexed abstract binding trees
 
@@ -14,6 +16,8 @@ Binder lists are retained as physical signature data rather than collapsed
 to a total depth.  This lets decoding and conformance reject a field that
 binds the right number of variables of the wrong sort.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.SortedSignatureIndexedABT
 

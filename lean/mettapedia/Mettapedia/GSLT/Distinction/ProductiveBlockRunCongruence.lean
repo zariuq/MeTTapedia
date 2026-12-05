@@ -29,4 +29,39 @@ theorem run_eq_of_step_eq_on {State Event Verdict Request : Type}
           | fail _ => rfl
           | call _ _ => rfl
 
+/-- A prefix whose entire fuel allowance leads to a residual with an empty
+event receipt resumes with the supplied remaining allowance. -/
+def ResumesAfter {State Event Verdict Request : Type}
+    (machine : Machine State Event Verdict Request) (used : Nat) (start saved : State) : Prop :=
+  ∀ remaining, machine.run (used + remaining) start = machine.run remaining saved
+
+theorem resumesAfter_iff {State Event Verdict Request : Type}
+    {machine : Machine State Event Verdict Request} {used : Nat} {start saved : State} :
+    machine.ResumesAfter used start saved ↔ machine.run used start = ([], .exhausted saved) := by
+  constructor
+  · intro resumed
+    simpa only [Nat.add_zero, run] using resumed 0
+  · intro paused remaining
+    rw [machine.established_and_pending used remaining start saved [] paused, List.nil_append, Prod.mk.eta]
+
+theorem ResumesAfter.one {State Event Verdict Request : Type}
+    {machine : Machine State Event Verdict Request} {start saved : State}
+    (stepped : machine.step start = some (.silent saved)) : machine.ResumesAfter 1 start saved := by
+  intro remaining
+  rw [Nat.add_comm 1 remaining]
+  exact machine.run_succ_silent stepped
+
+theorem ResumesAfter.trans {State Event Verdict Request : Type}
+    {machine : Machine State Event Verdict Request} {used extra : Nat} {start middle saved : State}
+    (first : machine.ResumesAfter used start middle) (second : machine.ResumesAfter extra middle saved) :
+    machine.ResumesAfter (used + extra) start saved := by
+  intro remaining
+  rw [Nat.add_assoc]
+  exact (first (extra + remaining)).trans (second remaining)
+
+theorem ResumesAfter.recount {State Event Verdict Request : Type}
+    {machine : Machine State Event Verdict Request} {used count : Nat} {start saved : State}
+    (resumed : machine.ResumesAfter used start saved) (same : used = count) :
+    machine.ResumesAfter count start saved := same ▸ resumed
+
 end Mettapedia.GSLT.Distinction.ProductiveBlocks.Machine

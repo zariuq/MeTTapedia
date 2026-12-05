@@ -73,8 +73,8 @@ private theorem move_work {code : Presentation Context World} {source : Provider
 
 theorem show_work {code : Presentation Context World} (before : Cursor code)
     {task : Task} (active : before.focus.leaf = .work task) :
-    Rows.bagOf before.physical = {HEControlOnTransform.encodeFocus code
-      ⟨before.focus.world, before.focus.scope, .work task, before.focus.stack, before.focus.parents, before.focus.emitted⟩} := by
+    Rows.bagOf before.physical = {(HEControlOnTransform.encodeFocus code
+      ⟨before.focus.world, before.focus.scope, .work task, before.focus.stack, before.focus.parents, before.focus.emitted⟩)} := by
   rw [← task_eq before.focus active]
   exact before.shown
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizers
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphRealizers
 
 /-!
 # Future-indexed equality and membership in the contextual graph universe
@@ -12,6 +14,8 @@ are insufficient for this construction.
 Matching evidence is not native identity. No equality reflection, UIP or
 identity eliminator is imposed by these operations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

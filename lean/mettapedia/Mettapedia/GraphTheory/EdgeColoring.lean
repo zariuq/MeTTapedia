@@ -1,5 +1,9 @@
-import Mathlib.Combinatorics.SimpleGraph.LineGraph
-import Mettapedia.GraphTheory.Kempe
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.LineGraph
+public import Mettapedia.GraphTheory.Kempe
+
+@[expose] public section
 
 namespace SimpleGraph
 

@@ -1,4 +1,8 @@
-import Mathlib.Data.Finset.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+meta import MeTTailCore.Tools.EnumIndex
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Permissive action graphs with witnessed coordination
@@ -20,6 +24,8 @@ those unexecuted nodes; explicitly independent nodes remain eligible.  This
 is a dependency rule, not a fixed batch-size or mode policy.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.CognitiveArchitecture.Agent.PermissiveActionGraph
@@ -30,7 +36,8 @@ inductive Kind where
   | certifiedChain
   | coordination
   | unspecified
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.CognitiveArchitecture.Agent.PermissiveActionGraph.Kind
+derive_enum_index _root_.Mettapedia.CognitiveArchitecture.Agent.PermissiveActionGraph.Kind
 
 /-- One proposed effect with explicit scheduling dependencies. -/
 structure Node

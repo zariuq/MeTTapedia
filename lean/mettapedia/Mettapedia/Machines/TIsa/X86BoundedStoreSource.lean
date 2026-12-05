@@ -17,12 +17,12 @@ abbrev width := X86StoreRepresentation.width
 abbrev target := X86StoreRepresentation.target
 
 def recipe (instruction : Instruction) (address : Nat) : CellEffects.Recipe Key :=
-  P1Memory.storeRecipe (width instruction.wide) instruction.region.val instruction.base instruction.source
+  MemoryInstructions.storeRecipe (width instruction.wide) instruction.region.val instruction.base instruction.source
     (displacement instruction).toInt address
-def p1 (instruction : Instruction) : P1Source.Instr :=
+def tisa (instruction : Instruction) : SourceSyntax.Instr :=
   .store (width instruction.wide) instruction.region instruction.base (displacement instruction) instruction.source
 
-def wide? : P1Source.Width → Option Bool
+def wide? : SourceSyntax.Width → Option Bool
   | .word64 => some true | .word32 => some false | _ => none
 
 def fromParts? (wide : Bool) (region : Fin 9) (base source : Fin 12) (offset : BitVec 32)
@@ -30,25 +30,25 @@ def fromParts? (wide : Bool) (region : Fin 9) (base source : Fin 12) (offset : B
   if valid : (physical base).val % 8 ≠ 4 ∧ (physical base).val % 8 ≠ 5 ∧ offset.toNat < 2 ^ 31 then
     some ⟨wide,source,base,region,⟨offset.toNat,valid.2.2⟩,reject,valid.1,valid.2.1⟩ else none
 
-def lower? (source : P1Source.Instr) (reject : Nat) : Option Instruction :=
+def lower? (source : SourceSyntax.Instr) (reject : Nat) : Option Instruction :=
   match source with
   | .store width region base offset source => (wide? width).bind fun wide => fromParts? wide region base source offset reject
   | _ => none
 
-theorem wide?_meaning {size : P1Source.Width} {wide : Bool} (accepted : wide? size = some wide) : width wide = size := by
+theorem wide?_meaning {size : SourceSyntax.Width} {wide : Bool} (accepted : wide? size = some wide) : width wide = size := by
   cases size <;> simp [wide?] at accepted <;> subst wide <;> rfl
 
 theorem fromParts?_source {wide : Bool} {region : Fin 9} {base source : Fin 12} {offset : BitVec 32}
     {reject : Nat} {instruction : Instruction} (accepted : fromParts? wide region base source offset reject = some instruction) :
-    p1 instruction = .store (width wide) region base offset source := by
+    tisa instruction = .store (width wide) region base offset source := by
   unfold fromParts? at accepted
   split at accepted
   · cases accepted
-    simp only [p1,displacement,X86PositiveImmediate.immediate32,BitVec.ofNat_toNat,BitVec.setWidth_eq]
+    simp only [tisa,displacement,X86PositiveImmediate.immediate32,BitVec.ofNat_toNat,BitVec.setWidth_eq]
   · cases accepted
 
-theorem lower?_source {source : P1Source.Instr} {reject : Nat} {instruction : Instruction}
-    (accepted : lower? source reject = some instruction) : p1 instruction = source := by
+theorem lower?_source {source : SourceSyntax.Instr} {reject : Nat} {instruction : Instruction}
+    (accepted : lower? source reject = some instruction) : tisa instruction = source := by
   cases source <;> try contradiction
   case store size region base offset source =>
     obtain ⟨wide,selected,built⟩ := Option.bind_eq_some_iff.mp accepted
@@ -96,25 +96,25 @@ theorem from_source (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
       (displacement instruction).toInt address view.keys values following).mp source
   have basePresent : Memory.Key.capabilityBase instruction.region.val ∈ view.keys := by
     apply included
-    simp [CellEffects.Recipe.support,P1Memory.storeRecipe,P1Memory.storeSpec,Memory.Store.recipe,Memory.capabilityKeys]
+    simp [CellEffects.Recipe.support,MemoryInstructions.storeRecipe,MemoryInstructions.storeSpec,Memory.Store.recipe,Memory.capabilityKeys]
   have lengthPresent : Memory.Key.capabilityLength instruction.region.val ∈ view.keys := by
     apply included
-    simp [CellEffects.Recipe.support,P1Memory.storeRecipe,P1Memory.storeSpec,Memory.Store.recipe,Memory.capabilityKeys]
+    simp [CellEffects.Recipe.support,MemoryInstructions.storeRecipe,MemoryInstructions.storeSpec,Memory.Store.recipe,Memory.capabilityKeys]
   have count_eq : (layout instruction).count.val = X86DataStore.byteCount instruction.wide := by
     cases selected : instruction.wide <;> simp [layout,X86DataStore.byteCount,selected]
-  have width_eq : (P1Memory.memoryWidth (width instruction.wide)).bytes = X86DataStore.byteCount instruction.wide := by
-    cases selected : instruction.wide <;> simp [P1Memory.memoryWidth,width,X86BoundedLoadSource.width,Memory.Width.bytes,X86DataStore.byteCount]
+  have width_eq : (MemoryInstructions.memoryWidth (width instruction.wide)).bytes = X86DataStore.byteCount instruction.wide := by
+    cases selected : instruction.wide <;> simp [MemoryInstructions.memoryWidth,width,X86BoundedLoadSource.width,Memory.Width.bytes,X86DataStore.byteCount]
   have bytesIncluded : ∀ index < X86DataStore.byteCount instruction.wide, Memory.Key.byte (address + index) ∈ view.keys := by
     intro index within
     apply included
     apply Finset.mem_union_left
-    simp [CellEffects.Recipe.writes,P1Memory.storeRecipe,P1Memory.storeSpec,Memory.Store.recipe,Memory.byteKeys,width_eq,within]
+    simp [CellEffects.Recipe.writes,MemoryInstructions.storeRecipe,MemoryInstructions.storeSpec,Memory.Store.recipe,Memory.byteKeys,width_eq,within]
   have area := X86MemoryStore.represented_byte_area view values native address _ (by cases instruction.wide <;> decide) known bytesIncluded
   let facts := X86MemoryBounds.facts view values native (layout instruction) instruction.base profile flags rfl
     known basePresent lengthPresent frameArea frameAligned holds flagsKnown quiet
   let input : Inputs instruction native origin := ⟨facts,geometry,tailWithin,loaded⟩
   have coordinate : address = (values (.register instruction.base)).toNat + instruction.offset.val := by
-    have formed := (P1Memory.access?_iff_inside _ _ _ (displacement instruction) _ address rangeFits pointerLower pointerUpper).mp access
+    have formed := (MemoryInstructions.access?_iff_inside _ _ _ (displacement instruction) _ address rangeFits pointerLower pointerUpper).mp access
     rw [displacement,X86BoundsArithmetic.offset_toInt] at formed
     omega
   have fits : Fits input := by

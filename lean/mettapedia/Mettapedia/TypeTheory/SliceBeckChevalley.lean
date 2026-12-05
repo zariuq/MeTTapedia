@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Comma.Over.Pullback
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mathlib.CategoryTheory.Comma.Over.Pullback
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Dependent-sum base change in slice categories
@@ -9,6 +11,8 @@ dependent sum followed by substitution. This is a natural isomorphism
 for every pullback square in any category with pullbacks. Both projection
 laws specify the comparison, including the map on retained witnesses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

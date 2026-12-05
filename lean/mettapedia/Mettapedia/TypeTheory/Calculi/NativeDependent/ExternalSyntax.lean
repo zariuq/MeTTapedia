@@ -1,4 +1,6 @@
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # External dependent types, terms and contextual declarations
@@ -17,6 +19,8 @@ This module owns the universe-free external dependent presentation. It neither
 changes nor erases the universe witnesses of the separate parameterized
 Pi/Sigma/identity calculus.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

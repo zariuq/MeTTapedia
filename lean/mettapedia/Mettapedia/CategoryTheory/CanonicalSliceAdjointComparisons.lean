@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.CanonicalSlicePullbackCoherence
-import Mathlib.CategoryTheory.Adjunction.Mates
+module
+
+public import Mettapedia.CategoryTheory.CanonicalSlicePullbackCoherence
+public import Mathlib.CategoryTheory.Adjunction.Mates
 
 /-!
 # Pullback universal-property comparisons are the adjoint comparisons
@@ -10,6 +12,8 @@ complete counit equation and the pullback universal property. Thus the
 coherent slice action and its dependent adjunctions share the same
 choices of unit and composition comparison.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

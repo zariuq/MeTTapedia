@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Model
-import Mathlib.Algebra.Order.Floor.Div
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Model
+public import Mathlib.Algebra.Order.Floor.Div
 
 /-!
 # Two-timescale adaptation: capacity deadlines and cadence
@@ -15,6 +17,8 @@ accounting above.
 `DerivedCadence.lean` derives the actual counted-update/hinge-loss objective
 from these primitives and proves that it generally has a different optimum.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 

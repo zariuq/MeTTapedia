@@ -51,7 +51,7 @@ theorem EquationsReadAlike.declared (equations : EquationsReadAlike language) {e
 theorem EquationsReadAlike.of_aligned (equations : EquationsAligned language) : EquationsReadAlike language := by
   intro equation member
   have aligned := equations equation member
-  have raw := (equationAligned_parts aligned).1
+  have raw := readsRaw_of_equationAligned aligned
   simp [equationReadAlike, raw, aligned]
 
 /-- **On equations read alike, the authored instances are the canonical ones**, declared equations with premises
@@ -64,19 +64,19 @@ theorem authoredEquation_iff_readAlike (profile : ReferenceProfile language) (eq
   · rintro ⟨fuel, instanceEvidence⟩
     cases instanceEvidence with
     | @forward equation _ _ initial final member raw matched premises targetEq =>
-      obtain ⟨undeclared, forwardPremises, -, forwardRight, -⟩ := equationAligned_parts (equations.raw member raw)
+      obtain ⟨⟨read, -⟩, forwardPremises, -, forwardRight, -⟩ := equationAligned_parts (equations.raw member raw)
       obtain ⟨witnesses, valid⟩ := premisesValid_of_premisesAt relEnv language profile forwardPremises premises
       have instantiated := applyBindingsScoped_eq_applyBindings_of_notDeeper
         (captureSitesOf equation.left equation.premises) final 0 equation.right forwardRight
       rw [← targetEq, ← instantiated]
-      exact .forward member undeclared matched valid
+      exact .forward member read matched valid
     | @reverse equation _ _ initial final member raw matched premises targetEq =>
-      obtain ⟨undeclared, -, reversePremises, -, reverseLeft⟩ := equationAligned_parts (equations.raw member raw)
+      obtain ⟨⟨-, read⟩, -, reversePremises, -, reverseLeft⟩ := equationAligned_parts (equations.raw member raw)
       obtain ⟨witnesses, valid⟩ := premisesValid_of_premisesAt relEnv language profile reversePremises premises
       have instantiated := applyBindingsScoped_eq_applyBindings_of_notDeeper
         (captureSitesOf equation.right equation.premises) final 0 equation.left reverseLeft
       rw [← targetEq, ← instantiated]
-      exact .reverse member undeclared matched valid
+      exact .reverse member read matched valid
     | @declared equation orientation ambient _ _ member notRaw declaredInstance =>
       by_cases premiseFree : equation.premises = []
       · exact .declared member notRaw ((declaredInstanceAt_iff_applyEquationAt premiseFree).mp declaredInstance)
@@ -86,18 +86,23 @@ theorem authoredEquation_iff_readAlike (profile : ReferenceProfile language) (eq
           premisesValid_of_premisesAt relEnv language profile (equations.declared member notRaw) premises
         exact .premised member notRaw premiseFree
           ⟨spec, captured, final, specified, admitted, sourceScoped, matched, valid, reduced, targetScoped⟩
+    | moving member notPlain read =>
+      exact absurd (keepsPlace_of_equationAligned (equations.raw member (readsRaw_of_readsOriented read)))
+        (by simp [notPlain])
   · intro authored
     cases authored with
-    | @forward equation _ initial final witnesses member raw matched valid =>
+    | @forward equation _ initial final witnesses member read matched valid =>
+      have raw := readsRaw_of_readsOriented read
       obtain ⟨-, forwardPremises, -, forwardRight, -⟩ := equationAligned_parts (equations.raw member raw)
       obtain ⟨fuel, premises⟩ := premisesAt_of_premisesValid relEnv language profile witnesses forwardPremises valid
       rw [applyBindingsScoped_eq_applyBindings_of_notDeeper _ final 0 equation.right forwardRight]
-      exact ⟨fuel, .forward member raw matched premises rfl⟩
-    | @reverse equation _ initial final witnesses member raw matched valid =>
+      exact ⟨fuel, .forward member raw matched premises rfl (keepsPlace_of_equationAligned (equations.raw member raw))⟩
+    | @reverse equation _ initial final witnesses member read matched valid =>
+      have raw := readsRaw_of_readsOriented read
       obtain ⟨-, -, reversePremises, -, reverseLeft⟩ := equationAligned_parts (equations.raw member raw)
       obtain ⟨fuel, premises⟩ := premisesAt_of_premisesValid relEnv language profile witnesses reversePremises valid
       rw [applyBindingsScoped_eq_applyBindings_of_notDeeper _ final 0 equation.left reverseLeft]
-      exact ⟨fuel, .reverse member raw matched premises rfl⟩
+      exact ⟨fuel, .reverse member raw matched premises rfl (keepsPlace_of_equationAligned (equations.raw member raw))⟩
     | @declared equation orientation ambient _ _ member notRaw produced =>
       exact ⟨0, .declared member notRaw (declaredInstanceAt_of_applyEquationAt (fuel := 0) produced)⟩
     | @premised equation orientation ambient witnesses _ _ member notRaw _ declaredPremised =>

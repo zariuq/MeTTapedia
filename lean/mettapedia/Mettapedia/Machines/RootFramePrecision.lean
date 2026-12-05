@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Precision accounting for a registered root chain
@@ -10,6 +12,8 @@ maintained obstacle count makes the same decision without rescanning the chain.
 The laws cover insertion, arbitrary older-frame retirement and precision changes.
 They establish the metadata invariant, not discovery of a runtime's live slots.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.RootFramePrecision
 

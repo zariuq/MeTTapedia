@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Pullback squares along equal apexes
@@ -7,6 +9,8 @@ A pullback square stays a pullback when its apex is replaced by an equal
 object and its two legs by the corresponding legs; a functor maps
 heterogeneously equal arrows to heterogeneously equal arrows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

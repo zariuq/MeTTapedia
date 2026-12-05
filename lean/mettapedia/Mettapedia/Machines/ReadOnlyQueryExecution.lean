@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ReadOnlyQuery
+module
+
+public import Mettapedia.Machines.ReadOnlyQuery
 
 /-!
 # Certified execution of a read-only query
@@ -6,6 +8,8 @@ import Mettapedia.Machines.ReadOnlyQuery
 An execution service is tied to the view at the reached world. It
 returns the complete adaptive observation, not only its answer.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

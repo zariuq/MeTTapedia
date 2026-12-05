@@ -1,8 +1,10 @@
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Finset.Union
-import Mathlib.Data.Fin.Basic
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fin.Basic
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Logic Programming Kernel: Core Types
@@ -24,6 +26,8 @@ Generalizes the retired standalone Datalog core by allowing compound terms.
 - van Emden & Kowalski, "Semantics of predicate logic as a programming language", 1976
 - Tantow et al., *Certifying Datalog Reasoning in Lean 4*, ITP 2025
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

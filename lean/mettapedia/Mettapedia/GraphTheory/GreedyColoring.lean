@@ -2,8 +2,10 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!
 # The greedy colouring bound
@@ -16,6 +18,8 @@ colour the graph without one vertex, then give that vertex a colour none of its 
 
 * `SimpleGraph.colorable_maxDegree_add_one`: `χ(G) ≤ Δ(G) + 1`.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

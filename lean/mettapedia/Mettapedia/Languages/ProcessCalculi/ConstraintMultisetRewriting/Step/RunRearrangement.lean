@@ -63,7 +63,8 @@ theorem path_trace {start : State} {first second : Quiver.Symmetrify (Object T s
     (path : Quiver.Path first second) : T.TraceEquiv start first second := by
   induction path with
   | nil => exact .refl _
-  | cons _ edge ih =>
+  | @cons middle last _ edge ih =>
+      change Generator T middle last ⊕ Generator T last middle at edge
       cases edge with
       | inl forward => exact .trans _ _ _ ih (generator_trace forward)
       | inr backward => exact .trans _ _ _ ih (.symm _ _ (generator_trace backward))

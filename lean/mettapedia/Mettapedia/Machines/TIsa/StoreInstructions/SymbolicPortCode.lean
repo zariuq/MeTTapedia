@@ -4,7 +4,7 @@ import Mettapedia.Machines.TIsa.StoreInstructions.SymbolicExecution
 # Compiling the ports of a symbolic firing
 
 Each port reads the ordinal of a live occurrence, not its value
-code. The emitted p1 MATCH only checks resource use and records
+code. The emitted t-ISA MATCH only checks resource use and records
 the equation. Different occurrences with equal labels can still
 take different slots; reads may share a live occurrence.
 -/
@@ -23,8 +23,8 @@ variable {σ : LPSignature.{u,u,p,u}}
 
 abbrev Port (σ : LPSignature) := Term σ × ℕ
 
-def indexReg : P1Source.Reg := 0
-def passReg : P1Source.Reg := 1
+def indexReg : SourceSyntax.Reg := 0
+def passReg : SourceSyntax.Reg := 1
 
 def emit (available : List ℕ) (role : Role) (level : ℕ) :
     List (Port σ) → Code σ → Code σ
@@ -162,11 +162,11 @@ theorem execute_matches (base : Equations σ) (world : LiveWorld σ) (role : Rol
       rfl
     have tried : SymbolicExecution.execute base seeded (.instruction (.transform (.premise role port.1 start indexReg passReg))) =
         .continuing advanced := by
-      simp only [executeWith, executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, actual, profile, chosen]
+      simp only [executeWith, executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, actual, profile, chosen]
       exact rfl
     have active : advanced.levels (start + 1) = extended := by
       simp [advanced, StoreInstructions.State.write, StoreInstructions.State.setLevel]
-    have passed : advanced.machine.registers passReg = 1 := by simp [advanced, StoreInstructions.State.write, P1WordExecution.State.write]
+    have passed : advanced.machine.registers passReg = 1 := by simp [advanced, StoreInstructions.State.write, WordExecution.State.write]
     obtain ⟨next, sameStore, sameFuel, readyLevel, code⟩ := ih (state := advanced) (start := start + 1) resident active
     refine ⟨next, sameStore, SameFuel.trans (show SameFuel state advanced from ⟨rfl, rfl⟩) sameFuel, ?_, ?_⟩
     · rw [show start + (port :: rest).length = start + 1 + rest.length by simp; omega, readyLevel]

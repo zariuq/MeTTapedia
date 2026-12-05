@@ -1,4 +1,6 @@
-import Mathlib.Computability.PartrecCode
+module
+
+public import Mathlib.Computability.PartrecCode
 
 /-!
 # The whole partial-recursive graph has finite, effectively checked evidence
@@ -17,6 +19,8 @@ This is an arithmetic/Lean-side evidence construction. The direct HOL/MM0
 realizations, source-admission compiler and declaration-history joins are NOT
 implemented by these small wrapper lemmas. They remain explicit obligations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Computability.UniversalEffectiveEvidence

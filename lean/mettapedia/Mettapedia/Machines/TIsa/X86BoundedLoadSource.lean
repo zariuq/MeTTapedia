@@ -17,17 +17,17 @@ open _root_.X86Registers X86RegisterRefinement X86Execution
 open X86MemoryView X86MemoryReadback X86BoundedLoad
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-def width (wide : Bool) : P1Source.Width := if wide then .word64 else .word32
-def tag (wide : Bool) : P1Source.TypeTag := if wide then .u64 else .u32z
+def width (wide : Bool) : SourceSyntax.Width := if wide then .word64 else .word32
+def tag (wide : Bool) : SourceSyntax.TypeTag := if wide then .u64 else .u32z
 def recipe (instruction : Instruction) (address : Nat) : CellEffects.Recipe Key :=
-  P1Memory.loadRecipe (tag instruction.wide) (width instruction.wide) instruction.region.val
+  MemoryInstructions.loadRecipe (tag instruction.wide) (width instruction.wide) instruction.region.val
     instruction.destination instruction.base (displacement instruction).toInt address
 
-def p1 (instruction : Instruction) : P1Source.Instr :=
+def tisa (instruction : Instruction) : SourceSyntax.Instr :=
   .load (tag instruction.wide) (width instruction.wide) instruction.region instruction.destination
     instruction.base (displacement instruction)
 
-def wide? : P1Source.TypeTag → P1Source.Width → Option Bool
+def wide? : SourceSyntax.TypeTag → SourceSyntax.Width → Option Bool
   | .u64,.word64 => some true
   | .u32z,.word32 => some false
   | _,_ => none
@@ -38,27 +38,27 @@ def fromParts? (wide : Bool) (region : Fin 9) (destination base : Fin 12) (offse
     some ⟨wide,destination,base,region,⟨offset.toNat,valid.2.2.2⟩,reject,valid.1,valid.2.1,valid.2.2.1⟩
   else none
 
-def lower? (source : P1Source.Instr) (reject : Nat) : Option Instruction :=
+def lower? (source : SourceSyntax.Instr) (reject : Nat) : Option Instruction :=
   match source with
   | .load tag width region destination base offset =>
       (wide? tag width).bind fun wide => fromParts? wide region destination base offset reject
   | _ => none
 
-theorem wide?_meaning {ty : P1Source.TypeTag} {size : P1Source.Width} {wide : Bool}
+theorem wide?_meaning {ty : SourceSyntax.TypeTag} {size : SourceSyntax.Width} {wide : Bool}
     (accepted : wide? ty size = some wide) : tag wide = ty ∧ width wide = size := by
   cases ty <;> cases size <;> simp [wide?] at accepted <;> subst wide <;> exact ⟨rfl,rfl⟩
 
 theorem fromParts?_source {wide : Bool} {region : Fin 9} {destination base : Fin 12} {offset : BitVec 32}
     {reject : Nat} {instruction : Instruction} (accepted : fromParts? wide region destination base offset reject = some instruction) :
-    p1 instruction = .load (tag wide) (width wide) region destination base offset := by
+    tisa instruction = .load (tag wide) (width wide) region destination base offset := by
   unfold fromParts? at accepted
   split at accepted
   · cases accepted
-    simp only [p1,displacement,X86PositiveImmediate.immediate32,BitVec.ofNat_toNat,BitVec.setWidth_eq]
+    simp only [tisa,displacement,X86PositiveImmediate.immediate32,BitVec.ofNat_toNat,BitVec.setWidth_eq]
   · cases accepted
 
-theorem lower?_source {source : P1Source.Instr} {reject : Nat} {instruction : Instruction}
-    (accepted : lower? source reject = some instruction) : p1 instruction = source := by
+theorem lower?_source {source : SourceSyntax.Instr} {reject : Nat} {instruction : Instruction}
+    (accepted : lower? source reject = some instruction) : tisa instruction = source := by
   cases source <;> try contradiction
   case load ty size region destination base offset =>
     obtain ⟨wide,selected,built⟩ := Option.bind_eq_some_iff.mp accepted
@@ -68,7 +68,7 @@ theorem lower?_source {source : P1Source.Instr} {reject : Nat} {instruction : In
 
 theorem width_bytes (wide : Bool) : (width wide).bytes = X86DataLoad.byteCount wide := by cases wide <;> rfl
 theorem checked_value (wide : Bool) (word : Word) :
-    P1Memory.checkedWord (tag wide) word = some (X86DataLoad.value wide word) := by cases wide <;> rfl
+    MemoryInstructions.checkedWord (tag wide) word = some (X86DataLoad.value wide word) := by cases wide <;> rfl
 
 theorem displacement_word (instruction : Instruction) :
     (displacement instruction).signExtend 64 = BitVec.ofNat 64 instruction.offset.val :=
@@ -110,14 +110,14 @@ theorem source_observes (instruction : Instruction) (view : View) (values : Key 
       following = Cells.encode view.keys (Function.update values (.register instruction.destination)
         (X86DataLoad.value instruction.wide word)) := by
   obtain ⟨result,included,_mode,access,parsed,endpoint⟩ :=
-    (P1Memory.load_rewrite_iff (tag instruction.wide) (width instruction.wide) instruction.region.val
+    (MemoryInstructions.load_rewrite_iff (tag instruction.wide) (width instruction.wide) instruction.region.val
       instruction.destination instruction.base (displacement instruction).toInt address view.keys values following).mp source
   rw [width_bytes] at access parsed
   have positive : 0 < X86DataLoad.byteCount instruction.wide := by cases instruction.wide <;> decide
   have present : ∀ index < X86DataLoad.byteCount instruction.wide, Memory.Key.byte (address + index) ∈ view.keys := by
     intro index within
     apply included
-    simp [CellEffects.Recipe.support,CellEffects.Recipe.writes,P1Memory.loadRecipe,
+    simp [CellEffects.Recipe.support,CellEffects.Recipe.writes,MemoryInstructions.loadRecipe,
       Memory.capabilityKeys,Memory.byteKeys,width_bytes,within]
   have area := X86MemoryStore.represented_byte_area view values native address _ positive known present
   let bytes := (List.range (X86DataLoad.byteCount instruction.wide)).map fun offset =>
@@ -132,7 +132,7 @@ theorem source_observes (instruction : Instruction) (view : View) (values : Key 
     obtain ⟨byte,_read,equal⟩ := (observations offset (List.mem_range.mp member)).2.2
     simp only [Function.comp_apply]
     rw [equal,byte_extract]
-  rw [words,P1Memory.load_byteWords,checked_value] at parsed
+  rw [words,MemoryInstructions.load_byteWords,checked_value] at parsed
   have same := Option.some.inj parsed
   refine ⟨packBytes bytes,included,access,area,?_,?_⟩
   · intro index within
@@ -182,17 +182,17 @@ theorem from_source (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers)
   obtain ⟨word,included,access,area,present,endpoint⟩ := source_observes instruction view values native address following known source
   have basePresent : Memory.Key.capabilityBase instruction.region.val ∈ view.keys := by
     apply included
-    simp [recipe,CellEffects.Recipe.support,P1Memory.loadRecipe,Memory.capabilityKeys]
+    simp [recipe,CellEffects.Recipe.support,MemoryInstructions.loadRecipe,Memory.capabilityKeys]
   have lengthPresent : Memory.Key.capabilityLength instruction.region.val ∈ view.keys := by
     apply included
-    simp [recipe,CellEffects.Recipe.support,P1Memory.loadRecipe,Memory.capabilityKeys]
+    simp [recipe,CellEffects.Recipe.support,MemoryInstructions.loadRecipe,Memory.capabilityKeys]
   let facts := X86MemoryBounds.facts view values native (layout instruction) instruction.base profile flags rfl
     known basePresent lengthPresent frameArea frameAligned holds flagsKnown quiet
   let input : Inputs instruction native origin := ⟨facts,geometry,tailWithin,loaded⟩
   have count_eq : (layout instruction).count.val = X86DataLoad.byteCount instruction.wide := by
     cases selected : instruction.wide <;> simp [layout,X86DataLoad.byteCount,selected]
   have coordinate : address = (values (.register instruction.base)).toNat + instruction.offset.val := by
-    have formed := (P1Memory.access?_iff_inside _ _ _ (displacement instruction) _ address rangeFits pointerLower pointerUpper).mp access
+    have formed := (MemoryInstructions.access?_iff_inside _ _ _ (displacement instruction) _ address rangeFits pointerLower pointerUpper).mp access
     rw [displacement,X86BoundsArithmetic.offset_toInt] at formed
     omega
   have fits : Fits input := by

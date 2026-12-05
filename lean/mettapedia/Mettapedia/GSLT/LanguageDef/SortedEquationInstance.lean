@@ -185,17 +185,18 @@ inductive SortedEquationInstanceAt
       SortedEquationInstanceAt base language bound type fuel source target
   /-- **A declared instance at a typed place**: an equation with binders that declares its binding dependencies, read
   under its declaration in one orientation. The source is an object term of the place and matches the orientation's
-  matched side; the orientation has no premises and is typed against its declaration at `type`; the bindings put at
-  each variable an object term of its declared type in its scope over `bound`, and bind each rest of the produced side
-  to a collection value; the target is the produced side instantiated under the declaration, each occurrence receiving
-  the arguments the declaration gives it. -/
+  matched side by the orientation's reading (`ReferenceStep.matchRule`), so the occurrences of a metavariable read one
+  value through the arguments the declaration gives each of them; the orientation has no premises and is typed against
+  its declaration at `type`; the bindings put at each variable an object term of its declared type in its scope over
+  `bound`, and bind each rest of the produced side to a collection value; the target is the produced side instantiated
+  under the declaration, each occurrence receiving the arguments the declaration gives it. -/
   | declared
       {fuel : Nat} {equation : Equation} {orientation : Orientation} {scope : BinderScope}
       {spec : RuleBindingSpec} {source target : Pattern} {bindings : Bindings} :
       List.Mem equation language.equations → readsRaw equation = false → equation.premises = [] →
       (orientedRule equation orientation).bindings = some spec →
       OpenPatternWellSorted language FreeTypeContext.empty bound type source →
-      bindings ∈ matchPattern (orientedRule equation orientation).left source →
+      bindings ∈ Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule (orientedRule equation orientation) source →
       DeclaredTyping language (orientedRule equation orientation) spec scope type →
       SortedBindings language FreeTypeContext.empty bound scope
         (instanceContext (orientedRule equation orientation)) bindings →
@@ -210,12 +211,12 @@ def SortedEquationInstance
     (bound : List TypeExpr) (type : TypeExpr) (source target : Pattern) : Prop :=
   ∃ fuel, SortedEquationInstanceAt base language bound type fuel source target
 
-/-- **Equations that move no value across a binder**: each equation is read by
-the ordinary matcher, and each orientation, read as a rule, uses every value at
-the depth where its matched side captures it, so the scope-correct applier is
-the plain one on it. -/
+/-- **Equations that move no value across a binder**: each equation keeps its
+places, so plain substitution reads it (`keepsPlace`), and each orientation, read
+as a rule, uses every value at the depth where its matched side captures it, so
+the scope-correct applier is the plain one on it. -/
 def EquationsDepthAligned (language : LanguageDef) : Prop :=
-  ∀ equation ∈ language.equations, readsRaw equation = true ∧ ∀ orientation,
+  ∀ equation ∈ language.equations, keepsPlace equation = true ∧ ∀ orientation,
     ruleDepthAligned (orientedRule equation orientation) = true
 
 /-- **On equations that move no value across a binder, the discipline only
@@ -234,9 +235,9 @@ theorem equationInstance_of_sortedEquationInstance
         (orientedRule equation orientation) final ((aligned equation member).2 orientation)
       rw [← applied]
       cases orientation with
-      | forward => exact EquationInstanceAt.forward member raw matched premises plain.symm
-      | reverse => exact EquationInstanceAt.reverse member raw matched premises plain.symm
-  | declared member notRaw => exact absurd (aligned _ member).1 (by simp [notRaw])
+      | forward => exact EquationInstanceAt.forward member raw matched premises plain.symm (aligned equation member).1
+      | reverse => exact EquationInstanceAt.reverse member raw matched premises plain.symm (aligned equation member).1
+  | declared member notRaw => exact absurd (readsRaw_of_keepsPlace (aligned _ member).1) (by simp [notRaw])
 
 /-- The source of a sorted instance is an object term of its place. -/
 theorem SortedEquationInstance.source_object

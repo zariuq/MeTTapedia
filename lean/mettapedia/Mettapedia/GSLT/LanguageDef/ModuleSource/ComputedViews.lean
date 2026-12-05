@@ -17,6 +17,7 @@ open Mettapedia.GSLT.Parsing.ParserProfileSemantics
 
 scoped syntax (name := languageView) "module_language_view% " term:max : term
 scoped syntax (name := profileView) "module_profile_view% " term:max : term
+scoped syntax (name := closedDataView) "module_data_view% " term:max : term
 
 private def quotedContents : List Char → List Char × List Char
   | [] => ([], [])
@@ -57,6 +58,17 @@ private def readDataTerm (text : String) : TermElabM Syntax := do
   match Parser.runParserCategory (← getEnv) `term protectedText with
   | .ok parsed => pure parsed
   | .error message => throwError "computed module data could not be quoted: {message}"
+
+/-- Quote a computed, closed value at the expected data type. The elaborator
+ * proposes a literal; it cannot certify that this literal denotes its source. -/
+@[term_elab closedDataView] unsafe def elabClosedDataView : TermElab := fun stx expected => do
+  let `(module_data_view% $source:term) := stx | throwUnsupportedSyntax
+  let some type := expected | throwError "a computed data view needs an expected type"
+  let expression ← elabTermEnsuringType source type
+  synthesizeSyntheticMVarsNoPostponing
+  let printer ← Meta.mkAppM ``reprStr #[← instantiateMVars expression]
+  let spelling ← Meta.evalExpr String (mkConst ``String) printer
+  elabTerm (← readDataTerm spelling) type
 
 @[term_elab languageView] unsafe def elabLanguageView : TermElab := fun stx expected => do
   let `(module_language_view% $source:term) := stx | throwUnsupportedSyntax

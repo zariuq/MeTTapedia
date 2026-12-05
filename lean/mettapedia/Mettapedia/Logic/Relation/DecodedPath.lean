@@ -1,4 +1,6 @@
-import Mathlib.Combinatorics.Quiver.Path
+module
+
+public import Mathlib.Combinatorics.Quiver.Path
 
 /-!
 # Decoding finite lists of composable edges
@@ -9,6 +11,8 @@ meet, producing Mathlib's indexed path. Concatenation agrees with path
 composition, and a faithful edge encoding round-trips every directed path.
 No edges are selected from a proposition or silently dropped.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

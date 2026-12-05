@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LP.UnificationMGU
-import Mettapedia.Logic.LP.MMMeasure
-import Mathlib.Data.Prod.Lex
+module
+
+public import Mettapedia.Logic.LP.UnificationMGU
+public import Mettapedia.Logic.LP.MMMeasure
+public import Mathlib.Data.Prod.Lex
 
 /-!
 # Logic Programming Kernel: Unification Fuel Completeness
@@ -13,6 +15,8 @@ This module complements:
 - `Unification.lean` (`unifyFuel_sound`)
 - `UnificationMGU.lean` (most-general-unifier property when success occurs)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

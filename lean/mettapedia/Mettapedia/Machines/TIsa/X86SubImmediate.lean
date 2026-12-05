@@ -4,7 +4,7 @@ import Mettapedia.Machines.TIsa.X86MovePrefix
 import Mettapedia.Machines.TIsa.X86PrefixRead
 
 /-!
-# Fetched immediate subtraction in the p1 bounds check
+# Fetched immediate subtraction in the t-ISA bounds check
 
 The original group-1 immediate handler and fetch path execute the four-byte
 SUB r15,4 form. Immediate-byte reading, sign extension, modular subtraction,

@@ -114,11 +114,11 @@ theorem passes_from_count (M : Matcher T V B) (store : Store V) (bindings : B) (
     rfl
 
 theorem execute_count_read (M : Matcher T V B) (st : StoreInstructions.State V B)
-    (level : ℕ) (dst : P1Source.Reg) (query : Query) (pattern : T) (value : V)
+    (level : ℕ) (dst : SourceSyntax.Reg) (query : Query) (pattern : T) (value : V)
     (instantiated : M.instantiate (st.levels level).bindings pattern = some value) :
     executeInstruction M st (.transform (.test (.check (query.check pattern)) level dst)) =
       .ok (st.write dst (booleanWord (query.accepts (countOf st.store value)))) := by
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, StoreProfile.ground,
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, StoreProfile.ground,
     Derivation.Determinate.apply, passes_from_count M st.store _ query pattern value instantiated]
   cases query.accepts (countOf st.store value) <;>
     simp [booleanWord, StoreInstructions.State.setLevel, Function.update_eq_self]

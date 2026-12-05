@@ -1,8 +1,10 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Fin
-import Mathlib.Data.Finset.Image
-import Mathlib.Algebra.Ring.Parity
-import Mathlib.Data.Fintype.EquivFin
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Finset.Image
+public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Data.Fintype.EquivFin
 
 /-!
 # Label sequences and their doors
@@ -20,6 +22,8 @@ The count of doors detects whether all labels occur:
 This is the local step of Sperner's lemma and of Kuhn's lemma (Kuhn 1960,
 "Some combinatorial lemmas in topology").
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

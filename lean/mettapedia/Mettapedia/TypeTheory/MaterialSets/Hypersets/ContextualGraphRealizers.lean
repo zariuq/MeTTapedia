@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphDiagrams
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualGraphDiagrams
 
 /-!
 # Constructed small future-indexed matching limits
@@ -9,6 +11,8 @@ coiteration computes the entire limit. Contextual graph matching uses
 this construction with actual future arrows and two-sided child replies.
 Every continuation retains all its own futures as well.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

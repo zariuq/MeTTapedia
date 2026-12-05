@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.ElementaryToposPredicateQuantification
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPredicateQuantification
 
 /-!
 # Partial maps classified by functional singleton predicates
@@ -8,6 +10,8 @@ members agree. Restricting the membership relation to that selection makes
 its domain projection monic. The graph of any supplied partial map has a
 unique selected name, and its complete domain and value are recovered.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

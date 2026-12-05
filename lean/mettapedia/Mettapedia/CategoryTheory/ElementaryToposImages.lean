@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Subobject.Classifier.Defs
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
-import Mathlib.CategoryTheory.Limits.Shapes.Images
+module
+
+public import Mathlib.CategoryTheory.Subobject.Classifier.Defs
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+public import Mathlib.CategoryTheory.Limits.Shapes.Images
 
 /-!
 # Images constructed from elementary topos structure
@@ -11,6 +13,8 @@ every selected predicate holds. Exponentials express these intersections
 without requiring limits of arbitrary diagrams. Classifier pullbacks supply
 the factor into every competing monomorphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

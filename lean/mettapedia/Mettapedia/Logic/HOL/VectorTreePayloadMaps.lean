@@ -33,37 +33,37 @@ theorem unary_subst {source target : Ty Base} (function : Term Const Γ (source 
   | vz => rfl
   | vs impossible => nomatch impossible
 
-def lower (given : VectorTreeFieldEmbedding.Inputs Const Γ N A E) :
+def lower (provided : VectorTreeFieldEmbedding.Inputs Const Γ N A E) :
     InventoryMaps Const Γ (VectorTreeFieldEmbedding.storedSignature N E) (VectorTreeFieldEmbedding.rawSignature N A) :=
-  .cons (unary given.decode) (.cons (FieldMaps.identity [N,N]) .nil)
+  .cons (unary provided.decode) (.cons (FieldMaps.identity [N,N]) .nil)
 
-def raise (given : VectorTreeFieldEmbedding.Inputs Const Γ N A E) :
+def raise (provided : VectorTreeFieldEmbedding.Inputs Const Γ N A E) :
     InventoryMaps Const Γ (VectorTreeFieldEmbedding.rawSignature N A) (VectorTreeFieldEmbedding.storedSignature N E) :=
-  .cons (unary given.encode) (.cons (FieldMaps.identity [N,N]) .nil)
+  .cons (unary provided.encode) (.cons (FieldMaps.identity [N,N]) .nil)
 
-theorem lower_subst (given : VectorTreeFieldEmbedding.Inputs Const Γ N A E) (images : Subst Const Γ Ξ) :
-    (lower given).subst images = lower (given.substitute images) := by
+theorem lower_subst (provided : VectorTreeFieldEmbedding.Inputs Const Γ N A E) (images : Subst Const Γ Ξ) :
+    (lower provided).subst images = lower (provided.substitute images) := by
   simp only [lower,InventoryMaps.subst,unary_subst,FieldMaps.identity_subst,
     VectorTreeFieldEmbedding.Inputs.decode_subst]
 
-theorem raise_subst (given : VectorTreeFieldEmbedding.Inputs Const Γ N A E) (images : Subst Const Γ Ξ) :
-    (raise given).subst images = raise (given.substitute images) := by
+theorem raise_subst (provided : VectorTreeFieldEmbedding.Inputs Const Γ N A E) (images : Subst Const Γ Ξ) :
+    (raise provided).subst images = raise (provided.substitute images) := by
   simp only [raise,InventoryMaps.subst,unary_subst,FieldMaps.identity_subst,
     VectorTreeFieldEmbedding.Inputs.encode_subst]
 
-def lowerProgram (given : VectorTreeFieldEmbedding.Inputs Const Γ N A E) :=
-  (lower given).program
+def lowerProgram (provided : VectorTreeFieldEmbedding.Inputs Const Γ N A E) :=
+  (lower provided).program
 
-def raiseProgram (given : VectorTreeFieldEmbedding.Inputs Const Γ N A E) :=
-  (raise given).program
+def raiseProgram (provided : VectorTreeFieldEmbedding.Inputs Const Γ N A E) :=
+  (raise provided).program
 
-theorem lowerProgram_subst (given : VectorTreeFieldEmbedding.Inputs Const Γ N A E) (images : Subst Const Γ Ξ) :
-    subst images (lowerProgram given) = lowerProgram (given.substitute images) := by
+theorem lowerProgram_subst (provided : VectorTreeFieldEmbedding.Inputs Const Γ N A E) (images : Subst Const Γ Ξ) :
+    subst images (lowerProgram provided) = lowerProgram (provided.substitute images) := by
   rw [lowerProgram,InventoryMaps.program_subst,lower_subst]
   rfl
 
-theorem raiseProgram_subst (given : VectorTreeFieldEmbedding.Inputs Const Γ N A E) (images : Subst Const Γ Ξ) :
-    subst images (raiseProgram given) = raiseProgram (given.substitute images) := by
+theorem raiseProgram_subst (provided : VectorTreeFieldEmbedding.Inputs Const Γ N A E) (images : Subst Const Γ Ξ) :
+    subst images (raiseProgram provided) = raiseProgram (provided.substitute images) := by
   rw [raiseProgram,InventoryMaps.program_subst,raise_subst]
   rfl
 

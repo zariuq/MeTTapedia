@@ -111,7 +111,7 @@ def old : context.base.Elements := ⟨Opposite.op (Opposite.op initial), PUnit.u
 def later : context.base.Elements := ⟨Opposite.op (Opposite.op next), PUnit.unit⟩
 
 def step (label : Nat) : old ⟶ later :=
-  CategoryOfElements.homMk old later ((extension label).op.op) rfl
+  Functor.Elements.homMk (x := old) (y := later) ((extension label).op.op) rfl
 
 theorem parallel_arrows_distinct : step 0 ≠ step 1 := by
   intro same

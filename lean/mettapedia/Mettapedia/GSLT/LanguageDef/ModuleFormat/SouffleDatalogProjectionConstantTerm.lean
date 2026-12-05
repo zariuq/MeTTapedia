@@ -64,8 +64,9 @@ theorem step (environment : Engine.RelationEnv) {source value : Pattern}
       [.premiseStep child value [("value",value)] (extended source value)] (extended source value) := by
     rw [rule_premises]
     exact .cons conditional (.nil _)
-  have matched : initial source ∈ ReflectiveCanonical.matchPatternForRule language rule (call source) := by
-    simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, match_call]
+  have matched : initial source ∈ ReferenceStep.matchRule rule (call source) := by
+    rw [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? rule_at),
+      match_call]
     exact List.mem_singleton_self _
   exact ⟨_, ReferenceStep.StepValid.rule rule_at matched premises (rule_reduct source value)⟩
 
@@ -83,8 +84,8 @@ theorem step_readback (environment : Engine.RelationEnv) {source target : Patter
   obtain ⟨witness, valid⟩ := stepped
   cases valid with
   | @rule _ _ ruleIndex selected start final witnesses found matched premises reduced =>
-    have candidate := candidate_of_match found
-      (by simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, call] using matched)
+    rw [ReferenceStep.matchRule_eq_matchPattern_of_mem language_leftByCapture (List.mem_of_getElem? found)] at matched
+    have candidate := candidate_of_match found (by simpa only [call] using matched)
     rw [term_candidates] at candidate
     simp only [List.mem_cons, List.not_mem_nil, or_false] at candidate
     rcases candidate with rfl | rfl | rfl
@@ -92,17 +93,17 @@ theorem step_readback (environment : Engine.RelationEnv) {source target : Patter
           some (language.rewrites[34]'(by rw [authored_rule_count]; decide)) := by simp
       rw [atRule] at found
       cases Option.some.inj found
-      simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, variable_rule_left] at matched
+      simp only [variable_rule_left] at matched
       simp [call, matchPattern, matchArgs] at matched
     · have atRule : language.rewrites[35]? =
           some (language.rewrites[35]'(by rw [authored_rule_count]; decide)) := by simp
       rw [atRule] at found
       cases Option.some.inj found
-      simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, anonymous_rule_left] at matched
+      simp only [anonymous_rule_left] at matched
       simp [call, matchPattern, matchArgs] at matched
     · rw [rule_at] at found
       cases Option.some.inj found
-      simp only [ReflectiveCanonical.matchPatternForRule_eq_syntactic, match_call, List.mem_singleton] at matched
+      simp only [match_call, List.mem_singleton] at matched
       subst start
       rw [rule_premises] at premises
       cases premises with

@@ -60,11 +60,11 @@ def layout : Layout 3 8 :=
 def codec : Codes Word :=
   ⟨some, some, fun {_ _} encoded => encoded.symm⟩
 
-def machine (keep : Bool) : P1WordExecution.State :=
+def machine (keep : Bool) : WordExecution.State :=
   let initial := sample keep
   ⟨fun r => if r = 3 then input.pointer else if r = 6 then header.pointer else 0,
-    fun r => if r = P1.operandRegion then ⟨8192, 24, .readOnly⟩
-      else if r = P1.headerRegion then ⟨4096, 16, .readWrite⟩ else ⟨0, 0, .absent⟩,
+    fun r => if r = TIsa.operandRegion then ⟨8192, 24, .readOnly⟩
+      else if r = TIsa.headerRegion then ⟨4096, 16, .readWrite⟩ else ⟨0, 0, .absent⟩,
     fun _ => 0,
     fun loc => if loc = 4096 then some 3 else if loc = 4104 then some 8
       else if loc = 8192 then some (operands initial 1 0)
@@ -75,7 +75,7 @@ def machine (keep : Bool) : P1WordExecution.State :=
       else none,
     100, 0⟩
 
-theorem resident (keep : Bool) : Represents (P1.read (machine keep)) layout codec (sample keep) := by
+theorem resident (keep : Bool) : Represents (TIsa.read (machine keep)) layout codec (sample keep) := by
   have savedHandles : ∀ (k : Bool) (i : Fin 3),
       (machine k).memory (address layout.handles i) =
         some (word ((sample k).active[i.val]'i.isLt)) := by decide +kernel
@@ -88,7 +88,7 @@ theorem resident (keep : Bool) : Represents (P1.read (machine keep)) layout code
   · intro i bound
     exact ⟨_, rfl, savedRecords keep ⟨i, bound⟩⟩
 
-theorem ready (keep : Bool) : P1.Ready layout (operands (sample keep) 1) (machine keep) := by
+theorem ready (keep : Bool) : TIsa.Ready layout (operands (sample keep) 1) (machine keep) := by
   cases keep
   all_goals
     refine ⟨by decide, rfl, rfl, rfl, ?_, ?_, ?_⟩
@@ -100,7 +100,7 @@ theorem ready (keep : Bool) : P1.Ready layout (operands (sample keep) 1) (machin
       fin_cases i <;> exact ⟨by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 def run (keep : Bool) : Option (Option Word × Option Word × Option Word) :=
-  match P1WordExecution.execute (machine keep) P1.program with
+  match WordExecution.execute (machine keep) TIsa.program with
   | .continuing after => some (after.memory 4096, after.memory 4104, after.memory 16424)
   | .returned .. => none
 

@@ -1,5 +1,7 @@
-import Mettapedia.GSLT.Core.LambdaTheoryBicategory
-import Mettapedia.CategoryTheory.StrictTwoCosliceEmbedding
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheoryBicategory
+public import Mettapedia.CategoryTheory.StrictTwoCosliceEmbedding
 
 /-!
 # Structured lambda theories as strict two-categories
@@ -10,6 +12,8 @@ source construction is its strict arrow two-category. Their two-cells
 are actual natural transformations, with respectively fixed-source
 identity restriction and compatible endpoint components.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

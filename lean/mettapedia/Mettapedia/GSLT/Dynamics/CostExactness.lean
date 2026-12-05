@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Dynamics.WeightCost
-import Mettapedia.GSLT.Dynamics.PathIntegral
-import Mettapedia.GSLT.Causality.Trace
-import Mathlib.Algebra.Group.Int.Defs
+module
+
+public import Mettapedia.GSLT.Dynamics.WeightCost
+public import Mettapedia.GSLT.Dynamics.PathIntegral
+public import Mettapedia.GSLT.Causality.Trace
+public import Mathlib.Algebra.Group.Int.Defs
 
 /-!
 # Costs on paths and on the reversible envelope
@@ -20,6 +22,8 @@ survives `forgetHistory` along envelope paths.
 
 Path concatenation is `rewritePathAppend` from `PathIntegral`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

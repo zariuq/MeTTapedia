@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntax
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntax
 
 /-!
 # Generated local judgments for relative closed syntax
@@ -14,6 +16,8 @@ Primitive equation declarations require admission of both sides. Ordered
 headers retain their actual formation trees; rank closure alone is not used
 as a typing theorem. No interpretation or classifying law is a field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

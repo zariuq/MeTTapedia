@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Tactic
 
 /-!
 # Induction and composition for recursive synthesis
@@ -14,6 +16,8 @@ the double/half example from Section 1, and the conditional-program composition
 result of Theorem 10. The programs and branch tests are executable Lean data.
 Clausification, rec-symbols, and the saturation search procedure are not modeled.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

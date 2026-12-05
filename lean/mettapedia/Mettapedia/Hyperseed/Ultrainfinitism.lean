@@ -1,4 +1,6 @@
-import Mathlib.Data.Set.Lattice
+module
+
+public import Mathlib.Data.Set.Lattice
 
 /-!
 # Perspectives, visibility regions, and staged observations
@@ -8,6 +10,8 @@ available region intersects observability, a cost sublevel set, and a supplied
 query region. Stateful perspectives freeze to this same interface; staged
 views retain only monotonicity. No finiteness or execution semantics is assumed.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Hyperseed
 

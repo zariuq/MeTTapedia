@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Shared prepends: flat buffers with front slack against chunked lists
@@ -30,6 +32,8 @@ This file proves:
 * `sharedFlat_exceeds`: past `n = 4 c`, the flat form pays more than `c` times the
   chunked form, for every `c`: no constant factor covers the cliff.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

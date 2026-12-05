@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.PredicateDoctrine
-import Mathlib.CategoryTheory.Monoidal.Cartesian.InfSemilattice
-import Mathlib.CategoryTheory.Monoidal.Closed.Functor
-import Mathlib.CategoryTheory.Adjunction.Limits
+module
+
+public import Mettapedia.CategoryTheory.PredicateDoctrine
+public import Mathlib.CategoryTheory.Monoidal.Cartesian.InfSemilattice
+public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+public import Mathlib.CategoryTheory.Adjunction.Limits
 
 /-!+# Closed predicate fibres and their actual substitution comparisons
 
@@ -11,6 +13,8 @@ substitution functors preserve limits and colimits by their independently
 constructed quantifier adjunctions. Their actual canonical exponential
 comparisons are invertible by the earned implication substitution equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -30,19 +34,9 @@ def implicationFunctor (φ : H) : H ⥤ H :=
   (show Monotone (fun ψ : H => φ ⇨ ψ) from
     fun _ _ below => himp_le_himp_left below).functor
 
-private def implicationHomEquiv (φ ψ χ : H) :
-    (φ ⊓ ψ ⟶ χ) ≃ (ψ ⟶ φ ⇨ χ) where
-  toFun arrow := homOfLE (le_himp_iff'.mpr arrow.le)
-  invFun arrow := homOfLE (le_himp_iff'.mp arrow.le)
-  left_inv _ := Subsingleton.elim _ _
-  right_inv _ := Subsingleton.elim _ _
-
 /-- The tensor--exponential adjunction retains both residuation directions. -/
 noncomputable def implicationAdjunction (φ : H) : tensorLeft φ ⊣ implicationFunctor H φ :=
-  Adjunction.mkOfHomEquiv
-    { homEquiv := implicationHomEquiv H φ
-      homEquiv_naturality_left_symm := by intros; apply Subsingleton.elim
-      homEquiv_naturality_right := by intros; apply Subsingleton.elim }
+  (gc_inf_himp (a := φ)).adjunction
 
 /-- Chosen Cartesian closure of a Heyting algebra viewed as an order category. -/
 noncomputable scoped instance monoidalClosed : MonoidalClosed H where
@@ -92,7 +86,7 @@ noncomputable instance reindex_preservesFiniteProducts {X Y : B} (f : X ⟶ Y) :
 comparison supplied by implication substitution. Its inverse is earned from
 that equality, not postulated as part of the doctrine. -/
 theorem exponentialComparison_eq {X Y : B} (f : X ⟶ Y) (φ ψ : D.Fiber Y) :
-    (expComparison (D.toIndexedHeyting.reindexFunctor f) φ).natTrans.app ψ =
+    (expComparison (D.toIndexedHeyting.reindexFunctor f) φ).app ψ =
       eqToHom (D.reindex_himp f φ ψ) :=
   Subsingleton.elim _ _
 
@@ -100,7 +94,7 @@ noncomputable instance reindex_monoidalClosed {X Y : B} (f : X ⟶ Y) :
     MonoidalClosedFunctor (D.toIndexedHeyting.reindexFunctor f) where
   comparison_iso φ := by
     suffices ∀ ψ : D.Fiber Y,
-        IsIso ((expComparison (D.toIndexedHeyting.reindexFunctor f) φ).natTrans.app ψ) from
+        IsIso ((expComparison (D.toIndexedHeyting.reindexFunctor f) φ).app ψ) from
       NatIso.isIso_of_isIso_app _
     intro ψ
     refine ⟨⟨eqToHom (D.reindex_himp f φ ψ).symm, ?_, ?_⟩⟩ <;>
@@ -109,7 +103,7 @@ noncomputable instance reindex_monoidalClosed {X Y : B} (f : X ⟶ Y) :
 /-- The inverse of the canonical comparison recovers the independently
 computed exponential before substitution. -/
 theorem exponentialComparison_inv {X Y : B} (f : X ⟶ Y) (φ ψ : D.Fiber Y) :
-    inv ((expComparison (D.toIndexedHeyting.reindexFunctor f) φ).natTrans.app ψ) =
+    inv ((expComparison (D.toIndexedHeyting.reindexFunctor f) φ).app ψ) =
       eqToHom (D.reindex_himp f φ ψ).symm :=
   Subsingleton.elim _ _
 

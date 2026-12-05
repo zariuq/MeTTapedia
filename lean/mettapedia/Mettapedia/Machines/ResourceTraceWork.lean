@@ -1505,7 +1505,7 @@ theorem finite_completion (source : Source A W) (roots : List A) (state : State 
       spent + potential source final = potential source state ∧ fuel = spent + 1 := by
   generalize measure : potential source state = bound
   induction bound using Nat.strong_induction_on generalizing state with
-  | h bound ih =>
+  | ind bound ih =>
       by_cases finished : ready state = true
       · exact ⟨1, 0, state, by omega, run_ready source state valid.not_refused finished 0,
           valid, finished, by omega, rfl⟩
@@ -2883,9 +2883,9 @@ theorem candidate_complete (reads writes : List (List Nat)) (coordinate : Fin re
   have scalar := congrFun (congrArg Prod.fst same) coordinate
   simp only [signature] at scalar
   by_cases admitted : reads[coordinate].length + 1 ≤ allowance
-  · simp only [possible, preview, if_pos admitted]
+  · simp only [possible, preview, ite_eq_left admitted]
     exact decide_eq_true scalar
-  · simp only [possible, preview, if_neg admitted]
+  · simp only [possible, preview, ite_eq_right admitted]
 
 theorem filter_exact (reads writes : List (List Nat)) (coordinate : Fin reads.length)
     (allowance : Nat) (query : Client A V) (view : Row → Client A V) (rows : List Row) :

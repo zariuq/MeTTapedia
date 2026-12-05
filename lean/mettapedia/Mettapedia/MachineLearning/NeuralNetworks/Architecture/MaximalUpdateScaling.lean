@@ -1,5 +1,7 @@
-import Mathlib.LinearAlgebra.Matrix.DotProduct
-import Mathlib.Tactic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.DotProduct
+public import Mathlib.Tactic
 
 /-!
 # Finite maximal-update width scaling
@@ -24,6 +26,8 @@ source's random initialization, law-of-large-numbers limit, uniqueness of
 maximal-update parameterization, optimizer generalization, hyperparameter
 optimality, or empirical zero-shot transfer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

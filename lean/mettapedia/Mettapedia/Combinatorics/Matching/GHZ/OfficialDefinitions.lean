@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 The definition-only prefix of the Formal Conjectures
@@ -6,6 +8,8 @@ The definition-only prefix of the Formal Conjectures
 Keeping the names and bodies unchanged lets the fixed bridge be checked before
 the full Formal Conjectures package is added as a dependency.
 -/
+
+@[expose] public section
 
 namespace MonochromaticQuantumGraph
 

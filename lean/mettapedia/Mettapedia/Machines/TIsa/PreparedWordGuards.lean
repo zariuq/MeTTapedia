@@ -4,7 +4,7 @@ import Mathlib.Tactic.NormNum
 /-!
 # Guards emitted for prepared native words
 
-The arithmetic guard computations use the scalar operations of p1. The
+The arithmetic guard computations use the scalar operations of t-ISA. The
 addition and subtraction guards detect both signed overflow endpoints. The
 multiplication guard checks a sufficient operand range before multiplying.
 -/
@@ -122,8 +122,9 @@ private theorem checked_exact (overflow : Bool) (result : Word) (value : Int)
   · have clear : overflow = false := Bool.eq_false_iff.mpr fun h => (tested.mp h) range
     have exactValue := decode_in_range value range
     rw [BitVec.toInt_ofInt] at exactValue
-    simp only [clear, Bool.false_eq_true, if_false, if_pos range, Option.map_some, wrap, exactValue]
-  · simp only [tested.mpr range, if_true, if_neg range, Option.map_none]
+    simp only [clear, Bool.false_eq_true, ite_false, ite_eq_left range,
+      Option.map_some, wrap, exactValue]
+  · simp only [tested.mpr range, ite_true, ite_eq_right range, Option.map_none]
 
 theorem checked_add_exact (left right : Word) :
     (checkedAdd left right).map BitVec.toInt =
@@ -159,5 +160,60 @@ theorem checked_mul_exact (left right : Word) :
     rw [BitVec.toInt_ofInt] at exactValue
     simpa only [Option.map_some, Binary.evaluate, BitVec.toInt_mul] using congrArg some exactValue
   next => rfl
+
+namespace Nominal
+
+/-- The spare term tag indexes the borrow table of one entered region. -/
+def encode (index : Fin (2^32)) : Word := .ofNat 64 (8 * index.val + 7)
+
+def slot? (word : Word) : Option Nat :=
+  if word.toNat % 8 = 7 then some (word.toNat / 8) else none
+
+theorem toNat_encode (index : Fin (2^32)) :
+    (encode index).toNat = 8 * index.val + 7 := by
+  rw [encode, BitVec.toNat_ofNat, Nat.mod_eq_of_lt]
+  have size := index.isLt
+  norm_num at size ⊢
+  omega
+
+theorem slot_encode (index : Fin (2^32)) : slot? (encode index) = some index.val := by
+  rw [slot?, toNat_encode, ite_eq_left (by omega)]
+  congr 1
+  omega
+
+theorem encode_injective : Function.Injective encode := by
+  intro left right same
+  apply Fin.ext
+  have decoded := congrArg slot? same
+  simpa only [slot_encode, Option.some.injEq] using decoded
+
+theorem tags (index : Fin (2^32)) :
+    (encode index).toNat % 8 = 7 ∧ (encode index).toNat % 2 = 1 := by
+  rw [toNat_encode]
+  omega
+
+def read {Identity : Type} (table : List Identity) (word : Word) : Option Identity :=
+  (slot? word).bind (fun index => table[index]?)
+
+theorem read_encode {Identity : Type} (table : List Identity) (index : Fin (2^32)) :
+    read table (encode index) = table[index.val]? := by
+  simp [read, slot_encode]
+
+/-- Native equality on two nominal words is exact within the same table.
+The table gives one slot to each caller identity. -/
+theorem same_identity {Identity : Type} (table : List Identity) (distinct : table.Nodup)
+    (left right : Fin (2^32)) (leftHere : left.val < table.length)
+    (rightHere : right.val < table.length) :
+    (encode left = encode right) ↔ read table (encode left) = read table (encode right) := by
+  simp only [read_encode, List.getElem?_eq_getElem leftHere, List.getElem?_eq_getElem rightHere,
+    Option.some.injEq, distinct.getElem_inj_iff (hi := leftHere) (hj := rightHere)]
+  exact ⟨fun same => congrArg Fin.val (encode_injective same),
+    fun same => congrArg encode (Fin.ext same)⟩
+
+theorem same_word_other_owner :
+    read ["first"] (encode 0) = some "first" ∧
+      read ["second"] (encode 0) = some "second" := by decide
+
+end Nominal
 
 end Mettapedia.Machines.TIsa.PreparedWordGuards

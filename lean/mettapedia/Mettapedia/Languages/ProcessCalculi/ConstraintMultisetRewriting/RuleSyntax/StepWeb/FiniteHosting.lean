@@ -1,3 +1,4 @@
+import Mettapedia.Logic.Relation.RankedReachability
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.RuleSyntax.StepWeb.FiniteComm
 
 /-!
@@ -1286,22 +1287,19 @@ theorem heats_to_parts {s : State Tm ℕ} {M : Multiset Pattern} {comp : ℕ →
     (represented : RepresentsBy s M comp) :
     ∃ (s₁ : State Tm ℕ) (comp₁ : ℕ → Pattern), Relation.ReflTransGen Administers s s₁ ∧
       RepresentsBy s₁ M comp₁ ∧ ∀ o ∈ s₁.present, weight (comp₁ o) = 0 := by
-  classical
-  induction hw : weightOf s.present comp using Nat.strong_induction_on generalizing s comp with
-  | _ w earlier =>
-    by_cases light : ∀ o ∈ s.present, weight (comp o) = 0
-    · exact ⟨s, comp, .refl, represented, light⟩
-    · simp only [not_forall] at light
-      obtain ⟨o, present, heavy⟩ := light
-      obtain ⟨s₁, fires⟩ : ∃ s₁, Administers s s₁ := by
-        rcases heavy_shape heavy with zero | ⟨a, b, shape⟩
-        · obtain ⟨ρ, admitted⟩ := clear_exists represented present zero
-          exact ⟨_, clearAt ρ o, .inr rfl, admitted, rfl⟩
-        · obtain ⟨ρ, m₁, m₂, admitted, -⟩ := heat_exists represented present shape
-          exact ⟨_, heatAt ρ o m₁ m₂, .inl rfl, admitted, rfl⟩
-      obtain ⟨comp', represented', lighter⟩ := administration_decreases represented fires
-      obtain ⟨s', comp'', run, represented'', light'⟩ := earlier _ (hw ▸ lighter) represented' rfl
-      exact ⟨s', comp'', .head fires run, represented'', light'⟩
+  refine Mettapedia.Logic.Relation.reaches_with_witness_of_rank
+    (fun s comp => weightOf s.present comp) ?_ represented
+  intro s comp represented light
+  simp only [not_forall] at light
+  obtain ⟨o, present, heavy⟩ := light
+  obtain ⟨s₁, fires⟩ : ∃ s₁, Administers s s₁ := by
+    rcases heavy_shape heavy with zero | ⟨a, b, shape⟩
+    · obtain ⟨ρ, admitted⟩ := clear_exists represented present zero
+      exact ⟨_, clearAt ρ o, .inr rfl, admitted, rfl⟩
+    · obtain ⟨ρ, m₁, m₂, admitted, -⟩ := heat_exists represented present shape
+      exact ⟨_, heatAt ρ o m₁ m₂, .inl rfl, admitted, rfl⟩
+  obtain ⟨nextWitness, retained, drops⟩ := administration_decreases represented fires
+  exact ⟨s₁, nextWitness, fires, retained, drops⟩
 
 /-! ## Communication -/
 

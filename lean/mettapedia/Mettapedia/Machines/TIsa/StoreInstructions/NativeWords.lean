@@ -1,3 +1,4 @@
+import Mettapedia.Machines.TIsa.NativeImage.BlockPlacement
 import Mettapedia.Machines.TIsa.X86PlacedMemory
 import Mettapedia.Machines.TIsa.X86PlacedWideImmediate
 import Mettapedia.Machines.TIsa.X86DataLoad
@@ -201,53 +202,10 @@ def Checked (w : Wiring) (image : NativeImage.View) :
   | start, [] => start ≤ image.size
   | start, m :: rest => m.Checked w image start ∧ Checked w image (start + m.width w) rest
 
-private theorem range_succ (image : NativeImage.View) (start len : ℕ) :
-    NativeImage.readRange? image start (len + 1) =
-      (image.read start).bind (fun first => (NativeImage.readRange? image (start + 1) len).map (first :: ·)) := by
-  unfold NativeImage.readRange?
-  rw [List.range_succ_eq_map, List.mapM_cons, List.mapM_map]
-  have shift : (fun i => image.read (start + i.succ)) = fun i => image.read (start + 1 + i) := by
-    funext i
-    congr 1
-    omega
-  simp only [Function.comp_def, Nat.add_zero, shift]
-  cases image.read start <;> cases (List.range len).mapM (fun i => image.read (start + 1 + i)) <;> rfl
-
-private theorem code_of_points (image : NativeImage.View) (start : ℕ) (bytes : List ℕ)
-    (read : ∀ i b, bytes[i]? = some b → image.read (start + i) = some (BitVec.ofNat 8 b)) :
-    Code image start bytes := by
-  induction bytes generalizing start with
-  | nil => rfl
-  | cons head tail ih =>
-    have first := read 0 head rfl
-    have more : Code image (start + 1) tail := by
-      apply ih
-      intro i b included
-      have there := read i.succ b included
-      rw [show start + i.succ = start + 1 + i by omega] at there
-      exact there
-    change NativeImage.readRange? image start (tail.length + 1) = _
-    simp only [Nat.add_zero] at first
-    simp only [range_succ, first, more, List.map_cons, Option.bind_some, Option.map_some]
-
 theorem code_append {image : NativeImage.View} {start : ℕ} {first later : List ℕ}
     (installed : Code image start (first ++ later)) :
-    Code image start first ∧ Code image (start + first.length) later := by
-  have point {i b : ℕ} (within : (first ++ later)[i]? = some b) :
-      image.read (start + i) = some (BitVec.ofNat 8 b) :=
-    X86CodePlacement.read_range_byte _ _ _ _ installed i _
-      ((List.getElem?_eq_some_iff.mp within).choose)
-      (by rw [List.getElem?_map, within]; rfl)
-  refine ⟨code_of_points image _ _ ?_, code_of_points image _ _ ?_⟩
-  · intro i b within
-    apply point
-    rw [List.getElem?_append_left ((List.getElem?_eq_some_iff.mp within).choose)]
-    exact within
-  · intro i b within
-    rw [Nat.add_assoc]
-    apply point
-    rw [List.getElem?_append_right (by omega : first.length ≤ first.length + i)]
-    rwa [Nat.add_sub_cancel_left]
+    Code image start first ∧ Code image (start + first.length) later :=
+  NativeImage.encodedAt_splits image (BitVec.ofNat 8) start first later installed
 
 theorem Move.bytes_length (w : Wiring) (m : Move oldBase newBase) :
     (m.bytes w).length = m.width w := by

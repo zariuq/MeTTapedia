@@ -1,4 +1,6 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.ExternalBayesianity
 
 /-!
 # Operator-Role Discipline for Premise Selection
@@ -13,6 +15,8 @@ It also proves equivalence with the two-stage form
 `fuse (update priorGlobal likelihood) (update priorLocal likelihood)` via
 external-Bayesianity commutation.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 

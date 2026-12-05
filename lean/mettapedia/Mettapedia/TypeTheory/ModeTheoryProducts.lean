@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.ModalCwF
+module
+
+public import Mettapedia.TypeTheory.ModalCwF
 
 /-!
 # Products of mode theories and independent cost gradings
@@ -11,6 +13,8 @@ Cost grading remains additional structure.  Independent gradings combine
 componentwise on the product, without making either mode theory determine a
 resource model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

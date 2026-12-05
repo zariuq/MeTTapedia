@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Finite metric and curvature transport through depth
@@ -26,6 +28,8 @@ bound, classification-boundary curvature, and empirical simulations are not
 formalized here.  Runtime use requires measured or otherwise certified
 stretch and curvature-injection coefficients.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

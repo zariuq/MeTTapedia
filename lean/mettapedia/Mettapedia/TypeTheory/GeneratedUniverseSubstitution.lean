@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.GeneratedFamilyUniverse
+module
+
+public import Mettapedia.TypeTheory.GeneratedFamilyUniverse
 
 /-!
 # Contextual operations of the generated enclosure
@@ -13,6 +15,8 @@ grammar. The motive of J may depend on both endpoints and the witness. This
 checks that particular model; no equality rule is transferred to another
 calculus or to a richer observation without an interpretation theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

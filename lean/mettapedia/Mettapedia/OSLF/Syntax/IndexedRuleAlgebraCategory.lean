@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraMorphisms
-import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedRuleAlgebraMorphisms
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Categories of proof-relevant rule algebras
@@ -8,6 +10,8 @@ At a fixed indexed rule polynomial, a model interprets each rule constructor
 as an action on the chosen evidence family. Morphisms preserve those actions
 at every premise position. Constructor trees form the initial model.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,11 @@
-import Mathlib.Algebra.Order.Monoid.Defs
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.NNReal.Defs
-import Mathlib.Algebra.Order.Group.Multiset
+module
+
+public import Mathlib.Algebra.Order.Monoid.Defs
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.NNReal.Defs
+public import Mathlib.Algebra.Order.Group.Multiset
+
+@[expose] public section
 
 open scoped ENNReal NNReal
 

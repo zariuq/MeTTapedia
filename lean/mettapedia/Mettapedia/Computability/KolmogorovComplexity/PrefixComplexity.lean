@@ -1,5 +1,7 @@
-import Mettapedia.Computability.KolmogorovComplexity.PrefixMass
-import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
+module
+
+public import Mettapedia.Computability.KolmogorovComplexity.PrefixMass
+public import Mettapedia.Computability.KolmogorovComplexity.ReferenceMachine
 
 /-!
 # Shortest descriptions and output mass
@@ -9,6 +11,8 @@ need representability only on queried outputs; global output completeness gives
 unconditional bounds. Compiler-overhead invariance concerns effective reference
 machines. The controls separate shortest weight, mass and observation.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

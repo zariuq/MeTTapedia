@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveBeta
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSpine
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveBeta
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.DeclarationSpine
 
 /-!
 # Recovering dependent arguments of declared application spines
@@ -10,6 +12,8 @@ from any observed derivation of that application, including conversion and
 cumulativity tails. This is not uniqueness of typing for arbitrary raw
 lambdas: the spine is explicitly rooted in one declaration lookup.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

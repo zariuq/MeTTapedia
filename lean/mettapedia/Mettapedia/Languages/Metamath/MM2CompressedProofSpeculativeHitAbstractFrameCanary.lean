@@ -77,7 +77,7 @@ theorem canary_exact_direct_proof_match :
     DirectProofContext.machineRow, DirectProofContext.nextMachineRow,
     DirectProofContext.resumedScanRow, directStepPending, directLookupOne,
     machineWithTwoHeapEntries, directNextMachine, directResumedScan,
-    code] using direct_hit_full_instantiates_frame
+    MM2CompressedProofHeapLookupCanary.code] using direct_hit_full_instantiates_frame
 
 theorem canary_direct_proof_request_frame :
     DirectProofRequestFrame canaryDirectProofContext semanticOccurrence

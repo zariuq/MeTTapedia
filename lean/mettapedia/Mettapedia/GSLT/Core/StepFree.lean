@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Step-free GSLTs
@@ -10,6 +12,8 @@ contextual.  Static fragments recur throughout observer theories, finite
 automata and context-monoid presentations; this module gives them one
 constructor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.dupNamespace false

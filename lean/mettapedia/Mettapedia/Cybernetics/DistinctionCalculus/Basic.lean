@@ -1,5 +1,7 @@
-import Mathlib.Data.Rat.Defs
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Rat.Defs
+public import Mathlib.Tactic
 
 /-!
 # Observers for distinction calculus
@@ -16,6 +18,8 @@ complementary distance is a pseudometric.
 Reference: B. Goertzel, *The Distinction Calculus*, corrected September 2026,
 Sections 2.1 and 2.3.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

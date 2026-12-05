@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.KalmanCorrespondence
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder.KalmanCorrespondence
 
 /-!
 # Selective-gate separation under changing observation noise
@@ -16,6 +18,8 @@ sequential posterior-covariance propagation.  It is a linear-Gaussian reason
 input-dependent gating can matter, not a claim about a trained nonlinear
 selective SSM.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.WorkspaceDecoder
 

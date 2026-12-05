@@ -272,7 +272,7 @@ theorem comm_effect {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
   have keep : ∀ o ∈ s.present, value' o = value o := by
     intro o member
     have different : o ≠ o₃ := fun same => fresh₃ (same ▸ member)
-    simp only [value', different, if_false]
+    simp only [value', different, ite_false]
   have takenSub : ({o₁, o₂} : Finset ℕ) ⊆ s.present := by
     intro o member
     simp only [Finset.mem_insert, Finset.mem_singleton] at member
@@ -318,7 +318,7 @@ theorem comm_effect {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
         · obtain ⟨inputSimilar, outputSimilar⟩ := takes g' solved
           rw [shape₁] at inputSimilar
           rw [shape₂] at outputSimilar
-          simp only [value', if_true]
+          simp only [value', ite_true]
           exact similar_made (similar_input_input inputSimilar).2
             (similar_output_output outputSimilar).2
     · intro o member
@@ -328,7 +328,7 @@ theorem comm_effect {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
         exact represented.closed o (Finset.mem_sdiff.mp kept).1
       · rw [Finset.mem_singleton] at new
         subst new
-        simp only [value', if_true]
+        simp only [value', ite_true]
         exact (instantiation_sealed b₁ q₂ parts₁.2 parts₂.2).2
     · rw [readsQ]
       unfold inventoryOf
@@ -339,7 +339,7 @@ theorem comm_effect {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
         Finset.sum_congr rfl fun o member => by rw [keep o (Finset.mem_sdiff.mp member).1]
       rw [rest, add_comm]
       congr 1
-      simp only [value', if_true]
+      simp only [value', ite_true]
       rw [← primes_canonicalize, madeCanonical, primes_canonicalize]
       rfl
 

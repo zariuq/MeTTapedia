@@ -125,7 +125,7 @@ def Answer (symbols : UnifierHeaders.Symbols σ) (term : NativeTermArena.Layout 
         Derivation.FiniteUnifier.readTrail (Subst.id σ) decoded = solution
 
 omit [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols] in
-theorem source_test (st : SymbolicExecution.Frame σ) (base : SymbolicExecution.Equations σ) (level : ℕ) (destination : P1Source.Reg)
+theorem source_test (st : SymbolicExecution.Frame σ) (base : SymbolicExecution.Equations σ) (level : ℕ) (destination : SourceSyntax.Reg)
     [DecidableEq σ.vars] [DecidableEq σ.constants] [DecidableEq σ.functionSymbols] :
     executeInstructionWith (SymbolicExecution.profile base).step st (.transform (.test .resolve level destination)) =
       .ok (match unifyTotal ((st.levels level).bindings.problem base) with
@@ -133,7 +133,7 @@ theorem source_test (st : SymbolicExecution.Frame σ) (base : SymbolicExecution.
         | some answer =>
           let entry := st.levels level
           (st.setLevel level {entry with bindings := {entry.bindings with answer := some answer}}).write destination 1) := by
-  simp only [executeInstructionWith, P1Source.Instruction.view, StoreProfile.step, SymbolicExecution.profile,
+  simp only [executeInstructionWith, SourceSyntax.Instruction.view, StoreProfile.step, SymbolicExecution.profile,
     SymbolicExecution.test, SymbolicExecution.resolve_exact]
   cases unifyTotal ((st.levels level).bindings.problem base) <;> rfl
 

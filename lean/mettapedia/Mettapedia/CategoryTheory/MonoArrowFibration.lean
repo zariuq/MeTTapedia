@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.MonoArrowImageAdjunction
-import Mettapedia.CategoryTheory.CodomainComprehensionFibration
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Mono
+module
+
+public import Mettapedia.CategoryTheory.MonoArrowImageAdjunction
+public import Mettapedia.CategoryTheory.CodomainComprehensionFibration
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.Mono
 
 /-!
 # The monomorphism fibration and full comprehension
@@ -10,6 +12,8 @@ testing a Cartesian square against identity predicates recovers its full
 pullback universal property. Comprehension consequently preserves and
 reflects Cartesian arrows, not only the selected lifts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

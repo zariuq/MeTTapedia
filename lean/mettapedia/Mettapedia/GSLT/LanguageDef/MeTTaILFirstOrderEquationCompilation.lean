@@ -107,6 +107,10 @@ theorem equations_of_compileEquations? (source : List Equation) (plans : List Ru
               simp only [List.map_cons, equation_of_compileEquation? equation plan head,
                 ih rest tail]
 
+/-- An admitted plan's equation keeps its places: neither side has a binder. -/
+theorem keepsPlace_equationOfPlan (plan : RulePlan) : keepsPlace (equationOfPlan plan) = true :=
+  keepsPlace_of_binderFree (binderFree_erase plan.left) (binderFree_erase plan.right)
+
 /-- Exact ordered admission of the authored equation list. Existing `RulePlan`
 is the executable row carrier; the source identity remains an equation. -/
 structure EquationProgram (source : List Equation) where
@@ -378,7 +382,7 @@ theorem receipt_witness {relations : RelationEnv} {language : LanguageDef}
         simpa only [orientation, orientedPlan, equationOfPlan, run_eq_matchPattern] using fields.2.2.1
       have target : applyBindings receipt.finalBindings (equationOfPlan plan).right = receipt.target := by
         simpa only [orientation, orientedPlan, equationOfPlan, instantiate_eq_applyBindings] using fields.2.2.2.2
-      refine ⟨.forward fuel ⟨equationOfPlan plan, equationMember⟩ (readsRaw_of_none rfl) receipt.initialBindings
+      refine ⟨.forward fuel ⟨equationOfPlan plan, equationMember⟩ (keepsPlace_equationOfPlan plan) receipt.initialBindings
         receipt.finalBindings matched premises target, ?_, rfl⟩
       rfl
   | reverse =>
@@ -386,7 +390,7 @@ theorem receipt_witness {relations : RelationEnv} {language : LanguageDef}
         simpa only [orientation, orientedPlan, equationOfPlan, run_eq_matchPattern] using fields.2.2.1
       have target : applyBindings receipt.finalBindings (equationOfPlan plan).left = receipt.target := by
         simpa only [orientation, orientedPlan, equationOfPlan, instantiate_eq_applyBindings] using fields.2.2.2.2
-      refine ⟨.reverse fuel ⟨equationOfPlan plan, equationMember⟩ (readsRaw_of_none rfl) receipt.initialBindings
+      refine ⟨.reverse fuel ⟨equationOfPlan plan, equationMember⟩ (keepsPlace_equationOfPlan plan) receipt.initialBindings
         receipt.finalBindings matched premises target, ?_, rfl⟩
       rfl
 
@@ -406,18 +410,18 @@ theorem rootReceipts_sound {relations : RelationEnv} {language : LanguageDef}
   obtain ⟨receipt, member, rfl⟩ := List.mem_map.mp produced
   obtain ⟨witness, _, _⟩ := receipt_witness program source receipt member fuel
   cases witness with
-  | forward _ equation raw initial final matched premises target =>
+  | forward _ equation plain initial final matched premises target =>
       have exactPremises := (premisesAt_engineBase_iff_mem_applyPremisesWithEnv
         (program.noncontextual_premises equation.1 equation.2)).mp premises
-      exact .forward equation.2 raw matched
+      exact .forward equation.2 (readsRaw_of_keepsPlace plain) matched
         ((premisesAt_engineBase_iff_mem_applyPremisesWithEnv
-          (program.noncontextual_premises equation.1 equation.2)).mpr exactPremises) target
-  | reverse _ equation raw initial final matched premises target =>
+          (program.noncontextual_premises equation.1 equation.2)).mpr exactPremises) target plain
+  | reverse _ equation plain initial final matched premises target =>
       have exactPremises := (premisesAt_engineBase_iff_mem_applyPremisesWithEnv
         (program.noncontextual_premises equation.1 equation.2)).mp premises
-      exact .reverse equation.2 raw matched
+      exact .reverse equation.2 (readsRaw_of_keepsPlace plain) matched
         ((premisesAt_engineBase_iff_mem_applyPremisesWithEnv
-          (program.noncontextual_premises equation.1 equation.2)).mpr exactPremises) target
+          (program.noncontextual_premises equation.1 equation.2)).mpr exactPremises) target plain
 
 /-- Every canonical authored instance has a receipt at an actual source-list
 occurrence, in the specified orientation and with all premise choices retained. -/
@@ -471,6 +475,11 @@ theorem rootReceipts_complete {relations : RelationEnv} {language : LanguageDef}
       obtain ⟨plan, _, rfl⟩ := List.mem_map.mp member
       rw [readsRaw_of_none rfl] at notRaw
       cases notRaw
+  | moving member notPlain _ _ _ _ =>
+      rw [← program.equations_eq_source] at member
+      obtain ⟨plan, _, rfl⟩ := List.mem_map.mp member
+      rw [keepsPlace_equationOfPlan plan] at notPlain
+      cases notPlain
 
 /-- Exact support of the canonical instance relation at every finite premise
 fuel. Order and multiplicity are retained by the stronger list-valued executor. -/

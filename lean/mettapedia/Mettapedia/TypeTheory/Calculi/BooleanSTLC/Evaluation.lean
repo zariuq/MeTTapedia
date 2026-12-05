@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.BooleanSTLC.Syntax
+module
+
+public import Mettapedia.TypeTheory.Calculi.BooleanSTLC.Syntax
 
 /-!
 # Evaluation of the boolean calculus
@@ -15,6 +17,8 @@ eliminators follow: β for abstraction (`value_app_lam_subst`), instantiation of
 a boolean quantifier (`eval_allBool_subst`), and the value of a weakened
 closed term (`eval_weaken`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

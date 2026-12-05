@@ -1,7 +1,9 @@
-import Mettapedia.TypeTheory.IndexedPolynomialFree
-import Mathlib.CategoryTheory.Endofunctor.Algebra
-import Mathlib.CategoryTheory.Pi.Basic
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialFree
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
+public import Mathlib.CategoryTheory.Pi.Basic
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Coalgebraic realization of indexed method trees
@@ -18,6 +20,8 @@ former, and successive depth budgets compose by the proved free substitution
 law. Depth bounds are not work receipts, refutations, or completeness claims.
 Neither finite branching nor a scheduling convention is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

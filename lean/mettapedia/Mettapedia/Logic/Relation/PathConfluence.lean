@@ -1,5 +1,7 @@
-import Mathlib.Combinatorics.Quiver.Symmetric
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Combinatorics.Quiver.Symmetric
+public import Mathlib.Logic.Relation
 
 /-!
 # Computed confluence of proof-retaining paths
@@ -13,6 +15,8 @@ The one-step diamond is executable input, not a consequence of merely
 propositional confluence. No normalization, termination, or unique choice of
 joining path is assumed. Each finite construction recurses on its input path.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

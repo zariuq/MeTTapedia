@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputation
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.ScopedComputation
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveRegularity
 
 /-!
 # Formation-sensitive typing of scoped computation bodies
@@ -16,6 +18,8 @@ theorems use the existing capture-avoiding native substitutions and refined
 context morphisms. They neither make arbitrary operations sound nor select a
 full CBPV calculus, a sharing implementation, or an evaluation strategy.
 -/
+
+@[expose] public section
 
 open Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId
 

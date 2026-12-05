@@ -1,4 +1,4 @@
-import Mettapedia.GSLT.LanguageDef.ModuleSource.Commands
+import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
 import Mettapedia.GSLT.LanguageDef.ModuleAlgebra.NativeAuthoring
 import Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 
@@ -28,11 +28,13 @@ open Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.NonrecursiveReduction
 open Mettapedia.OSLF.MeTTaIL.ContextualStep
 
-def language : LanguageDef :=
-  _root_.NativeNaturalCounter.language.toOption.getD (LanguageDef.empty "invalid")
+open scoped ModuleSource.ComputedViews
+
+def language : LanguageDef := module_language_view% _root_.NativeNaturalCounter.language.toOption
 
 theorem elaboration_succeeds : _root_.NativeNaturalCounter.language = .ok language := by
-  rfl
+  have reading : _root_.NativeNaturalCounter.language.toOption = some language := by decide +kernel
+  cases h : _root_.NativeNaturalCounter.language <;> simp_all [Except.toOption]
 
 /-- The elaborated rows, each variable with the sort of its positions. -/
 theorem rewrite_rows : language.rewrites = [

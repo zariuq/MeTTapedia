@@ -279,7 +279,8 @@ theorem mixed_stop_exact (first second : Program) (seed : Set GroundAtom) (known
   have closed : conclusions (first ++ second) model ⊆ model := fun atom present => fixed ▸ Or.inl present
   have relative_le (part : Program) (included : conclusions part model ⊆ model) : relative (conclusions part) model ⊆ model := by
     apply OrderHom.lfp_le
-    simpa [Uniform.Glue.withOffer] using included
+    change conclusions part (model ∪ model) ⊆ model
+    simpa only [Set.union_self] using included
   have next_sound : ∀ k ≤ n, known k ⊆ model := by
     intro k
     induction k with

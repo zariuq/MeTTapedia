@@ -1,3 +1,4 @@
+import Mettapedia.GSLT.LanguageDef.DeclarationInclusion
 import Mettapedia.GSLT.LanguageDef.StructuralCategory
 
 /-! An identity-symbol map observes membership of the four declaration lists.
@@ -8,12 +9,6 @@ set_option autoImplicit false
 namespace Mettapedia.GSLT.LanguageDef
 
 open Mettapedia.OSLF.MeTTaIL.Syntax
-
-structure DeclarationInclusion (source target : LanguageDef) : Prop where
-  types : source.types ⊆ target.types
-  terms : source.terms ⊆ target.terms
-  equations : source.equations ⊆ target.equations
-  rewrites : source.rewrites ⊆ target.rewrites
 
 namespace StructuralMorphism
 

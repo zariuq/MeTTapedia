@@ -1,7 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Escrow: a fungible budget spent without coordination
@@ -39,6 +41,8 @@ fresh identifier, and the receiver remembers the identifiers it has applied (`ap
 * **Replicated copies of the whole budget overspend** (`Controls.replicated_overspend`).
 * **Applying a transfer twice creates budget** (`Controls.without_dedup_overspend`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Topos.ConstructivePresheafOperations
+module
+
+public import Mettapedia.GSLT.Topos.ConstructivePresheafOperations
 
 /-!
 # Internal modalities of a presheaf event graph
@@ -12,6 +14,8 @@ Universal quantification includes every further restriction of a section.
 Pointwise quantification over the events currently present is insufficient
 when a substitution creates a new redex.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

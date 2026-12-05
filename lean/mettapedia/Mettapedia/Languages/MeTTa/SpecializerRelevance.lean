@@ -1,5 +1,7 @@
-import Mathlib.Logic.Relation
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Logic.Relation
+public import Mathlib.Data.List.Basic
 
 /-!
 # Relevance of a relation to higher-order specialization
@@ -39,6 +41,8 @@ recorded is true of the program, it sees a direct application or an unreadable
 body whenever the relation has one, and a relation read to the end had all its
 forwards recorded.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.MeTTa.SpecializerRelevance
 

@@ -1,6 +1,8 @@
-import Mathlib.Topology.UnitInterval
-import Mathlib.MeasureTheory.MeasurableSpace.Basic
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.Topology.UnitInterval
+public import Mathlib.MeasureTheory.MeasurableSpace.Basic
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Fuzzy Measure Core
@@ -15,6 +17,8 @@ This file introduces:
 - normalized counting capacity as the finite-domain instance
 - simple profile combinators used by both the finite and infinitary layers
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

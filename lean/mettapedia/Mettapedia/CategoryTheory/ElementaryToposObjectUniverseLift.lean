@@ -1,6 +1,8 @@
-import Mettapedia.CategoryTheory.ElementaryToposGeometric
-import Mathlib.CategoryTheory.Category.ULift
-import Mathlib.CategoryTheory.Comma.Over.Basic
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposGeometric
+public import Mathlib.CategoryTheory.Category.ULift
+public import Mathlib.CategoryTheory.Comma.Over.Basic
 
 /-!
 # Raising the objects of an elementary topos
@@ -11,6 +13,8 @@ Finite limits, cartesian closure and the classifier are transported
 along the earned equivalence. No relation between the original object
 and morphism universe levels is required.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

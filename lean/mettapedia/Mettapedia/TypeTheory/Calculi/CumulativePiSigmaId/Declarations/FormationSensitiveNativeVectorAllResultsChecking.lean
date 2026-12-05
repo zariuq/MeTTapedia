@@ -1,4 +1,5 @@
 import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllResultsEvidence
+import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllReplaySearch
 
 /-!
 # Independent replay of the constant-motive Vector result program
@@ -64,8 +65,17 @@ def independentResult : Tower.Tm 3 := encodeVector unitType independentWitnesses
 def independentConversion := conversionAccepted independentSource independentResult
 def independentAccepted := NativeVectorAll.accepted proofContext independentBundle independentType
 
-theorem independent_conversion : independentConversion = true := by decide +kernel
-theorem independent_accepted : independentAccepted = true := by decide +kernel
+theorem independent_conversion : independentConversion = true := by
+  unfold independentConversion conversionAccepted
+  have equation := congrArg (fun (choices : FormationSensitiveElaboration.Choices Tower.Head
+      NativeVectorAll.decoder.Code) => choices.conversion 64 independentSource independentResult)
+    ReplaySearch.choices_eq
+  rw [← equation]
+  decide +kernel
+theorem independent_accepted : independentAccepted = true := by
+  unfold independentAccepted NativeVectorAll.accepted
+  rw [← ReplaySearch.choices_eq]
+  decide +kernel
 
 theorem independent_formed : FormationSensitive.Judgment NativeVectorAll.rules
     proofContext independentBundle independentType := NativeVectorAll.accepted_sound independent_accepted
@@ -92,8 +102,14 @@ def oneResult : Tower.Tm 3 := encodeVector unitType [.var 0]
 def firstTailAccepted := NativeVectorAll.accepted proofContext firstTailBundle tailBundleType
 def secondTailAccepted := NativeVectorAll.accepted proofContext secondTailBundle tailBundleType
 
-theorem first_tail_accepted : firstTailAccepted = true := by decide +kernel
-theorem second_tail_accepted : secondTailAccepted = true := by decide +kernel
+theorem first_tail_accepted : firstTailAccepted = true := by
+  unfold firstTailAccepted NativeVectorAll.accepted
+  rw [← ReplaySearch.choices_eq]
+  decide +kernel
+theorem second_tail_accepted : secondTailAccepted = true := by
+  unfold secondTailAccepted NativeVectorAll.accepted
+  rw [← ReplaySearch.choices_eq]
+  decide +kernel
 
 theorem first_tail_formed : FormationSensitive.Judgment NativeVectorAll.rules
     proofContext firstTailBundle tailBundleType := NativeVectorAll.accepted_sound first_tail_accepted

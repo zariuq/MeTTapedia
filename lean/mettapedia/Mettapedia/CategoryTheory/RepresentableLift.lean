@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Yoneda
+module
+
+public import Mathlib.CategoryTheory.Yoneda
 
 /-!
 # Lifting a pointwise representable functor through the Yoneda embedding
@@ -8,6 +10,8 @@ object factors through the Yoneda embedding, up to the chosen
 representations: arrows act on the representing objects exactly as the
 functor acts on generalized elements.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -54,11 +54,15 @@ This framework helps answer whether K&S is "natural":
 - Shafer, "A Mathematical Theory of BinaryEvidence" (1976)
 - von Neumann, "Mathematical Foundations of Quantum Mechanics" (1932)
 -/
+module
 
-import Mathlib.Order.Lattice
-import Mathlib.Order.BooleanAlgebra.Basic
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Order.Lattice
+public import Mathlib.Order.BooleanAlgebra.Basic
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Hypercube
 
@@ -74,7 +78,8 @@ the axis cardinalities (not `2^n`).
 inductive CommutativityAxis where
   | commutative : CommutativityAxis    -- commutativity required
   | noncommutative : CommutativityAxis -- commutativity may fail
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.CommutativityAxis
 
 /-- The distributivity axis: does meet distribute over join? -/
 inductive DistributivityAxis where
@@ -82,19 +87,22 @@ inductive DistributivityAxis where
   | distributive : DistributivityAxis  -- Distributive lattice
   | orthomodular : DistributivityAxis  -- Orthomodular (quantum)
   | general : DistributivityAxis       -- No distributivity
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.DistributivityAxis
 
 /-- The precision axis: is P(A) + P(¬A) = 1 always? -/
 inductive PrecisionAxis where
   | precise : PrecisionAxis    -- Bel = Pl (no epistemic gap)
   | imprecise : PrecisionAxis  -- Bel ≤ Pl (epistemic uncertainty)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.PrecisionAxis
 
 /-- The ordering axis: is the plausibility order total? -/
 inductive OrderAxis where
   | totalOrder : OrderAxis    -- Total order (trichotomy)
   | partialOrder : OrderAxis  -- Partial order (incomparable events allowed)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.OrderAxis
 
 /-- The density axis: do we *assume* the plausibility scale is densely ordered?
 
@@ -106,7 +114,8 @@ This matches the “weakness = fewer required laws” convention used in Goertze
 inductive DensityAxis where
   | nondense : DensityAxis
   | dense : DensityAxis
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.DensityAxis
 
 /-- The completeness axis: do we *assume* conditional completeness for the plausibility scale?
 
@@ -117,7 +126,8 @@ are only conditionally complete in Lean’s order hierarchy (no top element).
 inductive CompletenessAxis where
   | incomplete : CompletenessAxis
   | conditionallyComplete : CompletenessAxis
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.CompletenessAxis
 
 /-- The separation axis: do we *assume* the iterate/power “sandwich” separation property?
 
@@ -129,14 +139,16 @@ inductive SeparationAxis where
   | none : SeparationAxis
   | ksSeparation : SeparationAxis
   | ksSeparationStrict : SeparationAxis
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.SeparationAxis
 
 /-- The additivity axis: how does probability combine for disjoint events? -/
 inductive AdditivityAxis where
   | additive : AdditivityAxis    -- P(A∪B) = P(A) + P(B) for disjoint
   | subadditive : AdditivityAxis -- P(A∪B) ≤ P(A) + P(B) (belief functions)
   | derived : AdditivityAxis     -- Additivity derived from other axioms
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.AdditivityAxis
 
 /-- The invertibility axis: how much algebraic cancellation exists in the plausibility scale?
 
@@ -148,7 +160,8 @@ inductive InvertibilityAxis where
   | semigroup : InvertibilityAxis -- Only associativity is available
   | monoid : InvertibilityAxis    -- Identity element exists
   | group : InvertibilityAxis     -- Inverses exist (group completion)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.InvertibilityAxis
 
 /-- The determinism axis: how "crisp" are truth values?
     This captures the spectrum from classical logic to probabilistic to fuzzy. -/
@@ -156,7 +169,8 @@ inductive DeterminismAxis where
   | deterministic : DeterminismAxis  -- P(A) ∈ {0, 1} (classical logic, ultrafilters)
   | probabilistic : DeterminismAxis  -- P(A) ∈ [0, 1] (standard probability)
   | fuzzy : DeterminismAxis          -- μ(A) ∈ [0, 1] (fuzzy membership, different semantics)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.DeterminismAxis
 
 /-- The support axis: what is the cardinality of the sample space?
     This affects computational tractability and measure-theoretic machinery needed. -/
@@ -164,7 +178,8 @@ inductive SupportAxis where
   | finite : SupportAxis      -- Finitely many outcomes (discrete, simple)
   | countable : SupportAxis   -- Countably many outcomes (discrete distributions)
   | continuous : SupportAxis  -- Uncountable (requires full measure theory)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.SupportAxis
 
 /-- The regularity axis: how well does the measure interact with topology?
     Radon measures are the "nicest" - they concentrate on compact sets. -/
@@ -172,7 +187,8 @@ inductive RegularityAxis where
   | radon : RegularityAxis          -- Inner regular, locally finite (Riesz representation)
   | borel : RegularityAxis          -- σ-additive on Borel σ-algebra
   | finitelyAdditive : RegularityAxis -- Only finite additivity (de Finetti)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.RegularityAxis
 
 /-- The independence axis: what partition structure governs independence?
 
@@ -193,7 +209,8 @@ inductive IndependenceAxis where
   | free : IndependenceAxis      -- Free: noncrossing partitions, X⊞Y (Voiculescu)
   | boolean : IndependenceAxis   -- Boolean: interval partitions
   | monotone : IndependenceAxis  -- Monotone: ordered partitions
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.IndependenceAxis
 
 /-!
 ## §2: The Extended Probability Hypercube
@@ -225,7 +242,8 @@ structure ProbabilityVertex where
   support : SupportAxis
   regularity : RegularityAxis
   independence : IndependenceAxis  -- NEW: tensor vs free vs boolean vs monotone
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.ProbabilityVertex
 
 /-- The classical Kolmogorov probability theory (continuous version). -/
 def kolmogorov : ProbabilityVertex where
@@ -596,7 +614,8 @@ inductive BaseRewriteKind where
   | ksAssociativity : BaseRewriteKind -- (a ⊕ b) ⊕ c = a ⊕ (b ⊕ c)
   | plnDeduction : BaseRewriteKind   -- PLN: sAC = sAB·sBC + (1-sAB)·(pC-pB·sBC)/(1-pB)
   | plnRevision : BaseRewriteKind    -- PLN: combine independent evidence sources
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.BaseRewriteKind
 
 /-!
 ### PLN Base Rewrites: The Derivation
@@ -839,7 +858,7 @@ inductive VertexStatus where
   | inhabited : String → VertexStatus  -- Has a known theory with this name
   | possible : VertexStatus            -- falls through the named cases and exclusion tests
   | impossible : String → VertexStatus -- flagged by an exclusion or collapse test
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.VertexStatus
 
 /-- Report a label for a tuple of axioms. The exclusion tests include both
 incompatible requirements and identified descriptions of a single case. -/
@@ -1517,7 +1536,8 @@ inductive QuantaleType where
   | boolean : QuantaleType           -- Interval partitions (independence type)
   | monotone : QuantaleType          -- Ordered partitions (independence type)
   | booleanAlgebra : QuantaleType    -- {0,1} Boolean quantale (deterministic)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.ProbabilityTheory.Hypercube.QuantaleType
 
 /-- Map a hypercube vertex to its associated quantale type.
 

@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.DeterministicGSOSBehaviour
+module
+
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSBehaviour
 
 /-!
 # Independently authored complete guarded rules
@@ -9,6 +11,8 @@ declared sorts. A conclusion is an existing finite constructor term over
 those variables. Guards and variable families may be infinite; this is a
 complete guarded presentation, distinct from finite-premise GSOS rules.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

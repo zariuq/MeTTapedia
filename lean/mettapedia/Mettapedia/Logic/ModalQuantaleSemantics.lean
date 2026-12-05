@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Order.Quantale
-import Mettapedia.Algebra.QuantaleWeakness
-import Mettapedia.Logic.ModalMuCalculus
-import Mettapedia.Algebra.TemporalQuantale
-import Mettapedia.Order.FiniteSetFixedPoints
+module
+
+public import Mathlib.Algebra.Order.Quantale
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mettapedia.Logic.ModalMuCalculus
+public import Mettapedia.Algebra.TemporalQuantale
+public import Mettapedia.Order.FiniteSetFixedPoints
 
 /-!
 # Quantale-Valued Modal μ-Calculus Semantics
@@ -40,6 +42,8 @@ modal μ-calculus with graded truth values.
 [2] Rosenthal, K. "Quantales and their Applications"
 [3] Goertzel, B. "Weakness and Its Quantale"
 -/
+
+@[expose] public section
 
 open Mettapedia.Logic.ModalMuCalculus
 open Mettapedia.Algebra.QuantaleWeakness

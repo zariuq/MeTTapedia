@@ -96,22 +96,22 @@ variable {Δ : List (Formula Const Γ)}
 def atPosition (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (vector : Term Const Γ signature.vector)
     (position : Term Const Γ signature.number) (element : Term Const Γ signature.element)
-    (given : ProofSyntax Const Δ (condition signature source target index vector)) :
+    (provided : ProofSyntax Const Δ (condition signature source target index vector)) :
     ProofSyntax Const Δ (.imp (IndexedVectorPositions.lookup signature index vector position element)
       (.imp (.app source element) (.app target element))) := by
   apply ProofSyntax.castIndices rfl ?_
-    (forallArguments_elim _ _ (pointBody_natural signature source target index vector) (position, element, PUnit.unit) given)
+    (forallArguments_elim _ _ (pointBody_natural signature source target index vector) (position, element, PUnit.unit) provided)
   simp only [pointBody, HOL.subst_id]
 
 theorem atPosition_free (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (vector : Term Const Γ signature.vector)
     (position : Term Const Γ signature.number) (element : Term Const Γ signature.element)
-    (given : ProofSyntax Const Δ (condition signature source target index vector))
-    (free : given.FunctionExtensionalityFree) :
-    (atPosition signature source target index vector position element given).FunctionExtensionalityFree := by
+    (provided : ProofSyntax Const Δ (condition signature source target index vector))
+    (free : provided.FunctionExtensionalityFree) :
+    (atPosition signature source target index vector position element provided).FunctionExtensionalityFree := by
   unfold atPosition
   apply (ProofSyntax.functionExtensionalityFree_castIndices _ _ _).mpr
-  exact forallArguments_elim_free _ _ _ _ given free
+  exact forallArguments_elim_free _ _ _ _ provided free
 
 def motive_apply (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (vector : Term Const Γ signature.vector) :
@@ -136,32 +136,32 @@ def tailPoint (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (head : Term Const Γ signature.element)
     (tail : Term Const Γ signature.vector) (position : Term Const Γ signature.number)
     (element : Term Const Γ signature.element)
-    (given : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
+    (provided : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
       (signature.consValue index head tail)))
     (found : ProofSyntax Const Δ (IndexedVectorPositions.lookup signature index tail position element))
     (member : ProofSyntax Const Δ (.app source element)) : ProofSyntax Const Δ (.app target element) :=
   .impE (.impE (atPosition signature source target (.app (weakenCtx Γ signature.successor) index)
-      (signature.consValue index head tail) (.app (weakenCtx Γ signature.successor) position) element given)
+      (signature.consValue index head tail) (.app (weakenCtx Γ signature.successor) position) element provided)
     (IndexedVectorPositions.there signature index head tail position element found)) member
 
 theorem tailPoint_free (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (head : Term Const Γ signature.element)
     (tail : Term Const Γ signature.vector) (position : Term Const Γ signature.number)
     (element : Term Const Γ signature.element)
-    (given : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
+    (provided : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
       (signature.consValue index head tail)))
     (found : ProofSyntax Const Δ (IndexedVectorPositions.lookup signature index tail position element))
     (member : ProofSyntax Const Δ (.app source element))
-    (givenFree : given.FunctionExtensionalityFree) (foundFree : found.FunctionExtensionalityFree)
+    (givenFree : provided.FunctionExtensionalityFree) (foundFree : found.FunctionExtensionalityFree)
     (memberFree : member.FunctionExtensionalityFree) :
-    (tailPoint signature source target index head tail position element given found member).FunctionExtensionalityFree :=
-  ⟨⟨atPosition_free signature _ _ _ _ _ _ given givenFree,
+    (tailPoint signature source target index head tail position element provided found member).FunctionExtensionalityFree :=
+  ⟨⟨atPosition_free signature _ _ _ _ _ _ provided givenFree,
     IndexedVectorPositions.there_free signature index head tail position element found foundFree⟩, memberFree⟩
 
 def tailConditionBranch (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (head : Term Const Γ signature.element)
     (tail : Term Const Γ signature.vector)
-    (given : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
+    (provided : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
       (signature.consValue index head tail))) :
     ArgumentProof Δ (PointFields signature) (pointBody signature source target index tail) := by
   intro Ξ images fields
@@ -174,7 +174,7 @@ def tailConditionBranch (source target : Term Const Γ (signature.element ⇒ .p
   let member := Term.app a fields.2.1
   have mapped : ProofSyntax Const (Δ.map (HOL.subst images))
       (condition signature a b (.app (weakenCtx Ξ signature.successor) n) (signature.consValue n h t)) := by
-    apply ProofSyntax.castIndices rfl ?_ (given.subst images)
+    apply ProofSyntax.castIndices rfl ?_ (provided.subst images)
     simp only [condition_subst, HOL.subst, subst_weakenCtx, IndexedVectorPredicate.Signature.subst_consValue, a, b, n, h, t]
   exact .impI (.impI (tailPoint signature a b n h t fields.1 fields.2.1
     ((mapped.prepend found).prepend member) (.hyp 1) (.hyp 0)))
@@ -182,10 +182,10 @@ def tailConditionBranch (source target : Term Const Γ (signature.element ⇒ .p
 theorem tailConditionBranch_free (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (head : Term Const Γ signature.element)
     (tail : Term Const Γ signature.vector)
-    (given : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
-      (signature.consValue index head tail))) (free : given.FunctionExtensionalityFree)
+    (provided : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
+      (signature.consValue index head tail))) (free : provided.FunctionExtensionalityFree)
     (images : Subst Const Γ Ξ) (fields : Arguments Const Ξ (PointFields signature)) :
-    (tailConditionBranch signature source target index head tail given images fields).FunctionExtensionalityFree := by
+    (tailConditionBranch signature source target index head tail provided images fields).FunctionExtensionalityFree := by
   unfold tailConditionBranch
   apply tailPoint_free
   · simpa only [ProofSyntax.prepend, ProofSyntax.functionExtensionalityFree_mono,
@@ -196,18 +196,18 @@ theorem tailConditionBranch_free (source target : Term Const Γ (signature.eleme
 def tailCondition (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (head : Term Const Γ signature.element)
     (tail : Term Const Γ signature.vector)
-    (given : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
+    (provided : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
       (signature.consValue index head tail))) :
     ProofSyntax Const Δ (condition signature source target index tail) :=
-  forallArguments_intro _ _ (tailConditionBranch signature source target index head tail given)
+  forallArguments_intro _ _ (tailConditionBranch signature source target index head tail provided)
 
 theorem tailCondition_free (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (head : Term Const Γ signature.element)
     (tail : Term Const Γ signature.vector)
-    (given : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
-      (signature.consValue index head tail))) (free : given.FunctionExtensionalityFree) :
-    (tailCondition signature source target index head tail given).FunctionExtensionalityFree :=
-  forallArguments_intro_free _ _ _ (tailConditionBranch_free signature source target index head tail given free)
+    (provided : ProofSyntax Const Δ (condition signature source target (.app (weakenCtx Γ signature.successor) index)
+      (signature.consValue index head tail))) (free : provided.FunctionExtensionalityFree) :
+    (tailCondition signature source target index head tail provided).FunctionExtensionalityFree :=
+  forallArguments_intro_free _ _ _ (tailConditionBranch_free signature source target index head tail provided free)
 
 def base (source target : Term Const Γ (signature.element ⇒ .prop)) :
     ProofSyntax Const Δ (PredicatePair.holds (motive signature source target)
@@ -273,18 +273,18 @@ theorem step_condition_free (source target : Term Const Γ (signature.element �
 def relationalLift (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (vector : Term Const Γ signature.vector)
     (member : ProofSyntax Const Δ (signature.member source index vector))
-    (given : ProofSyntax Const Δ (condition signature source target index vector)) :
+    (provided : ProofSyntax Const Δ (condition signature source target index vector)) :
     ProofSyntax Const Δ (signature.member target index vector) :=
   .impE (.impE (.eqPropEL (motive_apply signature source target index vector))
     (signature.inductionProof source (motive signature source target) index vector
-      (base signature source target) (step_condition signature source target) member)) given
+      (base signature source target) (step_condition signature source target) member)) provided
 
 theorem relationalLift_free (source target : Term Const Γ (signature.element ⇒ .prop))
     (index : Term Const Γ signature.number) (vector : Term Const Γ signature.vector)
     (member : ProofSyntax Const Δ (signature.member source index vector))
-    (given : ProofSyntax Const Δ (condition signature source target index vector))
-    (memberFree : member.FunctionExtensionalityFree) (givenFree : given.FunctionExtensionalityFree) :
-    (relationalLift signature source target index vector member given).FunctionExtensionalityFree :=
+    (provided : ProofSyntax Const Δ (condition signature source target index vector))
+    (memberFree : member.FunctionExtensionalityFree) (givenFree : provided.FunctionExtensionalityFree) :
+    (relationalLift signature source target index vector member provided).FunctionExtensionalityFree :=
   ⟨⟨motive_apply_free signature source target index vector,
     signature.inductionProof_free source (motive signature source target) index vector
       (base signature source target) (step_condition signature source target) member

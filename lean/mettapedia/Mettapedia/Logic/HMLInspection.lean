@@ -1,7 +1,9 @@
-import Mettapedia.Logic.ModalMuCalculus
-import Mathlib.Algebra.BigOperators.Group.List.Basic
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mettapedia.Logic.ModalMuCalculus
+public import Mathlib.Algebra.BigOperators.Group.List.Basic
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Complete inspection of admitted finite modal unfoldings
@@ -15,6 +17,8 @@ The admission proof rules out fixed-point binders in this finite procedure.
 No unsupported binder receives an invented Boolean meaning. Actual unfolding
 formulas can use this procedure after their admission has been earned.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

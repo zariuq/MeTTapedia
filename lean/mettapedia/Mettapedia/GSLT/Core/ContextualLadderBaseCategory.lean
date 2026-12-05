@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Functor.FullyFaithful
-import Mettapedia.GSLT.Core.ContextualLadder
+module
+
+public import Mathlib.CategoryTheory.Functor.FullyFaithful
+public import Mettapedia.GSLT.Core.ContextualLadder
 
 /-!
 # The base category of the contextual ladder
@@ -18,6 +20,8 @@ Thus the ladder identifies the structural base shared by the three typing
 disciplines.  It does not identify their type fibres or assert an equivalence
 between simple and dependent type theory.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

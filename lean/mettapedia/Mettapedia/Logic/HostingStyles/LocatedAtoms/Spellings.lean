@@ -388,6 +388,19 @@ theorem run_binder {label : String} (binding : label = "Lam" ∨ label = "Pi")
     · exact .live (.binder binding deadDomain.weaken liveBody.weaken)
     · exact .dead outer (.binder binding deadDomain deadBody)
 
+/-- A run in a lifted space is spelled as the run in the space itself: a plain
+space is its own lift, and a run in any other space is dead. -/
+theorem run_of_lift (plain : PlainSpace space) {cutoff shift : Nat} {outer subject atom : Pattern}
+    (spelled : Spells space true (runPattern (liftBVars cutoff shift outer) subject) atom) :
+    Spells space true (runPattern outer subject) atom := by
+  rcases spelled.run_inv with ⟨same, _, live⟩ | dead
+  · have unlifted : outer = space :=
+      Mettapedia.OSLF.MeTTaIL.Substitution.liftBVars_injective cutoff shift
+        (same.symm.trans (plain.lifted cutoff shift).symm)
+    rw [unlifted]
+    exact .live live
+  · exact .dead outer dead
+
 /-- The runs of the domain and of the body of an abstraction or of a product
 are spelled when the run of the whole is. -/
 theorem run_binder_inv {whole : Bool} {label : String} (binding : label = "Lam" ∨ label = "Pi")
@@ -417,9 +430,9 @@ theorem settle_both (plain : PlainSpace space) {whole : Bool} {pattern atom : Pa
       exact ⟨by rw [settle_app, push_app, push_app, ihFunction.1, ihArgument.1], fun all => by
         rw [settle_app, push_app, ihFunction.2 all, ihArgument.2 all]⟩
   | binder binding _ _ ihDomain ihBody =>
-      exact ⟨by rw [settle_binder binding, push_binder binding, push_binder binding, ihDomain.1,
-        ihBody.1], fun all => by
-        rw [settle_binder binding, push_binder binding, ihDomain.2 all, ihBody.2 all]⟩
+      exact ⟨by rw [settle_binder binding, push_binder binding, push_binder binding, plain.lifted,
+        ihDomain.1, ihBody.1], fun all => by
+        rw [settle_binder binding, push_binder binding, plain.lifted, ihDomain.2 all, ihBody.2 all]⟩
   | @live _ subject atom _ ih =>
       have located : settle (runPattern space subject) = push space atom := by
         rw [settle_runPattern, plain.normal, ih.1]

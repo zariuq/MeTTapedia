@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedSubstitution
 
 /-!
 # Dependent telescope abstraction and checked application
@@ -12,6 +14,8 @@ These raw typing laws do not assert context or declaration formation. An
 admission authority must earn those separately. The computation theorem uses
 no universe-head equality, declared equation, symmetry, or conversion oracle.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 namespace TelescopeAbstraction

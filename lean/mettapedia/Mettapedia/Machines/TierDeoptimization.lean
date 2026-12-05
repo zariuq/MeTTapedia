@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Per-step tiering: a fast engine that hands over exactly where it cannot simulate
@@ -57,6 +59,8 @@ least cost is no greater (`leastCost_mono`).  The forced tier has no such proper
 more supported step can force a stretch onto the fast engine that then pays an extra
 hand-over (`Controls.forced_not_monotone`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

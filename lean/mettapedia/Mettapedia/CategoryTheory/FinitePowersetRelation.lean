@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FinitePowersetSpan
-import Mathlib.Order.Closure
+module
+
+public import Mettapedia.CategoryTheory.FinitePowersetSpan
+public import Mathlib.Order.Closure
 
 /-!
 # Complete finite relation spans
@@ -14,6 +16,8 @@ compatible pairs between the projected supports, preserving those supports
 while potentially losing the supplied correlations. It is the greatest
 compatible relation with the same projections, not a decoder of the input.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

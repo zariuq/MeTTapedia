@@ -1,5 +1,7 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
 
 /-!
 # RavenAbduction — abduction as inference to the best explanation, and base-rate dilution
@@ -23,6 +25,8 @@ cancels in comparisons). The point of the example:
 
 `sorry`-free, `axiom`-free.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.RavenAbduction
 

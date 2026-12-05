@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
-import Mettapedia.TypeTheory.IndexedPolynomialInduction
+module
+
+public import Mettapedia.TypeTheory.IndexedPolynomialRepresentation
+public import Mettapedia.TypeTheory.IndexedPolynomialInduction
 
 /-!
 # Vectors represented by length-checked lists
@@ -10,6 +12,8 @@ Dependent append is derived from a displayed algebra and compared with
 ordinary list append. The same constructor methods determine append on the
 represented family via generic transport of dependent elimination.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

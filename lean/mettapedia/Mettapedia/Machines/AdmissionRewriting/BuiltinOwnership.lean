@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Builtin heads a PeTTa space authors equations for
@@ -28,6 +30,8 @@ $a $b))` in a space other than `&self`, `(+ 2 1)` answers `(OwnedPlus 2 1)` ther
 which a machine without the refusal answers `3` (`Controls.unrefused_differs`); in
 `&self` the builtin answers (`Controls.self_protected`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -19,7 +19,7 @@ open Mettapedia.OSLF.MeTTaIL.Syntax Mettapedia.OSLF.MeTTaIL.Match
 open Mettapedia.OSLF.MeTTaIL.ContextualStep Mettapedia.OSLF.MeTTaIL.DerivedContexts
 open Mettapedia.OSLF.MeTTaIL.ScopedEquationExecution (orientedRule Orientation)
 open Mettapedia.OSLF.MeTTaIL.ReflectiveSubstitution (applyBindingsForRule)
-open Mettapedia.OSLF.MeTTaIL.ReferenceStep (ruleReduct?)
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (matchRule ruleReduct?)
 open LanguageDef.EquationSemantics LanguageDef.WellSorted
 open LanguageDef (subtermsOf mem_subtermsOf_fill)
 open Uniform.TypedEquationsPiCalculus (piDeclaredCanonical)
@@ -29,10 +29,9 @@ def candidates (L : LanguageDef) (permitted : Equation → Orientation → Bool)
   L.equations.flatMap fun e =>
     [.forward,.reverse].flatMap fun dir =>
       let rule := orientedRule e dir
-      (matchPattern rule.left s).filterMap fun bs =>
-        if readsRaw e then
-          if permitted e dir then some (applyBindingsForRule L rule bs) else none
-        else ruleReduct? rule bs
+      if readsRaw e then
+        if permitted e dir then (matchPattern rule.left s).map (applyBindingsForRule L rule) else []
+      else (matchRule rule s).filterMap (ruleReduct? rule)
 
 theorem sorted_instance_listed {L : LanguageDef} {bound : List TypeExpr} {type : TypeExpr}
     {permitted : Equation → Orientation → Bool}
@@ -48,12 +47,14 @@ theorem sorted_instance_listed {L : LanguageDef} {bound : List TypeExpr} {type :
     cases premises
     apply List.mem_flatMap.mpr
     refine ⟨e, member, List.mem_flatMap.mpr ⟨dir, by cases dir <;> simp, ?_⟩⟩
-    exact List.mem_filterMap.mpr ⟨_, matched, by simp only [raw, allowed e member dir _ _ typed, ite_true, applied]⟩
+    simp only [raw, allowed e member dir _ _ typed, ite_true]
+    exact List.mem_map.mpr ⟨_, matched, applied⟩
   | declared member raw _prem _specIs _object matched _typed _bindings _spliced applied =>
     rename_i e dir _scope _spec bs
     apply List.mem_flatMap.mpr
     refine ⟨e, member, List.mem_flatMap.mpr ⟨dir, by cases dir <;> simp, ?_⟩⟩
-    exact List.mem_filterMap.mpr ⟨bs, matched, by simp [raw, applied]⟩
+    simp only [raw, Bool.false_eq_true, ite_false]
+    exact List.mem_filterMap.mpr ⟨bs, matched, applied⟩
 
 /-- If the context places a different result at its hole, its source
 and target subterms are among the respective finite lists. -/

@@ -1,3 +1,5 @@
+import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+import Mettapedia.Tools.KernelReflexivity
 import Mettapedia.Languages.MeTTa.PeTTa.BridgeTransport
 import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
 import Mettapedia.GSLT.LanguageDef.BagEquationDecision
@@ -52,23 +54,34 @@ theorem presentationProofInheritedHeads_derived :
       (fun head => head.startsWith "gslt:" && !(source.program.equations.map (·.head)).contains head)).eraseDups =
         presentationProofInheritedHeads := by decide +kernel
 
+private def programBlocks : List SpaceSemantics.Program :=
+  RuleExecutionProgram.scopedProgram :: RuleExecutionProgram.interpretedPremiseSupportSources.map
+    (fun (item : ProgramQuotation.QuotedProgram) => item.program)
+
+/-- Addresses of the inherited calls in physical source order. The equation
+and its arrow declaration occupy the same position in each source. -/
+private def inheritedPositions : Nat → List Nat
+  | 0 => [0, 1, 65, 120]
+  | 3 => [12, 26]
+  | 6 => [5]
+  | 11 => [0]
+  | _ => []
+
+private def readRows (p : SpaceSemantics.Program) (positions : List Nat) :
+    List SpaceSemantics.Equation × List Atom :=
+  (positions.filterMap (fun n => p.equations[n]?), positions.filterMap (fun n => p.declarations[n]?))
+
+private def inheritedBlocks := programBlocks.zipIdx.map fun (p, i) => readRows p (inheritedPositions i)
+
 private def presentationMetadataBase : SpaceSemantics.Program where
-  equations := [RuleExecutionProgram.scopedProgram.equations[0]'(by decide +kernel),
-    RuleExecutionProgram.scopedProgram.equations[1]'(by decide +kernel),
-    RuleExecutionProgram.scopedProgram.equations[65]'(by decide +kernel),
-    RuleExecutionProgram.scopedProgram.equations[120]'(by decide +kernel),
-    (RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program.equations[12]'(by decide +kernel),
-    (RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program.equations[26]'(by decide +kernel),
-    (RuleExecutionProgram.interpretedPremiseSupportSources[5]'(by decide +kernel)).program.equations[5]'(by decide +kernel),
-    (RuleExecutionProgram.interpretedPremiseSupportSources[10]'(by decide +kernel)).program.equations[0]'(by decide +kernel)]
-  declarations := [RuleExecutionProgram.scopedProgram.declarations[0]'(by decide +kernel),
-    RuleExecutionProgram.scopedProgram.declarations[1]'(by decide +kernel),
-    RuleExecutionProgram.scopedProgram.declarations[65]'(by decide +kernel),
-    RuleExecutionProgram.scopedProgram.declarations[120]'(by decide +kernel),
-    (RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program.declarations[12]'(by decide +kernel),
-    (RuleExecutionProgram.interpretedPremiseSupportSources[2]'(by decide +kernel)).program.declarations[26]'(by decide +kernel),
-    (RuleExecutionProgram.interpretedPremiseSupportSources[5]'(by decide +kernel)).program.declarations[5]'(by decide +kernel),
-    (RuleExecutionProgram.interpretedPremiseSupportSources[10]'(by decide +kernel)).program.declarations[0]'(by decide +kernel)]
+  equations := inheritedBlocks.flatMap Prod.fst
+  declarations := inheritedBlocks.flatMap Prod.snd
+
+private theorem inheritedPositions_in_bounds (i : Fin 23) :
+    (inheritedPositions i.val).all (fun n =>
+      decide (n < (programBlocks[i.val]'(show i.val < 23 from i.isLt)).equations.length) &&
+      decide (n < (programBlocks[i.val]'(show i.val < 23 from i.isLt)).declarations.length)) = true := by
+  fin_cases i <;> kernel_reflexivity
 
 /-- Bounded source metadata; all operational conclusions retain the shared runtime. -/
 def presentationProofLibrary : Library := ⟨presentationMetadataBase, source.program, ["gslt:collection-presentation:"]⟩
@@ -78,11 +91,50 @@ def presentationProofHeads (head : String) : Bool :=
 
 theorem presentationProof_checked : presentationProofLibrary.check = true := by decide +kernel
 
+
+private abbrev physicalProgram : SpaceSemantics.Program :=
+  RuleExecutionProgram.interpretedPremiseSupportSources.foldl
+    (fun loaded source => loaded.append source.program) RuleExecutionProgram.scopedProgram
+
+/-- The twelfth support source is the quoted collection presentation itself. -/
+private def selectedBlock (i : Fin 23) : List SpaceSemantics.Equation × List Atom :=
+  if i.val = 12 then (source.program.equations, source.program.declarations)
+  else readRows (programBlocks[i.val]'(show i.val < 23 from i.isLt)) (inheritedPositions i.val)
+
+private def observedBlocks :=
+  retainedRows presentationProofHeads RuleExecutionProgram.scopedProgram ::
+    RuleExecutionProgram.interpretedPremiseSupportSources.map
+      (fun (item : ProgramQuotation.QuotedProgram) => retainedRows presentationProofHeads item.program)
+
+/-- Each address list selects exactly the checked head fragment in its own
+source, preserving row order and all repeated occurrences. -/
+private theorem selected_at (i : Fin 23) :
+    observedBlocks[i.val]'(show i.val < 23 from i.isLt) = selectedBlock i := by
+  fin_cases i <;> kernel_reflexivity
+
+private theorem selected_blocks : observedBlocks = List.ofFn selectedBlock := by
+  apply List.ext_getElem (by decide +kernel)
+  intro i hi hj
+  rw [List.getElem_ofFn]
+  exact selected_at ⟨i, by simpa only [List.length_ofFn] using hj⟩
+
+private theorem physical_agreement :
+    ProgramAgreementOn presentationProofHeads presentationProofLibrary.runtime physicalProgram := by
+  apply agreement_of_retainedRows
+  rw [physicalProgram, retainedRows_load]
+  change retainedRows presentationProofHeads presentationProofLibrary.runtime =
+    (observedBlocks.flatMap Prod.fst, observedBlocks.flatMap Prod.snd)
+  rw [selected_blocks]
+  kernel_reflexivity
+
 theorem presentationProof_agreement :
     ProgramAgreementOn presentationProofHeads presentationProofLibrary.runtime library.runtime := by
-  apply programAgreementOn_of_retained_rows
-  · decide +kernel
-  · decide +kernel
+  change ProgramAgreementOn presentationProofHeads presentationProofLibrary.runtime RetainedMatchingWire.interpretedLibrary.runtime
+  rw [RetainedMatchingWire.interpreted_runtime]
+  exact agreement_trans physical_agreement
+    (agreement_mono (fewer := presentationProofHeads) (more := fun _ => true)
+      (first := physicalProgram) (second := RuleExecutionProgram.interpretedPremiseProgram)
+      (fun _ _ => rfl) CompleteExecution.PhysicalSourceAgreement.physical_interpreted_agreement)
 
 #print axioms presentationProofInheritedHeads_derived
 #print axioms presentationProof_checked
@@ -292,15 +344,33 @@ theorem proof_checked : proofLibrary.check = true := by decide +kernel
 def proofHeads (head : String) : Bool :=
   !head.startsWith "gslt:" || (proofLibrary.runtime.equations.map (·.head)).contains head
 
-private local instance groupingEquationEq : DecidableEq SpaceSemantics.Equation :=
-  SpaceSemantics.Equation.decideEq
+private def groupingBlocks : List SpaceSemantics.Program :=
+  RuleExecutionProgram.interpretedPremiseSupportSources.map (·.program) ++
+    [RuleExecutionProgram.interpretedPremiseMatching]
+
+private theorem groupingRuntime_blocks : RuleExecutionProgram.interpretedPremiseProgram =
+    groupingBlocks.foldl SpaceSemantics.Program.append RuleExecutionProgram.interpretedPremiseBase := by
+  simp only [RuleExecutionProgram.interpretedPremiseProgram, groupingBlocks, List.foldl_append,
+    List.foldl_map, List.foldl_cons, List.foldl_nil]
+
+private def groupingAddresses : Nat → List Nat
+  | 0 => [0, 65, 120]
+  | 12 => [4, 5, 6, 7, 8, 9, 10]
+  | _ => []
+
+private theorem grouping_addresses_checked
+    (position : Fin (RuleExecutionProgram.interpretedPremiseBase :: groupingBlocks).length) :
+    retainedAddresses proofHeads ((RuleExecutionProgram.interpretedPremiseBase :: groupingBlocks).get position) =
+      (groupingAddresses position.val, groupingAddresses position.val) := by
+  fin_cases position <;> kernel_reflexivity
 
 /-- Ordered primitive source rows agree with the shared interpreted program. -/
 theorem shared_program_agreement :
     ProgramAgreementOn proofHeads proofLibrary.runtime RuleExecutionProgram.interpretedPremiseProgram := by
-  apply programAgreementOn_of_retained_rows
-  · decide +kernel
-  · decide +kernel
+  apply agreement_of_retainedRows
+  rw [groupingRuntime_blocks, retainedRows_load_of_addresses _ _ _
+    (fun i => (groupingAddresses i.val, groupingAddresses i.val)) grouping_addresses_checked]
+  kernel_reflexivity
 
 #print axioms shared_program_agreement
 
@@ -309,7 +379,7 @@ theorem shared_program_agreement :
 theorem selected_program_agreement :
     ProgramAgreementOn proofHeads proofLibrary.runtime SelectedNativeSource.runtime := by
   apply agreement_trans shared_program_agreement
-  apply SelectedNativeSource.agreement_of_replacement_rows <;> decide +kernel
+  apply SelectedNativeSource.agreement_of_replacement_rows <;> kernel_reflexivity
 
 #print axioms selected_program_agreement
 

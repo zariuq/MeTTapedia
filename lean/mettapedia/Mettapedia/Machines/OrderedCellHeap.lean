@@ -279,7 +279,7 @@ theorem deref_step (heap : Heap Term) (acyclic : Acyclic heap) (slot : Nat) :
       | some .free | some (.value _) => some slot := by
   conv_lhs => rw [deref, WellFounded.fix_eq]
   split <;> rename_i observed <;> (conv_rhs => rw [observed])
-  all_goals rfl
+  rfl
 
 theorem deref_of_resolves {heap : Heap Term} (acyclic : Acyclic heap) {slot root : Nat}
     (path : Resolves heap slot root) : deref heap acyclic slot = some root := by
@@ -347,7 +347,7 @@ theorem resolves_shortcut_iff {heap : Heap Term} {source prior target slot root 
   have reached := (Resolves.shortcut aliasBefore redirect before).unique after
   exact reached ▸ before
 
-/-- Under the WAM alias orientation, the address itself bounds the
+/-- With strictly decreasing aliases, the address itself bounds the
 number of reference hops. The heap frontier is therefore enough fuel. -/
 theorem deref_at_heap_top {heap : Heap Term} (decreases : Backwards heap) {slot : Nat}
     (used : slot < heap.top) : ∃ root, derefFuel heap heap.top slot = some root := by

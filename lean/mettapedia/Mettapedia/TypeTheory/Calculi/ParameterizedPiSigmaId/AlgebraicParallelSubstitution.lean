@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.AlgebraicParallel
 
 /-!
 # Binding laws for algebraic parallel reduction
@@ -8,6 +10,8 @@ algebraic parallel relation. In an algebraic occurrence, every repeated
 schema variable still shares one source/target pair after transport.
 These laws impose no linearity or confluence condition on the schemas.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,7 +1,9 @@
-import Mettapedia.PLN.Bridges.ProbabilityTheory.MassSemantics
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.Multiset.Basic
-import Mettapedia.PLN.WorldModel.BinaryWorldModel
+module
+
+public import Mettapedia.PLN.Bridges.ProbabilityTheory.MassSemantics
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.Multiset.Basic
+public import Mettapedia.PLN.WorldModel.BinaryWorldModel
 
 /-!
 # Abstract MLN Semantics
@@ -18,6 +20,8 @@ The key theorem is the generic transfer:
 
 whenever the extracted evidence matches the semantic query mass and total mass.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicAbstract
 

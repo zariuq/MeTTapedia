@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # Structural codes: computed from terms, never issued
@@ -42,6 +44,8 @@ calculus between a code and a name variable; it is not part of this equivalence.
 `Controls.opaque_code_forges_a_name`: a code whose support is not its term's support lets unquote
 produce a generative name the code did not mention. Carrying the support is necessary.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

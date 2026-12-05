@@ -1,8 +1,12 @@
-import Mettapedia.UniversalAlgebra.Signature
+module
+
+public import Mettapedia.UniversalAlgebra.Signature
 
 /-!
 # Models and evaluation of universal-algebra terms
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

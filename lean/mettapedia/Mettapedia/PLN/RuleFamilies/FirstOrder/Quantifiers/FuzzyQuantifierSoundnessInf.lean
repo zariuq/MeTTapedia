@@ -1,10 +1,14 @@
-import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsInf
+module
+
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers.FuzzyQuantifierSemanticsInf
 
 /-!
 # Arbitrary-Domain Fuzzy Quantifier Soundness
 
 Theorem family for the general-domain fuzzy quantifier layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.Quantifiers
 

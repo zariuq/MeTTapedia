@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ProgramExtension
 
 /-!
 # Inserting independent computational components
@@ -7,6 +9,8 @@ Definitions inserted between two parts of a program preserve the original
 dispatch when they do not claim any of its called names. Original equation
 order is retained. The resulting comparison preserves every outcome and fuel.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -56,10 +60,10 @@ theorem Applies.insert_iff (leading trailing addition : Program) (host : Host)
 
 namespace ProgramInsertionControls
 
-private def leading : Program := [⟨"first", "choose", [], .sym "first"⟩]
-private def trailing : Program := [⟨"second", "choose", [], .sym "second"⟩]
-private def independent : Program := [⟨"other", "other", [], .sym "other"⟩]
-private def host : Host := ⟨fun _ _ => .unhandled⟩
+local notation "leading" => ([Equation.mk "first" "choose" [] (Term.sym "first")] : Program)
+local notation "trailing" => ([Equation.mk "second" "choose" [] (Term.sym "second")] : Program)
+local notation "independent" => ([Equation.mk "other" "other" [] (Term.sym "other")] : Program)
+local notation "host" => Host.mk (fun _ _ => PrimitiveResult.unhandled)
 
 theorem insertion_preserves_ordered_selection (fuel : Nat) :
     apply (leading ++ independent ++ trailing) host fuel "choose" [] =
@@ -72,9 +76,9 @@ theorem reordering_existing_rules_changes_result :
   constructor <;> rfl
 
 theorem claiming_existing_name_is_not_independent :
-    ¬ (∀ equation ∈ leading, equation.head ∉ (leading ++ trailing).calledHeads) := by
-  intro independent
-  exact independent leading[0] (by simp [leading]) (by decide)
+    ¬ (∀ equation ∈ leading, equation.head ∉ (Program.calledHeads (leading ++ trailing))) := by
+  intro disjoint
+  exact disjoint (leading)[0] (by simp) (by decide)
 
 end ProgramInsertionControls
 

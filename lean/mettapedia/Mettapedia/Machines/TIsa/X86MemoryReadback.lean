@@ -1,5 +1,5 @@
 import Mettapedia.Machines.TIsa.X86MemoryView
-import Mettapedia.Machines.TIsa.P1Memory
+import Mettapedia.Machines.TIsa.MemoryInstructions
 import Mathlib.Data.List.Forall2
 
 /-!
@@ -184,9 +184,9 @@ theorem byte_words_observed (view : View) (values : Key → Word) (native : Stat
   rfl
 
 theorem source_load_word (view : View) (values : Key → Word) (native : State)
-    (region : Nat) (destination pointer : P1Source.Reg) (displacement : Int) (address : Nat) (following : World)
+    (region : Nat) (destination pointer : SourceSyntax.Reg) (displacement : Int) (address : Nat) (following : World)
     (known : ∀ key ∈ view.keys, readback view.modes native key = some (values key))
-    (source : (CellEffects.profile [P1Memory.loadRecipe .u64 .word64 region destination pointer displacement address]).theory.rewrites
+    (source : (CellEffects.profile [MemoryInstructions.loadRecipe .u64 .word64 region destination pointer displacement address]).theory.rewrites
       (Cells.encode view.keys values) following) :
     ∃ value,
       Memory.access? (values (.capabilityBase region)) (values (.capabilityLength region))
@@ -194,15 +194,15 @@ theorem source_load_word (view : View) (values : Key → Word) (native : State)
       wordAt? (memory native) (BitVec.ofNat 64 address) = some value ∧
       following = Cells.encode view.keys (Function.update values (.register destination) value) := by
   obtain ⟨value,included,_mode,access,parsed,endpoint⟩ :=
-    (P1Memory.load_rewrite_iff .u64 .word64 region destination pointer displacement address view.keys values following).mp source
-  simp only [P1Source.Width.bytes] at access parsed
+    (MemoryInstructions.load_rewrite_iff .u64 .word64 region destination pointer displacement address view.keys values following).mp source
+  simp only [SourceSyntax.Width.bytes] at access parsed
   have present : ∀ offset < 8, Memory.Key.byte (address + offset) ∈ view.keys := by
     intro offset within
     apply included
-    simp [CellEffects.Recipe.support,CellEffects.Recipe.writes,P1Memory.loadRecipe,
-      Memory.capabilityKeys,Memory.byteKeys,P1Source.Width.bytes,within]
+    simp [CellEffects.Recipe.support,CellEffects.Recipe.writes,MemoryInstructions.loadRecipe,
+      Memory.capabilityKeys,Memory.byteKeys,SourceSyntax.Width.bytes,within]
   obtain ⟨bytes,words,_length,read⟩ := byte_words_observed view values native address known present
-  rw [words,P1Memory.load_byteWords] at parsed
+  rw [words,MemoryInstructions.load_byteWords] at parsed
   change some (packBytes bytes) = some value at parsed
   have same := Option.some.inj parsed
   exact ⟨value,access,by simpa only [same] using read,endpoint⟩

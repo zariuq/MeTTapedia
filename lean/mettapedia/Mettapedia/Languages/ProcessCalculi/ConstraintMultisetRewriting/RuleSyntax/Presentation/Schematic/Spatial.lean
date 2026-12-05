@@ -81,13 +81,16 @@ theorem extraNotDeeperList_termCode (lhs : Pattern) (extra : List Pattern) : ∀
       simp only [List.map_cons, Mettapedia.OSLF.MeTTaIL.ReferenceStep.extraNotDeeperList,
         extraNotDeeper_termCode lhs extra p, extraNotDeeperList_termCode lhs extra ps, Bool.and_self]
 
-/-- **Every rewrite of the presentation is aligned**: its premises are relation queries, and its right side moves
-no metavariable across a binder. -/
+/-- **Every rewrite of the presentation is aligned**: its premises are relation queries, its right side moves
+no metavariable across a binder, and its binder-free left side reads by capture. -/
 theorem schematicRewrite_ruleAligned (index : ℕ) (r : SRule) :
     Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleAligned (schematicRewrite index r) = true := by
   unfold Mettapedia.OSLF.MeTTaIL.ReferenceStep.ruleAligned
-  rw [Bool.and_eq_true]
-  refine ⟨List.all_eq_true.mpr fun p member => ?_, ?_⟩
+  rw [Bool.and_eq_true, Bool.and_eq_true]
+  refine ⟨⟨List.all_eq_true.mpr fun p member => ?_, ?_⟩,
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.leftByCapture_of_binderFree rfl
+      (by simpa [schematicRewrite, Mettapedia.OSLF.MeTTaIL.Match.binderFree] using
+        binderFreeList_termCode (r.body.take))⟩
   · rcases List.mem_append.mp member with read | equation
     · obtain ⟨j, -, rfl⟩ := List.mem_mapIdx.mp read
       rfl

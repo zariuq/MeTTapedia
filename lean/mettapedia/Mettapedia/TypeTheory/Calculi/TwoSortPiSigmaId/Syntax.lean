@@ -1,4 +1,9 @@
-import Lean
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Lean
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax
 
@@ -43,6 +48,7 @@ inductive ScopedTerm : Nat → Type where
   | fst : ScopedTerm n → ScopedTerm n
   | snd : ScopedTerm n → ScopedTerm n
   | refl : ScopedTerm n → ScopedTerm n
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax.ScopedTerm
 
 end Mettapedia.TypeTheory.Calculi.TwoSortPiSigmaId.Syntax

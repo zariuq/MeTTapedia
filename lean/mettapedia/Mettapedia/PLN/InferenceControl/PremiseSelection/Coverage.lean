@@ -1,7 +1,9 @@
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mathlib.Analysis.Complex.Exponential
-import Mathlib.Data.Finset.Card
-import Mathlib.Algebra.Order.Ring.Pow
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Algebra.Order.Ring.Pow
 
 /-!
 # Premise-Selection Coverage Objective
@@ -21,6 +23,8 @@ The main results are:
 This is the formal backbone for treating premise selection as a monotone submodular
 coverage problem under a cardinality budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 

@@ -1,4 +1,6 @@
 import Mettapedia.Languages.MeTTa.PeTTa.EquationEquality
+import Mettapedia.Languages.MeTTa.PeTTa.RetainedRows
+import Mettapedia.Tools.KernelReflexivity
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.RecursiveCollectionContinuationExecution
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionContextExecution
 import Mettapedia.OSLF.MeTTaIL.CollectionOccurrenceBatch
@@ -21,6 +23,8 @@ open Mettapedia.GSLT.LanguageDef CettaWire
 open Mettapedia.OSLF.MeTTaIL Syntax CollectionOccurrenceBatch
 open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
 open Eval BridgeKit WireKit
+open SpaceSemantics (Program)
+open CollectionOccurrenceSearchExecution
 open scoped ProgramQuotation
 
 variable {plan : GeneralExecutionAdmission.Plan} {bound : List TypeExpr}
@@ -71,11 +75,50 @@ def batchProofHeads (head : String) : Bool :=
 
 theorem batchProof_checked : batchProofLibrary.check = true := by decide +kernel
 
+namespace Canonical
+
+def loopHeads (head : String) : Bool := !head.startsWith "gslt:" || head.startsWith "gslt:occurrence-batch:" ||
+  ["gslt:collection-continuation:run", "gslt:collection-continuation:publication",
+    "gslt:automata:length", "gslt:complete:drop", "gslt:automata:append"].contains head
+
+end Canonical
+
+private def selectedBlocks : List Program :=
+  SelectedNativeSource.sources.map (fun p => p.program) ++ [RuleExecutionProgram.interpretedPremiseMatching]
+
+private theorem selectedRuntime_blocks :
+    SelectedNativeSource.runtime = selectedBlocks.foldl Program.append RuleExecutionProgram.interpretedPremiseBase := by
+  simp only [SelectedNativeSource.runtime, selectedBlocks, List.foldl_append, List.foldl_map,
+    List.foldl_cons, List.foldl_nil]
+
+private def selectedMask (loop : Bool) : String → Bool :=
+  if loop then Canonical.loopHeads else batchProofHeads
+
+private def selectedAddresses (loop : Bool) : Nat → List Nat
+  | 0 => [0, 1]
+  | 3 => [12]
+  | 14 => if loop then [1, 3] else [0, 1, 3]
+  | 15 => [0, 1, 2, 3, 4, 5, 6, 7, 8]
+  | _ => []
+
+private theorem selected_addresses_checked (loop : Bool)
+    (position : Fin (RuleExecutionProgram.interpretedPremiseBase :: selectedBlocks).length) :
+    retainedAddresses (selectedMask loop)
+        ((RuleExecutionProgram.interpretedPremiseBase :: selectedBlocks).get position) =
+      (selectedAddresses loop position.val, selectedAddresses loop position.val) := by
+  cases loop <;> fin_cases position <;> kernel_reflexivity
+
+private theorem selected_agreement (loop : Bool) :
+    ProgramAgreementOn (selectedMask loop) batchProofLibrary.runtime SelectedNativeSource.runtime := by
+  apply agreement_of_retainedRows
+  rw [selectedRuntime_blocks, retainedRows_load_of_addresses _ _ _
+    (fun i => (selectedAddresses loop i.val, selectedAddresses loop i.val)) (selected_addresses_checked loop)]
+  cases loop <;> kernel_reflexivity
+
 theorem batchProof_agreement :
     ProgramAgreementOn batchProofHeads batchProofLibrary.runtime library.runtime := by
-  apply programAgreementOn_of_retained_rows
-  · decide +kernel
-  · decide +kernel
+  rw [library, SelectedNativeSource.runtime_same]
+  exact selected_agreement false
 
 #print axioms batchProofInheritedHeads_derived
 #print axioms batchProof_checked
@@ -732,15 +775,9 @@ open SpaceSemantics Eval BridgeKit WireKit
 private local instance loopEquationEq : DecidableEq SpaceSemantics.Equation :=
   SpaceSemantics.Equation.decideEq
 
-def loopHeads (head : String) : Bool := !head.startsWith "gslt:" || head.startsWith "gslt:occurrence-batch:" ||
-  ["gslt:collection-continuation:run", "gslt:collection-continuation:publication",
-    "gslt:automata:length", "gslt:complete:drop", "gslt:automata:append"].contains head
-
 theorem loop_agreement : ProgramAgreementOn loopHeads CollectionOccurrenceBatchExecution.batchProofLibrary.runtime
-    CollectionOccurrenceSearchExecution.SelectedNativeSource.runtime := by
-  apply programAgreementOn_of_retained_rows
-  · decide +kernel
-  · decide +kernel
+    CollectionOccurrenceSearchExecution.SelectedNativeSource.runtime :=
+  selected_agreement true
 
 /-- Finite wire-name requirements, all constructed from the declared environment and input. -/
 structure Config (plan : GeneralExecutionAdmission.Plan) where

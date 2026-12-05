@@ -79,11 +79,7 @@ theorem tower_skeleton_decided_of_uncovered
           ContextualDependentNormalizing.NormalEquation (fun _ => (0 : Nat)) equation → ClassifiedHead equation →
           ¬ CoveredHead equation → ∃ bound, ∀ larger, bound ≤ larger → TowerSkeletonReads larger problem)
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (skeletonTower.solver larger) problem larger = run (skeletonTower.solver budget) problem budget ∧
-      ((∃ state finished, run (skeletonTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (skeletonTower.solver larger) problem larger = .refuted absent)) :=
+    skeletonTower.DecidesAtJointBudget problem :=
   tower_skeleton_decided_of_skeletonReads (fun permuted nonempty => by
       obtain ⟨threshold, constant, equation, member, normal, head⟩ := tower_stable_classified_head permuted nonempty
       by_cases covered : CoveredHead equation
@@ -116,6 +112,23 @@ theorem eta_kind {Γ : Context setting.R} {equation : Equation (TotalTerm Γ)}
       (ContextualDependentClassification.openNormal_normal empty (normal_expandTo empty _ normal) _)
   exact classification (opened left normalLeft) (opened right normalRight)
 
+/-- The outstanding coverage obligation on one store prepared at a stable budget.
+It retains the typed residual equation and the classified kind at its annotation's full Π depth. -/
+abbrev TowerUncoveredHeadReads {Γ : Context setting.R} (problem : EquationStore (TotalTerm Γ))
+    (covered : ∀ {Δ : Context setting.R}, Equation (TotalTerm Δ) → Prop)
+    (reads : Nat → Prop) : Prop :=
+  ∀ threshold,
+    (∀ larger, threshold ≤ larger → towerPrepare larger problem = towerPrepare threshold problem) →
+    ∀ equation ∈ (towerPrepare threshold problem).remaining,
+      ContextualDependentNormalizing.NormalEquation (fun _ => (0 : Nat)) equation → ClassifiedHead equation →
+      ContextualDependentShortClosure.FragmentSidesMiller equation →
+      Kind (openedFlexible (piCount equation.1.1.code))
+        (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
+          (expandTo (piCount equation.1.1.code) equation.1.2.code))
+        (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
+          (expandTo (piCount equation.1.1.code) equation.2.2.code)) →
+      ¬ covered equation → ∃ bound, ∀ larger, bound ≤ larger → reads larger
+
 /-- **Conditional decision for the tower's skeleton family, from the classification rows not yet read**, with the classified kind
 of the η-long opened sides available: if every classified head of a constant preparation outside the covered rows, whose
 η-long opened sides are of a classified kind at the annotation's Π count, is read from some budget on, the family decides
@@ -125,29 +138,13 @@ larger budget. At the tower the hypothesis fails for the same reason
 `crossStore` they stop postponed (`UnificationWithLevels.DependentFibre.cross_postponed`). -/
 theorem tower_skeleton_decided_of_uncovered_kinds
     (uncovered : ∀ {Γ : Context setting.R} {problem : EquationStore (TotalTerm Γ)},
-      PermutedMiller setting.levels problem → problem ≠ [] → ∀ threshold,
-        (∀ larger, threshold ≤ larger → towerPrepare larger problem = towerPrepare threshold problem) →
-        ∀ equation ∈ (towerPrepare threshold problem).remaining,
-          ContextualDependentNormalizing.NormalEquation (fun _ => (0 : Nat)) equation → ClassifiedHead equation →
-          ContextualDependentShortClosure.FragmentSidesMiller equation →
-          Kind (openedFlexible (piCount equation.1.1.code))
-            (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
-              (expandTo (piCount equation.1.1.code) equation.1.2.code))
-            (ContextualDependentClassification.openNormal (piCount equation.1.1.code)
-              (expandTo (piCount equation.1.1.code) equation.2.2.code)) →
-          ¬ CoveredHead equation → ∃ bound, ∀ larger, bound ≤ larger → TowerSkeletonReads larger problem)
+      PermutedMiller setting.levels problem → problem ≠ [] →
+        TowerUncoveredHeadReads problem @CoveredHead (fun larger => TowerSkeletonReads larger problem))
     {Θ : Context setting.R} {problem : EquationStore (TotalTerm Θ)} (inside : InFragmentStore problem) :
-    ∃ budget, ∀ larger, budget ≤ larger →
-      run (skeletonTower.solver larger) problem larger = run (skeletonTower.solver budget) problem budget ∧
-      ((∃ state finished, run (skeletonTower.solver larger) problem larger = .solved state finished ∧
-          (frames setting.levels).Principal problem state.answer) ∨
-        (∃ absent, run (skeletonTower.solver larger) problem larger = .refuted absent)) :=
+    skeletonTower.DecidesAtJointBudget problem :=
   tower_skeleton_decided_of_uncovered (fun {_} {problem} permuted nonempty threshold constant equation member normal
       head covered => by
-      have prepared := ContextualDependentCumulativeClosure.prepare_keeps (S := setting) (fun _ => none)
-        (ContextualDependentNormalizing.tower_rootComplete (fun _ => (0 : Nat))) TowerModel.facts TowerModel.roots
-        TowerModel.heads ContextualDependentPiSpine.Controls.rigid tower_stronglyNormalizing threshold problem permuted
-      have sides := PermutedMiller.sides_of_mem prepared member
+      have sides := tower_prepared_millerSides permuted member
       exact uncovered permuted nonempty threshold constant equation member normal head sides
         (eta_kind sides normal.2.1 normal.2.2.2) covered)
     inside

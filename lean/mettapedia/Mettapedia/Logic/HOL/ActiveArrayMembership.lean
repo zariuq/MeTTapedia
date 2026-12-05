@@ -38,39 +38,39 @@ def condition (predicate : Term Const Γ (element ⇒ .prop))
 
 def atSlot (predicate : Term Const Γ (element ⇒ .prop)) (active : Term Const Γ (number ⇒ .prop))
     (array : Term Const Γ (number ⇒ element)) (slot : Term Const Γ number)
-    (given : ProofSyntax Const Δ (condition predicate active array))
+    (supplied : ProofSyntax Const Δ (condition predicate active array))
     (present : ProofSyntax Const Δ (.app active slot)) :
     ProofSyntax Const Δ (.app predicate (.app array slot)) := by
   have implication : ProofSyntax Const Δ (.imp (.app active slot) (.app predicate (.app array slot))) :=
     ProofSyntax.castIndices rfl (by
       simp only [instantiate, HOL.subst, Subst.single, PredicateFixedPoint.subst_single_weaken])
-      (.allE slot given)
+      (.allE slot supplied)
   exact .impE implication present
 
 theorem atSlot_free (predicate : Term Const Γ (element ⇒ .prop)) (active : Term Const Γ (number ⇒ .prop))
     (array : Term Const Γ (number ⇒ element)) (slot : Term Const Γ number)
-    (given : ProofSyntax Const Δ (condition predicate active array))
+    (supplied : ProofSyntax Const Δ (condition predicate active array))
     (present : ProofSyntax Const Δ (.app active slot))
-    (givenFree : given.FunctionExtensionalityFree) (presentFree : present.FunctionExtensionalityFree) :
-    (atSlot predicate active array slot given present).FunctionExtensionalityFree := by
+    (givenFree : supplied.FunctionExtensionalityFree) (presentFree : present.FunctionExtensionalityFree) :
+    (atSlot predicate active array slot supplied present).FunctionExtensionalityFree := by
   simpa only [atSlot, ProofSyntax.functionExtensionalityFree_castIndices, ProofSyntax.FunctionExtensionalityFree]
     using And.intro givenFree presentFree
 
 def fromChildConditions (signature : RecursiveSpacePredicate.Contextual Const Γ)
     (predicate : Term Const Γ (signature.space ⇒ .prop)) (payload : Term Const Γ signature.payload)
     (children : Term Const Γ (signature.number ⇒ signature.space))
-    (given : ProofSyntax Const Δ (signature.childConditions predicate payload children)) :
+    (supplied : ProofSyntax Const Δ (signature.childConditions predicate payload children)) :
     ProofSyntax Const Δ (condition predicate (.app signature.active payload) children) := by
   apply ProofSyntax.allI
   apply ProofSyntax.impI
-  exact .andER (.impE (.andEL ((ContextualTrinity.instantiateFresh (given.rename Rename.weaken)).prepend _)) (.hyp 0))
+  exact .andER (.impE (.andEL ((ContextualTrinity.instantiateFresh (supplied.rename Rename.weaken)).prepend _)) (.hyp 0))
 
 theorem fromChildConditions_free (signature : RecursiveSpacePredicate.Contextual Const Γ)
     (predicate : Term Const Γ (signature.space ⇒ .prop)) (payload : Term Const Γ signature.payload)
     (children : Term Const Γ (signature.number ⇒ signature.space))
-    (given : ProofSyntax Const Δ (signature.childConditions predicate payload children))
-    (free : given.FunctionExtensionalityFree) :
-    (fromChildConditions signature predicate payload children given).FunctionExtensionalityFree := by
+    (supplied : ProofSyntax Const Δ (signature.childConditions predicate payload children))
+    (free : supplied.FunctionExtensionalityFree) :
+    (fromChildConditions signature predicate payload children supplied).FunctionExtensionalityFree := by
   unfold fromChildConditions
   refine ⟨?_, True.intro⟩
   apply (ProofSyntax.functionExtensionalityFree_mono _ _).mpr

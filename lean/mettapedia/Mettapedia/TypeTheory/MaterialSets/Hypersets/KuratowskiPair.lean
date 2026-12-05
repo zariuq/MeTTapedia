@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.WellFounded
 
 /-!
 # Kuratowski pairs of hypersets
@@ -17,6 +19,8 @@ pairing and both projections.
 **Controls.** `kpair x x = {{x}}` (`kpair_self`); the pair of `∅` and `{∅}` differs from the
 pair in the other order (`kpair_empty_ne_swap`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

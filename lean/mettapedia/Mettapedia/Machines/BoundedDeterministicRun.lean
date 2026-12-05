@@ -1,4 +1,7 @@
-import Mathlib.Logic.Relation
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Logic.Relation
 
 /-!
 # Bounded execution with explicit terminal observations
@@ -8,6 +11,8 @@ predicate classifies a terminal state. Reaching the fuel bound in a state
 that still has a transition is exhaustion, not an answer or a failed proof.
 Terminal states are inspected even at zero fuel, without taking another step.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -19,13 +24,14 @@ inductive Outcome where
   | completed
   | stuck
   | exhausted
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.BoundedDeterministicRun.Outcome
 
 structure Result (State : Type u) where
   state : State
   steps : Nat
   outcome : Outcome
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Machines.BoundedDeterministicRun.Result
 
 variable {State : Type u}
 

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.MM0.Kernel.Term
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.Languages.MM0.Kernel.Term
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # MM0 context-relative bound-variable support
@@ -13,6 +15,8 @@ The computation refuses undefined variables. It does not validate sorts,
 dependency declarations, saturation or theorem substitution: those require
 the separate context and typing judgments.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

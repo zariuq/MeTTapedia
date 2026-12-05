@@ -1,8 +1,12 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! Stable grouping by an exact equivalence test. Each fibre retains the
 first occurrence as its representative and all later occurrences in
 source order. This interface does not require a canonical key type. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

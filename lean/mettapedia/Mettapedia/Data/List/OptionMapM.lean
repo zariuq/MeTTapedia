@@ -1,9 +1,13 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Data.List.Forall2
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.List.Forall2
 
 /-! Successful optional traversal preserves ordered input/output relations
 and every projection respected by each individual result.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

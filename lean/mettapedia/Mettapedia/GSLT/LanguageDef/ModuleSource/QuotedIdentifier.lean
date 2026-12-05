@@ -1,10 +1,14 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! # Delimited identifiers in module source
 
 A guillemet pair delimits one label. The closing delimiter is reserved.
 The payload may contain punctuation or an opening delimiter.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.LanguageDef.ModuleSource.QuotedIdentifier
 

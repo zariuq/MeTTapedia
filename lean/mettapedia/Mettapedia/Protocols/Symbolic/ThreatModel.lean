@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Symbolic.Knowledge
-import Mettapedia.Protocols.Symbolic.Trace
+module
+
+public import Mettapedia.Protocols.Symbolic.Knowledge
+public import Mettapedia.Protocols.Symbolic.Trace
 
 /-!
 # Threat models: the attacker as the network
@@ -31,6 +33,8 @@ what a participant believes (sent, accepted). `standardThreat` is the usual adap
 model on it: a send reveals its message, a compromised principal exposes its long-term secrets
 and every state it stored so far, and any principal may be corrupted at any time.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic
 

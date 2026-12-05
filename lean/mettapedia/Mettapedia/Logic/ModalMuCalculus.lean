@@ -1,5 +1,8 @@
-import Mathlib.Algebra.Order.Quantale
-import Mathlib.Order.FixedPoints
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Algebra.Order.Quantale
+public import Mathlib.Order.FixedPoints
 
 /-!
 # Modal μ-Calculus
@@ -32,6 +35,8 @@ The modal μ-calculus provides a semantic foundation for Temporal PLN:
 [2] Kozen (1983). "Results on the Propositional μ-Calculus"
 [3] Bradfield & Stirling. "Modal μ-Calculi" (Handbook of Modal Logic)
 -/
+
+@[expose] public section
 
 universe u v
 
@@ -70,7 +75,8 @@ inductive Formula (Act : Type*) : ℕ → Type _ where
   | nu : Formula Act (n + 1) → Formula Act n
   /-- Bound variable reference (de Bruijn index) -/
   | var : Fin n → Formula Act n
-deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.Logic.ModalMuCalculus.Formula
+deriving instance DecidableEq for _root_.Mettapedia.Logic.ModalMuCalculus.Formula
 
 namespace Formula
 

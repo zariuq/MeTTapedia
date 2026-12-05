@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Endofunctor.Algebra
-import Mathlib.CategoryTheory.Monad.Adjunction
+module
+
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
+public import Mathlib.CategoryTheory.Monad.Adjunction
 
 /-!
 # A monad lifting and the cofree distributive law
@@ -10,6 +12,8 @@ transposing the mapped cofree counit. Its four Beck equations follow from
 cofree uniqueness and the coalgebra compatibility of the lifted unit and
 multiplication. The lifting is recovered by the one-step cofree readout.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -1,4 +1,4 @@
-import Mettapedia.OSLF.MeTTaIL.ReferenceStep
+import Mettapedia.OSLF.MeTTaIL.CoreLanguageDef
 
 /-!
 # The canonical presentation of a language
@@ -8,6 +8,13 @@ canonical section of the quotient by display names (`Pattern.eraseBinderMetadata
 canonical presentation of a language erases the display names of every pattern of its rules and equations
 (`LanguageDef.eraseBinderMetadata`). Its patterns carry no display names (`rule_canonical`), and a pattern without
 binders is its own erasure (`eraseBinderMetadata_of_binderFree`).
+
+An equation's condition that a metavariable does not use one of its own binders names that binder by its display name,
+so it is erased with the names (`Equation.eraseBinderMetadata`). The reader has already stated it: by the declaration it
+attaches to the equation, when the equation needs one to say which binders a metavariable may use (`CheckedBindingRead`).
+Where the reader attaches none, the condition holds of every instance: the capture convention gives a metavariable no
+binder the other orientation would have to exclude. An equation written by hand with such a condition and no
+declaration loses the condition with the names.
 -/
 
 set_option autoImplicit false
@@ -32,10 +39,18 @@ def RewriteRule.eraseBinderMetadata (rule : RewriteRule) : RewriteRule :=
     left := rule.left.eraseBinderMetadata
     right := rule.right.eraseBinderMetadata }
 
-/-- An equation with the binder display names of its patterns erased. -/
+/-- The display names of the binders of an equation, on its sides and in its premises. -/
+def Equation.binderNames (equation : Equation) : List String :=
+  LanguageDef.patternBinderNames equation.left ++ LanguageDef.patternBinderNames equation.right ++
+    (equation.premises.flatMap LanguageDef.premisePatterns).flatMap LanguageDef.patternBinderNames
+
+/-- **An equation with the binder display names of its patterns erased**, and with them its conditions on its own
+binders, which name a binder by its display name. -/
 def Equation.eraseBinderMetadata (equation : Equation) : Equation :=
   { equation with
-    premises := equation.premises.map Premise.eraseBinderMetadata
+    premises := (equation.premises.filter fun premise =>
+      !Mettapedia.OSLF.MeTTaIL.CoreReduction.boundFreshness equation.binderNames premise).map
+        Premise.eraseBinderMetadata
     left := equation.left.eraseBinderMetadata
     right := equation.right.eraseBinderMetadata }
 

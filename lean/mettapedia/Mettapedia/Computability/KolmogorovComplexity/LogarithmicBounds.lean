@@ -1,5 +1,7 @@
-import Mathlib.Data.Nat.Log
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Nat.Log
+public import Mathlib.Tactic
 
 /-!
 # Uniform logarithmic bounds
@@ -12,6 +14,8 @@ index makes a logarithmic upper bound vacuous.
 This module records that quantifier order explicitly and supplies a negative
 control separating uniform bounds from pointwise existential bounds.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

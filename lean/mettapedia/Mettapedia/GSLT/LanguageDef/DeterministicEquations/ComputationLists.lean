@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
+module
+
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.Computation
 
 /-!
 # Ordered list construction in the shared equation evaluator
@@ -7,6 +9,8 @@ The list introduction law composes the actual child evaluations in order.
 It does not quote or bypass those children. A missing variable fails, and
 insufficient fuel remains exhaustion rather than a completed refusal.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

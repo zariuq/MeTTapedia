@@ -2,6 +2,7 @@ import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSi
 import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeRegularity
 import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.CumulativeConversion
 import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Annotated.ContextualPreservation
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Instances.UniverseHeadTransport
 
 /-! # Subject preservation for the root-empty cumulative profile -/
 
@@ -12,21 +13,12 @@ namespace FormationSensitive
 typing. Successor levels are compared semantically, not assumed identical. -/
 theorem towerHeadPreservation : HeadPreservation Tower.rules := by
   intro n Γ head next u typed equality
-  cases typed with
-  | legacyGround =>
-      cases next with
-      | legacyGround => exact .headType .legacyGround
-      | sort level => exact False.elim equality
-  | sort level =>
-      cases next with
-      | legacyGround => exact False.elim equality
-      | sort nextLevel =>
-          apply Typing.conv (.headType (LevelTower.HeadTyping.sort nextLevel))
-            (.headType (LevelTower.HeadTyping.sort (.succ level))) (LevelTower.IsUniverse.sort _)
-          apply Relation.EqvGen.rel
-          apply Step.head
-          intro valuation
-          exact congrArg Nat.succ (equality valuation).symm
+  obtain ⟨newType, nextTyping, sameType, _⟩ := LevelTower.HeadTyping.transport typed equality
+  obtain ⟨_, oldUniverse, universeOfOldUniverse⟩ :=
+    towerUniverseRegularity.universe_typed (towerUniverseRegularity.head_target typed)
+  apply Typing.conv (.headType nextTyping) (.headType oldUniverse) universeOfOldUniverse
+  apply Relation.EqvGen.rel
+  exact Step.head sameType
 
 theorem towerRootPreservation : RootPreservation Tower.rules := by
   intro n Γ source target type context typing impossible
@@ -62,21 +54,10 @@ theorem CHeadPreserving.ofLevelTower {L : Type} [LevelOrder L]
     (P : ChurchRules R) : CHeadPreserving P := by
   intro n Γ h h' A same typing
   obtain ⟨u, headTyping, le⟩ := typing.generation
-  have same' := headEqWithin same
-  cases typingWithin headTyping with
-  | legacyGround =>
-      cases h' with
-      | legacyGround => exact CTyped.subsume (.headType headTyping) le
-      | sort _ => exact same'.elim
-  | sort l =>
-      cases h' with
-      | legacyGround => exact same'.elim
-      | sort r =>
-          have raise : R.cumulative (.sort (.succ r)) (.sort (.succ l)) :=
-            containsCumulative fun valuation => by
-              exact LevelOrder.succ_le_succ (le_of_eq (same' valuation).symm)
-          exact CTyped.subsume
-            (CDerivable.cumul (.headType (containsTyping (.sort r))) raise) le
+  obtain ⟨newType, newTyping, _, raise⟩ :=
+    LevelTower.HeadTyping.transport (typingWithin headTyping) (headEqWithin same)
+  exact CTyped.subsume
+    (CDerivable.cumul (.headType (containsTyping newTyping)) (containsCumulative raise)) le
 
 end TypedEquality.Annotated
 

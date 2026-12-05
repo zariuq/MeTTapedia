@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.SchemaSortInference
+import Mettapedia.Data.List.EraseDups
 
 /-!
 # The sorts of a language's relations, inferred with those of its variables
@@ -582,14 +583,8 @@ theorem mem_queriedRelations {schemas : List (Schema × List TypeExpr)} {entry :
   List.mem_eraseDups.mpr (List.mem_flatMap.mpr ⟨premise, List.mem_flatMap.mpr ⟨entry, inSchemas, inPremises⟩, called⟩)
 
 
-theorem nodup_eraseDups {α : Type} [BEq α] [LawfulBEq α] : ∀ (list : List α), list.eraseDups.Nodup
-  | [] => by simp [List.eraseDups, List.eraseDupsBy, List.eraseDupsBy.loop]
-  | head :: tail => by
-      rw [List.eraseDups_cons]
-      refine List.nodup_cons.mpr ⟨fun member => ?_, nodup_eraseDups _⟩
-      simpa using List.mem_eraseDups.mp member
-termination_by list => list.length
-decreasing_by exact Nat.lt_succ_of_le (List.length_filter_le _ _)
+theorem nodup_eraseDups {α : Type} [BEq α] [LawfulBEq α] :
+    ∀ (list : List α), list.eraseDups.Nodup := List.nodup_eraseDups
 
 theorem forall₂_of_mapM {α β ε : Type} {function : α → Except ε β} :
     ∀ {inputs : List α} {outputs : List β}, inputs.mapM function = .ok outputs →

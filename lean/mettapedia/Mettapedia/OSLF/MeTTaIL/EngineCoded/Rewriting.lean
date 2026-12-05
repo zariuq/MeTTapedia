@@ -397,12 +397,12 @@ theorem passOf_eq (base : BasePremiseEvaluator) (language : LanguageDef) (recurs
         fun bindings => (item.1, bindings) := by
   unfold passOf countAt
   by_cases within : round < (ruleAt language item.1).premises.length
-  · rw [if_pos within, List.getElem?_eq_getElem within, Option.toList_some, premisesUsing_single]
+  · rw [ite_eq_left within, List.getElem?_eq_getElem within, Option.toList_some, premisesUsing_single]
     have same : premiseAt language item.1 round = (ruleAt language item.1).premises[round] := by
       unfold premiseAt
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem within, Option.getD_some]
     rw [same]
-  · rw [if_neg within, List.getElem?_eq_none (Nat.le_of_not_lt within), Option.toList_none]
+  · rw [ite_eq_right within, List.getElem?_eq_none (Nat.le_of_not_lt within), Option.toList_none]
     simp [premisesUsing]
 
 /-- **After `r` rounds, the rule instances are the derivations of the first `r` premises of each rule.** -/

@@ -2,9 +2,11 @@
 Copyright (c) 2026 Mettapedia Authors. All rights reserved.
 SPDX-License-Identifier: MIT
 -/
-import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
-import Mathlib.Combinatorics.SimpleGraph.Clique
-import Mathlib.Combinatorics.SimpleGraph.Maps
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
+public import Mathlib.Combinatorics.SimpleGraph.Clique
+public import Mathlib.Combinatorics.SimpleGraph.Maps
 
 /-!
 # Ramsey's theorem for graphs
@@ -21,6 +23,8 @@ Ramsey theorem.
 * `SimpleGraph.exists_ramseyProperty`: some `n` works.
 * `SimpleGraph.ramseyProperty_choose`: `n = C(k + ℓ - 2, k - 1)` works.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

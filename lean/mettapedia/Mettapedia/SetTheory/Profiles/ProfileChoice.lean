@@ -1,4 +1,6 @@
-import Mettapedia.SetTheory.Profiles.Diaconescu
+module
+
+public import Mettapedia.SetTheory.Profiles.Diaconescu
 
 /-!
 # Witness-bearing choice and extensional selectors
@@ -14,6 +16,8 @@ existing pair-subset Diaconescu theorem. Countable and dependent choice are
 not assigned that conclusion. A universal set is also incompatible with the
 single Russell Separation instance, already a bounded predicate.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

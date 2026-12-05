@@ -270,7 +270,8 @@ theorem SRow.enc_subst (θ : Subst rows) : ∀ s : SRow, (s.subst θ).enc = θ.a
   | .ret v K => by simp only [SRow.subst, SRow.enc, apply_tagged, apply_node, encK_subst]
   | .ap w K => by simp only [SRow.subst, SRow.enc, apply_tagged, apply_node, encK_subst]
   | .version u => by simp only [SRow.subst, SRow.enc, ver, apply_tagged, Subst.applyTerm_const]
-  | .citation u => by simp only [SRow.subst, SRow.enc, cite, apply_tagged, Subst.applyTerm_const]
+  | .citation u => by
+      simp only [SRow.subst, SRow.enc, Versions.cite, apply_tagged, Subst.applyTerm_const]
   | .redef u => by simp only [SRow.subst, SRow.enc, apply_tagged, Subst.applyTerm_const]
   | .finished => by simp only [SRow.subst, SRow.enc, apply_tagged, Subst.applyTerm_const]
   | .data k t => by simp only [SRow.subst, SRow.enc, apply_tagged]
@@ -344,7 +345,8 @@ theorem SRow.unload_subst (θ : Subst rows) : ∀ s : SRow, (s.subst θ).unload 
   | .ap w K => by
       simp only [SRow.subst, SRow.unload, thread, apply_tagged, ← encE_subst, plug_subst, Ex.subst]
   | .version u => by simp only [SRow.subst, SRow.unload, ver, apply_tagged, Subst.applyTerm_const]
-  | .citation u => by simp only [SRow.subst, SRow.unload, cite, apply_tagged, Subst.applyTerm_const]
+  | .citation u => by
+      simp only [SRow.subst, SRow.unload, Versions.cite, apply_tagged, Subst.applyTerm_const]
   | .redef u => by
       simp only [SRow.subst, SRow.unload, thread, redefTo, apply_tagged, Subst.applyTerm_const]
   | .finished => by simp only [SRow.subst, SRow.unload, thread, done, apply_tagged, Subst.applyTerm_const]

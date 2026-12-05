@@ -1,6 +1,8 @@
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Data.Real.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Tactic
 
 /-!
 # Finite event masses and branch bounds
@@ -9,6 +11,8 @@ The weights need not be normalized. These lemmas concern masses of events,
 not counts of derivations or confidence. In particular the branch Fréchet
 bounds remain available without a conditional-independence assumption.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.FiniteEventMass
 

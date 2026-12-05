@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.Operations
 
 /-!
 # The anti-foundation axiom
@@ -26,6 +28,8 @@ theorem, for graphs with nodes in `Type u`:
 P. Aczel, *Non-well-founded Sets*, CSLI Lecture Notes 14, 1988;
 J. Barwise and L. Moss, *Vicious Circles*, CSLI Lecture Notes 60, 1996.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -210,6 +210,15 @@ inductive SpineRel (R : Rules Head) (check : Bool) : {n : Nat} → List (Tm Head
       SpineRel R check locals C (project first (appSpine (.var h) as)) (project first (appSpine (.var h) bs))
         pieces
 
+theorem SpineRel.spineReading {R : Rules Head} {check : Bool} {n : Nat}
+    {locals : List (Tm Head n)} {annotation left right : Tm Head n}
+    {pieces : List (Piece Head n)} (read : SpineRel R check locals annotation left right pieces) :
+    SpineReading R locals annotation left right pieces := by
+  induction read with
+  | under _ ih => exact .under ih
+  | base _ bounded nonempty found args => exact .base bounded nonempty found args
+  | proj _ bounded nonempty found args => exact .proj bounded nonempty found args
+
 section Theory
 
 variable (facts : FormFacts S.R S.roles) (roots : RootPreserving S.R) (heads : HeadPreserving S.R)
@@ -222,28 +231,8 @@ theorem SpineRel.typed {check : Bool} {n : Nat} {locals : List (Tm Head n)} {ann
     {pieces : List (Piece Head n)} (read : SpineRel S.R check locals annotation left right pieces) :
     ∀ {Γ : Ctx Head n}, CtxFormed S.R Γ → LocalTypes Γ locals →
       TypedEquality.Typed S.R Γ left annotation → TypedEquality.Typed S.R Γ right annotation →
-      ∀ piece ∈ pieces, piece.Typed S.R Γ := by
-  induction read with
-  | @under n locals D T l r inner _ ih =>
-      intro Γ formed types tl tr
-      obtain ⟨⟨u, hu, tD⟩, _⟩ := IsType.pi_parts (Typed.isType tl formed)
-      have below := ih (formed.snoc ⟨u, hu, tD⟩) (types.under D) (Typed.lam_inv facts tl formed)
-        (Typed.lam_inv facts tr formed)
-      exact Piece.map_under_typed formed ⟨u, hu, tD⟩ below
-  | @base n locals C h as bs T F pieces _ _ _ looked read =>
-      intro Γ formed types tl tr
-      have headType := types.head looked
-      have principal : ∀ U, TypedEquality.Typed S.R Γ (.var h) U → TypeLe S.R Γ T U := by
-        intro U typed
-        have le : TypeLe S.R Γ (Ctx.lookup Γ h) U := Typed.generation typed
-        rwa [headType] at le
-      have th : TypedEquality.Typed S.R Γ (.var h) T := by
-        have typed : TypedEquality.Typed S.R Γ (.var h) (Ctx.lookup Γ h) := .var h
-        rwa [headType] at typed
-      exact (read.typed facts roots heads formed principal th principal th tl tr).1
-  | @proj n locals C h first as bs T F pieces _ _ _ looked read =>
-      intro Γ formed types tl tr
-      exact projRel_typed facts roots heads formed h first (types.head looked) read tl tr
+      ∀ piece ∈ pieces, piece.Typed S.R Γ :=
+  SpineReading.typed facts roots heads read.spineReading
 
 include facts roots heads algebra rigid complete in
 /-- **The reading is exact at every formed context**, whatever the annotation under the abstractions is. -/
@@ -309,45 +298,8 @@ theorem SpineRel.internal {check : Bool} {n : Nat} {locals : List (Tm Head n)} {
     ∀ {Γ : Ctx Head n}, CtxFormed S.R Γ → LocalTypes Γ locals →
       TypedEquality.Typed S.R Γ left annotation → TypedEquality.Typed S.R Γ right annotation →
       ∀ (first last : List (Piece Head n)) (piece : Piece Head n), pieces = first ++ piece :: last →
-        (∀ q ∈ first, q.Holds S.R Γ) → TypeEq S.R Γ piece.leftType piece.rightType := by
-  induction read with
-  | @under n locals D T l r inner reading ih =>
-      intro Γ formed types tl tr first last piece split held
-      obtain ⟨⟨u, hu, tD⟩, _⟩ := IsType.pi_parts (Typed.isType tl formed)
-      have isD : IsType S.R Γ D := ⟨u, hu, tD⟩
-      have formedD := formed.snoc isD
-      have tl' := Typed.lam_inv facts tl formed
-      have tr' := Typed.lam_inv facts tr formed
-      have typed := reading.typed facts roots heads formedD (types.under D) tl' tr'
-      obtain ⟨first', rest', innerSplit, rfl, mapped⟩ := List.map_eq_append_iff.mp split
-      obtain ⟨piece', last', rfl, rfl, rfl⟩ := List.map_eq_cons_iff.mp mapped
-      have held' : ∀ q ∈ first', q.Holds S.R (.snoc Γ D) := fun q member =>
-        (Piece.holds_under facts formed isD (typed q (by rw [innerSplit]; exact List.mem_append_left _ member))).mp
-          (held (q.under D) (List.mem_map.mpr ⟨q, member, rfl⟩))
-      have below := ih formedD (types.under D) tl' tr' first' last' piece' innerSplit held'
-      exact (ContextualDependentRigid.typeEq_pi_iff facts formed).mpr ⟨isD.refl, below⟩
-  | @base n locals C h as bs T F pieces _ _ _ looked read =>
-      intro Γ formed types tl tr
-      have headType := types.head looked
-      have th : TypedEquality.Typed S.R Γ (.var h) T := by
-        have typedVar : TypedEquality.Typed S.R Γ (.var h) (Ctx.lookup Γ h) := .var h
-        rwa [headType] at typedVar
-      have principal : ∀ U, TypedEquality.Typed S.R Γ (.var h) U → TypeLe S.R Γ T U := by
-        intro U typed
-        have le : TypeLe S.R Γ (Ctx.lookup Γ h) U := Typed.generation typed
-        rwa [headType] at le
-      have typed := (read.typed facts roots heads formed principal th principal th tl tr).1
-      have isT := Typed.isType th formed
-      exact read.internal facts roots heads formed isT.refl isT isT typed
-  | @proj n locals C h first as bs T F pieces _ _ _ looked read =>
-      intro Γ formed types tl tr
-      have headType := types.head looked
-      have th : TypedEquality.Typed S.R Γ (.var h) T := by
-        have typedVar : TypedEquality.Typed S.R Γ (.var h) (Ctx.lookup Γ h) := .var h
-        rwa [headType] at typedVar
-      have typed := projRel_typed facts roots heads formed h first headType read tl tr
-      have isT := Typed.isType th formed
-      exact read.internal facts roots heads formed isT.refl isT isT typed
+        (∀ q ∈ first, q.Holds S.R Γ) → TypeEq S.R Γ piece.leftType piece.rightType :=
+  SpineReading.internal facts roots heads read.spineReading
 
 end Theory
 
@@ -409,55 +361,8 @@ theorem SpineRel.reducts (empty : S.R.computation = RootComputation.empty) {chec
       ContextualDependentCumulativeClosure.MarkedReduct S.R mark left →
       ContextualDependentCumulativeClosure.MarkedReduct S.R mark right →
       ∀ piece ∈ pieces, ContextualDependentCumulativeClosure.MarkedReduct S.R mark piece.left ∧
-        ContextualDependentCumulativeClosure.MarkedReduct S.R mark piece.right := by
-  induction read with
-  | @under n locals D T l r inner reading ih =>
-      intro mark localsRigid leftReduct rightReduct
-      have lifted : ∀ j : Fin (n + 1),
-          j.val < (Presentation.rename wk D :: locals.map (Presentation.rename wk)).length →
-            ContextualDependentGeneralPattern.liftFlexible mark j = false := by
-        intro j
-        refine Fin.cases (motive := fun j : Fin (n + 1) =>
-          j.val < (Presentation.rename wk D :: locals.map (Presentation.rename wk)).length →
-            ContextualDependentGeneralPattern.liftFlexible mark j = false) ?_ (fun j small => ?_) j
-        · intro _
-          rfl
-        · change mark j = false
-          simp only [List.length_cons, List.length_map, Fin.val_succ] at small
-          exact localsRigid j (by omega)
-      intro piece member
-      obtain ⟨original, inInner, rfl⟩ := List.mem_map.mp member
-      obtain ⟨pl, pr⟩ := ih (ContextualDependentGeneralPattern.liftFlexible mark) lifted
-        (ContextualDependentCumulativeClosure.MarkedReduct.of_lam empty leftReduct)
-        (ContextualDependentCumulativeClosure.MarkedReduct.of_lam empty rightReduct) original inInner
-      exact ⟨ContextualDependentCumulativeClosure.MarkedReduct.lam empty pl,
-        ContextualDependentCumulativeClosure.MarkedReduct.lam empty pr⟩
-  | @base n locals C h as bs T F pieces _ small _ _ read =>
-      intro mark localsRigid leftReduct rightReduct
-      obtain ⟨sameL, sameR⟩ := read.sides
-      have rigidHead := localsRigid h small
-      intro piece member
-      refine ⟨ContextualDependentCumulativeClosure.MarkedReduct.of_spine empty h rigidHead as leftReduct _ ?_,
-        ContextualDependentCumulativeClosure.MarkedReduct.of_spine empty h rigidHead bs rightReduct _ ?_⟩
-      · rw [← sameL]
-        exact List.mem_map_of_mem member
-      · rw [← sameR]
-        exact List.mem_map_of_mem member
-  | @proj n locals C h first as bs T F pieces _ small _ _ read =>
-      intro mark localsRigid leftReduct rightReduct
-      obtain ⟨sameL, sameR⟩ := read.sides
-      have rigidHead := localsRigid h small
-      have leftSpine := ContextualDependentCumulativeClosure.MarkedReduct.of_project empty first
-        (ContextualDependentCumulativeClosure.elim_appSpine as (.var h)) leftReduct
-      have rightSpine := ContextualDependentCumulativeClosure.MarkedReduct.of_project empty first
-        (ContextualDependentCumulativeClosure.elim_appSpine bs (.var h)) rightReduct
-      intro piece member
-      refine ⟨ContextualDependentCumulativeClosure.MarkedReduct.of_spine empty h rigidHead as leftSpine _ ?_,
-        ContextualDependentCumulativeClosure.MarkedReduct.of_spine empty h rigidHead bs rightSpine _ ?_⟩
-      · rw [← sameL]
-        exact List.mem_map_of_mem member
-      · rw [← sameR]
-        exact List.mem_map_of_mem member
+        ContextualDependentCumulativeClosure.MarkedReduct S.R mark piece.right :=
+  SpineReading.reducts empty read.spineReading
 
 /-! ## The shape -/
 

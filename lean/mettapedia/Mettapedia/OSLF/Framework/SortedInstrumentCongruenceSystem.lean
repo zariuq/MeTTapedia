@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedConstructorCongruences
-import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
+module
+
+public import Mettapedia.OSLF.Syntax.SortedConstructorCongruences
+public import Mettapedia.GSLT.Logic.HennessyMilnerAdequacy
 
 /-!
 # Instrument kits beside authored steps, over an arbitrary equation theory
@@ -37,6 +39,8 @@ These are the direct labelled steps. Deriving them as least context labels
 of a reactive system needs relative pushouts modulo the equations and is a
 separate comparison. Binding constructors are outside this carrier.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

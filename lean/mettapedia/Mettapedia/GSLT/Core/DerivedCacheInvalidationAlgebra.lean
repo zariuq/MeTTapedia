@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Exact invalidation of semantically erased binding caches
@@ -14,6 +16,8 @@ invalidate them, touching exactly the valid cache support is cardinality
 minimal.  Scanning an allocated table is strictly more expensive whenever
 that table contains an unused slot.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

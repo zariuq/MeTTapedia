@@ -1,5 +1,6 @@
 import Mettapedia.Algebra.TropicalAffineSummary
 import Mathlib.Data.ENat.Basic
+import Mathlib.Data.ENat.Monoid
 
 /-!
 # A scoped integer expression language and its tropical compiler
@@ -27,7 +28,7 @@ with a semantic correctness theorem. It does not decide semantic tropical affini
 `min acc (max acc 3)` denotes `acc` and is refused.
 
 `Form.summary e` sends a compiled form, at each input row, to an affine summary over the
-min-plus semiring `Tropical (WithTop ℤ)` (`Mettapedia.Algebra.TropicalAffineSummary`). For
+min-plus semiring `MinTropical (WithTop ℤ)` (`Mettapedia.Algebra.TropicalAffineSummary`). For
 `max` the accumulator enters negated: `x ↦ max (x + a) b` is `-x ↦ min (-x - a) (-b)`.
 `summary_correct` proves that the ordered product of the row summaries, acting on the initial
 accumulator, is the source fold.
@@ -37,7 +38,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.GSLT.TropicalExpression
 
-open Tropical Mettapedia.Algebra
+open MinTropical Mettapedia.Algebra
 
 /-- Binary operations of the exact integer source language. -/
 inductive Op where
@@ -80,7 +81,7 @@ theorem toMin_eval (e : Extremum) (x y : ℤ) :
   cases e <;> simp [toMin, eval, op, Op.eval]
 
 /-- The accumulator as a min-plus state: `x ↦ trop (e.toMin x)`. -/
-def toTropical (e : Extremum) (x : ℤ) : Tropical (WithTop ℤ) := trop ((e.toMin x : ℤ) : WithTop ℤ)
+def toTropical (e : Extremum) (x : ℤ) : MinTropical (WithTop ℤ) := trop ((e.toMin x : ℤ) : WithTop ℤ)
 
 theorem toTropical_injective (e : Extremum) : Function.Injective e.toTropical :=
   fun _ _ h => e.toMin.injective (WithTop.coe_injective (trop_injective h))
@@ -92,7 +93,7 @@ def shiftCap (e : Extremum) (a : ℤ) (b : Option ℤ) (x : ℤ) : ℤ :=
 /-- The min-plus summary of `e.shiftCap a b`: the shift and the cap carried to `min`, with no
 cap as `⊤`. -/
 def shiftCapSummary (e : Extremum) (a : ℤ) (b : Option ℤ) :
-    AffineSummary (Tropical (WithTop ℤ)) :=
+    AffineSummary (MinTropical (WithTop ℤ)) :=
   AffineSummary.minPlus (e.toMin a) (b.elim ⊤ fun b => ((e.toMin b : ℤ) : WithTop ℤ))
 
 theorem act_shiftCapSummary (e : Extremum) (a : ℤ) (b : Option ℤ) (x : ℤ) :
@@ -188,7 +189,8 @@ theorem combine_sound (e : Extremum) (op : Op) (l r out : Form n)
     simp [combine, Extremum.op] at h <;> subst out <;>
     first
     | exact Form.apply_extremum _ _ _ env state
-    | (simp [Form.apply, Extremum.shiftCap, Extremum.eval, Extremum.op, Op.eval, Coeff.eval] <;>
+    | (simp [Form.apply, Extremum.shiftCap, Extremum.eval, Extremum.op, Op.eval, Coeff.eval]; done)
+    | (simp [Form.apply, Extremum.shiftCap, Extremum.eval, Extremum.op, Op.eval, Coeff.eval]
        omega)
 
 /-- Soundness compares an independently defined recursive source evaluator with the compiled
@@ -337,7 +339,7 @@ theorem Coeff.const?_sound {c : Coeff n} {k : ℤ} (h : c.const? = some k) (env 
 /-! ## Min-plus summaries and ordered folds -/
 
 /-- The min-plus summary of a compiled form at one input row. -/
-def Form.summary (e : Extremum) (env : Fin n → ℤ) : Form n → AffineSummary (Tropical (WithTop ℤ))
+def Form.summary (e : Extremum) (env : Fin n → ℤ) : Form n → AffineSummary (MinTropical (WithTop ℤ))
   | .const c => AffineSummary.constant (e.toTropical (c.eval env))
   | .shift a b => e.shiftCapSummary (a.eval env) (b.map (Coeff.eval env))
 

@@ -1,3 +1,5 @@
+module
+
 /-!
 # Monotone finite-stage evidence
 
@@ -17,6 +19,8 @@ The interface is independent of an object logic, scheduler, probability
 model, or programming language.  Later modules instantiate it with finite
 prefix observations and replayed GSLT proof search.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

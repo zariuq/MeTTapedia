@@ -1,5 +1,8 @@
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
-import Mettapedia.GSLT.LanguageDef.DeterministicEquations.HostExtension
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.ListData
+public import Mettapedia.GSLT.LanguageDef.DeterministicEquations.HostExtension
 
 /-!
 # Decoded natural product, quotient and remainder primitives
@@ -12,13 +15,17 @@ are not primitive operations here. Executable BigInt/runtime binding remains
 a separate realization obligation.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.LanguageDef.DeterministicEquations
 
 inductive NaturalProduct where
   | multiply | quotient | remainder
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+
+derive_exposed_repr NaturalProduct
 
 def naturalProduct? : String → Option NaturalProduct
   | "nik:nat-mul" => some .multiply

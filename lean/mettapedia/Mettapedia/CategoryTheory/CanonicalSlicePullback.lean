@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Comma.Over.Pullback
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mathlib.CategoryTheory.Comma.Over.Pullback
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Coherent canonical substitution on slice categories
@@ -9,6 +11,8 @@ actual chosen pullbacks. Naturality, the two unit triangles and the
 associative pasting equation are proved by their pullback universal
 properties. No strict equality of chosen pullback objects is assumed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Relational answer evaluation as a GSLT
@@ -32,6 +34,8 @@ claim to distinguish multiple derivation proofs with identical run data.  A
 future derivation-reified source can enrich this interface without changing
 the occurrence layer.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.RelationalAnswerEvaluation
 

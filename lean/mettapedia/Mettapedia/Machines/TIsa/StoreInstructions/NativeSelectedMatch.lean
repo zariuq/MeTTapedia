@@ -59,7 +59,7 @@ not enter the match code or touch the private bank. -/
 theorem fetched (codes : PackedOccurrences.Codes (GroundTerm σ))
     (st : StoreInstructions.State (GroundTerm σ) (Bindings σ)) {packed : PackedOccurrences.Layout}
     (formed : PackedOccurrences.pack codes st.store = some packed)
-    (role : Role) (pattern : Term σ) (identity level : ℕ) (index dst : P1Source.Reg) (term : GroundTerm σ)
+    (role : Role) (pattern : Term σ) (identity level : ℕ) (index dst : SourceSyntax.Reg) (term : GroundTerm σ)
     (row : PackedOccurrences.at? codes packed (st.machine.registers index).toNat = some (identity, term))
     (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {image : NativeImage.View} {base : BitVec 48} {start matchAt success refused invalid : ℕ}
@@ -145,7 +145,7 @@ theorem fetched (codes : PackedOccurrences.Codes (GroundTerm σ))
     have original := levels.preserved codes existing (X86StateFrame.registerOnly returned) (by intro i; simp)
     have execution := PlannedPremise.unavailable_occurrence_refuses codes st formed role pattern level index dst identity term row eligible
     have exactResult : lookup after (X86BoundedLoad.physical dst) = some ((st.write dst 0).machine.registers dst) := by
-      simpa [StoreInstructions.State.write, P1WordExecution.State.write] using word
+      simpa [StoreInstructions.State.write, WordExecution.State.write] using word
     refine ⟨after, prelude + 1, st.write dst 0, old,
       X86FuelPrefix.fetches_then prelude 1 before checked after ranPrelude ended, execution, exactResult, original, ?_⟩
     simpa [PlannedPremise.planned, eligible] using And.intro (Eq.refl old) location
@@ -178,7 +178,7 @@ native execution has not entered the matcher or touched any bank. -/
 theorem invalid_ordinal (codes : PackedOccurrences.Codes (GroundTerm σ))
     (st : StoreInstructions.State (GroundTerm σ) (Bindings σ)) {packed : PackedOccurrences.Layout}
     (formed : PackedOccurrences.pack codes st.store = some packed)
-    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : P1Source.Reg)
+    (role : Role) (pattern : Term σ) (level : ℕ) (index dst : SourceSyntax.Reg)
     (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
     {image : NativeImage.View} {base : BitVec 48} {start invalid : ℕ}
     {before : Native} (point : At image before base start) (controls : Controls before)

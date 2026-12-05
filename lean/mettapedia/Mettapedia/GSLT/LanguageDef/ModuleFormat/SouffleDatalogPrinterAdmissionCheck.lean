@@ -10,6 +10,13 @@ namespace Mettapedia.GSLT.LanguageDef.ModuleFormat.SouffleDatalog.SourcePrinter
 
 open Mettapedia.Languages.Datalog
 
+/-- Decide bounded universals by a Boolean list scan. Its reflection law
+lets the kernel check nested admission tests without reducing a membership
+proof for every cons cell of every enclosing list. -/
+local instance (priority := high) listAllDecidable {α : Type} (xs : List α) (P : α → Prop)
+    [DecidablePred P] : Decidable (∀ x ∈ xs, P x) :=
+  decidable_of_iff (xs.all (fun x => decide (P x)) = true) (by simp)
+
 instance allowedDecidable (row : ScalarCore.Row) (character : Char) : Decidable (Allowed row character) :=
   inferInstanceAs (Decidable (SourceViews.profile.ClassEvidence (ScalarCore.lexicalState row).className character.toNat))
 

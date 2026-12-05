@@ -1,4 +1,6 @@
 import Mettapedia.GSLT.Compilation.Uniform.QueryPremises
+import Mettapedia.GSLT.Compilation.Uniform.DirectLeftMatching
+import Mettapedia.GSLT.Compilation.Uniform.ReferenceRestMatching
 import Batteries.Tactic.OpenPrivate
 import Mettapedia.GSLT.Compilation.Uniform.Instantiation
 import Mettapedia.OSLF.MeTTaIL.ReferenceStep
@@ -937,10 +939,12 @@ theorem splicesClose_of_within
       cases valid with
       | rule found matched passed _reduced =>
           rename_i index rule initial final witnesses
-          rw [matchPatternForRule_eq_syntactic] at matched
-          refine (closes_rule_iff found passed).mpr ⟨tripleCloses_of_within
-            (within rule (List.mem_iff_getElem?.mpr ⟨index, found⟩)) s initial final witnesses
-            (matchPattern_sound matched) passed, fun step inside => ?_⟩
+          obtain ⟨_, vectors, bags⟩ := ReferenceRestMatching.matchRule_binds matched
+          have leftSettled := bagSettled_kindedRests.mpr ⟨vectors, bags⟩
+          have finalSettled := leftSettled.extends_ (premisesValid_extends passed)
+          refine (closes_rule_iff found passed).mpr ⟨fun pair inside =>
+            finalSettled pair (within rule (List.mem_iff_getElem?.mpr ⟨index, found⟩) pair inside),
+            fun step inside => ?_⟩
           obtain ⟨u, v, stepped⟩ := stepWithin_valid passed inside
           exact ih (by have := nested_lt (index := index) (initial := initial) inside; omega) stepped
 
@@ -1430,9 +1434,23 @@ def TripleAt (left right : Pattern) (premises : List Premise) (s t : Pattern) : 
     PremisesValid relEnv language (captureSitesOf left premises) initial premises witnesses final ∧
       applyBindingsScoped (captureSitesOf left premises) final 0 right = t
 
+/-- The plain triple compiler reads equal subterms for a repeated metavariable
+on the left, and constructs the right side at its capture sites. These are
+independent conditions on a binding declaration. -/
+def captureCompatible (rule : RewriteRule) : Bool :=
+  DirectLeftMatching.admits rule && readsByCapture rule
+
+theorem captureCompatible_match {rule : RewriteRule} (ok : captureCompatible rule = true)
+    (source : Pattern) :
+    Mettapedia.OSLF.MeTTaIL.ReferenceStep.matchRule rule source = matchPattern rule.left source :=
+  DirectLeftMatching.matchRule_eq_matchPattern (Bool.and_eq_true_iff.mp ok).1 source
+
+theorem captureCompatible_reduct {rule : RewriteRule} (ok : captureCompatible rule = true) :
+    readsByCapture rule = true := (Bool.and_eq_true_iff.mp ok).2
+
 /-- **A reference step of a language whose rules are read by the capture convention is an instance of one rule's
 triple.** -/
-theorem step_iff (byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true) {s t : Pattern} :
+theorem step_iff (byCapture : ∀ rule ∈ language.rewrites, captureCompatible rule = true) {s t : Pattern} :
     Step relEnv language s t ↔
       ∃ rule ∈ language.rewrites, TripleAt relEnv language rule.left rule.right rule.premises s t := by
   constructor
@@ -1441,14 +1459,14 @@ theorem step_iff (byCapture : ∀ rule ∈ language.rewrites, readsByCapture rul
     | rule found matched passed reduced =>
       rename_i index rule initial final witnesses
       have member := List.mem_iff_getElem?.mpr ⟨index, found⟩
-      rw [ruleReduct?_of_readsByCapture (byCapture rule member)] at reduced
+      rw [ruleReduct?_of_readsByCapture (captureCompatible_reduct (byCapture rule member))] at reduced
       cases reduced
-      rw [matchPatternForRule_eq_syntactic] at matched
+      rw [captureCompatible_match (byCapture rule member)] at matched
       exact ⟨rule, member, initial, final, witnesses, matchPattern_sound matched, passed, rfl⟩
   · rintro ⟨rule, member, initial, final, witnesses, matched, passed, rfl⟩
     obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
-    exact ⟨_, .rule found (by rw [matchPatternForRule_eq_syntactic]; exact matchPattern_iff_matchRel.mpr matched)
-      passed (ruleReduct?_of_readsByCapture (byCapture rule member) final)⟩
+    exact ⟨_, .rule found (by rw [captureCompatible_match (byCapture rule member)]; exact matchPattern_iff_matchRel.mpr matched)
+      passed (ruleReduct?_of_readsByCapture (captureCompatible_reduct (byCapture rule member)) final)⟩
 
 /-- **A triple instance from data passes its premises at data bindings, and its target is data when it closes its
 splices**, when the steps its witnesses take keep data. -/
@@ -1494,7 +1512,7 @@ theorem triple_keys (dataRows : DataRows relEnv language)
 
 /-- **Steps of data that close their splices are data**, by the size of their witnesses. -/
 theorem stepValid_data (dataRows : DataRows relEnv language)
-    (byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true)
+    (byCapture : ∀ rule ∈ language.rewrites, captureCompatible rule = true)
     (shapes : ∀ rule ∈ language.rewrites, TripleShape rule.left rule.right rule.premises)
     (rows : ∀ rule ∈ language.rewrites, OpenRows relEnv language (names rule.left) rule.premises) :
     ∀ (n : ℕ) {witness : Witness} {s t : Pattern}, sizeOf witness < n → isData s = true →
@@ -1504,10 +1522,10 @@ theorem stepValid_data (dataRows : DataRows relEnv language)
       cases valid with
       | rule found matched passed reduced =>
         rename_i index rule initial final witnesses
-        rw [ruleReduct?_of_readsByCapture (byCapture rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))] at reduced
+        rw [ruleReduct?_of_readsByCapture (captureCompatible_reduct (byCapture rule (List.mem_iff_getElem?.mpr ⟨index, found⟩)))] at reduced
         cases reduced
         obtain ⟨top, nested⟩ := (closes_rule_iff found passed).mp closed
-        rw [matchPatternForRule_eq_syntactic] at matched
+        rw [captureCompatible_match (byCapture rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))] at matched
         exact (triple_data dataRows (shapes rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))
           (rows rule (List.mem_iff_getElem?.mpr ⟨index, found⟩))
           (S := fun u v => ∃ w, sizeOf w < n ∧ StepValid relEnv language u w v ∧ closes language w = true)
@@ -1520,7 +1538,7 @@ theorem stepValid_data (dataRows : DataRows relEnv language)
 
 /-- **Steps of data from a source whose splices close are data.** -/
 theorem step_data (dataRows : DataRows relEnv language)
-    (byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true)
+    (byCapture : ∀ rule ∈ language.rewrites, captureCompatible rule = true)
     (shapes : ∀ rule ∈ language.rewrites, TripleShape rule.left rule.right rule.premises)
     (rows : ∀ rule ∈ language.rewrites, OpenRows relEnv language (names rule.left) rule.premises) {s t : Pattern}
     (closing : SplicesClose relEnv language s) (data : isData s = true) (stepped : Step relEnv language s t) :

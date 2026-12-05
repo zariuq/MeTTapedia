@@ -1,7 +1,9 @@
-import Mettapedia.CategoryTheory.ElementaryToposPredicateQuantification
-import Mettapedia.CategoryTheory.PredicateDoctrine
-import Mathlib.CategoryTheory.Subobject.Lattice
-import Mathlib.Order.GaloisConnection.Basic
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPredicateQuantification
+public import Mettapedia.CategoryTheory.PredicateDoctrine
+public import Mathlib.CategoryTheory.Subobject.Lattice
+public import Mathlib.Order.GaloisConnection.Basic
 
 /-!
 # Universal quantification and implication in an elementary topos
@@ -12,6 +14,8 @@ from the actual fibre-factorization theorem. Implication is universal
 quantification along a predicate inclusion; no lattice of joins or finite
 colimits is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,10 @@
-import Mettapedia.Machines.TIsa.P1WordExecution
+import Mettapedia.Machines.TIsa.WordExecution
 import Mettapedia.Machines.TIsa.StoreInstructions.NativeDecisions
 
 /-!
-# A decision tree in P1Source
+# A decision tree in SourceSyntax
 
-The tree is the one used by the x86 decision emitter. Its P1 lowering
+The tree is the one used by the x86 decision emitter. Its t-ISA lowering
 uses ordinary comparisons, branches and an immediate return tag. The
 comparison scratch cannot overlap an input of the tree.
 -/
@@ -14,18 +14,18 @@ set_option autoImplicit false
 namespace Mettapedia.Machines.TIsa.StoreInstructions.WordDecisionProgram
 
 open NativeDecisions (Tree)
-open P1Source (Reg Stmt Instr)
-abbrev WordState := P1WordExecution.State
+open SourceSyntax (Reg Stmt Instr)
+abbrev WordState := WordExecution.State
 
 def scratch : Reg := 5
 def destination : Reg := 11
 def wire (native : Fin 16) : Reg := ⟨native.val % 12, Nat.mod_lt _ (by decide)⟩
 
-def p1 : Tree → Stmt
+def tisa : Tree → Stmt
   | .leaf tag => .instruction (.immediate .u64 destination (tag.zeroExtend 64))
   | .test condition left right yes no =>
     .seq (.instruction (.compare condition .u64 scratch (wire left) (.register (wire right))))
-      (.branch scratch (p1 yes) (p1 no))
+      (.branch scratch (tisa yes) (tisa no))
 
 def Readable (tree : Tree) : Prop :=
   ∀ r ∈ tree.reads, r.val < 12 ∧ r.val ≠ scratch.val
@@ -50,12 +50,12 @@ structure Reached (tree : Tree) (regs : Fin 16 → Word) (before after : WordSta
 
 theorem executes (tree : Tree) (regs : Fin 16 → Word) (before : WordState)
     (valid : Readable tree) (read : ∀ r ∈ tree.reads, before.registers (wire r) = regs r) :
-    ∃ after, P1WordExecution.execute before (p1 tree) = .continuing after ∧ Reached tree regs before after := by
+    ∃ after, WordExecution.execute before (tisa tree) = .continuing after ∧ Reached tree regs before after := by
   induction tree generalizing before with
   | leaf tag =>
     let after := before.write destination (tag.zeroExtend 64)
-    exact ⟨after, rfl, ⟨by simp [after, P1WordExecution.State.write, Tree.answer],
-      fun r _ different => by simp [after, P1WordExecution.State.write, different],
+    exact ⟨after, rfl, ⟨by simp [after, WordExecution.State.write, Tree.answer],
+      fun r _ different => by simp [after, WordExecution.State.write, different],
       rfl, rfl, rfl, rfl, rfl⟩⟩
   | test condition left right yes no iy ino =>
     let entered : Tree := .test condition left right yes no
@@ -63,21 +63,21 @@ theorem executes (tree : Tree) (regs : Fin 16 → Word) (before : WordState)
     let middle := before.write scratch (booleanWord bit)
     have leftInput := read left (by simp [Tree.reads])
     have rightInput := read right (by simp [Tree.reads])
-    have compare : P1WordExecution.instruction before
+    have compare : WordExecution.instruction before
         (.compare condition .u64 scratch (wire left) (.register (wire right))) = .ok middle := by
       change @Except.ok ExitStatus WordState (before.write scratch
         (booleanWord (condition.evaluate (before.registers (wire left)) (before.registers (wire right))))) = .ok middle
       rw [leftInput, rightInput]
     have same (r : Fin 16) (h : r ∈ entered.reads) : middle.registers (wire r) = regs r := by
       have apart := readable_scratch valid r h
-      simp [middle, P1WordExecution.State.write, apart, read r h]
-    have flag : middle.registers scratch = booleanWord bit := by simp [middle, P1WordExecution.State.write]
-    have choose : P1WordExecution.execute before (p1 entered) =
-        P1WordExecution.execute middle (if bit then p1 yes else p1 no) := by
-      simp only [entered, p1, P1WordExecution.execute, compare, P1WordExecution.Flow.thenContinue]
-      exact P1WordExecution.branch_bool middle scratch bit (p1 yes) (p1 no) flag
+      simp [middle, WordExecution.State.write, apart, read r h]
+    have flag : middle.registers scratch = booleanWord bit := by simp [middle, WordExecution.State.write]
+    have choose : WordExecution.execute before (tisa entered) =
+        WordExecution.execute middle (if bit then tisa yes else tisa no) := by
+      simp only [entered, tisa, WordExecution.execute, compare, WordExecution.Flow.thenContinue]
+      exact WordExecution.branch_bool middle scratch bit (tisa yes) (tisa no) flag
     have keep (r : Reg) (apart : r ≠ scratch) : middle.registers r = before.registers r := by
-      simp [middle, P1WordExecution.State.write, apart]
+      simp [middle, WordExecution.State.write, apart]
     cases branch : bit with
     | false =>
       obtain ⟨after, ran, reaches⟩ := ino middle (fun r h => valid r (by simp [Tree.reads, h]))

@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # The turn loop of a tool-using coding agent
@@ -35,6 +37,8 @@ Proved:
 Termination is not a theorem: it depends on the model eventually replying
 without tools. Every operation is total.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,10 +1,12 @@
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Pairs of samples are not samples
@@ -45,6 +47,8 @@ derived from the factors through their credal intervals
 `Mettapedia.PLN.WorldModel.EvidenceContracts.Controls.conjunction_through_intervals`),
 not from the paired total.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

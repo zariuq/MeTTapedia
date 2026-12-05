@@ -1,8 +1,10 @@
-import Mathlib.Data.Finset.Max
-import Mathlib.Data.List.FinRange
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Fintype.Fin
-import Lean.Elab.Tactic.Omega
+module
+
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.List.FinRange
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Fintype.Fin
+public import Lean.Elab.Tactic.Omega
 
 /-!
 # Stable finite bases under a decidable generality preorder
@@ -13,6 +15,8 @@ has no two distinct comparable entries and is a subsequence of the original
 enumeration. Deciding the concrete generality relation remains an explicit
 input to this generic finite selector.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

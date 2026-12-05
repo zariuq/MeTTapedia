@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.GSLT
+module
+
+public import Mettapedia.GSLT.Core.GSLT
 
 /-!
 # Bisimulation relative to state observations
@@ -15,6 +17,8 @@ bisimilarity. A coarser observer can identify states across which a concept
 changes; the negative theorem then prevents that concept from being treated
 as a property of the coarse quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

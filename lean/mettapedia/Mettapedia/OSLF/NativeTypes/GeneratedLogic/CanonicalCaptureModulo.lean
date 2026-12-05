@@ -47,7 +47,6 @@ open Mettapedia.OSLF.MeTTaIL.CanonicalBags (canon Same arrange arrange_mem canon
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv premiseStepWithEnv builtinRelationTuples matchRelationArgs
   matchRelationArgument)
 open Mettapedia.OSLF.MeTTaIL.ReferenceStep
-open Mettapedia.OSLF.MeTTaIL.ReflectiveCanonical (matchPatternForRule matchPatternForRule_eq_syntactic)
 open Mettapedia.GSLT.LanguageDef.WellSorted (isObjectPattern isObjectPatternList)
 open Mettapedia.GSLT.LanguageDef.BagNormalForm (isObjectPatternList_iff)
 
@@ -504,13 +503,15 @@ theorem answersAlike_empty : AnswersAlike RelationEnv.empty language := by
           rcases inside with rfl | rfl <;> exact objects _ (List.mem_cons_of_mem _ List.mem_cons_self)
   · cases member
 
-/-- **A hereditary set language read modulo the set laws**, under bounds by depth, keeping every label when `deep`. -/
+/-- **A hereditary set language read modulo the set laws**, under bounds by depth, keeping every label when `deep`, both
+sides of each rule read by the capture convention. -/
 structure ModuloSetLanguage (relEnv : RelationEnv) (language : LanguageDef) (carrier : GrammarRule) (bounds : List ℕ)
     (deep : Bool) : Prop where
   hereditary : HereditaryLanguage language carrier
   rules : ∀ rule ∈ language.rewrites, ModuloRule language carrier.category bounds deep rule
   answers : AnswersAlike relEnv language
   byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
+  leftByCapture : ∀ rule ∈ language.rewrites, leftByCapture rule = true
 
 /-! ## Labels -/
 
@@ -916,9 +917,10 @@ theorem modulo_listed (lang : ModuloSetLanguage relEnv language carrier bounds d
       have below := modulo_listed lang size
       have admittedRule := lang.rules rule (List.mem_of_getElem? found)
       have reads := lang.byCapture rule (List.mem_of_getElem? found)
+      have plain := lang.leftByCapture rule (List.mem_of_getElem? found)
       rw [ruleReduct?_of_readsByCapture reads, Option.some.injEq] at reduced
       subst reduced
-      rw [matchPatternForRule_eq_syntactic] at matched
+      rw [matchRule_eq_matchPattern plain] at matched
       have matchedRel := matchPattern_iff_matchRel.mp matched
       have keptInitial : Kept (restNames rule.left) initial := by
         refine ⟨captures_object matchedRel object, fun name inRests => ?_⟩
@@ -934,8 +936,8 @@ theorem modulo_listed (lang : ModuloSetLanguage relEnv language carrier bounds d
         premises_listed lang below premises premisesSmall admittedRule.premises keptInitial
       obtain ⟨partner, partnerListed, partnerMatched⟩ :=
         capture_transfer_object admittedRule.left object matchedRel admittedRule.distinct
-      have matchedFinal : BagForms.canonBindings initial ∈ matchPatternForRule language rule partner := by
-        rw [matchPatternForRule_eq_syntactic]
+      have matchedFinal : BagForms.canonBindings initial ∈ matchRule rule partner := by
+        rw [matchRule_eq_matchPattern plain]
         exact matchPattern_iff_matchRel.mpr partnerMatched
       refine ⟨applyBindingsScoped_object finalKept rule.right 0 admittedRule.right, partner, partnerListed, _, _,
         .presentedRule found matchedFinal premises' (ruleReduct?_of_readsByCapture reads _),

@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Cursors over a relation's facts read the live table up to a ceiling
@@ -25,6 +27,8 @@ copy, the lazy one attached at the table's length.  This file proves:
 * `lazy_copies_le`: the lazy cursor copies at most the facts the eager one
   copied at open, and `lazy_copies_eq_zero` none where no removal comes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

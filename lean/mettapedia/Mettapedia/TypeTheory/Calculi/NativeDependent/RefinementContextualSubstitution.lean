@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
+module
+
+public import Mettapedia.TypeTheory.Calculi.NativeDependent.RefinementJudgments
 
 /-!
 # Admitted substitutions through mixed native contexts
@@ -8,6 +10,8 @@ are insufficient for an arrow into an assumed context: every selected guard
 has its generated entailment. Complete substitutions and their equations are
 reconstructed from these components and guards by context induction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

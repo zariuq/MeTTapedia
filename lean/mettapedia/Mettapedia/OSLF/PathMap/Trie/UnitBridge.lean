@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
-import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
+module
+
+public import Mettapedia.OSLF.PathMap.Trie.FiniteTrie
+public import Mettapedia.OSLF.PathMap.Trie.TrieRefinement
 
 /-!
 # V=Unit Bridge: FTrie Unit ↔ Path Sets + MORK Connection
@@ -14,6 +16,8 @@ to MORK's `Space = Finset Atom` via path encoding.
 - `fromPathList` — build trie from path list
 - `fromPathList_head` — paths in list are findable in trie
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.Trie
 

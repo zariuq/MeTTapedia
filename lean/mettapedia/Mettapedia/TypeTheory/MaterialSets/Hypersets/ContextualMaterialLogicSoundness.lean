@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
+module
+
+public import Mettapedia.TypeTheory.MaterialSets.Hypersets.ContextualMaterialLogic
 
 /-!
 # Soundness of intuitionistic material derivations
@@ -8,6 +10,8 @@ contextual value family. Binder rules retain transported assumptions and
 arbitrary future values. Equality substitution uses actual value equality;
 no equality reflection, excluded middle or witness-selection rule is added.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

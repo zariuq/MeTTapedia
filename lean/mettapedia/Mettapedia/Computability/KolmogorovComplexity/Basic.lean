@@ -1,11 +1,13 @@
-import Mathlib.Data.Nat.Basic
-import Mathlib.Order.Lattice.Nat
-import Mathlib.Data.List.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Computability.Partrec
-import Mathlib.Computability.PartrecCode
-import Mathlib.Algebra.Order.Ring.GeomSum
-import Mathlib.Order.ConditionallyCompleteLattice.Basic
+module
+
+public import Mathlib.Data.Nat.Basic
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Data.List.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Computability.Partrec
+public import Mathlib.Computability.PartrecCode
+public import Mathlib.Algebra.Order.Ring.GeomSum
+public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
 /-!
 # Kolmogorov Complexity - Basic Definitions
@@ -16,6 +18,8 @@ This file defines plain Kolmogorov complexity `C[U](x)` for (partial) algorithms
 
 We use binary strings (`List Bool`) to match the Solomonoff development.
 -/
+
+@[expose] public section
 
 namespace KolmogorovComplexity
 

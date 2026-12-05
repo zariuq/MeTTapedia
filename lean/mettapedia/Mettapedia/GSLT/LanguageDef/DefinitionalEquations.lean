@@ -79,6 +79,12 @@ theorem readsRaw_of_defines {equation : Equation} {row : Row}
   simp only [readsRaw, defines.left, defines.right, Row.left, binderFree,
     formals_binderFree, formed.schema.binderFree, Bool.and_self, Bool.or_true]
 
+/-- A well-formed first-order definition keeps its places: neither side has a binder. -/
+theorem keepsPlace_of_defines {equation : Equation} {row : Row}
+    (defines : Defines equation row) (formed : row.WellFormed) : keepsPlace equation = true :=
+  keepsPlace_of_binderFree (by simp only [defines.left, Row.left, binderFree, formals_binderFree])
+    (by rw [defines.right]; exact formed.schema.binderFree)
+
 /-! ## Binding application on first-order schemas -/
 
 theorem applyBindings_fvar_of_find {bindings : Bindings} {name : String}
@@ -228,7 +234,7 @@ theorem instance_equivalent {base : BasePremiseEvaluator} {language : LanguageDe
   have witness : EquationInstance base language (.apply row.head values)
       (applyBindings bindings row.body) :=
     ⟨0, EquationInstanceAt.forward authored (readsRaw_of_defines defines formed) matchedLeft
-      (by rw [defines.noPremises]; exact PremisesAt.nil matched) target⟩
+      (by rw [defines.noPremises]; exact PremisesAt.nil matched) target (keepsPlace_of_defines defines formed)⟩
   rw [applyBindings_left]
   exact equationInstance_equivalent witness
 
@@ -273,6 +279,10 @@ theorem instance_shape {base : BasePremiseEvaluator} {language : LanguageDef}
     obtain ⟨row, defines, formed⟩ := definitional _ authored
     rw [readsRaw_of_defines defines formed] at notRaw
     cases notRaw
+  | moving authored notPlain _ _ _ _ =>
+    obtain ⟨row, defines, formed⟩ := definitional _ authored
+    rw [keepsPlace_of_defines defines formed] at notPlain
+    cases notPlain
 
 /-! ## Unfolding one definition -/
 

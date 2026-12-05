@@ -25,6 +25,9 @@ The scheduler is the one an agent's page reads run: each read starts at
 `serveAt` of its host's last start, which the agent keeps across reads.
 Core Lean only.
 -/
+module
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Web.RequestPacing
 

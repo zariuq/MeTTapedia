@@ -1,5 +1,7 @@
-import Mathlib.Data.Set.Lattice
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.Data.Set.Lattice
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Composable context views over shared memory identities
@@ -10,6 +12,8 @@ ordered overlay; exclusions belong to the view in which they are declared.
 These contracts do not certify the MeTTa evaluator, persistence, floating point,
 or retrieval quality; the native implementation has separate integration tests.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Memory.ContextViews
 

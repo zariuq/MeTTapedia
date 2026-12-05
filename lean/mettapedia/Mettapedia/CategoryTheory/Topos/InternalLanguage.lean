@@ -1,5 +1,7 @@
-import Mathlib.Order.Heyting.Basic
-import Mathlib.Order.CompleteBooleanAlgebra
+module
+
+public import Mathlib.Order.Heyting.Basic
+public import Mathlib.Order.CompleteBooleanAlgebra
 
 /-!
 # Internal Language Theory for OSLF
@@ -55,6 +57,8 @@ and their semantics follows from the internal logic interpretation!
 - Bell, "Toposes and Local Set Theories" Ch. 3
 - Pitts, "Categorical Logic" in Handbook of Logic in Computer Science
 -/
+
+@[expose] public section
 
 
 namespace Mettapedia.CategoryTheory.Topos.InternalLanguage

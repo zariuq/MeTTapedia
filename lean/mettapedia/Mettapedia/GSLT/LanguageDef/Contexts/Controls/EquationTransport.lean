@@ -380,6 +380,7 @@ theorem bagZ2A_step_isCollection {left right : Pattern}
           | forward member => cases member
           | reverse member => cases member
           | declared member => cases member
+          | moving member => cases member
         · cases derived with
           | bagPerm => simp [OneHoleContext.fill, IsCollection]
           | setPerm => simp [OneHoleContext.fill, IsCollection]

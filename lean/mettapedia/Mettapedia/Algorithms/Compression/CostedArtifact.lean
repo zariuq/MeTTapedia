@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.Basic
+public import Mathlib.Tactic
 
 /-!
 # Refinement under a fixed observation criterion and complete cost
@@ -9,6 +11,8 @@ the original observation. It need not be an equivalence relation: numerical
 error bounds can be nontransitive. No step replaces it by comparison with the
 previous winner. Domains supply the full encoded cost, not a proposal estimate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algorithms.Compression.CostedArtifact
 

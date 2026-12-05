@@ -382,29 +382,22 @@ theorem if_call_source (b : Bool) {live : List Atom} {scope : List String} {valu
           obtain ⟨readErase, _⟩ := reads _ sameBindings
           have readValue := value_of_data chosenData readErase
           rw [readValue] at boundary
-          cases boundary with
-          | producerFunction pending _ =>
-              obtain ⟨⟨inner, same⟩, _⟩ := pending
+          have plain : ¬ Completed.FunctionPending policy (Entry.Value.ofAtom (chosen b)) := by
+            rintro ⟨⟨inner, same⟩, _⟩
+            rw [Entry.Value.erase_ofAtom] at same
+            cases b <;> cases same
+          cases EveryRun.raw_body_return plain boundary batch with
+          | notReducible same =>
               rw [Entry.Value.erase_ofAtom] at same
-              cases b <;> cases same
-          | producerRaw _ =>
-              cases batch with
-              | cons returned tail =>
-                  cases tail
-                  cases returned with
-                  | returned answered =>
-                      cases answered with
-                      | notReducible same =>
-                          rw [Entry.Value.erase_ofAtom] at same
-                          cases b <;> simp [chosen, Atom.notReducible] at same
-                      | stopped stopped =>
-                          rw [Entry.Value.erase_ofAtom] at stopped
-                          exact absurd stopped chosenData.not_stopped
-                      | evaluate _ _ evaluated =>
-                          obtain ⟨after, rfl⟩ := typed_cast_source chosenData chosenEntry
-                            (chosen_types b) (variable_meets_undefined (policy := policy) "t")
-                            evaluated
-                          simp
+              cases b <;> simp [chosen, Atom.notReducible] at same
+          | stopped stopped =>
+              rw [Entry.Value.erase_ofAtom] at stopped
+              exact absurd stopped chosenData.not_stopped
+          | evaluate _ _ evaluated =>
+              obtain ⟨after, rfl⟩ := typed_cast_source chosenData chosenEntry
+                (chosen_types b) (variable_meets_undefined (policy := policy) "t")
+                evaluated
+              simp
 
 /-! ## Every derivation for `(if b yes no)` -/
 

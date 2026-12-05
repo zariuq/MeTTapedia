@@ -1,4 +1,6 @@
-import Std
+module
+
+public import Std
 
 /-!
 # Cooperative service with continuing arrivals
@@ -8,6 +10,8 @@ work. This policy supplies logical service; bounded native slot durations are
 a separate implementation obligation. Extracted from the event-pump contract
 at godelclaw/MeTTapedia commit 562e3c8af4be9f2984bf7783eb71771ce9417d2a.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.CooperativeQueue
 

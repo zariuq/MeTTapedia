@@ -1,4 +1,6 @@
-import Mettapedia.Logic.TheoryModel.Basic
+module
+
+public import Mettapedia.Logic.TheoryModel.Basic
 
 /-!
 # Universes hosting models
@@ -22,6 +24,8 @@ A map of structures that preserves and reflects satisfaction embeds one
 universe of structures into another; the consequences computed in the target
 are then among those computed in the source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,6 +1,8 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Finset.Basic
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Finset.Basic
 
 /-!
 # PLN Conjunction Introduction Rule
@@ -42,6 +44,8 @@ $$(n_A^+, n_A^-) ⊗ (n_B^+, n_B^-) = (n_A^+ × n_B^+, n_A^- × n_B^-)$$
 - Goertzel et al., "Probabilistic Logic Networks" (2009), Chapter 6
 - Nil's nuPLN.tex, Section "Conjunction Introduction"
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.FirstOrder.PLNConjunction
 

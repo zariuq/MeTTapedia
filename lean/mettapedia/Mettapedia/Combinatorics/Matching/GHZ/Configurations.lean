@@ -1,4 +1,6 @@
-import Mettapedia.Combinatorics.Matching.Amplitude
+module
+
+public import Mettapedia.Combinatorics.Matching.Amplitude
 
 /-!
 # Krenn–Gu amplitude predicates
@@ -7,6 +9,8 @@ The reusable weighted perfect-matching amplitude lives in
 `Mettapedia.Combinatorics.Matching.Amplitude`.  This file retains only the
 three-colour GHZ predicate and the Krenn–Gu-specific descent formulation.
 -/
+
+@[expose] public section
 
 namespace GHZ.Configuration
 

@@ -497,7 +497,7 @@ lemma slice_sum_idle
     (fun ω hreg => aug_weight_idle β graph hAcyclic cpt x z ω hreg)
 
 /-- Configurations that agree with `anchor` on `S` and carry one regime pattern. -/
-def patternEvent (X Z S : Finset V) (anchor : V → β) (target : Regime) :
+noncomputable def patternEvent (X Z S : Finset V) (anchor : V → β) (target : Regime) :
     Set ((augNet β graph hAcyclic X Z).JointSpace) :=
   assignEvent (bn := augNet β graph hAcyclic X Z) (obsImage S) (obsRead β S anchor) ∩
     assignEvent (bn := augNet β graph hAcyclic X Z) (regimeImage Z)

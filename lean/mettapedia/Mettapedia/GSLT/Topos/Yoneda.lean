@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Core.LambdaTheoryCategory
-import Mathlib.CategoryTheory.Yoneda
-import Mathlib.CategoryTheory.Limits.Yoneda
-import Mathlib.CategoryTheory.Limits.Preserves.Yoneda
-import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheoryCategory
+public import Mathlib.CategoryTheory.Yoneda
+public import Mathlib.CategoryTheory.Limits.Yoneda
+public import Mathlib.CategoryTheory.Limits.Preserves.Yoneda
+public import Mathlib.CategoryTheory.Monoidal.Closed.Cartesian
 
 /-!
 # Yoneda Embedding for Lambda Theories
@@ -31,6 +33,8 @@ constructing native types via the Grothendieck construction.
 - Mac Lane & Moerdijk, "Sheaves in Geometry and Logic", Chapter I
 - Mathlib `CategoryTheory.Yoneda`
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Topos
 

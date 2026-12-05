@@ -1,5 +1,8 @@
-import Mathlib.Data.List.Basic
-import Mathlib.Logic.Equiv.Basic
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Mathlib.Data.List.Basic
+public import Mathlib.Logic.Equiv.Basic
 
 /-!
 # Ordinals of first appearance
@@ -9,6 +12,8 @@ Later occurrences reuse that coordinate; extending the run does not
 change any earlier coordinate. Authored names and private ordinals have
 disjoint constructors.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -20,7 +25,8 @@ variable {Name : Type u} [DecidableEq Name]
 inductive Coordinate (Name : Type u) where
   | authored (name : Name)
   | fresh (ordinal : Nat)
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.FirstAppearanceOrdinal.Coordinate
 
 def remember (earlier : List Name) (name : Name) : List Name :=
   if name ∈ earlier then earlier else earlier ++ [name]

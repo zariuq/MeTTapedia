@@ -1,4 +1,4 @@
-import Mettapedia.Machines.TIsa.P1WordExecution
+import Mettapedia.Machines.TIsa.WordExecution
 
 /-! # Word slots following an activation's metadata -/
 

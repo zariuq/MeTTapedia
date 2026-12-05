@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # 100 Creative Proofs that x = 2 when 2 + x = 4
@@ -8,6 +10,8 @@ logical, or arithmetic path — all machine-checked by Lean 4.
 
 © 2026 Godelclaw Project — generated for a skeptical friend.
 -/
+
+@[expose] public section
 
 -- For convenience, all proofs work over natural numbers unless noted.
 

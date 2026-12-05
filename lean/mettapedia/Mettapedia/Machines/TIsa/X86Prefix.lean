@@ -88,7 +88,7 @@ theorem unique [MemoryPrimitives] (other : PrefixScanner)
     (mode : proc_mode) (address : BitVec 48) (prefixes : BitVec 52) (rex : BitVec 8) (count : Nat) :
     other mode address prefixes rex count = get_prefixes mode address prefixes rex count := by
   induction count using Nat.strong_induction_on generalizing mode address prefixes rex with
-  | h count induction =>
+  | ind count induction =>
     calc
       other mode address prefixes rex count =
           get_prefixes_body other mode address prefixes rex count := equation ..

@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Count
-import Mettapedia.PLN.WorldModel.WorldModelCalculus
+module
+
+public import Mathlib.Data.Multiset.Count
+public import Mettapedia.PLN.WorldModel.WorldModelCalculus
 
 /-!
 # WM Experiment Interface (Minimal Core)
@@ -17,6 +19,8 @@ It also adds a Blackwell-style factorization wrapper:
 - if `weak = κ ∘ strong`, then any weak query is equivalent to a pulled-back
   strong query, yielding a WM consequence rule.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel.Experiment.PLNWorldModelExperiment
 

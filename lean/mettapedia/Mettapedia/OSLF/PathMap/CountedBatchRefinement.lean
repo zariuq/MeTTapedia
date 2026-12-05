@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Data.Multiset.Dedup
+module
+
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Data.Multiset.Dedup
 
 /-!
 # Counted PathMap batch-mutation refinement
@@ -19,6 +21,8 @@ Both positive and negative witnesses are included.  Duplicate additions and
 removal of absent rows behave exactly like singular updates; projecting to a
 set does not, so presence-only storage cannot implement this contract.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.OSLF.PathMap.CountedBatchRefinement
 

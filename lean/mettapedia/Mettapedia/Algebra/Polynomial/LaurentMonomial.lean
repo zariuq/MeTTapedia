@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Finite Laurent monomial substitution
@@ -7,6 +9,8 @@ Integer exponent tables describe monomial maps on any commutative group.
 Substitution composes those tables; an integer right inverse supplies an
 explicit inverse-value normalization without extracting roots.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Algebra.Polynomial.LaurentMonomial
 

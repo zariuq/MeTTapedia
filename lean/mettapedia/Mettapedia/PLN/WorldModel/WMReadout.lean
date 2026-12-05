@@ -1,3 +1,5 @@
+module
+
 /-!
 # WorldModel readouts: support orders into evidence carriers
 
@@ -18,6 +20,8 @@ Design constraints on the evidence carrier `Q`, by stage:
   of the logic (making a graded algebra the truth algebra changes the logic
   unless its structural laws are separately validated).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.WorldModel
 

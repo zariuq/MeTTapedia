@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mettapedia.GSLT.Core.FunctionalBisimulation
+module
+
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mettapedia.GSLT.Core.FunctionalBisimulation
 
 /-!
 # Maps of transition systems: observations, open maps and their lifts
@@ -35,6 +37,8 @@ bisimulation exactly when its graph is a strong bisimulation between the two sys
   (`derivedBox`, every predecessor) does not commute with pullback. A map that lifts futures need not
   lift pasts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

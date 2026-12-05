@@ -1,5 +1,7 @@
-import Mettapedia.Algebra.QuantaleWeakness
-import Mathlib.Algebra.Group.End
+module
+
+public import Mettapedia.Algebra.QuantaleWeakness
+public import Mathlib.Algebra.Group.End
 
 /-!
 # Scalar actions for MetaMo
@@ -8,6 +10,8 @@ The action is a monoid action preserving binary joins, exposed through standard
 monoid and join homomorphisms. Appraisal and decision specialize this same action.
 The stronger order and continuity properties used by applications are separate.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.MetaMo
 

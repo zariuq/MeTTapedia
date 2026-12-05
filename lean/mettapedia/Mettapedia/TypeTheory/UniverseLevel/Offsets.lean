@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseLevel.Order
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Order
 
 /-!
 # Finite offsets, limits, predecessors and embeddings of level orders
@@ -19,6 +21,8 @@ Positive examples: over the natural numbers the offset is addition and no level 
 Negative examples: doubling is strictly increasing on the natural numbers but is not an
 embedding, since it does not commute with the successor.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -316,13 +320,11 @@ instance : PredLevelOrder Nat where
   pred?
     | 0 => none
     | n + 1 => some n
-  pred?_eq_some := by
-    intro l p
-    cases l with
-    | zero => exact ⟨nofun, fun h => absurd h.symm (Nat.succ_ne_zero p)⟩
-    | succ n =>
-      exact ⟨fun h => congrArg Nat.succ (Option.some.inj h),
-        fun h => congrArg some (Nat.succ.inj h)⟩
+  pred?_eq_some := fun {l p} =>
+    Nat.casesOn (motive := fun n => (match n with | 0 => none | k + 1 => some k) = some p ↔ n = LevelOrder.succ p) l
+      ⟨nofun, fun h => absurd h.symm (Nat.succ_ne_zero p)⟩
+      (fun _ => ⟨fun h => congrArg Nat.succ (Option.some.inj h),
+        fun h => congrArg some (Nat.succ.inj h)⟩)
 
 /-- Over the natural numbers, the offset is addition. -/
 @[simp] theorem nat_addNat (l : Nat) : ∀ k : Nat, LevelOrder.addNat l k = l + k

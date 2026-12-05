@@ -41,6 +41,127 @@ the tasks are handled by the same inductions as the runs of `MarkedValues` (`fin
 
 set_option autoImplicit false
 
+namespace Mettapedia.Languages.MeTTa.HE.RecursiveMachine.Contextual
+
+open RecursiveTasks.Contextual (Configuration Continuation Control Task)
+open Spec.Eval
+open Mettapedia.Languages.MeTTa.OSLFCore (Atom)
+open Spec.Eval.Completed (ArgumentService CastLookup Policy Result)
+
+/-- The immediate successor for control shapes with a single premise-free
+transition. Lookup, publication and world collection use their own rules. -/
+def deterministicReturn (results : List Result) (stack : List Continuation) :
+    Continuation → Option (Control × List Continuation)
+  | .singleton =>
+      some (.returning (results.map Completed.tupleSingleton), stack)
+  | .branches live scope tail =>
+      some (.work (.branches live scope tail results), stack)
+  | .tupleTail head =>
+      some (.returning (results.map (Completed.tuplePrepend head)), stack)
+  | .arguments live scope original requests =>
+      some (.work (.argumentBranches live scope original requests results), stack)
+  | .argumentTail head =>
+      some (.returning (results.map (Completed.argumentPrepend head)), stack)
+  | .functionHeads live scope requests =>
+      some (.work (.functionBranches live scope requests results), stack)
+  | .functionAssemble head =>
+      some (.returning (results.map (Completed.functionAssemble head)), stack)
+  | .diagnostics errors activation =>
+      some (.returning (results ++ Completed.diagnosticResults errors activation), stack)
+  | .boundaryBatch live scope caller site =>
+      some (.work (.boundaryBatch live scope caller site results), stack)
+  | .calls live scope expected =>
+      some (.work (.calls live scope expected results), stack)
+  | .append remaining =>
+      some (.work remaining, .prepend results :: stack)
+  | .prepend selected =>
+      some (.returning (selected ++ results), stack)
+  | .publish _ | .collect _ => none
+
+/-- Structural work with an immediate, premise-free successor. -/
+def deterministicWork (stack : List Continuation) : Task → Option (Control × List Continuation)
+  | (.tuple _ _ [] activation) =>
+      some (.returning [(.expression .active [], activation)], stack)
+  | (.tuple live scope [value] activation) =>
+      some (.work (.atom live scope value Atom.undefinedType activation), .singleton :: stack)
+  | (.tuple live scope (head :: second :: remaining) activation) =>
+      some (.work (.atom (.expression ((second :: remaining).map Entry.Value.erase) :: live)
+        scope head Atom.undefinedType activation), .branches live scope (second :: remaining) :: stack)
+  | (.arguments _ _ [] activation) =>
+      some (.returning [(Entry.Value.argumentPacket [], activation)], stack)
+  | (.arguments live scope (request :: requests) activation) =>
+      some (.work (.atom (Completed.argumentScope requests ++ live) scope request.1 request.2 activation),
+        .arguments live scope request.1 requests :: stack)
+  | (.invocations live scope expected signature operator arguments (activation :: more)) =>
+      some (.work (.function (Completed.invocationReturnType signature :: live) scope expected signature
+        operator arguments activation), .calls live scope (Completed.invocationReturnType signature) ::
+          .append (.invocations live scope expected signature operator arguments more) :: stack)
+  | (.calls live scope expected (head :: heads)) =>
+      some (.work (.call live scope head.1 expected head.2), .append (.calls live scope expected heads) :: stack)
+  | (.boundaryBatch live scope caller site (head :: heads)) =>
+      some (.work (.boundary live scope caller site head.1 head.2),
+        .append (.boundaryBatch live scope caller site heads) :: stack)
+  | (.boundary live scope _ (.returned original expected) value activation) =>
+      some (.work (.returned live scope original expected value activation), stack)
+  | (.branches _ _ _ []) | (.argumentBranches _ _ _ _ [])
+  | (.functionBranches _ _ _ []) | (.invocations _ _ _ _ _ _ [])
+  | (.calls _ _ _ []) | (.equations _ _ _ _ _ [])
+  | (.boundaryBatch _ _ _ _ []) => some (.returning [], stack)
+  | _ => none
+
+/-- Select the exact successor of a recognized control shape. -/
+def deterministicStep : (Control × List Continuation) → Option (Control × List Continuation)
+  | (.returning results, frame :: stack) => deterministicReturn results stack frame
+  | (.work task, stack) => deterministicWork stack task
+  | _ => none
+
+/-- The resolved successor keeps the complete local control and stack. -/
+theorem localStepWith_deterministic_iff {admission : ArgumentService} {space : Space}
+    {dispatch : Spec.Eval.GroundedDispatch} {lookup : CastLookup} {policy : Policy}
+    {source target : Control × List Continuation} (computed : deterministicStep source = some target)
+    (other : Control × List Continuation) :
+    LocalStepWith admission space dispatch lookup policy source other ↔ other = target := by
+  constructor
+  · intro step
+    cases step <;> first | exact Option.some.inj computed | cases computed
+  · rintro rfl
+    unfold deterministicStep at computed
+    split at computed <;> try contradiction
+    all_goals first | unfold deterministicReturn at computed | unfold deterministicWork at computed
+    all_goals split at computed <;> first | contradiction | cases computed
+    all_goals constructor
+
+/-- The selected control shape does not leave the current space or alter the preceding output. -/
+theorem step_deterministic_iff {space : Space} {dispatch : Spec.Eval.GroundedDispatch}
+    {lookup : CastLookup} {policy : Policy} {emitted : List Result}
+    {before after : Control} {stack remaining : List Continuation}
+    (computed : deterministicStep (before, stack) = some (after, remaining)) (other : Configuration) :
+    Step dispatch lookup policy ⟨space, before, stack, emitted⟩ other ↔
+      other = ⟨space, after, remaining, emitted⟩ := by
+  constructor
+  · intro step
+    cases step with
+    | internal move =>
+      obtain ⟨sameControl, sameStack⟩ := Prod.mk.inj ((localStepWith_deterministic_iff computed _).mp move)
+      subst sameControl
+      subst sameStack
+      rfl
+    | publish => cases computed
+  · rintro rfl
+    exact .internal ((localStepWith_deterministic_iff computed _).mpr rfl)
+
+example (results : List Result) (stack : List Continuation) :
+    deterministicStep (.returning results, .prepend results :: stack) =
+      some (.returning (results ++ results), stack) := rfl
+
+example (results : List Result) (stack : List Continuation) (caller : Completed.Frame) :
+    deterministicStep (.returning results, .collect caller :: stack) = none := rfl
+
+#print axioms localStepWith_deterministic_iff
+#print axioms step_deterministic_iff
+
+end Mettapedia.Languages.MeTTa.HE.RecursiveMachine.Contextual
+
 noncomputable section
 
 namespace Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.DialectsAsStrategies.TriangleFootprints
@@ -115,6 +236,16 @@ theorem fine_det {x y : HEConfig} (moves : HEStep dispatch lookup policy x y)
     Fine dispatch lookup policy x :=
   .step ⟨y, moves⟩ fun z step => by rw [only z step]; exact next
 
+open Mettapedia.Languages.MeTTa.HE.RecursiveMachine.Contextual (deterministicStep step_deterministic_iff) in
+open Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual (Control) in
+theorem fine_deterministic {space : Space} {emitted : List Result}
+    {before after : Control} {stack remaining : List Continuation}
+    (computed : deterministicStep (before, stack) = some (after, remaining))
+    (next : Fine dispatch lookup policy ⟨space, after, remaining, emitted⟩) :
+    Fine dispatch lookup policy ⟨space, before, stack, emitted⟩ :=
+  fine_det ((step_deterministic_iff computed _).mpr rfl)
+    (fun z step => (step_deterministic_iff computed z).mp step) next
+
 /-- Steps keep the space. -/
 theorem space_fixed {x y : HEConfig}
     (path : Relation.ReflTransGen (HEStep dispatch lookup policy) x y) : y.space = x.space := by
@@ -167,9 +298,7 @@ theorem fine_singleton {R : List Result}
     (next : Fine dispatch lookup policy ⟨space, .returning (R.map Completed.tupleSingleton), stack,
       emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning R, .singleton :: stack, emitted⟩ :=
-  fine_det (.internal .singleton) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_branches_frame {live : List Atom} {scope : List String} {tail : List Entry.Value}
     {heads : List Result}
@@ -177,32 +306,24 @@ theorem fine_branches_frame {live : List Atom} {scope : List String} {tail : Lis
       emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning heads, .branches live scope tail :: stack,
       emitted⟩ :=
-  fine_det (.internal .branches) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_tupleTail {head : Entry.Value} {R : List Result}
     (next : Fine dispatch lookup policy ⟨space, .returning (R.map (Completed.tuplePrepend head)),
       stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning R, .tupleTail head :: stack, emitted⟩ :=
-  fine_det (.internal .tupleTail) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_append {remaining : Mettapedia.Languages.MeTTa.HE.RecursiveTasks.Contextual.Task}
     {R : List Result}
     (next : Fine dispatch lookup policy ⟨space, .work remaining, .prepend R :: stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning R, .append remaining :: stack, emitted⟩ :=
-  fine_det (.internal .append) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_prepend {selected R : List Result}
     (next : Fine dispatch lookup policy ⟨space, .returning (selected ++ R), stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning R, .prepend selected :: stack, emitted⟩ :=
-  fine_det (.internal .prepend) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_calls_frame {live : List Atom} {scope : List String} {expected : Atom}
     {rows : List Result}
@@ -210,18 +331,14 @@ theorem fine_calls_frame {live : List Atom} {scope : List String} {expected : At
       emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning rows, .calls live scope expected :: stack,
       emitted⟩ :=
-  fine_det (.internal .calls) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_diagnostics {errors : List Atom} {activation : Frame} {R : List Result}
     (next : Fine dispatch lookup policy ⟨space,
       .returning (R ++ Completed.diagnosticResults errors activation), stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning R, .diagnostics errors activation :: stack,
       emitted⟩ :=
-  fine_det (.internal .diagnostics) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_boundaryBatch_frame {live : List Atom} {scope : List String} {caller : Option Atom}
     {site : Completed.Boundary} {rows : List Result}
@@ -229,9 +346,7 @@ theorem fine_boundaryBatch_frame {live : List Atom} {scope : List String} {calle
       stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .returning rows,
       .boundaryBatch live scope caller site :: stack, emitted⟩ :=
-  fine_det (.internal .boundaryBatch) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 /-- The publication frame: every answer is answerable, so all are kept. -/
 theorem fine_publish {R : List Result} {original : Atom} (clean : ∀ r ∈ R, Answerable r.1.erase)
@@ -274,9 +389,7 @@ theorem fine_tuple_singleton {v : Entry.Value} {activation : Frame}
     (next : Fine dispatch lookup policy ⟨space,
       .work (.atom live scope v Atom.undefinedType activation), .singleton :: stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .work (.tuple live scope [v] activation), stack, emitted⟩ :=
-  fine_det (.internal .tupleSingleton) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_tuple_cons {head second : Entry.Value} {remaining : List Entry.Value} {activation : Frame}
     (next : Fine dispatch lookup policy ⟨space,
@@ -285,16 +398,12 @@ theorem fine_tuple_cons {head second : Entry.Value} {remaining : List Entry.Valu
         emitted⟩) :
     Fine dispatch lookup policy ⟨space, .work (.tuple live scope (head :: second :: remaining)
       activation), stack, emitted⟩ :=
-  fine_det (.internal .tupleCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_branches_nil {tail : List Entry.Value}
     (next : Fine dispatch lookup policy ⟨space, .returning [], stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .work (.branches live scope tail []), stack, emitted⟩ :=
-  fine_det (.internal .branchesNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_branches_cons {tail : List Entry.Value} {head : Result} {heads : List Result}
     (clean : ¬ IsEmptyOrErrorRel head.1.erase)
@@ -312,26 +421,20 @@ theorem fine_branches_cons {tail : List Entry.Value} {head : Result} {heads : Li
 theorem fine_calls_nil {expected : Atom}
     (next : Fine dispatch lookup policy ⟨space, .returning [], stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .work (.calls live scope expected []), stack, emitted⟩ :=
-  fine_det (.internal .callsNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_calls_cons {expected : Atom} {head : Result} {heads : List Result}
     (next : Fine dispatch lookup policy ⟨space, .work (.call live scope head.1 expected head.2),
       .append (.calls live scope expected heads) :: stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .work (.calls live scope expected (head :: heads)), stack,
       emitted⟩ :=
-  fine_det (.internal .callsCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_equations_nil {original : Entry.Value} {expected : Atom} {activation : Frame}
     (next : Fine dispatch lookup policy ⟨space, .returning [], stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .work (.equations live scope original expected activation []),
       stack, emitted⟩ :=
-  fine_det (.internal .equationsNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_boundary_producer {caller : Option Atom} {value : Entry.Value} {activation : Frame}
     (raw : ¬ Completed.FunctionPending policy value)
@@ -349,9 +452,7 @@ theorem fine_boundaryBatch_nil {caller : Option Atom} {site : Completed.Boundary
     (next : Fine dispatch lookup policy ⟨space, .returning [], stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .work (.boundaryBatch live scope caller site []), stack,
       emitted⟩ :=
-  fine_det (.internal .boundaryBatchNil) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_boundaryBatch_cons {caller : Option Atom} {site : Completed.Boundary} {head : Result}
     {heads : List Result}
@@ -359,9 +460,7 @@ theorem fine_boundaryBatch_cons {caller : Option Atom} {site : Completed.Boundar
       .append (.boundaryBatch live scope caller site heads) :: stack, emitted⟩) :
     Fine dispatch lookup policy ⟨space, .work (.boundaryBatch live scope caller site (head :: heads)),
       stack, emitted⟩ :=
-  fine_det (.internal .boundaryBatchCons) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_boundary_returned {caller : Option Atom} {original value : Entry.Value} {expected : Atom}
     {activation : Frame}
@@ -370,9 +469,7 @@ theorem fine_boundary_returned {caller : Option Atom} {original value : Entry.Va
     Fine dispatch lookup policy ⟨space,
       .work (.boundary live scope caller (.returned original expected) value activation), stack,
         emitted⟩ :=
-  fine_det (.internal .boundaryReturned) (fun z step => by
-    cases step with
-    | internal l => cases l; rfl) next
+  fine_deterministic rfl next
 
 theorem fine_returned_evaluate {original value : Entry.Value} {expected : Atom} {activation : Frame}
     (notRefused : value.erase ≠ Atom.notReducible) (notStopped : ¬ IsEmptyOrErrorRel value.erase)
@@ -392,16 +489,28 @@ end Tasks
 
 /-! ## The logical relation -/
 
+def RunsTo (finishes : HEConfig → Prop) (atoms : List Atom) (v : Entry.Value) (L : List Atom) : Prop :=
+  ∀ (live : List Atom) (scope : List String) (activation : Frame) (stack : List Continuation)
+    (emitted : List Result),
+    (∀ R : List Result, R.map (fun r => r.1.erase) = L →
+      finishes ⟨Space.ofList atoms, .returning R, stack, emitted⟩) →
+    finishes ⟨Space.ofList atoms,
+      .work (.atom live scope v Atom.undefinedType activation), stack, emitted⟩
+
+def QueryTo (finishes : HEConfig → Prop) (atoms : List Atom) (f : String) (vals A : List Atom) : Prop :=
+  ∀ (live : List Atom) (scope : List String) (activation : Frame) (value : Entry.Value),
+    value.erase = .expression (.symbol f :: vals) →
+    ∀ (stack : List Continuation) (emitted : List Result),
+      (∀ R : List Result, R.map (fun r => r.1.erase) = A →
+        finishes ⟨Space.ofList atoms, .returning R, stack, emitted⟩) →
+      finishes ⟨Space.ofList atoms,
+        .work (.call live scope value Atom.undefinedType activation), stack, emitted⟩
+
 /-- **Every run from pending work on `v` finishes, with answers `L`**: under every continuation stack
 that is `Fine` on every batch whose atoms are `L`, pending work on `v` is `Fine`. -/
 def FineRuns (dispatch : GroundedDispatch) (lookup : CastLookup) (policy : Policy)
     (atoms : List Atom) (v : Entry.Value) (L : List Atom) : Prop :=
-  ∀ (live : List Atom) (scope : List String) (activation : Frame) (stack : List Continuation)
-    (emitted : List Result),
-    (∀ R : List Result, R.map (fun r => r.1.erase) = L →
-      Fine dispatch lookup policy ⟨Space.ofList atoms, .returning R, stack, emitted⟩) →
-    Fine dispatch lookup policy ⟨Space.ofList atoms,
-      .work (.atom live scope v Atom.undefinedType activation), stack, emitted⟩
+  RunsTo (Fine dispatch lookup policy) atoms v L
 
 /-- **Every marked presentation of `t` runs finely to `L`.** -/
 def FineEval (dispatch : GroundedDispatch) (lookup : CastLookup) (policy : Policy)
@@ -411,13 +520,7 @@ def FineEval (dispatch : GroundedDispatch) (lookup : CastLookup) (policy : Polic
 /-- **Every query of `(f vals)`, on every call value, runs finely to `A`.** -/
 def FineQuery (dispatch : GroundedDispatch) (lookup : CastLookup) (policy : Policy)
     (atoms : List Atom) (f : String) (vals A : List Atom) : Prop :=
-  ∀ (live : List Atom) (scope : List String) (activation : Frame) (value : Entry.Value),
-    value.erase = .expression (.symbol f :: vals) →
-    ∀ (stack : List Continuation) (emitted : List Result),
-      (∀ R : List Result, R.map (fun r => r.1.erase) = A →
-        Fine dispatch lookup policy ⟨Space.ofList atoms, .returning R, stack, emitted⟩) →
-      Fine dispatch lookup policy ⟨Space.ofList atoms,
-        .work (.call live scope value Atom.undefinedType activation), stack, emitted⟩
+  QueryTo (Fine dispatch lookup policy) atoms f vals A
 
 /-- **A data atom**: its cast is the only step, and every cast result is the atom. -/
 theorem fine_data (answers : AnswersUndefined lookup) (contract : LookupContract lookup)
@@ -794,21 +897,68 @@ theorem fine_query_equations {atoms : List Atom} (program : ScopedProgram atoms)
 
 /-- **A marked call whose root HE interprets**: the tuple entry or the fallback (with no
 diagnostics), the argument product, the calls of each combination, the publication. -/
-theorem fine_node (contract : LookupContract lookup) {atoms : List Atom} {f : String}
+theorem fine_node_of_transitions {finishes : HEConfig → Prop}
+    (advance : ∀ {space : Space} {live : List Atom} {scope : List String} {value : Entry.Value}
+      {activation : Frame} {stack : List Continuation} {emitted : List Result},
+      let x : HEConfig := ⟨space, .work (.atom live scope value Atom.undefinedType activation),
+        stack, emitted⟩
+      (∃ y, HEStep dispatch lookup policy x y) →
+      (∀ y, HEStep dispatch lookup policy x y → finishes y) → finishes x)
+    (publish : ∀ {space : Space} {stack : List Continuation} {emitted : List Result}
+      {R : List Result} {original : Atom}
+      (_clean : ∀ r ∈ R, Answerable r.1.erase)
+          (_next : finishes ⟨space,
+            .returning (R.map (Completed.publishResult policy original)), stack, emitted⟩),
+          finishes ⟨space, .returning R, .publish original :: stack, emitted⟩)
+    (callsFrame : ∀ {space : Space} {stack : List Continuation} {emitted : List Result}
+      {live : List Atom} {scope : List String} {expected : Atom}
+          {rows : List Result}
+          (_next : finishes ⟨space, .work (.calls live scope expected rows), stack,
+            emitted⟩),
+          finishes ⟨space, .returning rows, .calls live scope expected :: stack,
+            emitted⟩)
+    (calls : ∀ (atoms : List Atom) {live : List Atom} {scope : List String} {f : String}
+          (Q : List Atom → List Atom),
+          ∀ (rows : List Result),
+            (∀ r ∈ rows, ∃ vals, r.1.erase = .expression (.symbol f :: vals) ∧
+              QueryTo finishes atoms f vals (Q vals)) →
+            ∀ (stack : List Continuation) (emitted : List Result),
+              (∀ R : List Result, R.map (fun r => r.1.erase) =
+                  rows.flatMap (fun r => Q (HENested.argsOf r.1.erase)) →
+                finishes ⟨Space.ofList atoms, .returning R, stack, emitted⟩) →
+              finishes ⟨Space.ofList atoms,
+                .work (.calls live scope Atom.undefinedType rows), stack, emitted⟩)
+    (tuple : ∀ (atoms : List Atom),
+          ∀ (vs : List Entry.Value) (Ls : List (List Atom)), vs ≠ [] →
+            List.Forall₂ (fun v L => RunsTo finishes atoms v L ∧ ∀ a ∈ L, Answerable a)
+              vs Ls →
+            ∀ (live : List Atom) (scope : List String) (activation : Frame) (stack : List Continuation)
+              (emitted : List Result),
+              (∀ R : List Result, R.map (fun r => r.1.erase) = (combos Ls).map Atom.expression →
+                finishes ⟨Space.ofList atoms, .returning R, stack, emitted⟩) →
+              finishes ⟨Space.ofList atoms, .work (.tuple live scope vs activation),
+                stack, emitted⟩)
+    (diagnostics : ∀ {space : Space} {stack : List Continuation} {emitted : List Result}
+      {errors : List Atom} {activation : Frame} {R : List Result}
+          (_next : finishes ⟨space,
+            .returning (R ++ Completed.diagnosticResults errors activation), stack, emitted⟩),
+          finishes ⟨space, .returning R, .diagnostics errors activation :: stack,
+            emitted⟩)
+    (contract : LookupContract lookup) {atoms : List Atom} {f : String}
     {ts : List Atom} {Ls : List (List Atom)} (head : DataAtom (.symbol f))
     (untyped : (Space.ofList atoms).atoms.filter (typeRegion (.symbol f)) = [])
     (closed : ∀ name,
       ¬ Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge.AtomOccurs (.expression (.symbol f :: ts)) name)
-    (headFine : FineRuns dispatch lookup policy atoms (.symbol f) [.symbol f])
+    (headFine : RunsTo finishes atoms (.symbol f) [.symbol f])
     {readiness : Entry.Status} {vs : List Entry.Value}
     (interpreted : policy.reentry = .reinterpret ∨ readiness = .active)
     (erased : vs.map Entry.Value.erase = ts)
-    (args : List.Forall₂ (fun v L => FineRuns dispatch lookup policy atoms v L ∧
+    (args : List.Forall₂ (fun v L => RunsTo finishes atoms v L ∧
       ∀ a ∈ L, Answerable a) vs Ls)
     (Q : List Atom → List Atom)
-    (apps : ∀ vals ∈ combos Ls, FineQuery dispatch lookup policy atoms f vals (Q vals) ∧
+    (apps : ∀ vals ∈ combos Ls, QueryTo finishes atoms f vals (Q vals) ∧
       ∀ a ∈ Q vals, Answerable a) :
-    FineRuns dispatch lookup policy atoms (.expression readiness (.symbol f :: vs))
+    RunsTo finishes atoms (.expression readiness (.symbol f :: vs))
       ((combos Ls).flatMap Q) := by
   intro live scope activation stack emitted cont
   have eraseV : (Entry.Value.expression readiness (.symbol f :: vs)).erase =
@@ -849,25 +999,25 @@ theorem fine_node (contract : LookupContract lookup) {atoms : List Atom} {f : St
     exact (apps vals valsMem).2 a inner
   -- the publication, then the caller's continuation
   have afterPublish : ∀ R : List Result, R.map (fun r => r.1.erase) = (combos Ls).flatMap Q →
-      Fine dispatch lookup policy ⟨Space.ofList atoms, .returning R,
+      finishes ⟨Space.ofList atoms, .returning R,
         .publish (.expression (.symbol f :: ts)) :: stack, emitted⟩ := by
     intro R eraseR
-    apply fine_publish (HENested.clean_of_erase eraseR answerableAll)
+    apply publish (HENested.clean_of_erase eraseR answerableAll)
     apply cont
     rw [publish_erase, eraseR]
   -- the rows of the argument product, then their calls
   have afterRows : ∀ (rest : List Continuation),
       (∀ R : List Result, R.map (fun r => r.1.erase) = (combos Ls).flatMap Q →
-        Fine dispatch lookup policy ⟨Space.ofList atoms, .returning R, rest, emitted⟩) →
+        finishes ⟨Space.ofList atoms, .returning R, rest, emitted⟩) →
       ∀ rows : List Result, rows.map (fun r => r.1.erase) =
           (combos ([.symbol f] :: Ls)).map Atom.expression →
-        Fine dispatch lookup policy ⟨Space.ofList atoms, .returning rows,
+        finishes ⟨Space.ofList atoms, .returning rows,
           .calls live scope Atom.undefinedType :: rest, emitted⟩ := by
     intro rest restFine rows eraseRows
     rw [combos_head] at eraseRows
-    apply fine_calls_frame
+    apply callsFrame
     have queries : ∀ r ∈ rows, ∃ vals, r.1.erase = .expression (.symbol f :: vals) ∧
-        FineQuery dispatch lookup policy atoms f vals (Q vals) := by
+        QueryTo finishes atoms f vals (Q vals) := by
       intro r member
       have inRows : r.1.erase ∈ ((combos Ls).map (Atom.symbol f :: ·)).map Atom.expression := by
         rw [← eraseRows]
@@ -875,7 +1025,7 @@ theorem fine_node (contract : LookupContract lookup) {atoms : List Atom} {f : St
       rw [List.map_map] at inRows
       obtain ⟨vals, valsMem, valsEq⟩ := List.mem_map.mp inRows
       exact ⟨vals, valsEq.symm, (apps vals valsMem).1⟩
-    apply fine_calls atoms Q rows queries rest emitted
+    apply calls atoms Q rows queries rest emitted
     intro R eraseR
     apply restFine
     rw [eraseR]
@@ -884,13 +1034,13 @@ theorem fine_node (contract : LookupContract lookup) {atoms : List Atom} {f : St
       rw [List.flatMap_map]
     rw [viaAtoms, eraseRows, List.map_map, List.flatMap_map]
     rfl
-  have argsAll : List.Forall₂ (fun v L => FineRuns dispatch lookup policy atoms v L ∧
+  have argsAll : List.Forall₂ (fun v L => RunsTo finishes atoms v L ∧
       ∀ a ∈ L, Answerable a) (Entry.Value.symbol f :: vs) ([.symbol f] :: Ls) :=
     .cons ⟨headFine, fun a member => by
       rw [List.mem_singleton] at member
       subst member
       exact answerable_of_data head⟩ args
-  refine .step ⟨_, .internal (LocalStepWith.atomTuple entry readV occurrences)⟩ ?_
+  refine advance ⟨_, .internal (LocalStepWith.atomTuple entry readV occurrences)⟩ ?_
   intro y step
   cases step with
   | internal l =>
@@ -902,7 +1052,7 @@ theorem fine_node (contract : LookupContract lookup) {atoms : List Atom} {f : St
           simp only [Entry.Value.expression.injEq, List.cons.injEq] at shaped
           obtain ⟨_, rfl, rfl⟩ := shaped
           rw [published]
-          exact fine_tuple atoms (.symbol f :: vs) ([.symbol f] :: Ls) (List.cons_ne_nil _ _) argsAll
+          exact tuple atoms (.symbol f :: vs) ([.symbol f] :: Ls) (List.cons_ne_nil _ _) argsAll
             _ scope activation _ emitted (afterRows _ afterPublish)
       | atomFunction _ shaped chosen =>
           rw [readV] at shaped
@@ -919,10 +1069,10 @@ theorem fine_node (contract : LookupContract lookup) {atoms : List Atom} {f : St
           simp only [Completed.InvocationSelection.exhausted.injEq, and_true] at exhausted
           subst exhausted
           rw [published]
-          refine fine_tuple atoms (.symbol f :: vs) ([.symbol f] :: Ls) (List.cons_ne_nil _ _) argsAll
+          refine tuple atoms (.symbol f :: vs) ([.symbol f] :: Ls) (List.cons_ne_nil _ _) argsAll
             _ scope activation _ emitted (afterRows _ ?_)
           intro R eraseR
-          apply fine_diagnostics
+          apply diagnostics
           simp only [Completed.diagnosticResults, List.map_nil, List.append_nil]
           exact afterPublish R eraseR
       | atomSelectionFailed _ shaped chosen =>
@@ -932,6 +1082,30 @@ theorem fine_node (contract : LookupContract lookup) {atoms : List Atom} {f : St
           rw [operatorErase] at chosen
           have exhausted := selectionExact chosen
           simp at exhausted
+
+theorem fine_node (contract : LookupContract lookup) {atoms : List Atom} {f : String}
+    {ts : List Atom} {Ls : List (List Atom)} (head : DataAtom (.symbol f))
+    (untyped : (Space.ofList atoms).atoms.filter (typeRegion (.symbol f)) = [])
+    (closed : ∀ name,
+      ¬ Mettapedia.Languages.MeTTa.HE.Spec.Match.Merge.AtomOccurs (.expression (.symbol f :: ts)) name)
+    (headFine : FineRuns dispatch lookup policy atoms (.symbol f) [.symbol f])
+    {readiness : Entry.Status} {vs : List Entry.Value}
+    (interpreted : policy.reentry = .reinterpret ∨ readiness = .active)
+    (erased : vs.map Entry.Value.erase = ts)
+    (args : List.Forall₂ (fun v L => FineRuns dispatch lookup policy atoms v L ∧
+      ∀ a ∈ L, Answerable a) vs Ls)
+    (Q : List Atom → List Atom)
+    (apps : ∀ vals ∈ combos Ls, FineQuery dispatch lookup policy atoms f vals (Q vals) ∧
+      ∀ a ∈ Q vals, Answerable a) :
+    FineRuns dispatch lookup policy atoms (.expression readiness (.symbol f :: vs))
+      ((combos Ls).flatMap Q) := by
+  refine fine_node_of_transitions (finishes := Fine dispatch lookup policy)
+    (fun moves all => .step moves all) (@fine_publish dispatch lookup policy)
+    (@fine_calls_frame dispatch lookup policy) (@fine_calls dispatch lookup policy)
+    (fine_tuple (dispatch := dispatch) (lookup := lookup) (policy := policy))
+    (@fine_diagnostics dispatch lookup policy) contract head untyped closed headFine
+    interpreted erased args Q apps
+
 
 /-! ## Every settling term -/
 

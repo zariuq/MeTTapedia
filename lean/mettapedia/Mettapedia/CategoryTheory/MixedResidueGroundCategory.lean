@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.MixedResidueContexts
+module
+
+public import Mettapedia.CategoryTheory.MixedResidueContexts
 
 /-!
 # Actual closed-value categories for mixed residue contexts
@@ -8,6 +10,8 @@ the complete context action. Their local composition laws earn the category
 with closed values at the distinguished origin. Local cancellation, when
 available, earns injectivity of every complete context action.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

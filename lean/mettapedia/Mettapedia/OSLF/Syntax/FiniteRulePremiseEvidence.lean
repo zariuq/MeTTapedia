@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
+module
+
+public import Mettapedia.OSLF.Syntax.FiniteRulePremiseLists
 
 /-!
 # Evidence at every ordered premise
@@ -7,6 +9,8 @@ These constructors supply the dependent function expected by the finite rule
 polynomial. They retain the list address even when two premises have the same
 judgment. No witness is selected from a proposition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

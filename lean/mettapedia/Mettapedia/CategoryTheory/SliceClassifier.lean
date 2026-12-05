@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Subobject.Classifier.Defs
-import Mathlib.CategoryTheory.Limits.Over
-import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mathlib.CategoryTheory.Subobject.Classifier.Defs
+public import Mathlib.CategoryTheory.Limits.Over
+public import Mathlib.CategoryTheory.Limits.Constructions.Over.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Classifiers in slice categories
@@ -12,6 +14,8 @@ product pullback. Uniqueness pastes that same square back to the original
 classifier, so both the characteristic coordinate and the base coordinate
 are retained.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

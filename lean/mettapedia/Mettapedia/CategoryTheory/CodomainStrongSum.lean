@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.CodomainComprehensionFibration
-import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
+module
+
+public import Mettapedia.CategoryTheory.CodomainComprehensionFibration
+public import Mathlib.CategoryTheory.FiberedCategory.Cocartesian
 
 /-!
 # Strong dependent sums in codomain comprehension
@@ -9,6 +11,8 @@ chosen Cartesian lift. Applying domain to this square gives the strong
 sum comparison. Its full computation is proved from the pullback
 projections; the square is also genuinely opcartesian.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

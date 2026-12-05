@@ -1,4 +1,6 @@
-import Mathlib.Order.WellFounded
+module
+
+public import Mathlib.Order.WellFounded
 
 /-!
 # Dependencies ranked by an independent well-founded order
@@ -14,6 +16,8 @@ impossible.  The final induction theorem is the recursion principle needed by
 forcing, tracing, compaction, and ownership proofs: a node may be processed
 after all values it depends on.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

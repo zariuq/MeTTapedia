@@ -1,6 +1,8 @@
-import Mathlib.MeasureTheory.Measure.AddContent
-import Mathlib.MeasureTheory.Measure.Map
-import Mathlib.Order.Disjointed
+module
+
+public import Mathlib.MeasureTheory.Measure.AddContent
+public import Mathlib.MeasureTheory.Measure.Map
+public import Mathlib.Order.Disjointed
 
 /-!
 # Additivity, continuity, and measurable observations
@@ -10,6 +12,8 @@ complete Boolean algebra their combination is equivalent to countable
 additivity. For ordinary measures the additivity laws concern measurable
 events; values of an additive content on other subsets are not observations.
 -/
+
+@[expose] public section
 
 open Filter Set MeasureTheory
 open scoped ENNReal Topology Function

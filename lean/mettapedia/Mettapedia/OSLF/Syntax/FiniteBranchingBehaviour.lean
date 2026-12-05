@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.FinitePowerset
-import Mettapedia.OSLF.Syntax.DeterministicGSOSBehaviour
+module
+
+public import Mettapedia.CategoryTheory.FinitePowerset
+public import Mettapedia.OSLF.Syntax.DeterministicGSOSBehaviour
 
 /-!
 # Actual labelwise finitely branching behavior
@@ -9,6 +11,8 @@ so infinitely many different actions may be enabled. Direct image relabels the
 complete finite successor set. The deterministic profile embeds naturally;
 neither total finite support nor receipt recovery is inferred.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

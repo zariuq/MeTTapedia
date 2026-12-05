@@ -1,3 +1,4 @@
+import Mettapedia.Logic.MarkovLogicInfiniteInfluenceTransport
 import Mettapedia.Analysis.ENNRealGeometric
 import Mettapedia.Logic.MarkovLogicInfiniteGridExample
 import Mettapedia.Logic.MarkovLogicInfiniteExistence
@@ -3042,40 +3043,20 @@ theorem OriginConnectedRegion.exists_gridAdjacent_partition_cross
     (U : GridNode → Prop)
     (hpos : ∃ a ∈ inside, U a)
     (hneg : ∃ b ∈ inside, ¬ U b) :
-    ∃ a ∈ inside, ∃ b ∈ inside, U a ∧ ¬ U b ∧ gridAdjacent a b := by
-  let R : {p // p ∈ inside} → {p // p ∈ inside} → Prop :=
-    fun a b => gridAdjacent a.1 b.1
-  have hconnSub :
-      ∀ a b : {p // p ∈ inside}, Relation.ReflTransGen R a b := by
-    intro a b
-    exact reflTransGen_gridAdjacentInRegion_subtype a.2 b.2
-      (hconn.reachable_between a.2 b.2)
-  rcases hpos with ⟨a, haInside, haU⟩
-  rcases hneg with ⟨b, hbInside, hbU⟩
-  rcases
-    exists_rel_cross_of_reflTransGen_connected
-      (R := R) hconnSub (fun p : {p // p ∈ inside} => U p.1)
-      ⟨⟨a, haInside⟩, haU⟩ ⟨⟨b, hbInside⟩, hbU⟩ with
-    ⟨x, y, hxU, hyU, hxy⟩
-  exact ⟨x.1, x.2, y.1, y.2, hxU, hyU, hxy⟩
+    ∃ a ∈ inside, ∃ b ∈ inside, U a ∧ ¬ U b ∧ gridAdjacent a b :=
+  hconn.gridConnectedRegion.exists_gridAdjacent_partition_cross U hpos hneg
 
 theorem OriginConnectedRegion.gridAdjacentRegionGraph_connected
     {inside : Region GridNode} (hconn : OriginConnectedRegion inside) :
-    (gridAdjacentRegionGraph inside).Connected := by
-  refine gridAdjacentRegionGraph_connected_of_reflTransGen
-    ⟨⟨gridOrigin, hconn.1⟩⟩ ?_
-  intro a b
-  exact reflTransGen_gridAdjacentInRegion_subtype a.2 b.2
-    (hconn.reachable_between a.2 b.2)
+    (gridAdjacentRegionGraph inside).Connected :=
+  hconn.gridConnectedRegion.gridAdjacentRegionGraph_connected
 
 theorem OriginConnectedRegion.exists_preconnected_delete_vertex
     {inside : Region GridNode} (hconn : OriginConnectedRegion inside) :
     ∃ v : {p // p ∈ inside},
       ((gridAdjacentRegionGraph inside).induce
-        ({v}ᶜ : Set {p // p ∈ inside})).Preconnected := by
-  exact
-    hconn.gridAdjacentRegionGraph_connected
-      |>.exists_preconnected_induce_compl_singleton_of_finite
+        ({v}ᶜ : Set {p // p ∈ inside})).Preconnected :=
+  hconn.gridConnectedRegion.exists_preconnected_delete_vertex
 
 theorem OriginConnectedRegion.exists_delete_vertex_gridAdjacentInRegion_preconnected
     {inside : Region GridNode} (hconn : OriginConnectedRegion inside) :
@@ -3084,58 +3065,8 @@ theorem OriginConnectedRegion.exists_delete_vertex_gridAdjacentInRegion_preconne
         a ∈ inside.erase v.1 →
           b ∈ inside.erase v.1 →
             Relation.ReflTransGen
-              (gridAdjacentInRegion (inside.erase v.1)) a b := by
-  rcases hconn.exists_preconnected_delete_vertex with ⟨v, hpre⟩
-  refine ⟨v, ?_⟩
-  intro a b ha hb
-  have haInside : a ∈ inside := (Finset.mem_erase.1 ha).2
-  have hbInside : b ∈ inside := (Finset.mem_erase.1 hb).2
-  have haNe : a ≠ v.1 := (Finset.mem_erase.1 ha).1
-  have hbNe : b ≠ v.1 := (Finset.mem_erase.1 hb).1
-  let av : ({v}ᶜ : Set {p // p ∈ inside}) := by
-    refine ⟨⟨a, haInside⟩, ?_⟩
-    rw [Set.mem_compl_iff, Set.mem_singleton_iff]
-    intro hEq
-    exact haNe (congrArg Subtype.val hEq)
-  let bv : ({v}ᶜ : Set {p // p ∈ inside}) := by
-    refine ⟨⟨b, hbInside⟩, ?_⟩
-    rw [Set.mem_compl_iff, Set.mem_singleton_iff]
-    intro hEq
-    exact hbNe (congrArg Subtype.val hEq)
-  have hreachGraph :
-      ((gridAdjacentRegionGraph inside).induce
-        ({v}ᶜ : Set {p // p ∈ inside})).Reachable av bv :=
-    hpre av bv
-  rw [SimpleGraph.reachable_eq_reflTransGen] at hreachGraph
-  let f : ({v}ᶜ : Set {p // p ∈ inside}) → GridNode := fun x => x.1.1
-  have hf :
-      ∀ x y : ({v}ᶜ : Set {p // p ∈ inside}),
-        ((gridAdjacentRegionGraph inside).induce
-          ({v}ᶜ : Set {p // p ∈ inside})).Adj x y →
-          gridAdjacentInRegion (inside.erase v.1) (f x) (f y) := by
-    intro x y hxy
-    have hxNeSub : x.1 ≠ v := by
-      intro hxEq
-      exact x.2 (by simpa [Set.mem_singleton_iff] using hxEq)
-    have hyNeSub : y.1 ≠ v := by
-      intro hyEq
-      exact y.2 (by simpa [Set.mem_singleton_iff] using hyEq)
-    have hxErase : x.1.1 ∈ inside.erase v.1 := by
-      rw [Finset.mem_erase]
-      exact ⟨fun hxEq => hxNeSub (Subtype.ext hxEq), x.1.2⟩
-    have hyErase : y.1.1 ∈ inside.erase v.1 := by
-      rw [Finset.mem_erase]
-      exact ⟨fun hyEq => hyNeSub (Subtype.ext hyEq), y.1.2⟩
-    have hxyBase : (gridAdjacentRegionGraph inside).Adj x.1 y.1 :=
-      (SimpleGraph.induce_adj).1 hxy
-    have hxyGrid : gridAdjacent x.1.1 y.1.1 := by
-      rw [gridAdjacentRegionGraph, SimpleGraph.fromEdgeSet_adj] at hxyBase
-      simpa [gridAdjacentRegionRel, Sym2.toRel_fromRel] using hxyBase.1
-    exact ⟨hxErase, hyErase, hxyGrid⟩
-  have hreach :=
-    Relation.ReflTransGen.lift
-      (p := gridAdjacentInRegion (inside.erase v.1)) f hf _ _ hreachGraph
-  simpa [f, av, bv] using hreach
+              (gridAdjacentInRegion (inside.erase v.1)) a b :=
+  hconn.gridConnectedRegion.exists_delete_vertex_gridAdjacentInRegion_preconnected
 
 theorem originConnectedSubregion_originConnected
     {inside : Region GridNode} (horigin : gridOrigin ∈ inside) :
@@ -10477,7 +10408,7 @@ theorem hookSlackRootDualComponent_closed
   simp [hookSlackRootDualComponent] at ha hb ⊢
   rcases ha with rfl | rfl | rfl | rfl | rfl <;>
     rcases hb with rfl | rfl | rfl | rfl | rfl | rfl <;>
-      try simp [gridClauseDualAdjacent, gridClauseDualEndpoints] at hadj <;>
+      simp [gridClauseDualAdjacent, gridClauseDualEndpoints] at hadj <;>
       simp
 
 /- Impossibility witness, NOT a dependency: the hook cut set is not rooted
@@ -15340,6 +15271,42 @@ theorem CutWalkReplayPrefix.exists_appendAdjacentRevisit_cover
   simpa [cutAfterVisit] using
     pref.exists_appendAdjacentVisit hlen .revisit hadj (by intro invalid; cases invalid) hmem hcover
 
+theorem CutWalkReplayPrefix.exists_appendTaggedChain_fresh_cover
+    {i : ℕ} {s t : Finset GridClauseId}
+    (tail : List (GridClauseId × CutWalkVisitTag))
+    (pref : CutWalkReplayPrefix i) (hlen : 0 < pref.len)
+    (hchain :
+      List.IsChain gridClauseDualAdjacent
+        (pref.lastStep hlen :: tail.map Prod.fst))
+    (hfreshMem :
+      ∀ c, (c, CutWalkVisitTag.fresh) ∈ tail → c ∈ s)
+    (hmem :
+      ∀ k : Fin pref.len,
+        pref.tag k = CutWalkVisitTag.fresh →
+          pref.step k ∈ s)
+    (hcover :
+      ∀ x ∈ t,
+        ∃ k : Fin pref.len,
+          pref.tag k = CutWalkVisitTag.fresh ∧
+            pref.step k = x) :
+    ∃ pref' : CutWalkReplayPrefix i,
+      pref'.len ≤ pref.len + 2 * tail.length ∧
+        (∀ hpos : 0 < pref'.len,
+          pref'.step ⟨0, hpos⟩ = pref.step ⟨0, hlen⟩ ∧
+            pref'.tag ⟨0, hpos⟩ = pref.tag ⟨0, hlen⟩) ∧
+          (∀ k : Fin pref'.len,
+            pref'.tag k = CutWalkVisitTag.fresh →
+              pref'.step k ∈ s) ∧
+            (∀ x, x ∈ t ∨ (x, CutWalkVisitTag.fresh) ∈ tail →
+              ∃ k : Fin pref'.len,
+                pref'.tag k = CutWalkVisitTag.fresh ∧
+                  pref'.step k = x) := by
+  exact CutWalkReplayPrefix.exists_appendVisitChain gridClauseDualAdjacent 2
+      (by
+        intro p hp c tag needed edge admit within cover
+        exact p.exists_appendDualVisit hp tag edge admit within cover)
+      tail pref hlen hchain hfreshMem hmem hcover
+
 -- Keep the named premise available to existing callers. Revisit steps
 -- preserve the cut with the visit-tag rule.
 set_option linter.unusedVariables false in
@@ -15411,48 +15378,8 @@ theorem CutWalkReplayPrefix.exists_appendChain_fresh_cover
   have admitted : ∀ c, (c, CutWalkVisitTag.fresh) ∈ visits → c ∈ s := by
     intro c hc
     exact htailMem c (by simpa [visits, List.mem_map] using hc)
-  have replay := CutWalkReplayPrefix.exists_appendVisitChain gridClauseDualAdjacent 2
-      (by
-        intro p hp c tag needed edge admit within cover
-        exact p.exists_appendDualVisit hp tag edge admit within cover)
-      visits pref hlen links admitted hmem hcover
-  simpa [visits, List.mem_map] using replay
-
-theorem CutWalkReplayPrefix.exists_appendTaggedChain_fresh_cover
-    {i : ℕ} {s t : Finset GridClauseId}
-    (tail : List (GridClauseId × CutWalkVisitTag))
-    (pref : CutWalkReplayPrefix i) (hlen : 0 < pref.len)
-    (hchain :
-      List.IsChain gridClauseDualAdjacent
-        (pref.lastStep hlen :: tail.map Prod.fst))
-    (hfreshMem :
-      ∀ c, (c, CutWalkVisitTag.fresh) ∈ tail → c ∈ s)
-    (hmem :
-      ∀ k : Fin pref.len,
-        pref.tag k = CutWalkVisitTag.fresh →
-          pref.step k ∈ s)
-    (hcover :
-      ∀ x ∈ t,
-        ∃ k : Fin pref.len,
-          pref.tag k = CutWalkVisitTag.fresh ∧
-            pref.step k = x) :
-    ∃ pref' : CutWalkReplayPrefix i,
-      pref'.len ≤ pref.len + 2 * tail.length ∧
-        (∀ hpos : 0 < pref'.len,
-          pref'.step ⟨0, hpos⟩ = pref.step ⟨0, hlen⟩ ∧
-            pref'.tag ⟨0, hpos⟩ = pref.tag ⟨0, hlen⟩) ∧
-          (∀ k : Fin pref'.len,
-            pref'.tag k = CutWalkVisitTag.fresh →
-              pref'.step k ∈ s) ∧
-            (∀ x, x ∈ t ∨ (x, CutWalkVisitTag.fresh) ∈ tail →
-              ∃ k : Fin pref'.len,
-                pref'.tag k = CutWalkVisitTag.fresh ∧
-                  pref'.step k = x) := by
-  exact CutWalkReplayPrefix.exists_appendVisitChain gridClauseDualAdjacent 2
-      (by
-        intro p hp c tag needed edge admit within cover
-        exact p.exists_appendDualVisit hp tag edge admit within cover)
-      tail pref hlen hchain hfreshMem hmem hcover
+  simpa [visits, List.mem_map] using
+    pref.exists_appendTaggedChain_fresh_cover visits hlen links admitted hmem hcover
 
 def cutWalkRootPrefix (i : ℕ) : CutWalkReplayPrefix i where
   len := 1
@@ -16061,85 +15988,6 @@ theorem exists_rooted_cutWalkCode_decode_eq_of_prefix
     (m := m) (i := i) (j := j) (s := s) (h0 := h0)
     trace hstep htag hmemTrace hcoverTrace
 
-theorem exists_rootedPrefix_of_clauseChain
-    {m i : ℕ} {s : Finset GridClauseId}
-    (tail : List GridClauseId)
-    (hlen : 1 + 2 * tail.length ≤ 2 * m)
-    (hchain : List.IsChain gridClauseDualAdjacent
-      (GridClauseId.horizontal i 0 :: tail))
-    (hroot : GridClauseId.horizontal i 0 ∈ s)
-    (htailMem : ∀ c ∈ tail, c ∈ s)
-    (hcover :
-      ∀ x ∈ s, x = GridClauseId.horizontal i 0 ∨ x ∈ tail) :
-    ∃ pref : CutWalkReplayPrefix i,
-      ∃ hpos : 0 < pref.len,
-        pref.len ≤ 2 * m ∧
-          pref.step ⟨0, hpos⟩ = GridClauseId.horizontal i 0 ∧
-            pref.tag ⟨0, hpos⟩ = CutWalkVisitTag.fresh ∧
-              (∀ k : Fin pref.len,
-                pref.tag k = CutWalkVisitTag.fresh →
-                  pref.step k ∈ s) ∧
-                (∀ x ∈ s,
-                  ∃ k : Fin pref.len,
-                    pref.tag k = CutWalkVisitTag.fresh ∧
-                      pref.step k = x) := by
-  let pref₀ := cutWalkRootPrefix i
-  have hpos₀ : 0 < pref₀.len := by
-    simp [pref₀]
-  have hchain₀ :
-      List.IsChain gridClauseDualAdjacent (pref₀.lastStep hpos₀ :: tail) := by
-    simpa [pref₀] using hchain
-  have hmem₀ :
-      ∀ k : Fin pref₀.len,
-        pref₀.tag k = CutWalkVisitTag.fresh →
-          pref₀.step k ∈ s := by
-    intro k _htag
-    simpa [pref₀, cutWalkRootPrefix] using hroot
-  have hcover₀ :
-      ∀ x ∈ ({GridClauseId.horizontal i 0} : Finset GridClauseId),
-        ∃ k : Fin pref₀.len,
-          pref₀.tag k = CutWalkVisitTag.fresh ∧
-            pref₀.step k = x := by
-    intro x hx
-    simp at hx
-    subst hx
-    exact ⟨⟨0, hpos₀⟩, by simp [pref₀, cutWalkRootPrefix],
-      by simp [pref₀, cutWalkRootPrefix]⟩
-  rcases
-    CutWalkReplayPrefix.exists_appendChain_fresh_cover
-      (i := i) (s := s)
-      (t := ({GridClauseId.horizontal i 0} : Finset GridClauseId))
-      tail pref₀ hpos₀ hchain₀ (by simpa [pref₀] using hroot)
-      htailMem hmem₀ hcover₀ with
-    ⟨pref, hprefLen, hfirst, hmem, hcoverPrefix⟩
-  have hprefLe : pref.len ≤ 2 * m := by
-    calc
-      pref.len ≤ pref₀.len + 2 * tail.length := hprefLen
-      _ ≤ 2 * m := by
-        simpa [pref₀] using hlen
-  have hrootCovered :
-      ∃ k : Fin pref.len,
-        pref.tag k = CutWalkVisitTag.fresh ∧
-          pref.step k = GridClauseId.horizontal i 0 :=
-    hcoverPrefix (GridClauseId.horizontal i 0) (Or.inl (by simp))
-  rcases hrootCovered with ⟨kroot, _htagRoot, _hstepRoot⟩
-  have hpos : 0 < pref.len := Nat.lt_of_le_of_lt (Nat.zero_le _) kroot.2
-  rcases hfirst hpos with ⟨hstepFirst, htagFirst⟩
-  have hstep0 :
-      pref.step ⟨0, hpos⟩ = GridClauseId.horizontal i 0 := by
-    simpa [pref₀, cutWalkRootPrefix] using hstepFirst
-  have htag0 :
-      pref.tag ⟨0, hpos⟩ = CutWalkVisitTag.fresh := by
-    simpa [pref₀, cutWalkRootPrefix] using htagFirst
-  refine ⟨pref, hpos, hprefLe, hstep0, htag0, hmem, ?_⟩
-  intro x hx
-  apply hcoverPrefix x
-  rcases hcover x hx with rfl | hxTail
-  · left
-    simp
-  · right
-    exact hxTail
-
 theorem exists_rootedPrefix_of_taggedClauseChain
     {m i : ℕ} {s : Finset GridClauseId}
     (tail : List (GridClauseId × CutWalkVisitTag))
@@ -16221,6 +16069,36 @@ theorem exists_rootedPrefix_of_taggedClauseChain
     simp
   · right
     exact hxTail
+
+theorem exists_rootedPrefix_of_clauseChain
+    {m i : ℕ} {s : Finset GridClauseId}
+    (tail : List GridClauseId)
+    (hlen : 1 + 2 * tail.length ≤ 2 * m)
+    (hchain : List.IsChain gridClauseDualAdjacent
+      (GridClauseId.horizontal i 0 :: tail))
+    (hroot : GridClauseId.horizontal i 0 ∈ s)
+    (htailMem : ∀ c ∈ tail, c ∈ s)
+    (hcover :
+      ∀ x ∈ s, x = GridClauseId.horizontal i 0 ∨ x ∈ tail) :
+    ∃ pref : CutWalkReplayPrefix i,
+      ∃ hpos : 0 < pref.len,
+        pref.len ≤ 2 * m ∧
+          pref.step ⟨0, hpos⟩ = GridClauseId.horizontal i 0 ∧
+            pref.tag ⟨0, hpos⟩ = CutWalkVisitTag.fresh ∧
+              (∀ k : Fin pref.len,
+                pref.tag k = CutWalkVisitTag.fresh →
+                  pref.step k ∈ s) ∧
+                (∀ x ∈ s,
+                  ∃ k : Fin pref.len,
+                    pref.tag k = CutWalkVisitTag.fresh ∧
+                      pref.step k = x) := by
+  let visits : List (GridClauseId × CutWalkVisitTag) := tail.map (fun c => (c, .fresh))
+  refine exists_rootedPrefix_of_taggedClauseChain visits (by simpa [visits] using hlen)
+    (by simpa [visits, List.map_map, Function.comp_def] using hchain) hroot ?_ ?_
+  · intro c member
+    exact htailMem c (by simpa [visits, List.mem_map] using member)
+  · intro c member
+    simpa [visits, List.mem_map] using hcover c member
 
 theorem exists_rooted_cutWalkCode_decode_eq_of_clauseChain
     {m i j : ℕ} {s : Finset GridClauseId} {h0 : 0 < 2 * m}
@@ -21762,186 +21640,29 @@ theorem symmetricGridZeroField_originSpinDown_finiteVolumeWorldMeasure_toReal_eq
     w (gridExhaustion.region n) (gridOrigin_mem_gridExhaustion_region n)
     gridPlusBoundary true
 
-private theorem symmetricGridZeroField_verticalPairInfluence_sum
-    (w : ℝ) (i j : Nat) :
-    ({SymmetricGridClauseId.verticalForward i j,
-      SymmetricGridClauseId.verticalBackward i j} : Finset SymmetricGridClauseId).sum
-        (fun x => (symmetricGridZeroFieldClassicalSpec w).clauseInfluenceContribution x) =
-      |w| + |w| := by
-  rw [Finset.sum_pair]
-  · simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-      symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-      symmetricGridClause]
-  · intro h
-    cases h
+/-- Each binary clause in the doubled-weight grid supplies two distinct
+opposite implications. The prior has a singleton fibre. -/
+def symmetricGridInfluenceExpansion (field weight : ℝ) :
+    (gridClassicalSpecWithField field (2 * weight)).InfluenceExpansion
+      (symmetricGridClassicalSpecWithField field weight) where
+  fibre := symmetricGridExpansion
+  support := fun _ => rfl
+  disjoint := fun _ => symmetricGridExpansion_pairwiseDisjoint _
+  atoms := fun _ k member => by
+    change (symmetricGridClause k).atoms = (gridClause _).atoms
+    rw [symmetricGridClause_atoms_eq_base, symmetricGridBaseClauseId_eq_of_mem_expansion member]
+  weight := fun j => by
+    cases j <;> simp [symmetricGridExpansion, symmetricGridClassicalSpecWithField, abs_mul] <;> ring
 
-private theorem symmetricGridZeroField_verticalTwoPairInfluence_sum
-    (w : ℝ) {i j : Nat} (hj0 : j ≠ 0) :
-    ({SymmetricGridClauseId.verticalForward i j,
-      SymmetricGridClauseId.verticalBackward i j,
-      SymmetricGridClauseId.verticalForward i (Nat.pred j),
-      SymmetricGridClauseId.verticalBackward i (Nat.pred j)} :
-        Finset SymmetricGridClauseId).sum
-        (fun x => (symmetricGridZeroFieldClassicalSpec w).clauseInfluenceContribution x) =
-      |w| + |w| + |w| + |w| := by
-  rw [Finset.sum_insert]
-  · rw [Finset.sum_insert]
-    · rw [Finset.sum_insert]
-      · rw [Finset.sum_singleton]
-        simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-          symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-          symmetricGridClause]
-        ring_nf
-      · simp
-    · simp
-      omega
-  · simp
-    omega
-
-/-- The symmetric zero-field grid has Dobrushin row sum at most `4 * |w|`.
-Each interior site touches four unoriented neighbours, represented by two
-implication clauses per edge; boundary sites touch fewer clauses. -/
+/-- The symmetric grid has Dobrushin row sum at most `4 * |w|` by exact
+transport from the oriented grid with log-weight `2 * w`. -/
 theorem symmetricGridZeroField_uniformSmallTotalInfluence
     {w : ℝ} (hbudget : 4 * |w| < 1) :
     (symmetricGridZeroFieldClassicalSpec w).PaperUniformSmallTotalInfluence := by
-  refine ⟨4 * |w|, by positivity, hbudget, ?_⟩
-  intro a
-  rcases a with ⟨i, j⟩
-  have hrow :
-      Finset.sum ((symmetricGridZeroFieldClassicalSpec w).atomInteractionNeighborhood (i, j))
-        (fun b => (symmetricGridZeroFieldClassicalSpec w).pairwiseDobrushinCoefficient (i, j) b) =
-        (1 / 2 : ℝ) * (symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence (i, j) := by
-    rw [(symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence_eq_sum_pairwiseInfluence]
-    simp [ClassicalInfiniteGroundMLNSpec.pairwiseDobrushinCoefficient, Finset.mul_sum]
-  rw [hrow]
-  by_cases hi0 : i = 0 <;> by_cases hj0 : j = 0
-  · subst hi0; subst hj0
-    have hsupp00 :
-        (symmetricGridZeroFieldClassicalSpec w).regionSupport ({(0, 0)} : Finset GridNode) =
-          ({SymmetricGridClauseId.prior 0 0,
-            SymmetricGridClauseId.horizontalForward 0 0,
-            SymmetricGridClauseId.horizontalBackward 0 0,
-            SymmetricGridClauseId.verticalForward 0 0,
-            SymmetricGridClauseId.verticalBackward 0 0} : Finset SymmetricGridClauseId) := by
-      ext k
-      cases k <;> simp [symmetricGridZeroFieldClassicalSpec,
-        symmetricGridClassicalSpecWithField, symmetricGridRegionSupport,
-        symmetricGridExpansion, gridRegionSupport]
-    have htot :
-        (symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence (0, 0) = 4 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsupp00]
-      simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-        symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-        symmetricGridClause, gridHorizontalClause_atoms, gridVerticalClause_atoms]
-      ring_nf
-    rw [htot]
-    nlinarith [abs_nonneg w]
-  · subst hi0
-    have hsupp0j :
-        (symmetricGridZeroFieldClassicalSpec w).regionSupport ({(0, j)} : Finset GridNode) =
-          ({SymmetricGridClauseId.prior 0 j,
-            SymmetricGridClauseId.horizontalForward 0 j,
-            SymmetricGridClauseId.horizontalBackward 0 j,
-            SymmetricGridClauseId.verticalForward 0 j,
-            SymmetricGridClauseId.verticalBackward 0 j,
-            SymmetricGridClauseId.verticalForward 0 (Nat.pred j),
-            SymmetricGridClauseId.verticalBackward 0 (Nat.pred j)} :
-              Finset SymmetricGridClauseId) := by
-      ext k
-      cases k <;> simp [symmetricGridZeroFieldClassicalSpec,
-        symmetricGridClassicalSpecWithField, symmetricGridRegionSupport,
-        symmetricGridExpansion, gridRegionSupport, or_comm]
-    have htot :
-        (symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence (0, j) = 6 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsupp0j]
-      rw [Finset.sum_insert]
-      · rw [Finset.sum_insert]
-        · rw [Finset.sum_insert]
-          · rw [symmetricGridZeroField_verticalTwoPairInfluence_sum w hj0]
-            simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-              symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-              symmetricGridClause]
-            ring_nf
-          · simp
-        · simp
-      · simp
-    rw [htot]
-    nlinarith [abs_nonneg w]
-  · subst hj0
-    have hsuppi0 :
-        (symmetricGridZeroFieldClassicalSpec w).regionSupport ({(i, 0)} : Finset GridNode) =
-          ({SymmetricGridClauseId.prior i 0,
-            SymmetricGridClauseId.horizontalForward i 0,
-            SymmetricGridClauseId.horizontalBackward i 0,
-            SymmetricGridClauseId.horizontalForward (Nat.pred i) 0,
-            SymmetricGridClauseId.horizontalBackward (Nat.pred i) 0,
-            SymmetricGridClauseId.verticalForward i 0,
-            SymmetricGridClauseId.verticalBackward i 0} :
-              Finset SymmetricGridClauseId) := by
-      ext k
-      cases k <;> simp [symmetricGridZeroFieldClassicalSpec,
-        symmetricGridClassicalSpecWithField, symmetricGridRegionSupport,
-        symmetricGridExpansion, gridRegionSupport, or_comm]
-    have htot :
-        (symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence (i, 0) = 6 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsuppi0]
-      rw [Finset.sum_insert]
-      · rw [Finset.sum_insert]
-        · rw [Finset.sum_insert]
-          · rw [Finset.sum_insert]
-            · rw [Finset.sum_insert]
-              · rw [symmetricGridZeroField_verticalPairInfluence_sum]
-                simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-                  symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-                  symmetricGridClause]
-                ring_nf
-              · simp
-            · simp
-          · simp
-            omega
-        · simp
-          omega
-      · simp
-    rw [htot]
-    nlinarith [abs_nonneg w]
-  · have hsuppij :
-        (symmetricGridZeroFieldClassicalSpec w).regionSupport ({(i, j)} : Finset GridNode) =
-          ({SymmetricGridClauseId.prior i j,
-            SymmetricGridClauseId.horizontalForward i j,
-            SymmetricGridClauseId.horizontalBackward i j,
-            SymmetricGridClauseId.horizontalForward (Nat.pred i) j,
-            SymmetricGridClauseId.horizontalBackward (Nat.pred i) j,
-            SymmetricGridClauseId.verticalForward i j,
-            SymmetricGridClauseId.verticalBackward i j,
-            SymmetricGridClauseId.verticalForward i (Nat.pred j),
-            SymmetricGridClauseId.verticalBackward i (Nat.pred j)} :
-              Finset SymmetricGridClauseId) := by
-      ext k
-      cases k <;> simp [symmetricGridZeroFieldClassicalSpec,
-        symmetricGridClassicalSpecWithField, symmetricGridRegionSupport,
-        symmetricGridExpansion, gridRegionSupport, or_comm]
-    have htot :
-        (symmetricGridZeroFieldClassicalSpec w).atomTotalInfluence (i, j) = 8 * |w| := by
-      rw [ClassicalInfiniteGroundMLNSpec.atomTotalInfluence, hsuppij]
-      rw [Finset.sum_insert]
-      · rw [Finset.sum_insert]
-        · rw [Finset.sum_insert]
-          · rw [Finset.sum_insert]
-            · rw [Finset.sum_insert]
-              · rw [symmetricGridZeroField_verticalTwoPairInfluence_sum w hj0]
-                simp [ClassicalInfiniteGroundMLNSpec.clauseInfluenceContribution,
-                  symmetricGridZeroFieldClassicalSpec, symmetricGridClassicalSpecWithField,
-                  symmetricGridClause]
-                ring_nf
-              · simp
-            · simp
-          · simp
-            omega
-        · simp
-          omega
-      · simp
-    rw [htot]
-    nlinarith [abs_nonneg w]
+  refine (symmetricGridInfluenceExpansion 0 w).paperUniformSmallTotalInfluence_iff.2
+    (gridClassicalSpecWithField_uniformSmallTotalInfluence 0 ?_)
+  rw [abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]
+  linarith
 
 @[simp] theorem symmetricGridZeroField_regionSupport_origin
     (w : ℝ) :

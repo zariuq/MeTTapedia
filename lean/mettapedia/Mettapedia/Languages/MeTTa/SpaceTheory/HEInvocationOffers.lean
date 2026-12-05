@@ -233,8 +233,8 @@ theorem Catalogue.fires {env : WorldEnvironment Context World} {p : Policy} {wor
     (scheduled : continuation p env.dispatch (.invoke input mode) plan.reply = some (body, front))
     (stack : List Continuation) (parents : List (Parent Context)) (emitted : List Result)
     {physical : Store Expr} (ready : physical.WellFormed)
-    (shown : Rows.bagOf physical = {HEControlOnTransform.encodeFocus code
-      ⟨world, scope, .work (Request.invoke input mode).task, stack, parents, emitted⟩}) :
+    (shown : Rows.bagOf physical = {(HEControlOnTransform.encodeFocus code
+      ⟨world, scope, .work (Request.invoke input mode).task, stack, parents, emitted⟩)}) :
     HEExecutablePorts.EncodedFiring code (compiled.offers code) physical ⟨plan.next, scope, body, front ++ stack, parents, emitted⟩ :=
   plan.fires_in code scheduled stack parents emitted _ (fun _ found => List.mem_flatMap.mpr ⟨plan, member, found⟩) ready shown
 
@@ -246,8 +246,8 @@ theorem Catalogue.realizes_move {env : WorldEnvironment Context World} {p : Poli
     (compiled : Catalogue env p world scope input history allowance mode) (code : Presentation Context World)
     (stack : List Continuation) (parents : List (Parent Context)) (emitted : List Result)
     {physical : Store Expr} (ready : physical.WellFormed)
-    (shown : Rows.bagOf physical = {HEControlOnTransform.encodeFocus code
-      ⟨world, scope, .work (Request.invoke input mode).task, stack, parents, emitted⟩})
+    (shown : Rows.bagOf physical = {(HEControlOnTransform.encodeFocus code
+      ⟨world, scope, .work (Request.invoke input mode).task, stack, parents, emitted⟩)})
     {target : Focus Context World}
     (source : HEExecutablePorts.Move env p ⟨world, scope, .work (Request.invoke input mode).task, stack, parents, emitted⟩ target) :
     ∃ reply sourceBody sourceFront, continuation p env.dispatch (.invoke input mode) reply = some (sourceBody, sourceFront) ∧

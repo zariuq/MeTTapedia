@@ -1117,20 +1117,19 @@ theorem key_extract_returns {Choice : Type} (choiceTerm : Choice → Term)
       ScopedRuleJobReadoutExecution.siteTerm, committedKeyTerm, siteShapeTerm,
       RetainedMatchingWire.assignmentTerm]
 
-  all_goals (try metta_select [key_match_variable,CettaWireAtom.encode,CettaWireAtom.encodeMany,encoded,
+  all_goals metta_select [key_match_variable,CettaWireAtom.encode,CettaWireAtom.encodeMany,encoded,
     CollectionOccurrenceBatchExecution.committedTermWith,CollectionOccurrenceBatchExecution.publicationTermWith,
     CollectionOccurrenceBatchExecution.originTerm,ScopedRuleJobReadoutExecution.receiptTermWith,
-    ScopedRuleJobReadoutExecution.jobTerm,ScopedRuleJobReadoutExecution.rulePlanTerm,ScopedRuleJobReadoutExecution.siteTerm])
-  all_goals
-    try (apply pure_let_star_returns _ _ _ _ _ _ _ rfl)
-    apply pure_let_returns _ _ _ _ _ _ _ _ (by rfl)
-    · metta_capture_agreed agreement from values
-    · apply pure_let_returns _ _ _ _ _ _ _ _ (by rfl)
-      · metta_capture_agreed agreement from history
-      · metta_eval with key_checked in agreement unfolding [committedKeyTerm,siteShapeTerm,
-          Mettapedia.Languages.ProcessCalculi.MORK.applySubst,
-          Mettapedia.Languages.ProcessCalculi.MORK.applySubst.applySubstList,
-          Mettapedia.Languages.ProcessCalculi.MORK.Subst.lookup,List.find?,CettaWireAtom.encode,CettaWireAtom.encodeMany]
+    ScopedRuleJobReadoutExecution.jobTerm,ScopedRuleJobReadoutExecution.rulePlanTerm,ScopedRuleJobReadoutExecution.siteTerm]
+  apply pure_let_star_returns _ _ _ _ _ _ _ rfl
+  apply pure_let_returns _ _ _ _ _ _ _ _ (by rfl)
+  · metta_capture_agreed agreement from values
+  · apply pure_let_returns _ _ _ _ _ _ _ _ (by rfl)
+    · metta_capture_agreed agreement from history
+    · metta_eval with key_checked in agreement unfolding [committedKeyTerm,siteShapeTerm,
+        Mettapedia.Languages.ProcessCalculi.MORK.applySubst,
+        Mettapedia.Languages.ProcessCalculi.MORK.applySubst.applySubstList,
+        Mettapedia.Languages.ProcessCalculi.MORK.Subst.lookup,List.find?,CettaWireAtom.encode,CettaWireAtom.encodeMany]
 
 include agreement in
 theorem key_project_returns {Choice : Type} (choiceTerm : Choice → Term)

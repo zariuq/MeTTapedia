@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.FinitePowersetRelation
+module
+
+public import Mettapedia.CategoryTheory.FinitePowersetRelation
 
 /-!
 # Complete finite matching relations for weak pullbacks
@@ -7,6 +9,8 @@ Equality-kernel matching specializes the complete relation construction.
 Its projections give a section of the canonical comparison. Different
 correlations can share those projections, so injectivity is not inferred.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

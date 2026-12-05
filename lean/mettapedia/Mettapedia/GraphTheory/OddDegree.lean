@@ -1,5 +1,7 @@
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+module
+
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 /-!
 # Odd-degree vertices within a component
@@ -15,6 +17,8 @@ leaving an odd vertex into a path ending at another one.
 of a vertex inside a region are oddly many while all its neighbours are evenly many, some
 neighbour lies outside the region.
 -/
+
+@[expose] public section
 
 namespace SimpleGraph
 

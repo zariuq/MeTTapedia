@@ -96,7 +96,7 @@ theorem checks_eq_of_parts : ∀ {l₁ l₂ : List (Check Expr)},
 
 /-- **Different rules have different codes.** -/
 theorem ruleCode_injective {r r' : Rule Tm} (same : ruleCode r = ruleCode r') : r = r' := by
-  unfold ruleCode code at same
+  unfold ruleCode Expr.code at same
   simp only [Expr.cell.injEq, true_and] at same
   have outer := List.map_inj_left.mp (lst_injective same)
   have part : ∀ k, k < 9 → partsAt r k = partsAt r' k := by

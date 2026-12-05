@@ -16,7 +16,7 @@ open _root_.X86Registers X86RegisterRefinement X86Execution X86MemoryView X86Bou
 open X86BoundedLoadCapture
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-structure Entry (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction)
+structure Entry (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction)
     (view : View) (values : Key → Word) (native : State) where
   base : Int
   origin : X86LegacyFetch.Basis native
@@ -30,7 +30,7 @@ structure Entry (program : P1Capture.Program) (span : P1Capture.Span) (instructi
   quiet : native.regs.get? .log_register_writes = some false
   placed : origin.address.toInt = base + span.offset
   upper : base + program.size + 3 < (2 ^ 47 : Int)
-  loaded : X86P1LoadCapture.Loaded program native base
+  loaded : X86LoadCapture.Loaded program native base
   rangeFits : (values (.capabilityBase instruction.region.val)).toNat +
     (values (.capabilityLength instruction.region.val)).toNat < 2 ^ 64
   pointerLower : (values (.capabilityBase instruction.region.val)).toNat ≤ (values (.register instruction.base)).toNat
@@ -38,7 +38,7 @@ structure Entry (program : P1Capture.Program) (span : P1Capture.Span) (instructi
     (values (.capabilityLength instruction.region.val)).toNat
 
 theorem source_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction)
+    (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction)
     (member : (program,span) ∈ sites) (decoded : decode? program span = some instruction)
     (view : View) (values : Key → Word) (native : State) (entry : Entry program span instruction view values native)
     (address : Nat) (following : World)
@@ -49,13 +49,13 @@ theorem source_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
     letI : OtherOpcodeHandlers := handlers other extra
     letI : VectorOpcodeHandlers := vector
     (∃ path, span.path = some path ∧ program.source.body.atPath path =
-      some (.instruction (X86BoundedLoadSource.p1 instruction))) ∧
+      some (.instruction (X86BoundedLoadSource.tisa instruction))) ∧
     ∃ after nextFlags, (X86FuelPrefix.fetches (count instruction)).run native = .ok () after ∧
       RegisterFrame (writes instruction) native after ∧ represents view following after ∧
       after.regs.get? .rip = some ((X86Execution.address entry.base (span.offset + span.length)).signExtend 64) ∧
       after.regs.get? .rflags = some nextFlags ∧ after.regs.get? .log_register_writes = some false ∧
       X86ControlFlags.Preserved native after ∧ entry.profile.Holds after ∧
-      X86P1LoadCapture.Loaded program after entry.base ∧
+      X86LoadCapture.Loaded program after entry.base ∧
       ∀ prefixCount ≤ count instruction, ∀ observed,
         (X86FuelPrefix.fetches prefixCount).run native = .ok () observed → RegisterFrame (writes instruction) native observed := by
   let : OtherOpcodeHandlers := handlers other extra
@@ -83,7 +83,7 @@ theorem source_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
 namespace Controls
 
 private noncomputable abbrev fixture := X86MemoryFieldLoad.entryFixture
-private noncomputable def fieldSite : P1Capture.Program × P1Capture.Span := sites[8]'(by rw [site_count];decide)
+private noncomputable def fieldSite : ProgramCapture.Program × ProgramCapture.Span := sites[8]'(by rw [site_count];decide)
 private def fieldInstruction : Instruction := ⟨true,6,1,0,⟨8,by decide⟩,330,by decide,by decide,by decide⟩
 private def fieldValue : Word := 0x80000001000000ff
 
@@ -121,7 +121,7 @@ theorem actual_field_site (other : OtherOpcodeHandlers) (extra : OtherTwoByteHan
     ∃ after, (X86FuelPrefix.fetches 10).run fixture.native = .ok () after ∧
       lookup after 10 = some fieldValue ∧ after.regs.get? .rip = some (4412#64) ∧
       lookup after 4 = lookup fixture.native 4 ∧ lookup after 7 = lookup fixture.native 7 ∧
-      X86P1LoadCapture.Loaded fieldSite.1 after fixture.base ∧ fixture.profile.Holds after := by
+      X86LoadCapture.Loaded fieldSite.1 after fixture.base ∧ fixture.profile.Holds after := by
   let : OtherOpcodeHandlers := handlers other extra
   let : VectorOpcodeHandlers := vector
   obtain ⟨_source,after,_flags,run,frame,⟨assigned,encoded,observed⟩,rip,_flagsRead,_quiet,_control,holds,image,_prefixes⟩ :=

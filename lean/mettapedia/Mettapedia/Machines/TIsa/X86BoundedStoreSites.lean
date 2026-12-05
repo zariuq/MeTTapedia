@@ -15,7 +15,7 @@ open _root_.X86Registers X86RegisterRefinement X86Execution X86MemoryView X86Bou
 open X86BoundedStoreCapture
 local instance : MemoryPrimitives := X86Memory.ordinary
 
-structure Entry (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction)
+structure Entry (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction)
     (view : View) (values : Key → Word) (native : State) where
   base : Int
   origin : X86LegacyFetch.Basis native
@@ -29,7 +29,7 @@ structure Entry (program : P1Capture.Program) (span : P1Capture.Span) (instructi
   quiet : native.regs.get? .log_register_writes = some false
   placed : origin.address.toInt = base + span.offset
   upper : base + program.size + 3 < (2 ^ 47 : Int)
-  loaded : X86P1LoadCapture.Loaded program native base
+  loaded : X86LoadCapture.Loaded program native base
   rangeFits : (values (.capabilityBase instruction.region.val)).toNat +
     (values (.capabilityLength instruction.region.val)).toNat < 2 ^ 64
   pointerLower : (values (.capabilityBase instruction.region.val)).toNat ≤ (values (.register instruction.base)).toNat
@@ -37,7 +37,7 @@ structure Entry (program : P1Capture.Program) (span : P1Capture.Span) (instructi
     (values (.capabilityLength instruction.region.val)).toNat
 
 theorem source_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vector : VectorOpcodeHandlers)
-    (program : P1Capture.Program) (span : P1Capture.Span) (instruction : Instruction)
+    (program : ProgramCapture.Program) (span : ProgramCapture.Span) (instruction : Instruction)
     (member : (program,span) ∈ sites) (decoded : decode? program span = some instruction)
     (view : View) (values : Key → Word) (native : State) (entry : Entry program span instruction view values native)
     (address : Nat) (following : World)
@@ -51,7 +51,7 @@ theorem source_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
     letI : OtherOpcodeHandlers := handlers other extra
     letI : VectorOpcodeHandlers := vector
     (∃ path, span.path = some path ∧ program.source.body.atPath path =
-      some (.instruction (X86BoundedStoreSource.p1 instruction))) ∧
+      some (.instruction (X86BoundedStoreSource.tisa instruction))) ∧
     ∃ after nextFlags, (X86FuelPrefix.fetches (count instruction)).run native = .ok () after ∧
       X86StateFrame.Frame X86Bounds.writes (X86DataStore.writes instruction.wide (X86MemoryStore.target address)) native after ∧
       represents view following after ∧
@@ -61,7 +61,7 @@ theorem source_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
       after.regs.get? .rip = some ((X86Execution.address entry.base (span.offset + span.length)).signExtend 64) ∧
       after.regs.get? .rflags = some nextFlags ∧ after.regs.get? .log_register_writes = some false ∧
       X86ControlFlags.Preserved native after ∧ entry.profile.Holds after ∧
-      X86P1LoadCapture.Loaded program after entry.base ∧
+      X86LoadCapture.Loaded program after entry.base ∧
       ∀ prefixCount ≤ count instruction, ∀ observed,
         (X86FuelPrefix.fetches prefixCount).run native = .ok () observed →
           X86StateFrame.Frame X86Bounds.writes (X86DataStore.writes instruction.wide (X86MemoryStore.target address)) native observed := by

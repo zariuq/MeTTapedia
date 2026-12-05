@@ -1,5 +1,7 @@
-import Mathlib.Analysis.Normed.Module.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Analysis.Normed.Module.Basic
+public import Mathlib.Tactic
 
 /-!
 # Temporal predictive coding and exact recurrent influence
@@ -25,6 +27,8 @@ hypotheses are deliberately not inferred from the temporal recurrence here.
 The negative fixtures show that the one-step truncation can erase or reverse a
 long-range contribution.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

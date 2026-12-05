@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Ordered dependency identities
@@ -7,6 +9,8 @@ An existing dependency keeps its position. Newly encountered identities append
 in encounter order, once each. This is identity deduplication, not occurrence
 deduplication: the entries owned by a dependency may still contain duplicates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

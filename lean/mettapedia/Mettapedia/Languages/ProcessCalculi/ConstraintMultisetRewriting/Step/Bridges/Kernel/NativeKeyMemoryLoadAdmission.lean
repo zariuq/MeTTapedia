@@ -29,23 +29,23 @@ abbrev Snapshot := CellOccurrences.State Key
 abbrev NativeState := X86RegisterRefinement.State
 
 def effect (address : Nat) : Recipe Key :=
-  P1Memory.loadRecipe .u64 .word64 0 6 1 8 address
+  MemoryInstructions.loadRecipe .u64 .word64 0 6 1 8 address
 
 def success (address activation : Nat) (point next : Word) : Edge Key :=
   ⟨activation, point, next, effect address⟩
 
 def edges (address activation : Nat) (point next invalid : Word) : List (Edge Key) :=
   [success address activation point next,
-   ⟨activation, point, invalid, P1Memory.boundsFailureRecipe false .word64 0 1 8⟩,
-   ⟨activation, point, invalid, P1Memory.loadBooleanFailureRecipe .u64 .word64 0 1 8 address⟩]
+   ⟨activation, point, invalid, MemoryInstructions.boundsFailureRecipe false .word64 0 1 8⟩,
+   ⟨activation, point, invalid, MemoryInstructions.loadBooleanFailureRecipe .u64 .word64 0 1 8 address⟩]
 
 theorem captured_edges (address activation : Nat) (point next invalid : Word) :
-    (X86P1FieldLoadCapture.image.source.body.atPath
+    (X86FieldLoadCapture.image.source.body.atPath
       ([1,1,1,1] ++ List.replicate 7 0 ++ [1])).bind
         (fun statement => match statement with
-          | .instruction instruction => P1Memory.memoryEdges? instruction address activation point next invalid
+          | .instruction instruction => MemoryInstructions.memoryEdges? instruction address activation point next invalid
           | _ => none) = some (edges address activation point next invalid) := by
-  rw [X86P1FieldLoadCapture.source_instruction]
+  rw [X86FieldLoadCapture.source_instruction]
   rfl
 
 theorem success_at (address activation : Nat) (point next invalid : Word) :
@@ -150,12 +150,12 @@ theorem checked_mode (view : X86MemoryView.View) (address activation : Nat)
     view.modes 0 = 1 ∨ view.modes 0 = 2 := by
   have supported := checked_data_support view address activation point next invalid snapshot candidate afterValues keys checked
   have present : Memory.Key.capabilityMode 0 ∈ view.keys := supported (by
-    simp [effect, P1Memory.loadRecipe, Recipe.support, Memory.capabilityKeys])
+    simp [effect, MemoryInstructions.loadRecipe, Recipe.support, Memory.capabilityKeys])
   have observed := known (.capabilityMode 0) present
   have same : view.modes 0 = data snapshot (.capabilityMode 0) := by
     simpa [X86MemoryView.readback] using Option.some.inj observed
   have guarded := (checked_eligible address activation point next invalid snapshot candidate afterValues checked).1.2.2
-  have modes := (P1Memory.load_guard_iff .u64 .word64 0 6 1 8 address (data snapshot) candidate).mp guarded
+  have modes := (MemoryInstructions.load_guard_iff .u64 .word64 0 6 1 8 address (data snapshot) candidate).mp guarded
   rw [same]
   exact modes.1
 
@@ -174,7 +174,7 @@ theorem checked_load_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByt
     (holds : profile.Holds native) (flagsKnown : native.regs.get? .rflags = some flags)
     (quiet : native.regs.get? .log_register_writes = some false)
     (placed : origin.address.toInt = base + 260) (upper : base + 647 < (2 ^ 47 : Int))
-    (loaded : X86P1LoadCapture.Loaded X86P1LoadCapture.propImage native base)
+    (loaded : X86LoadCapture.Loaded X86LoadCapture.propImage native base)
     (rangeFits : (data snapshot (.capabilityBase 0)).toNat + (data snapshot (.capabilityLength 0)).toNat < 2 ^ 64)
     (pointerLower : (data snapshot (.capabilityBase 0)).toNat ≤ (data snapshot (.register 1)).toNat)
     (pointerUpper : (data snapshot (.register 1)).toNat ≤
@@ -196,15 +196,15 @@ theorem checked_load_executes (other : OtherOpcodeHandlers) (extra : OtherTwoByt
       native.regs.get? .rip = some (snapshot.values (.inl activation)) ∧
       after.regs.get? .rip = some (afterValues (.inl activation)) ∧
       after.regs.get? .rflags = some nextFlags ∧
-      X86P1LoadCapture.Loaded X86P1LoadCapture.propImage after base ∧
+      X86LoadCapture.Loaded X86LoadCapture.propImage after base ∧
       X86ControlFlags.Preserved native after ∧ profile.Holds after := by
   let : OtherOpcodeHandlers := X86Bounds.handlers other extra
   let : VectorOpcodeHandlers := vector
   have supported := checked_data_support view address activation point next invalid snapshot candidate afterValues keys checked
   have basePresent : Memory.Key.capabilityBase 0 ∈ view.keys := supported (by
-    simp [effect, P1Memory.loadRecipe, Recipe.support, Memory.capabilityKeys])
+    simp [effect, MemoryInstructions.loadRecipe, Recipe.support, Memory.capabilityKeys])
   have lengthPresent : Memory.Key.capabilityLength 0 ∈ view.keys := supported (by
-    simp [effect, P1Memory.loadRecipe, Recipe.support, Memory.capabilityKeys])
+    simp [effect, MemoryInstructions.loadRecipe, Recipe.support, Memory.capabilityKeys])
   have source := checked_data_firing view address activation point next invalid snapshot candidate afterValues keys checked
   obtain ⟨after, nextFlags, run, frame, represented, flagsRead, rip, image, control, stable⟩ :=
     X86MemoryFieldLoad.captured_load_profile other extra vector view (data snapshot) native base origin profile flags

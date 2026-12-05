@@ -1,9 +1,11 @@
-import Mathlib.Order.ConditionallyCompleteLattice.Finset
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Data.Finite.Sigma
-import Mathlib.SetTheory.Cardinal.Finite
-import Mettapedia.Cybernetics.HierarchicalComplexity.Basic
+module
+
+public import Mathlib.Order.ConditionallyCompleteLattice.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Finite.Sigma
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mettapedia.Cybernetics.HierarchicalComplexity.Basic
 
 /-!
 # The finite Commons--Pekker hierarchy as a specialization
@@ -17,6 +19,8 @@ Reference:
 - M. L. Commons and A. Pekker, *Presenting the Formal Theory of Hierarchical
   Complexity* (2008).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

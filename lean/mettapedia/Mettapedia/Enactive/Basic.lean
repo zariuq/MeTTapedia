@@ -1,4 +1,6 @@
-import Mettapedia.Machines.ConeDuality
+module
+
+public import Mettapedia.Machines.ConeDuality
 
 /-!
 # Enactive aspects, completions, tasks, and policies
@@ -24,6 +26,8 @@ boundary in the 2024 complexity argument.
 No finiteness, decidable equality, probability, or uniform task distribution
 is assumed here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

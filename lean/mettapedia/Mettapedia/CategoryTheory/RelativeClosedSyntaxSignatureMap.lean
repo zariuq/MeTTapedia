@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxCategory
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxCategory
 
 /-!
 # Declaration-local maps of relative presentations
@@ -9,6 +11,8 @@ are required to agree. All forty generated rule cases are transported here,
 including the base functor's actual identity and composition equations.
 The resulting functor descends through the generated typed-arrow quotient.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

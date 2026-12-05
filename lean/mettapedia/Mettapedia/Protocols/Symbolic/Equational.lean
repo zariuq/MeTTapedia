@@ -1,5 +1,7 @@
-import Mathlib.ModelTheory.Semantics
-import Mettapedia.Protocols.Symbolic.Knowledge
+module
+
+public import Mathlib.ModelTheory.Semantics
+public import Mettapedia.Protocols.Symbolic.Knowledge
 
 /-!
 # Symbolic messages and equational theories
@@ -38,6 +40,8 @@ What is not modelled: this is symbolic, not computational, security. Equal norma
 mean equal messages and distinct normal forms mean distinct messages; there are no
 probabilities, collisions or partial information.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic
 

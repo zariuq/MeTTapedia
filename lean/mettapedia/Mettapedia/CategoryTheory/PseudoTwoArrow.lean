@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
-import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
+module
+
+public import Mathlib.CategoryTheory.Bicategory.Adjunction.Mate
+public import Mathlib.CategoryTheory.Bicategory.Functor.StrictPseudofunctor
 
 /-!
 # Invertibly commuting squares in a bicategory
@@ -9,6 +11,8 @@ a square with an invertible comparison, and a two-cell is a compatible
 pair of endpoint two-cells. The comparison is part of the morphism data;
 it is neither erased nor replaced by equality of the endpoint arrows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

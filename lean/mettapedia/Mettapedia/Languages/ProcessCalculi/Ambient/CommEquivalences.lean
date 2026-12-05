@@ -267,7 +267,12 @@ theorem PathShape.instance {base : Mettapedia.OSLF.MeTTaIL.ContextualStep.BasePr
           Mettapedia.OSLF.MeTTaIL.Match.matchPattern, Mettapedia.OSLF.MeTTaIL.Match.matchArgs,
           Mettapedia.OSLF.MeTTaIL.Match.mergeBindings]) (.nil _)
         (by simp [Mettapedia.Languages.ProcessCalculi.Ambient.Comm.capPrefix,
-          Mettapedia.OSLF.MeTTaIL.Match.applyBindings])⟩
+          Mettapedia.OSLF.MeTTaIL.Match.applyBindings])
+        (Mettapedia.GSLT.LanguageDef.EquationSemantics.keepsPlace_of_binderFree
+          (by simp [Mettapedia.Languages.ProcessCalculi.Ambient.Comm.capPrefix, Mettapedia.OSLF.MeTTaIL.Match.binderFree,
+            Mettapedia.OSLF.MeTTaIL.Match.binderFreeList])
+          (by simp [Mettapedia.Languages.ProcessCalculi.Ambient.Comm.capPrefix, Mettapedia.OSLF.MeTTaIL.Match.binderFree,
+            Mettapedia.OSLF.MeTTaIL.Match.binderFreeList]))⟩
 
 /-- **`ε.P ≡ P`.** -/
 theorem eps_equivalent {process : Pattern} (typed : HasType ambientCommCalc free bound process procType) :

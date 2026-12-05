@@ -2,19 +2,20 @@ import Mettapedia.Machines.CellHeapEnvSteps
 import Mettapedia.Machines.CellHeapSnapshots
 
 /-!
-# The cell choice stack represents a stack of finite environments
+# The cell choice stack represents nested saved environments
 
 The reference machine saves a whole finite environment at each choice.
 The cell machine saves a mark and records only writes that matter to
 rollback. Their invariant relates each saved environment to the result of
 executing the corresponding undo, not to the current values of its cells.
+This compares nested retries; it does not make discarded choices resumable.
 -/
 
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.CellHeapControlState
 
-open OrderedCellHeap CellHeapTrail CellHeapEnvironment CellHeapEnvSteps CellHeapSnapshots
+open OrderedCellHeap CellHeapTrail CellHeapEnvironment CellHeapEnvSteps CellHeapSnapshots FiniteBindingEnvironment
 
 universe u
 variable {Term : Type u}
@@ -47,20 +48,7 @@ theorem relocate_saved_read {before after : Option (Heap Term)} {env : Option (F
   | some snapshot => cases related with
     | some original => exact .some (original.transport snapshot)
 
-structure EnvironmentMachine (Term : Type u) where
-  current : FiniteEnv Term
-  choices : List (FiniteEnv Term)
-
-def EnvironmentMachine.push (state : EnvironmentMachine Term) : EnvironmentMachine Term :=
-  ⟨state.current, state.current :: state.choices⟩
-
-def EnvironmentMachine.cut (state : EnvironmentMachine Term) (bypass : Nat) : EnvironmentMachine Term :=
-  ⟨state.current, state.choices.drop bypass⟩
-
-def EnvironmentMachine.backtrack (state : EnvironmentMachine Term) (depth : Nat) : Option (EnvironmentMachine Term) :=
-  state.choices[depth]?.map fun remembered => ⟨remembered, state.choices.drop (depth + 1)⟩
-
-def EnvironmentMachine.applyEdit (state : EnvironmentMachine Term) (edit : Edit Term) : Option (EnvironmentMachine Term) :=
+def applyEdit (state : EnvironmentMachine Term) (edit : Edit Term) : Option (EnvironmentMachine Term) :=
   (edit.onEnv state.current).map fun reached => ⟨reached, state.choices⟩
 
 structure Matches (machine : Machine Term) (state : EnvironmentMachine Term) : Prop where
@@ -69,6 +57,20 @@ structure Matches (machine : Machine Term) (state : EnvironmentMachine Term) : P
   ordered : MarksOrdered machine
   bounded : MarksFit machine
   saved : ∀ depth, Option.Rel HeapMatches (savedHeap machine depth) state.choices[depth]?
+
+/-- Read the saved alternative, not the current cell at a reused address. -/
+theorem saved_observation_exact {machine : Machine Term} {state : EnvironmentMachine Term}
+    (related : Matches machine state) (depth : Nat) (names : List Nat) :
+    (savedHeap machine depth).map (fun heap => names.map (observe heap)) =
+      state.savedRead depth names := by
+  unfold EnvironmentMachine.savedRead
+  have pair := related.saved depth
+  generalize savedHeap machine depth = physical at pair ⊢
+  generalize state.choices[depth]? = logical at pair ⊢
+  cases pair with
+  | none => rfl
+  | some saved =>
+    exact congrArg some (List.map_congr_left fun name _ => observe_eq_lookup saved.1 saved.2 name)
 
 /-- A local edit may change the current substitution, but cannot change
 any saved substitution. Newly allocated cells are outside every old mark. -/
@@ -139,9 +141,9 @@ theorem edit_keeps_choices {before after : Machine Term} {edit : Edit Term}
 
 theorem edit_preserves_matches {machine : Machine Term} {state : EnvironmentMachine Term}
     (before : Matches machine state) (edit : Edit Term) :
-    Option.Rel Matches (edit.onHeap machine) (state.applyEdit edit) := by
+    Option.Rel Matches (edit.onHeap machine) (applyEdit state edit) := by
   have paired := edit_simulates before.current edit
-  unfold EnvironmentMachine.applyEdit
+  unfold applyEdit
   cases h : edit.onHeap machine <;> cases e : edit.onEnv state.current <;> rw [h, e] at paired
   · exact .none
   · cases paired
@@ -246,6 +248,7 @@ theorem backtrack_preserves_matches {machine : Machine Term} {state : Environmen
         simpa only [savedHeap, direct, List.getElem?_drop] using before.saved (depth + 1 + olderDepth)
 
 #print axioms edit_preserves_matches
+#print axioms saved_observation_exact
 #print axioms push_preserves_matches
 #print axioms cut_preserves_matches
 #print axioms backtrack_preserves_matches

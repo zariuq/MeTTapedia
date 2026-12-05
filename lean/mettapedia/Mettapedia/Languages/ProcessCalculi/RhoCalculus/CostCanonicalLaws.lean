@@ -2308,6 +2308,9 @@ theorem rho_costEquationInstanceAt_canonicalize_eq
   | declared membership notRaw _ =>
       rw [costWholeLanguage_readsRaw rhoCIGSLT.toWrappableIGSLT _ membership] at notRaw
       cases notRaw
+  | moving membership notPlain _ _ _ _ =>
+      rw [costWholeLanguage_keepsPlace rhoCIGSLT.toWrappableIGSLT _ membership] at notPlain
+      cases notPlain
 
 /-- The only source rho declaration represented by one bare collection is
 parallel composition.  This local inversion is used before the public

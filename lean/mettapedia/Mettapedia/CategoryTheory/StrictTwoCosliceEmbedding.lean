@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.StrictTwoArrow
+module
+
+public import Mettapedia.CategoryTheory.StrictTwoArrow
 
 /-!
 # The fixed-source inclusion into the strict arrow two-category
@@ -8,6 +10,8 @@ exactly of the compatible square two-cells with identity source component.
 This identifies the two-dimensional fixed-source boundary without
 replacing it by an ordinary comma-category condition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

@@ -173,12 +173,40 @@ open SpaceSemantics Eval BridgeKit WireKit
 private local instance equationEq : DecidableEq SpaceSemantics.Equation :=
   SpaceSemantics.Equation.decideEq
 
+/-- The order of retained rows follows the preparation program, the
+individual source files in installation order, and the final dispatch. -/
+def filteredSourceRows {α : Type} (sources : List ProgramQuotation.QuotedProgram)
+    (rows : Program → List α) (keep : α → Bool) : List α :=
+  (rows RuleExecutionProgram.interpretedPremiseBase).filter keep ++
+    sources.flatMap (fun part => (rows part.program).filter keep) ++
+    (rows RuleExecutionProgram.interpretedPremiseMatching).filter keep
+
+private theorem append_equations (p q : Program) :
+    (p.append q).equations = p.equations ++ q.equations := rfl
+private theorem append_declarations (p q : Program) :
+    (p.append q).declarations = p.declarations ++ q.declarations := rfl
+
+/-- Checking each retained list in source order suffices for agreement
+with the actual append-built runtime, including argument demand. -/
+theorem agreement_of_source_rows (allowed : String → Bool) (view : Program)
+    (sources : List ProgramQuotation.QuotedProgram)
+    (eqs : view.equations.filter (fun r => allowed r.head) =
+      filteredSourceRows sources Program.equations (fun r => allowed r.head))
+    (decls : view.declarations.filter (retainedCallDeclaration allowed) =
+      filteredSourceRows sources Program.declarations (retainedCallDeclaration allowed)) :
+    ProgramAgreementOn allowed view ((sources.foldl (fun p part => p.append part.program)
+      RuleExecutionProgram.interpretedPremiseBase).append RuleExecutionProgram.interpretedPremiseMatching) := by
+  apply programAgreementOn_of_retained_rows
+  · simpa only [append_equations,CompleteExecution.PhysicalSourceAgreement.fold_equations,
+      List.filter_append,List.filter_flatMap,filteredSourceRows] using eqs
+  · simpa only [append_declarations,CompleteExecution.PhysicalSourceAgreement.fold_declarations,
+      List.filter_append,List.filter_flatMap,filteredSourceRows] using decls
+
 /-- The finite allocation metadata view retains the actual selected source rows and order. -/
 theorem metadata_agreement : ProgramAgreementOn Interpreted.metadataHeads Interpreted.metadataLibrary.runtime
     CollectionOccurrenceSearchExecution.SelectedNativeSource.runtime := by
-  apply programAgreementOn_of_retained_rows
-  · decide +kernel
-  · decide +kernel
+  exact agreement_of_source_rows Interpreted.metadataHeads Interpreted.metadataLibrary.runtime
+    CollectionOccurrenceSearchExecution.SelectedNativeSource.sources (by decide +kernel) (by decide +kernel)
 
 theorem scoped_supported (head : String) (active : RetainedMatchingWire.scopedPrimitiveHeads head = true) :
     CollectionOccurrenceSearchExecution.SelectedNativeSource.lowerHeads head = true := by
@@ -291,9 +319,7 @@ private local instance allocationEquationEq : DecidableEq SpaceSemantics.Equatio
 theorem canonical_batch_body_agreement : ProgramAgreementOn CollectionOccurrenceBatchExecution.batchBodyHeads
     CollectionOccurrenceBatchExecution.batchBodyLibrary.runtime
     CollectionOccurrenceSearchExecution.SelectedNativeSource.runtime := by
-  apply programAgreementOn_of_retained_rows
-  · decide +kernel
-  · decide +kernel
+  exact CollectionOccurrenceBatchExecution.batchBody_agreement
 
 private theorem canonical_begin_dispatch :
     (ioHead "gslt:collection-continuation:begin" || StdLib.known "gslt:collection-continuation:begin" ||
@@ -441,9 +467,8 @@ theorem loop_checked : loopLibrary.check = true := by decide +kernel
 
 theorem loop_agreement : ProgramAgreementOn loopHeads loopLibrary.runtime
     CollectionOccurrenceSearchExecution.SelectedNativeSource.runtime := by
-  apply programAgreementOn_of_retained_rows
-  · decide +kernel
-  · decide +kernel
+  exact agreement_of_source_rows loopHeads loopLibrary.runtime
+    CollectionOccurrenceSearchExecution.SelectedNativeSource.sources (by decide +kernel) (by decide +kernel)
 
 private theorem matchValue_variable (bindings : Mettapedia.Languages.ProcessCalculi.MORK.Subst)
     (name : String) (value : Atom) :

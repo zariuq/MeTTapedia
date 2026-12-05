@@ -1,4 +1,6 @@
-import Mathlib.Logic.Relation
+module
+
+public import Mathlib.Logic.Relation
 
 /-!
 # Direct finite-index case analysis for compiled programs
@@ -9,6 +11,8 @@ induction results of the original Fin.cases implementation. The compiler
 rewrite is justified for every dependent motive; logical definitions and
 their kernel reduction rules remain unchanged.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 universe u

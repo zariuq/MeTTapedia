@@ -82,12 +82,12 @@ private def memory (location : Nat) : Option Word :=
     (List.finRange 4).findSome? fun slot =>
       if location = WordFrameTransfer.address bank slot then some (RegisterDispatch.words row slot) else none
 
-private def machine (seedCode : Word) : P1WordExecution.State :=
+private def machine (seedCode : Word) : WordExecution.State :=
   ⟨fun r => if r = 9 then seedCode else if r = 1 then 1 else 0,
-    fun r => if r = RegisterDispatch.P1.operandRegion then ⟨4096, 96, .readOnly⟩ else ⟨0,0,.absent⟩,
+    fun r => if r = RegisterDispatch.TIsa.operandRegion then ⟨4096, 96, .readOnly⟩ else ⟨0,0,.absent⟩,
     fun _ => 0, memory, 100, 0⟩
 
-theorem resident_example : P1.Resident (machine 20) banks fields := by
+theorem resident_example : TIsa.Resident (machine 20) banks fields := by
   refine .cons ?_ (.cons ?_ (.cons ?_ .nil))
   all_goals
     refine ⟨by decide, rfl, ?_, ?_⟩
@@ -97,7 +97,7 @@ theorem resident_example : P1.Resident (machine 20) banks fields := by
       fin_cases slot <;> rfl
 
 private def ran (seedCode : Word) : Option (Word × Word × Word) :=
-  match P1WordExecution.execute (machine seedCode) (P1.emit banks) with
+  match WordExecution.execute (machine seedCode) (TIsa.emit banks) with
   | .continuing after => some (after.registers 11, after.registers 9, after.registers 10)
   | .returned .. => none
 
@@ -111,9 +111,9 @@ private def frameTransfer : WordFrameTransfer.Layout 4 :=
   ⟨bank₁, bank₂, Or.inl (by decide)⟩
 
 theorem a_non_choice_does_not_install_a_frame :
-    P1WordExecution.execute (machine 20) (RegisterChoiceFrame.P1.program frameTransfer) =
+    WordExecution.execute (machine 20) (RegisterChoiceFrame.TIsa.program frameTransfer) =
       .continuing ((machine 20).write 5 0) :=
-  RegisterChoiceFrame.P1.non_choice_preserves_memory frameTransfer (machine 20) (by decide)
+  RegisterChoiceFrame.TIsa.non_choice_preserves_memory frameTransfer (machine 20) (by decide)
 
 private def exit : Nat := parts.length * X86.stageWidth
 

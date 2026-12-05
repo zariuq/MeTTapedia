@@ -1,8 +1,10 @@
-import Mathlib.Data.Finset.Insert
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Multiset.ZeroCons
-import Mathlib.Logic.Function.Basic
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Insert
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Multiset.ZeroCons
+public import Mathlib.Logic.Function.Basic
+public import Mathlib.Tactic
 
 /-!
 # Two readings of `{a b}`: a value, or a location that holds a value
@@ -57,6 +59,8 @@ and a location to a value. A write at a location is the value update at that loc
 value: a later write at its location does not change it, and the location then holds another
 value (`stale_snapshot`); the revision shows that it moved (`write_moves_rev`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

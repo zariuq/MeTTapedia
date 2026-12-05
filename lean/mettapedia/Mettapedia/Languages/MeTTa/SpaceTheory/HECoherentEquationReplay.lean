@@ -116,8 +116,8 @@ theorem realizes_lookup (env : WorldEnvironment Context World) (policy : Policy)
       ∃ batch ∈ batches, List.Forall₂ WorkAgrees (source.map (EquationWork.rename p)) batch.val ∧
         ∃ reached : Store Expr,
           Fires Rows.matcher service HEControlOnTransform.rules physical reached ∧
-          Rows.bagOf reached = {HEControlOnTransform.encodeFocus code
-            ⟨world, scope, nextLeaf input mode batch.val, stack, parents, emitted⟩} ∧
+          Rows.bagOf reached = {(HEControlOnTransform.encodeFocus code
+            ⟨world, scope, nextLeaf input mode batch.val, stack, parents, emitted⟩)} ∧
           ∃ choices fuel, ∀ supply, fuel ≤ supply →
             let packet := follow (FiringCursor.ordinary Rows.matcher service HEControlOnTransform.rules)
               supply (fun _ => true) choices (.run 1 physical)
@@ -125,8 +125,8 @@ theorem realizes_lookup (env : WorldEnvironment Context World) (policy : Policy)
   let entered := entry world scope input mode stack parents emitted
   let fence := nameFence entered past visible
   have compiled : compile (env.view world scope) input mode fence budget = some batches := prepared
-  have atRequest : Rows.bagOf physical = {HEInvocationOnTransform.requestAtom code (.invoke input mode)
-      world scope stack parents emitted} := by
+  have atRequest : Rows.bagOf physical = {(HEInvocationOnTransform.requestAtom code (.invoke input mode)
+      world scope stack parents emitted)} := by
     simpa only [entry, HEControlOnTransform.encode_invocation] using shown
   obtain ⟨perm, fixed, picked, member, agrees, reached, fired, reads⟩ := HEEquationOrbitPort.realizes_query
     code env policy world scope input mode fence budget compiled allowed ordinary stack parents emitted

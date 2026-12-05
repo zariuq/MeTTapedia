@@ -7,6 +7,7 @@ fuel-existence theorem is the next proof layer over these definitions.
 -/
 import Mettapedia.GSLT.LanguageDef.GuardedReachability
 import Mettapedia.GSLT.LanguageDef.LFCheckerEncoding
+import Mettapedia.GSLT.LanguageDef.LFCheckerSim.Regression
 import MeTTaILProofs.DecEq
 
 namespace Mettapedia.GSLT.LanguageDef.LFCheckerSim
@@ -1361,17 +1362,17 @@ theorem encTyCore?_injective_tc {t s : LF.Term} {u : AST}
       cases EncodedCore.iff.mp ht with
       | pi hA hB =>
           obtain ⟨A', B', rfl, hA', hB'⟩ := encTyCore?_pi_inv_components_tc hs
-          exact congrArg₂ LF.Term.pi (ihA hA hA') (ihB hB hB')
+          exact congr (congrArg LF.Term.pi (ihA hA hA')) (ihB hB hB')
   | lam A b ihA ihb =>
       cases EncodedCore.iff.mp ht with
       | lam hA hb =>
           obtain ⟨A', b', rfl, hA', hb'⟩ := encTyCore?_lam_inv_components_tc hs
-          exact congrArg₂ LF.Term.lam (ihA hA hA') (ihb hb hb')
+          exact congr (congrArg LF.Term.lam (ihA hA hA')) (ihb hb hb')
   | app f a ihf iha =>
       cases EncodedCore.iff.mp ht with
       | app hf ha =>
           obtain ⟨f', a', rfl, hf', ha'⟩ := encTyCore?_app_inv_components_tc hs
-          exact congrArg₂ LF.Term.app (ihf hf hf') (iha ha ha')
+          exact congr (congrArg LF.Term.app (ihf hf hf')) (iha ha ha')
 
 theorem eqT_hit_rewrite_tc (A : AST) :
     applyBaseRewrite
@@ -18909,7 +18910,7 @@ theorem lfcheckK_raw_tc_success_of_lfcheckI_raw_tc_success
   lfcheckK_ready_of_lfcheckI (Payload := RawShiftablePayloadTC) hcheckI
 
 private theorem lfcheckK_pipeline_finish {toks : List LF.Tok} {A : LF.Term}
-    {output : AST} {result : Option Bool} {parserFuel nextFuel : ℕ}
+    {output : AST} {result : Option Bool} {parserFuel nextFuel : Nat}
     (verdict : referencePipeline toks A = result)
     (reached : eval pTC parserFuel
         (lfcheckK (encTy A) (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) = output)
@@ -18920,7 +18921,7 @@ private theorem lfcheckK_pipeline_finish {toks : List LF.Tok} {A : LF.Term}
   rwa [verdict, eval_trans_tc parserFuel nextFuel _ _ _ reached rfl]
 
 private theorem lfcheckK_pipeline_reject {toks : List LF.Tok} {A : LF.Term}
-    {parserFuel : ℕ}
+    {parserFuel : Nat}
     (missing : LF.recognize 64 toks = none)
     (reached : ∃ err, eval pTC parserFuel
         (lfcheckK (encTy A) (lfrec (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks toks))) =
@@ -19708,23 +19709,8 @@ theorem corpus_mp_accepted_is_derivable :
 
 /-! ## Boundary/reference normalization regression. -/
 
-def typeOnlyToksLF : List LF.Tok := [.type]
-
-def betaDiscardUnknownTy : LF.Term :=
-  .app (.lam (.srt .type) (.srt .kind)) (.con "unknown")
-
 theorem regression_reference_accepts_beta_discard_unknown :
     referencePipeline typeOnlyToksLF betaDiscardUnknownTy = some true := by
-  rfl
-
-theorem regression_encTy_beta_discard_unknown :
-    encTy betaDiscardUnknownTy = Srt kindS := by
-  rfl
-
-theorem regression_engine_accepts_beta_discard_unknown :
-    eval pTC 1000
-      (lfcheck (Mettapedia.GSLT.LanguageDef.LFEngineCorr.encToks typeOnlyToksLF)
-        (encTy betaDiscardUnknownTy)) = checkOk := by
   rfl
 
 theorem regression_beta_discard_pipeline_matches :

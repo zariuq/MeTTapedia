@@ -1,4 +1,5 @@
 import Mettapedia.GSLT.LanguageDef.ExtensionCompositionAdmission
+import Mettapedia.Data.List.EraseDups
 import Mettapedia.GSLT.LanguageDef.ValidatedInferenceExtension
 
 /-!
@@ -32,8 +33,7 @@ list quantifier across `++`, or it is one of two genuinely global conditions:
   on the merged declaration list agree with the lookup on the side that declared
   it.
 
-The first is `eraseDups_length_iff_nodup`, proved here because admission spells
-duplicate-freedom as a length comparison rather than as `Nodup`.  The second is
+The first is `eraseDups_length_iff_nodup`, which connects the admission length test to `Nodup`.  The second is
 `lookupJudgment_merge_left` and its mirror.
 -/
 
@@ -47,70 +47,11 @@ open Mettapedia.GSLT.LanguageDef.ExtensionComposition
 open Mettapedia.GSLT.LanguageDef.ExtensionCompositionAdmission
 open Mettapedia.OSLF.MeTTaIL.Syntax
 
-/-! ## Duplicate-freedom as a length comparison
-
-Admission compares `eraseDups.length` against `length`.  That is `Nodup` in
-disguise, and the disguise has to come off before disjointness can be used. -/
-
-private theorem eraseDups_sublist {α : Type _} [BEq α] [LawfulBEq α] :
-    ∀ values : List α, values.eraseDups.Sublist values
-  | [] => by simp
-  | value :: values => by
-      rw [List.eraseDups_cons]
-      exact List.Sublist.cons_cons value
-        ((eraseDups_sublist (values.filter fun other => !other == value)).trans
-          List.filter_sublist)
-  termination_by values => values.length
-  decreasing_by
-    have shorter := List.length_filter_le (fun other => !other == value) values
-    simp only [List.length_cons]
-    omega
-
-private theorem nodup_eraseDups {α : Type _} [BEq α] [LawfulBEq α] :
-    ∀ values : List α, values.eraseDups.Nodup
-  | [] => by simp
-  | value :: values => by
-      rw [List.eraseDups_cons]
-      refine List.nodup_cons.mpr
-        ⟨?_, nodup_eraseDups (values.filter fun other => !other == value)⟩
-      intro member
-      rw [List.mem_eraseDups, List.mem_filter] at member
-      simp at member
-  termination_by values => values.length
-  decreasing_by
-    have shorter := List.length_filter_le (fun other => !other == value) values
-    simp only [List.length_cons]
-    omega
-
-private theorem eraseDups_of_nodup {α : Type _} [BEq α] [LawfulBEq α] :
-    ∀ {values : List α}, values.Nodup → values.eraseDups = values
-  | [], _ => by simp
-  | value :: values, nodup => by
-      rw [List.eraseDups_cons]
-      obtain ⟨absent, tailNodup⟩ := List.nodup_cons.mp nodup
-      have filterAll : (values.filter fun other => !other == value) = values := by
-        rw [List.filter_eq_self]
-        intro other member
-        simp only [Bool.not_eq_eq_eq_not, Bool.not_true, beq_eq_false_iff_ne, ne_eq]
-        intro equal
-        exact absent (equal ▸ member)
-      rw [filterAll, eraseDups_of_nodup tailNodup]
-  termination_by values => values.length
-  decreasing_by
-    simp only [List.length_cons]
-    omega
-
 /-- Admission's duplicate-freedom test is `Nodup`. -/
 theorem eraseDups_length_iff_nodup {α : Type _} [BEq α] [LawfulBEq α]
     (values : List α) :
-    (values.eraseDups.length == values.length) = true ↔ values.Nodup := by
-  constructor
-  · intro lengths
-    have equal : values.eraseDups = values :=
-      (eraseDups_sublist values).eq_of_length (by simpa using lengths)
-    exact equal ▸ nodup_eraseDups values
-  · intro nodup
-    simp [eraseDups_of_nodup nodup]
+    (values.eraseDups.length == values.length) = true ↔ values.Nodup :=
+  beq_iff_eq.trans (List.length_eraseDups_eq_iff_nodup values)
 
 /-- Disjoint duplicate-free name lists concatenate to a duplicate-free list. -/
 theorem eraseDups_length_append {α : Type _} [BEq α] [LawfulBEq α]

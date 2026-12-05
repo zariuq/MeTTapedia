@@ -1,5 +1,7 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
-import Mathlib.Order.Concept
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+public import Mathlib.Order.Concept
 
 /-!
 # Concepts by exclusion
@@ -49,6 +51,8 @@ in Th. Stcherbatsky, *Buddhist Logic*, vol. 1 (1932), pp. 403–405 and 417–41
 R. Goldblatt, *Semantic analysis of orthologic*, J. Philos. Logic 3 (1974), for
 closure under a symmetric irreflexive relation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

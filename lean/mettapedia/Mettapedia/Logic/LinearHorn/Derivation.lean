@@ -1,6 +1,8 @@
-import Mathlib.Data.Multiset.AddSub
-import Mathlib.Algebra.Group.Hom.Defs
-import Mathlib.Algebra.Order.Group.Multiset
+module
+
+public import Mathlib.Data.Multiset.AddSub
+public import Mathlib.Algebra.Group.Hom.Defs
+public import Mathlib.Algebra.Order.Group.Multiset
 
 /-!
 # Multiplicative Horn derivations with declared rules
@@ -15,6 +17,8 @@ These are independent logical proof objects, with no reference to a resource
 transition relation, search algorithm or interaction interpreter. An empty
 multiset is the tensor unit. A residual resource is carried by identity.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

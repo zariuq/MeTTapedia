@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.SortedConstructorContexts
-import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
+module
+
+public import Mettapedia.OSLF.Syntax.SortedConstructorContexts
+public import Mathlib.Algebra.BigOperators.Group.Multiset.Basic
 
 /-!
 # Sorted free constructors with designated associative-commutative Cut
@@ -10,6 +12,8 @@ relation is generated before its quotient is formed. A complete head record
 retains the constructor and every actual child equation class; parallel
 inventories flatten Cut only, never a free constructor or a fresh sort.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

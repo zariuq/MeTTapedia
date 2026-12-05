@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.ElementaryToposPredicateImages
-import Mettapedia.CategoryTheory.ElementaryTopos
+module
+
+public import Mettapedia.CategoryTheory.ElementaryToposPredicateImages
+public import Mettapedia.CategoryTheory.ElementaryTopos
 
 /-!
 # The higher-order predicate doctrine of an elementary topos
@@ -10,6 +12,8 @@ and the classifier. Substitution preserves every finite logical operation;
 quantification satisfies Frobenius and Beck--Chevalley across actual
 pullbacks. The supplied classifier is the doctrine's unique generic truth.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

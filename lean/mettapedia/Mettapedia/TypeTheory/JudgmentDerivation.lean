@@ -1,4 +1,6 @@
-import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
+module
+
+public import Mathlib.CategoryTheory.Limits.Shapes.IsTerminal
 
 /-!
 # Generated indexed judgments and their rule-algebra interpretation
@@ -13,6 +15,8 @@ This is initiality of an indexed rule algebra. A classifying category with
 families additionally requires substitution, comprehension and the relevant
 equations; none of those obligations is identified with this theorem.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

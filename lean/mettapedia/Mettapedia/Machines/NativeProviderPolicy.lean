@@ -1,4 +1,7 @@
-import Std
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Std
 
 /-!
 # Provider configuration without a storage dependency
@@ -13,13 +16,16 @@ boundary obligations. This model is a small contract for the native reader,
 not a proof of those I/O implementations.
 -/
 
+@[expose] public section
+
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.NativeProviderPolicy
 
 inductive Field (α : Type) where
   | absent | value (data : α) | invalid
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderPolicy.Field
 
 def choose {α : Type} (first second third : Field α) (fallback : α) : Field α :=
   match first with
@@ -37,12 +43,13 @@ structure Input where
   modeDelay : Field Int := .absent
   fileDelay : Field Int := .absent
   validObjects : Bool := true
-  deriving Repr
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderPolicy.Input
 
 inductive Result where
   | policy (profile : String) (cooldownNs : Int)
   | refused
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Machines.NativeProviderPolicy.Result
 
 def defaultProfile (mode : String) : String :=
   if mode = "iter" ∨ mode = "omega" then "upstream" else "managed"

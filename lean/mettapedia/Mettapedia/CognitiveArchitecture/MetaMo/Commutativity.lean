@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.MetaMo.Appraisal
-import Mettapedia.CognitiveArchitecture.MetaMo.Decision
+module
+
+public import Mettapedia.CognitiveArchitecture.MetaMo.Appraisal
+public import Mettapedia.CognitiveArchitecture.MetaMo.Decision
 
 /-!
 # Commutation of fixed motivational weights
@@ -7,6 +9,8 @@ import Mettapedia.CognitiveArchitecture.MetaMo.Decision
 Commuting coefficients preserve the final state under reordering. These laws do
 not identify intermediate histories or permit reordering state-dependent choices.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.MetaMo
 

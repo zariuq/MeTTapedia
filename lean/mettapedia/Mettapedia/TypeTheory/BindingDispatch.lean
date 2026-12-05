@@ -1,5 +1,7 @@
-import Mathlib.Data.List.Monad
-import Mathlib.Data.Fin.Basic
+module
+
+public import Mathlib.Data.List.Monad
+public import Mathlib.Data.Fin.Basic
 
 /-!
 # Binding occurrences and callable names
@@ -15,6 +17,8 @@ role, argument evaluation and the invocation handler. It remains valid for
 any resolver, so it does not cache the absence of a declaration. The theorem
 is about this intermediate representation, not a native compiler refinement.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # P-Bits: Goertzel's Paraconsistent Truth Values
@@ -22,6 +24,8 @@ carrier and its canonical quantale are formalized separately in
   (arXiv:2012.14474), Section 2
 - Belnap, "How a Computer Should Think" (1977)
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.QuantaleSemantics.PBit
 

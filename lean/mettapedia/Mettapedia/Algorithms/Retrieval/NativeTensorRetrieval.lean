@@ -1,4 +1,6 @@
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Stamped tensor selectors and incremental exact retrieval
@@ -19,6 +21,8 @@ number selected by k. Such a bound needs distinct keys on the supplied source,
 for example a unique tie ordinal. The shaping bound takes cardinality premises
 explicitly rather than deriving them from this selection definition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

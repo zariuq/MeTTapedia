@@ -1,5 +1,7 @@
-import Mathlib.Data.Multiset.Antidiagonal
-import Mathlib.Data.Finset.Dedup
+module
+
+public import Mathlib.Data.Multiset.Antidiagonal
+public import Mathlib.Data.Finset.Dedup
 
 /-!
 # Finite bag decompositions
@@ -13,6 +15,8 @@ the two component lists and includes the empty components.
 The list implementation enumerates occurrence choices, so equal occurrences can
 produce duplicate pairs. No grouped-multiplicity complexity bound is claimed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

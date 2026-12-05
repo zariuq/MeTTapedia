@@ -37,15 +37,15 @@ variable (roots : List (ClosedFormula Const)) {Δ : List (Formula Const fieldCar
     (placement : ProofSyntax.OccurrenceMap (fieldContext.hypotheses roots) Δ)
 
 def resultFromHypotheses
-    (given : ProofSyntax Const Δ (IndexedContainerNativeVectorAllFromChildren.hypotheses family motive length before vector after)) :
+    (provided : ProofSyntax Const Δ (IndexedContainerNativeVectorAllFromChildren.hypotheses family motive length before vector after)) :
     ProofSyntax Const Δ (IndexedContainerNativeVectorLogicalRow.existsAt IndexedContainerNativeVectorLogicalRow.resultPredicate) :=
-  .impE (.impE (.impE ((IndexedContainerNativeVectorLogicalRow.rowProof roots).mono placement) (.andEL given))
-    (.andEL (.andER given))) (.andER (.andER given))
+  .impE (.impE (.impE ((IndexedContainerNativeVectorLogicalRow.rowProof roots).mono placement) (.andEL provided))
+    (.andEL (.andER provided))) (.andER (.andER provided))
 
 theorem resultFromHypotheses_free
-    (given : ProofSyntax Const Δ (IndexedContainerNativeVectorAllFromChildren.hypotheses family motive length before vector after))
-    (free : given.FunctionExtensionalityFree) :
-    (resultFromHypotheses roots placement given).FunctionExtensionalityFree :=
+    (provided : ProofSyntax Const Δ (IndexedContainerNativeVectorAllFromChildren.hypotheses family motive length before vector after))
+    (free : provided.FunctionExtensionalityFree) :
+    (resultFromHypotheses roots placement provided).FunctionExtensionalityFree :=
   ⟨⟨⟨(ProofSyntax.functionExtensionalityFree_mono _ _).mpr (IndexedContainerNativeVectorLogicalRow.rowProof_free roots),free⟩,free⟩,free⟩
 
 variable (elementSelection : ClosedTerm Const (SelectionProofs.Selection (N ⇒ E)))

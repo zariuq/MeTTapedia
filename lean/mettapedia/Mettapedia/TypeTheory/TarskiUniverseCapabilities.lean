@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Tactic
 
 /-!
 # Independent capabilities of Tarski universe families
@@ -20,6 +22,8 @@ These are small independence models, not proposed universes for a production
 type theory.  Their role is to prevent a working contextual universe
 formation from silently installing unrelated hierarchy policies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

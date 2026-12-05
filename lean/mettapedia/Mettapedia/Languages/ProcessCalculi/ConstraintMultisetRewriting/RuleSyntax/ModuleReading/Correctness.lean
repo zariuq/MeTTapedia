@@ -67,6 +67,7 @@ theorem closure_ground {ρ : LPSignature} [DecidableEq ρ.vars] [DecidableEq ρ.
     ∀ t ∈ SetStoreClosure.closure (consequence (P := P)) start, t.isGround := by
   have least := (isLeast_target (fun m => SetStoreClosure.action (consequence (P := P) m))
     (start : Set (Term ρ))).2
+  show SetStoreClosure.closure (consequence (P := P)) start ⊆ {t | t.isGround}
   refine least ⟨fun t inside => ground t inside, fun m t made => ?_⟩
   exact instance_ground m t made.2
 

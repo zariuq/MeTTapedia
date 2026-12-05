@@ -69,18 +69,18 @@ private theorem compare_regs : ({.rflags, .rip} : Finset Register) ⊆ clobbers 
 universe u p
 variable {σ : LPSignature.{u,u,p,u}}
 
-def sourceResult (state : SymbolicExecution.Frame σ) (level : ℕ) (target : P1Source.Reg) :
+def sourceResult (state : SymbolicExecution.Frame σ) (level : ℕ) (target : SourceSyntax.Reg) :
     Option (Subst σ) → SymbolicExecution.Frame σ
   | none => state.write target 0
   | some answer =>
     let entry := state.levels level
     (state.setLevel level {entry with bindings := {entry.bindings with answer := some answer}}).write target 1
 
-theorem source_resolved (state : SymbolicExecution.Frame σ) (level : ℕ) (target : P1Source.Reg) (answer : Subst σ) :
+theorem source_resolved (state : SymbolicExecution.Frame σ) (level : ℕ) (target : SourceSyntax.Reg) (answer : Subst σ) :
     ((sourceResult state level target (some answer)).levels level).bindings.answer = some answer := by
   simp [sourceResult, StoreInstructions.State.write, StoreInstructions.State.setLevel]
 
-theorem source_store (state : SymbolicExecution.Frame σ) (level : ℕ) (target : P1Source.Reg) (answer : Option (Subst σ)) :
+theorem source_store (state : SymbolicExecution.Frame σ) (level : ℕ) (target : SourceSyntax.Reg) (answer : Option (Subst σ)) :
     (sourceResult state level target answer).store = state.store := by cases answer <;> rfl
 
 variable {nc ec mc ac tc rc : ℕ}
@@ -202,7 +202,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     (basePointer : lookup before 7 = some baseRoot)
     (localChain : readWords stored localRoot = some newer) (baseChain : readWords stored baseRoot = some originalBase.reverse)
     (trailEmpty : readWords oldTrail (NativeBindingTrail.root oldTrail) = some [])
-    (facts : SymbolicExecution.Equations σ) (state : SymbolicExecution.Frame σ) (level : ℕ) (target : P1Source.Reg)
+    (facts : SymbolicExecution.Equations σ) (state : SymbolicExecution.Frame σ) (level : ℕ) (target : SourceSyntax.Reg)
     {decoded : Array (Term σ)} (interned : PackedTerms.decode symbols terms = some decoded)
     (baseRead : PackedWorklist.readEquations symbols terms originalBase = some facts)
     (source : PackedEquations.read (PackedTerms.codebook decoded) stored localRoot = some (state.levels level).bindings.newer)
@@ -249,7 +249,7 @@ theorem fetched_encoded (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandl
     (space : NativeBindingMemory.Geometry term map d.solver agenda trail image base)
     (rootSpace : Geometry rootRegion d term map agenda trail image base)
     (symbols : UnifierHeaders.Symbols σ) (facts : SymbolicExecution.Equations σ) (state : SymbolicExecution.Frame σ)
-    (level : ℕ) (target : P1Source.Reg) (original : List (Term σ))
+    (level : ℕ) (target : SourceSyntax.Reg) (original : List (Term σ))
     (input : Encoded term map d agenda trail rootRegion symbols facts state level original before) :
     let solution := unifyTotal ((state.levels level).bindings.problem facts)
     letI : OtherOpcodeHandlers := handlers other extra

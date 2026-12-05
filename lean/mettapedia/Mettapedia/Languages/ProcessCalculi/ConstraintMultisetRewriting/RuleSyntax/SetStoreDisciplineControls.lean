@@ -100,7 +100,7 @@ theorem two_ground_choices_are_ambiguous :
   simp [c] at impossible
 
 theorem no_complete_unique_bag (bag : SetStore.Candidate SetStoreOpenControls.program) :
-    ¬ bag.AdmitsUniqueBy X (SetStore.represent ambiguousSeed) SymmetricMatches.identity Set.univ := by
+    ¬ bag.AdmitsUniqueBy X (SetStore.represent ambiguousSeed) SymmetricMatches.identity (· ∈ (Set.univ : Set _)) := by
   intro unique
   obtain ⟨only, members⟩ := List.length_eq_one_iff.mp unique.2
   apply two_ground_choices_are_ambiguous

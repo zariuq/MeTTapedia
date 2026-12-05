@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionSearch
 
 /-!
 # Checked certificates from bounded structural conversion production
@@ -12,6 +14,8 @@ These are equations about the unchanged producer and checker. They establish
 bounded candidate-certificate correctness, not normal-form completeness,
 typed strong normalization, or independence of the result from fuel.
 -/
+
+@[expose] public section
 set_option autoImplicit false
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation.StructuralConversionSearch
 open StructuralConversionCode

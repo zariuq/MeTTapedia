@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.FibrationComprehensionProfile
-import Mathlib.CategoryTheory.Adjunction.Mates
+module
+
+public import Mettapedia.TypeTheory.FibrationComprehensionProfile
+public import Mathlib.CategoryTheory.Adjunction.Mates
 
 /-!
 # Canonical comparison of chosen fibre substitutions
@@ -9,6 +11,8 @@ strongly Cartesian lifts. Its components retain the full total arrow.
 It supplies the commuting square whose adjunction mates express
 Beck--Chevalley for projection-indexed quantification.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

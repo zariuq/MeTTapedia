@@ -1,43 +1,24 @@
 import Mettapedia.Machines.CellHeapTrail
+import Mettapedia.Machines.FiniteBindingEnvironment
 import Mathlib.Data.List.OfFn
 
 /-!
-# A direct finite environment for the ordered cell heap
+# Realizing finite binding environments with ordered cells
 
-The reference environment stores a direct denotation for each allocated
-variable. Linking or binding substitutes through its whole finite domain;
-it has no alias chains, path compression, or chronological undo entries.
-The cell heap writes only a representative; resolving a variable follows
-its aliases. The relation below connects those two different updates.
+The relation compares alias resolution in an ordered heap with direct
+class substitution in an independently defined environment. Relating a
+variable name to a live address and ordering aliases toward smaller
+addresses are properties of this realization.
 -/
 
 set_option autoImplicit false
 
 namespace Mettapedia.Machines.CellHeapEnvironment
 
-open OrderedCellHeap CellHeapTrail
+open OrderedCellHeap CellHeapTrail FiniteBindingEnvironment
 
 universe u
 variable {Term : Type u}
-
-inductive Reading (Term : Type u) where
-  | openClass (representative : Nat)
-  | bound (value : Term)
-  deriving DecidableEq, Repr
-
-abbrev FiniteEnv (Term : Type u) := List (Reading Term)
-
-def Reading.replace (source : Nat) (replacement : Reading Term) : Reading Term → Reading Term
-  | .openClass representative => if representative = source then replacement else .openClass representative
-  | .bound value => .bound value
-
-def FiniteEnv.replace (env : FiniteEnv Term) (source : Nat) (replacement : Reading Term) : FiniteEnv Term :=
-  env.map (Reading.replace source replacement)
-
-def FiniteEnv.union (env : FiniteEnv Term) (left right : Nat) : FiniteEnv Term :=
-  if left < right then env.replace right (.openClass left)
-  else if right < left then env.replace left (.openClass right)
-  else env
 
 def terminal (heap : Heap Term) (root : Nat) : Option (Reading Term) :=
   match heap.read root with
@@ -145,9 +126,9 @@ theorem Denotes.after_replace {heap : Heap Term} {source slot : Nat} {written : 
   · subst old
     have readout : given = .openClass source := by simpa [terminal, vacant] using before.symm
     rw [readout]
-    rw [if_pos (rfl : source = source)] at changePath
+    rw [ite_eq_left (rfl : source = source)] at changePath
     exact ⟨reached, changePath, by simpa [Reading.replace] using after⟩
-  · exact ⟨old, by simpa only [if_neg same] using changePath, by
+  · exact ⟨old, by simpa only [ite_eq_right same] using changePath, by
       rw [terminal_keeps_other same, reading_replaces_only_the_root same before]
       exact before⟩
 
@@ -187,13 +168,13 @@ theorem link_free_refines {heap next : Heap Term} {env : FiniteEnv Term} {left r
   subst next
   unfold bindRepresentatives FiniteEnv.union
   by_cases older : left < right
-  · simp only [if_pos older]
+  · simp only [ite_eq_left older]
     exact bind_older_refines related first second older
-  · simp only [if_neg older]
+  · simp only [ite_eq_right older]
     by_cases younger : right < left
-    · simp only [if_pos younger]
+    · simp only [ite_eq_left younger]
       exact bind_older_refines related second first younger
-    · simp only [if_neg younger]
+    · simp only [ite_eq_right younger]
       exact related
 
 private theorem path_after_allocation {heap : Heap Term} {slot root : Nat} (path : Resolves heap slot root) :
@@ -202,8 +183,6 @@ private theorem path_after_allocation {heap : Heap Term} {slot root : Nat} (path
   | free stored => exact .free ((heap.allocate_preserves (heap.read_bound stored)).trans stored)
   | term stored => exact .term ((heap.allocate_preserves (heap.read_bound stored)).trans stored)
   | follow edge _ ih => exact .follow ((heap.allocate_preserves (heap.read_bound edge)).trans edge) ih
-
-def FiniteEnv.extend (env : FiniteEnv Term) : FiniteEnv Term := env ++ [.openClass env.length]
 
 theorem allocate_refines {heap : Heap Term} {env : FiniteEnv Term} (related : Represents heap env) :
     Represents heap.allocate env.extend := by

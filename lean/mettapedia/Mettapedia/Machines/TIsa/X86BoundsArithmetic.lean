@@ -1,6 +1,6 @@
 import Mettapedia.Machines.TIsa.X86PositiveImmediate
 import Mettapedia.Machines.TIsa.X86SubByteImmediate
-import Mettapedia.Machines.TIsa.P1Memory
+import Mettapedia.Machines.TIsa.MemoryInstructions
 
 /-!
 # Integer bounds behind the native memory-check templates
@@ -68,7 +68,7 @@ theorem source_guard (base length pointer : Word) (offset : Offset) (count : Fin
         some (pointer.toNat + offset.val) := by
   have subtract : (pointer - base).toNat = pointer.toNat - base.toNat :=
     BitVec.toNat_sub_of_le (by change base.toNat ≤ pointer.toNat; exact pointerLower)
-  rw [subtract,P1Memory.access?_iff_inside base length pointer (X86PositiveImmediate.immediate32 offset)
+  rw [subtract,MemoryInstructions.access?_iff_inside base length pointer (X86PositiveImmediate.immediate32 offset)
     count.val (pointer.toNat + offset.val) rangeFits pointerLower pointerUpper,offset_toInt]
   have formed : ((pointer.toNat : Int) + (offset.val : Int)).toNat = pointer.toNat + offset.val := by omega
   simp only [formed,and_true]

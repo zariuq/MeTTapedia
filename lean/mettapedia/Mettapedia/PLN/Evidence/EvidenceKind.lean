@@ -1,3 +1,7 @@
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+meta import MeTTailCore.Tools.EnumIndex
 /-!
 # Evidence Kind — Epistemic Classification of Evidence Items
 
@@ -20,6 +24,8 @@ mixing "P=0.8 from 100 trials" with "I believe P=0.8" is a foundational error.
   Risk Assessment." EFSA Journal, 12(6):3734, 2014.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.PLN.Evidence
 
 /-- Epistemic classification of an evidence item.
@@ -38,6 +44,8 @@ inductive EvidenceKind where
   | modelDerived       -- output of a computational model (LLM, classifier, ATP)
   | textInterpreted    -- human/LLM interpretation of natural-language source
   | logicalDerivation  -- logical-inference origin; proof authority requires a separate checked witness
-  deriving Repr, BEq, DecidableEq
+derive_exposed_repr _root_.Mettapedia.PLN.Evidence.EvidenceKind
+deriving instance BEq for _root_.Mettapedia.PLN.Evidence.EvidenceKind
+derive_enum_index _root_.Mettapedia.PLN.Evidence.EvidenceKind
 
 end Mettapedia.PLN.Evidence

@@ -1,6 +1,8 @@
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic
 
 /-!
 # Clock models: asynchronous, partially synchronous, synchronous with bounded drift
@@ -61,6 +63,8 @@ arrives within `R` real ticks and `fast · R < den · D`, the reply arrives befo
 passes. Without a known bound, for every deadline some admissible reply arrives after it
 (`Controls.reply_after_deadline`, a timing in `unknownBound`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

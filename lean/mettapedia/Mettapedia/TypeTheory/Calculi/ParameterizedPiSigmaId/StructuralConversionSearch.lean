@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeCongruence
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionCodeCongruence
 
 /-!
 # Bounded production of structural conversion recipes
@@ -13,6 +15,8 @@ conversion path, not a normal form, complete conversion search, or a typed
 execution. Neither normalization nor subject preservation of the rule package
 is assumed or established here.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

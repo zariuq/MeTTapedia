@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Orbit normalization for finite group actions
@@ -13,6 +15,8 @@ orbit by the key, and call a point canonical when it realises the least key in
 its own orbit.  Because the orbit of `g • a` is the orbit of `a`, the canonical
 points form a transversal automatically, with no enumeration.
 -/
+
+@[expose] public section
 
 namespace OrbitNormalization
 

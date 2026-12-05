@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.SealedCode.Confluence
+module
+
+public import Mettapedia.TypeTheory.Calculi.SealedCode.Confluence
 
 /-!
 # No program contains its own name
@@ -13,6 +15,8 @@ normal is therefore never sealed during its own reduction, and a normal
 program does not reduce. So no reduct of a program contains the program's
 name. This relies on sealing waiting for normal code.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

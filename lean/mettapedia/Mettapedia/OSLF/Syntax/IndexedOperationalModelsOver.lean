@@ -1,5 +1,7 @@
-import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
-import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+module
+
+public import Mettapedia.OSLF.Syntax.IndexedOperationalPresentationCategory
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Proof-relevant operational models over a category of authored bases
@@ -10,6 +12,8 @@ interprets every indexed rule constructor. A morphism preserves its base
 interpretation and its proof-relevant rule action, with an equality witnessing
 that both interpretations use the same rule-presentation map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.checkUnivs false

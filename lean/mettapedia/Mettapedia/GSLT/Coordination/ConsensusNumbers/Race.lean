@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Valence
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Valence
 
 /-!
 # Consensus for any number of processes from one race
@@ -36,6 +38,8 @@ of its own steps.
   register are seen by everyone: the two orders end in different states. So the bound of
   `Valence` does not apply, as it must not.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

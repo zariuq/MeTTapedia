@@ -1,4 +1,6 @@
-import Mathlib.Data.Multiset.Bind
+module
+
+public import Mathlib.Data.Multiset.Bind
 
 /-!
 # Observational quotients: when a program cannot tell equated values apart
@@ -40,6 +42,8 @@ canonical representative of its class (`Normalizer`).
   must be paired one by one, and the pairing that serves one continuation can
   differ from the pairing that serves another.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

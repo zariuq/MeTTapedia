@@ -1,4 +1,6 @@
-import Mettapedia.OSLF.Framework.InstrumentObservations
+module
+
+public import Mettapedia.OSLF.Framework.InstrumentObservations
 
 /-!
 # Enlarging a labelled instrument kit refines its observations
@@ -9,6 +11,8 @@ of unlabelled rewrite relations, earns bisimulation monotonicity. Transport
 of receipts retains the supplied origin, constructor, argument bundle and
 selected position. Erasure of the independently computed views composes.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

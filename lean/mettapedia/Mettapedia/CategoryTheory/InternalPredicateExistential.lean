@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalPredicateQuantifier
+module
+
+public import Mettapedia.CategoryTheory.InternalPredicateQuantifier
 
 /-!
 # Finite local diagrams for existential predicate functions
@@ -8,6 +10,8 @@ derive the existential/precomposition adjunction in every generalized
 context. The function arrow retains the complete supplied predicate, and
 its context substitution is ordinary categorical composition.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

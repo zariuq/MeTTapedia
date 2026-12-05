@@ -117,7 +117,6 @@ theorem demand_eq (action : Action Key) (invocation : Invocation action) :
   congr 1
   ext key
   simp [Action.support]
-  tauto
 
 theorem enabled_iff (action : Action Key) (invocation : Invocation action)
     (keys : Finset Key) (values : Key → Word) :

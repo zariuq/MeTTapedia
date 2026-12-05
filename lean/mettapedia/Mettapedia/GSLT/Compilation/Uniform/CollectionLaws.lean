@@ -136,9 +136,7 @@ theorem permute_sound
       have inside := listClause_of only member isR (le_refl _) (by decide)
       simp only [listClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [permuteNil, RootRewritesOnTheStep.inst_symTerm] at input output
         rw [encodeList_nil_inv input, ← output]
         exact ⟨[], rfl, .nil⟩
@@ -166,9 +164,7 @@ theorem append_sound
       have inside := listClause_of only member isR (by decide) (by decide)
       simp only [listClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [appendNil, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown, Expr.app.injEq] at input output
         obtain ⟨xsIs, ysIs⟩ := input
@@ -195,9 +191,7 @@ theorem split_sound
       have inside := listClause_of only member isR (by decide) (le_refl _)
       simp only [listClauses, List.mem_cons, List.not_mem_nil, or_false] at inside
       rcases inside with rfl | rfl | rfl | rfl | rfl | rfl <;>
-        first
-        | exact absurd isR (by decide)
-        | skip
+        try exact absurd isR (by decide)
       · simp only [splitHere, RootRewritesOnTheStep.inst_appTerm, RootRewritesOnTheStep.inst_symTerm,
           DemandTransformation.inst_unknown] at input output
         exact ⟨[], xs, rfl, by rw [← output, input]; rfl⟩

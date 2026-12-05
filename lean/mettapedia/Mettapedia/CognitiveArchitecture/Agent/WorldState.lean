@@ -1,5 +1,7 @@
-import Mettapedia.CognitiveArchitecture.Agent.WorldStateCore
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mettapedia.CognitiveArchitecture.Agent.WorldStateCore
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Finite limits on universally lossless context compaction
@@ -7,6 +9,8 @@ import Mathlib.Data.Fintype.Card
 The typed state and query-relative contracts are re-exported from
 `WorldStateCore`. Only the finite-cardinality consequence requires Mathlib.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Agent.WorldState
 

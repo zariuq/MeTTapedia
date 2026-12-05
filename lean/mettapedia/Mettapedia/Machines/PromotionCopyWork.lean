@@ -1,6 +1,8 @@
-import Mathlib.Data.Finset.Card
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Tactic
 
 /-!
 # Copy work between major collections
@@ -13,6 +15,8 @@ not root scans, tracing, promotion-policy overhead, or space retained until
 a major collection. It applies only after the separate lifetime and trace
 obligations have been met.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

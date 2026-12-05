@@ -1,5 +1,7 @@
-import Mettapedia.Protocols.Symbolic.Label
-import Mettapedia.Protocols.Symbolic.ThreatModel
+module
+
+public import Mettapedia.Protocols.Symbolic.Label
+public import Mettapedia.Protocols.Symbolic.ThreatModel
 
 /-!
 # The proof method: publishability and trace invariants
@@ -32,6 +34,8 @@ Then, on every trace reachable with the attacker as the network,
   is how authentication is stated: the invariant at an acceptance event says that the claimed
   sender acted before, or was compromised before.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Protocols.Symbolic
 

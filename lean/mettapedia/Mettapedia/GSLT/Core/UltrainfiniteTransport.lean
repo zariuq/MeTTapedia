@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Core.Ultrainfinite
+module
+
+public import Mettapedia.GSLT.Core.Ultrainfinite
 
 /-!
 # Transporting carried bisimulations through locally covered embeddings
@@ -13,6 +15,8 @@ equivalence or forbid unrelated target states.  It composes, and it transports
 the proof-relevant `BisimulationWitness` without erasing the source terms or
 the selected matching transitions.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Ultrainfinite
 

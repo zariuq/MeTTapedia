@@ -1,28 +1,24 @@
-import Mettapedia.GSLT.Compilation.CompiledDemandRunner
-import Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus
+import Mettapedia.GSLT.Compilation.ModuleMoveQuery
+import Mettapedia.GSLT.Corpus.Pi
 import Mettapedia.GSLT.Corpus.Rho
 
-/-!
-# Executable controls for the compiled process calculi
+/-! # Executing the public source modules for ρ and π
 
-The ρ control asks for QuoteDrop and then the communication separately.
-The π control checks the swapped intermediate before asking for COMM.
-These are bounded positive replays of the real emitted clauses. The π
-presentation carries the core binding declaration used by its compilation
-theorem.
+Each file is elaborated and compiled once at Proc. For each query, a yes
+verdict witnesses the requested move. The next query starts at the
+destination that the previous query established. Each table may return
+as soon as its answer row appears.
 -/
 
 set_option autoImplicit false
 
 namespace Mettapedia.GSLT.Compilation.DemandProcessReplay
 
-open Mettapedia.GSLT.Compilation.Uniform
-open Mettapedia.GSLT.Compilation.Uniform.DemandTransformation
-open Mettapedia.GSLT.Compilation.Uniform.TypedEquationsPiCalculus (piDeclaredCanonical)
-open Mettapedia.GSLT.Compilation.DemandCompletion (runFrom)
-open Mettapedia.GSLT.Corpus (rho)
-open Mettapedia.OSLF.MeTTaIL.Syntax
+open Mettapedia.OSLF.MeTTaIL.Syntax (Pattern TypeExpr)
 open Mettapedia.OSLF.MeTTaIL.Engine (RelationEnv)
+open Mettapedia.GSLT.Corpus
+
+private def procSort : TypeExpr := .base "Proc"
 
 private def rhoZero : Pattern := .apply "PZero" []
 private def rhoName : Pattern := .apply "NQuote" [rhoZero]
@@ -37,38 +33,31 @@ private def piPair (channel datum : Nat) : Pattern :=
   scope (scope (bag [.apply "PiInp" [.bvar channel, .lambda none piZero],
     .apply "PiOut" [.bvar channel, .bvar datum]]))
 
-private def replay (language : LanguageDef) (label : String) (first last : Pattern) (limit : Nat) : IO Bool := do
-  let canonical := language.eraseBinderMetadata
-  let .ok clauses := EquationRules.clausesOf canonical [] | do
-    IO.println s!"{label} was refused by the compiler"
+private def replay (program : ModuleProgram.Output procSort) (start : Pattern)
+    (queries : List (String × Pattern × Nat)) : IO Bool := do
+  let typed := Mettapedia.GSLT.LanguageDef.WellSorted.checkOpenPatternWellSorted program.entry.language.eraseBinderMetadata
+    Mettapedia.GSLT.LanguageDef.WellSorted.FreeTypeContext.empty [] procSort
+  unless typed start && queries.all (fun (_,target,_) => typed target) do
+    IO.println "A requested process failed admission at Proc"
     return false
-  let input := EquationRules.placeRow [] (.base "Proc") first
-  let output := EquationRules.placeRow [] (.base "Proc") last
-  let goal := answer EquationRules.moveRelation input output
-  let source := DemandPremises.source RelationEnv.empty canonical
-  let rules := DemandRunner.readRules clauses EquationRules.moves
-  let mut rows := [current input]
-  for stage in List.range limit do
-    match runFrom source rules 1 stage rows with
-    | .complete final =>
-        let found := final.contains goal
-        IO.println s!"{label} completed at {stage} with target present = {found}"
-        return found
-    | .pending _ next =>
-        if next.contains goal then
-          IO.println s!"{label} reached at {stage + 1} with {next.length} rows"
-          return true
-        rows := next
-  IO.println s!"{label} pending at {limit} with {rows.length} rows"
-  return false
+  let mut source := start
+  for (label, target, fuel) in queries do
+    match program.askMove RelationEnv.empty [] source target fuel with
+    | .yes => IO.println s!"{label} reached"; source := target
+    | .no => IO.println s!"{label} excluded by a completed table"; return false
+    | .pending => IO.println s!"{label} pending at fuel {fuel}"; return false
+  return true
 
 def run : IO UInt32 := do
-  let rhoEquation ← replay rho "ρ QuoteDrop" (bag [rhoReceive rhoQuoted, rhoSend])
-    (bag [rhoReceive rhoName, rhoSend]) 60
-  let rhoComm ← replay rho "ρ COMM" (bag [rhoReceive rhoName, rhoSend]) (bag [rhoZero]) 60
-  let piEquation ← replay piDeclaredCanonical "π exchange" (piPair 0 1) (piPair 1 0) 110
-  let piComm ← replay piDeclaredCanonical "π COMM" (piPair 1 0) (scope (scope (bag [piZero]))) 60
-  return if rhoEquation && rhoComm && piEquation && piComm then 0 else 1
+  let .ok rhoProgram := ModuleProgram.compileAt RhoCalc.library RhoCalc.module procSort [] |
+    IO.println "Rho.module failed its Proc compilation"; return 1
+  let .ok piProgram := ModuleProgram.compileAt PiCalc.library PiCalc.module procSort [] |
+    IO.println "Pi.module failed its Proc compilation"; return 1
+  let rhoMoves ← replay rhoProgram (bag [rhoReceive rhoQuoted, rhoSend])
+    [("ρ QuoteDrop",bag [rhoReceive rhoName,rhoSend],60),("ρ COMM",bag [rhoZero],60)]
+  let piMoves ← replay piProgram (piPair 0 1)
+    [("π exchange",piPair 1 0,110),("π COMM",scope (scope (bag [piZero])),60)]
+  return if rhoMoves && piMoves then 0 else 1
 
 end Mettapedia.GSLT.Compilation.DemandProcessReplay
 

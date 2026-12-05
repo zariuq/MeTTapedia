@@ -1,4 +1,6 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
 
 /-!
 # External-Bayesianity Style Commutation for Premise Selection
@@ -16,6 +18,8 @@ addition, so update distributes over pooling. This yields an exact commutation l
 
 This is the finite algebraic core of an external-Bayesianity style statement.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 

@@ -1,5 +1,7 @@
-import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Model
-import Mathlib.LinearAlgebra.Matrix.Rank
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation.Model
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Rank-budget reachability for consolidation
@@ -9,6 +11,8 @@ through the `r`-dimensional bottleneck `Fin r → ℝ`.  This is not a definitio
 in terms of rank.  The main theorem proves that such a factorization exists
 exactly when the required matrix rank fits the budget.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.TwoTimescaleAdaptation
 

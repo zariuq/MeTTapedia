@@ -1,5 +1,7 @@
-import Mettapedia.Logic.TheoryModel.Universe
-import Mettapedia.Logic.InstitutionCanary
+module
+
+public import Mettapedia.Logic.TheoryModel.Universe
+public import Mettapedia.Logic.InstitutionCanary
 
 /-!
 # Institutions: consequence, translation and conservativity through hosting
@@ -23,6 +25,8 @@ Controls: the collapsing comorphism of the canary module has a universe of
 reducts that validates an extra sentence, and the representative comorphism
 hosts every theory faithfully.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

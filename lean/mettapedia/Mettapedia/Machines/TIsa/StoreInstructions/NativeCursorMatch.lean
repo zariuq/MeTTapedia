@@ -141,7 +141,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     NativePostingVisit.fetched_offer codes other extra vector header region window body.placement point controls selected
       cursor one ready snapshot safe outside separate inside identity atom offered
   have indexReg : indexed.machine.registers SymbolicPortCode.indexReg = ordinal := by
-    simp [indexed, StoreInstructions.State.write, P1WordExecution.State.write]
+    simp [indexed, StoreInstructions.State.write, WordExecution.State.write]
   obtain ⟨after, steps, abstract, ran, executed, flag, outcome⟩ :=
     NativePostingMatch.fetched other extra vector pointMatch (controls.transport cursorFrame NativePostingVisit.clobbers_data)
       knowledge codes indexed forms body.role pattern atom level identity ordinal body.placement body.reference seen indexReg

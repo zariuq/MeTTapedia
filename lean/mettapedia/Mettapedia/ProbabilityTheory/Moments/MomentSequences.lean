@@ -1,6 +1,8 @@
-import Mathlib.Algebra.Group.ForwardDiff
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Data.Real.Basic
+module
+
+public import Mathlib.Algebra.Group.ForwardDiff
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Real.Basic
 
 /-!
 # Forward Differences and Completely Monotone Sequences
@@ -8,6 +10,8 @@ import Mathlib.Data.Real.Basic
 This file isolates the forward-difference machinery used by de Finetti and
 Hausdorff-moment arguments, avoiding import cycles between the two developments.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.Moments.MomentSequences
 

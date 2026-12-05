@@ -206,7 +206,7 @@ theorem blocked_no_step (system : ActorSystem) (quiescent : system.blocked = tru
           | choose arguments clauses environment continuation => simp [locallyWaiting, machine] at waiting
           | request request continuation =>
               cases request <;> simp [locallyWaiting, machine] at waiting
-              simp only [request?, waiting, List.isEmpty_nil, if_true]
+              simp only [request?, waiting, List.isEmpty_nil, ite_true]
               rfl
 
 /-- Successful spawning cannot reuse any recorded process identity,
@@ -217,7 +217,7 @@ theorem spawn_fresh (system next : ActorSystem) (index : Nat) (parent : LocalPro
     ∀ process ∈ system.processes, process.identity ≠ system.nextPid := by
   have fresh : ¬(system.processes.any fun process => process.identity == system.nextPid) = true := by
     intro collided
-    simp only [request?, collided, if_true] at spawned
+    simp only [request?, collided, ite_true] at spawned
     contradiction
   intro process member same
   apply fresh

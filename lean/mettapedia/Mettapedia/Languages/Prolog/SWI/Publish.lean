@@ -25,6 +25,9 @@ clause that clause GC reclaimed.  `stock_unsafe`, `no_reader_fence_unsafe`
 and `no_gc_fence_unsafe`: without any one of the three, an explicit schedule
 reaches a frame holding a reclaimed clause.
 -/
+module
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

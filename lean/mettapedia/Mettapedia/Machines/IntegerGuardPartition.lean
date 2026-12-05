@@ -1,5 +1,7 @@
-import Mathlib.Data.Int.Basic
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.Int.Basic
+public import Mathlib.Data.List.Basic
 
 /-!
 # Complementary integer guards and ordered branch answers
@@ -21,6 +23,8 @@ placement. A per-equation semideterminism result does not prove whole-program
 uniqueness. Errors, unsupported inputs, effects, native overflow, and infinite
 enumerations are not silently interpreted as false tests.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

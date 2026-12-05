@@ -1,6 +1,8 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.GaussianFusion
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
-import Mathlib.Tactic
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.GaussianFusion
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianOperator
+public import Mathlib.Tactic
 
 /-!
 # Scalar linear-Gaussian predictive-coding chains
@@ -8,6 +10,8 @@ import Mathlib.Tactic
 This file contains the pure scalar linear-Gaussian chain theory: links, states,
 residuals, energy, clamped equilibria, normal equations, and depth-2 fixtures.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

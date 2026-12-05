@@ -1,3 +1,5 @@
+module
+
 /-!
 # Static individuation, becoming, and persistence
 
@@ -14,6 +16,8 @@ That additional interpretation is supplied downstream when it exists.
 The terminology follows David Weinbaum and Viktoras Veitas's process account
 of open-ended individuation; the abstraction is project-original.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

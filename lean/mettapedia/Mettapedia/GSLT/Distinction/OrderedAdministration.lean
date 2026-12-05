@@ -1,5 +1,4 @@
 import Mettapedia.GSLT.Distinction.OrderedSimulation
-import Mettapedia.GSLT.Distinction.OrderedSimulationSpans
 import Mettapedia.GSLT.Distinction.ProductiveBlocks
 
 /-!

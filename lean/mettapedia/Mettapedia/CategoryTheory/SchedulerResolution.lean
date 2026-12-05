@@ -1,9 +1,11 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Data.List.Infix
-import Mathlib.Order.Interval.Set.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Data.List.Infix
+public import Mathlib.Order.Interval.Set.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Probability is nondeterminism resolved by a scheduler
@@ -45,6 +47,8 @@ Evidence weighting differs from both: an evidence count records how often a
 proposition was observed, a probability weights alternatives that sum to one,
 and a nondeterministic choice carries no weight at all.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

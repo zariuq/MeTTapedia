@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Linear CKA invariance and reliability boundaries
@@ -26,6 +28,8 @@ with the original representation drops from one to five eighths.
 No claim is made that CKA determines functional equivalence, behavioral
 equivalence, transfer performance, or causal mechanism.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks
 

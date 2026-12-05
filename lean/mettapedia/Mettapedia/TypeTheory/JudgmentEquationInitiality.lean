@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.JudgmentDerivation
+module
+
+public import Mettapedia.TypeTheory.JudgmentDerivation
 
 /-!
 # Presented indexed rule algebras
@@ -11,6 +13,8 @@ The interpreter computes on every supplied proof tree and is unique.
 This quotient is for rule algebras; it does not itself construct a category
 with families or assert independence of different typing certificates.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

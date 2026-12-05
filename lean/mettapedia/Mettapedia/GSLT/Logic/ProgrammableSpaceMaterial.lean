@@ -71,7 +71,7 @@ theorem dynamics_exact (point : Stagesᵒᵖ)
     (space : (states languages policies).obj point)
     (future : PowerClassPresheafBaseChange.Future.Objects point)
     (next : (states languages policies).obj future.1) :
-    ((dynamics languages policies).app point space).val.holds ⟨future, next⟩ ↔
+    ((dynamics languages policies).app point space).val.holds { obj := future, val := next } ↔
       Action languages policies space.val next.val := Iff.rfl
 
 def extend (point : Stagesᵒᵖ) : point ⟶ world (stageIndex point + 1) :=
@@ -91,8 +91,8 @@ theorem every_action_is_a_child (point : Stagesᵒᵖ)
     (space : (states languages policies).obj point) (after : Space languages policies)
     (action : Action languages policies space.val after) :
     ((dynamics languages policies).app point space).val.holds
-      ⟨⟨world (stageIndex point + 1), extend point⟩,
-        nextState languages policies point space after action⟩ := action
+      { obj := ⟨world (stageIndex point + 1), extend point⟩,
+        val := nextState languages policies point space after action } := action
 
 /-- Erasing the target-stage label recovers exactly the original action
 relation. This does not erase the label from a consumer that observes it. -/
@@ -101,7 +101,7 @@ theorem future_child_iff_action (point : Stagesᵒᵖ)
     (∃ (future : PowerClassPresheafBaseChange.Future.Objects point)
       (next : (states languages policies).obj future.1),
       next.val = after ∧
-        ((dynamics languages policies).app point space).val.holds ⟨future, next⟩) ↔
+        ((dynamics languages policies).app point space).val.holds { obj := future, val := next }) ↔
       Action languages policies space.val after := by
   constructor
   · rintro ⟨future, next, same, action⟩

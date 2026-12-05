@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.IndexedGSOSLaw
+module
+
+public import Mettapedia.TypeTheory.IndexedGSOSLaw
 
 /-!
 # Operational lifting of an arbitrary indexed GSOS law
@@ -9,6 +11,8 @@ monad multiplication. Naturality of the supplied law and covariance of
 the arbitrary behavior functor earn operational substitution, relabeling
 and flattening; no case analysis on a particular behavior datatype is used.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

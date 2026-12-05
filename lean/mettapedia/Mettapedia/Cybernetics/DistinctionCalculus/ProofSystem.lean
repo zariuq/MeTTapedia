@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.DistinctionCalculus.Basic
+module
+
+public import Mettapedia.Cybernetics.DistinctionCalculus.Basic
 
 /-!
 # Proof objects for the metric-completion fragment
@@ -15,6 +17,8 @@ This presents the path-inference part of Goertzel's distinction calculus,
 Sections 2.3 and 8.4. It does not claim semantic completeness for all real
 observer models or implement the calculus's statistical and analytic parts.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

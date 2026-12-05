@@ -1,8 +1,10 @@
-import Mettapedia.GSLT.Dynamics.UnfoldingTraversal
-import Mathlib.Algebra.Order.Group.Multiset
-import Mathlib.Data.Multiset.Basic
-import Mathlib.Data.List.Dedup
-import Mathlib.Tactic.Ring
+module
+
+public import Mettapedia.GSLT.Dynamics.UnfoldingTraversal
+public import Mathlib.Algebra.Order.Group.Multiset
+public import Mathlib.Data.Multiset.Basic
+public import Mathlib.Data.List.Dedup
+public import Mathlib.Tactic.Ring
 
 /-!
 # The proof-carrying collapse algebra
@@ -46,6 +48,8 @@ The legacy bridge: `Collect` reproduces today's collapse (exact occurrence
 order); `Bag` is its order-quotient, schedule-invariant across complete
 traversals by the sealed invariance theorems.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.GSLT.Dynamics.Collapse
 

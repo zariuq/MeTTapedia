@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDeclarationSpine
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveDeclarationSpine
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TelescopeAbstraction
 
 /-!
 # Typed argument recovery for an arbitrary declaration telescope
@@ -10,6 +12,8 @@ formed observed application recovers the whole typed substitution, its
 principal result and the original result-adjustment replay. The construction
 works for every finite arity rather than a separately unrolled eliminator.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

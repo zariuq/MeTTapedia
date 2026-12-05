@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
-import Mathlib.CategoryTheory.Limits.Shapes.Terminal
+module
+
+public import Mathlib.CategoryTheory.Functor.KanExtension.Adjunction
+public import Mathlib.CategoryTheory.Limits.Shapes.Terminal
 
 /-!
 # Evaluation of a pointwise right Kan extension at a generic argument
@@ -8,6 +10,8 @@ When the actual future-argument comma category has an initial object,
 its limit is the body value at that object. The comparison below retains
 the chosen right-Kan extension and its evaluation map.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

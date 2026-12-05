@@ -217,29 +217,9 @@ set_option maxRecDepth 100000 in
 private theorem rewrites_validate :
     ∀ rewrite ∈ language.rewrites,
       LanguageDef.validateRewrite language rewrite = [] := by
-  intro rewrite membership
-  change rewrite ∈ transitions at membership
-  simp only [transitions, List.mem_cons, List.mem_nil_iff, or_false]
-    at membership
-  rcases membership with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    simp [LanguageDef.validateRewrite, LanguageDef.validateTypeExpr_eq_nil_iff, language, transitions, terms,
-      instructionTerms, ctor, typed, v, a, query, run, halted,
-      commonContext, executeReceipt, fetchedPremises, nextTransition,
-      valueTransition, faultTransition, languageFaultTransition,
-      engineFaultTransition, resourceFaultTransition,
-      missingProgramCounterTransition, fuelExhaustedTransition,
-      LanguageDef.validatePatternConstructors,
-      LanguageDef.validateRulePatterns, LanguageDef.patternFvarNames,
-      LanguageDef.patternBinderNames, LanguageDef.premisePatterns,
-      LanguageDef.premiseFvarNames,
-      LanguageDef.premiseProducedFvarNames, LanguageDef.premiseStepTypeExprs,
-      LanguageDef.premiseLocallyScoped,
-      LanguageDef.premiseForAllParams, Pattern.constructorRefs,
-      Pattern.constructorRefsList, Pattern.freeFvarNames,
-      Pattern.isWellScoped, Pattern.isWellScopedAt,
-      Pattern.isWellScopedListAt, LanguageDef.typeNames, TypeDecl.plain,
-      TypeExpr.baseNames]
+  have rows : LanguageDef.rewriteRowsValid language = true := by decide +kernel
+  intro rewrite member
+  exact List.isEmpty_iff.mp (List.all_eq_true.mp rows rewrite member)
 
 /-- The exact authored radix-digit-machine presentation passes the shared
 validation gate. -/
@@ -252,6 +232,7 @@ theorem instruction_count : instructionTerms.length = 14 := by decide
 theorem transition_count : transitions.length = 7 := by decide
 theorem wire_isSome :
     (CanonicalWire.renderLanguage? language).isSome := by
+  rw [CanonicalWire.renderLanguage?_isSome_eq_supported]
   decide +kernel
 
 def wire : String :=

@@ -1,5 +1,6 @@
 import Mettapedia.GSLT.LanguageDef.ModuleSource.BareCollectionSpelling
 import Mettapedia.GSLT.LanguageDef.ModuleSource.ComputedViews
+import Mettapedia.GSLT.LanguageDef.ModuleSource.CheckedViews
 import Mettapedia.GSLT.Compilation.Uniform.EquationRules
 
 /-!
@@ -164,7 +165,14 @@ theorem petri_written_steps_kept {free : FreeTypeContext} {bound : List TypeExpr
 def join : LanguageDef := module_language_view% BinaryCollectionJoin.language.toOption
 
 set_option maxHeartbeats 4000000 in
-theorem join_loaded : BinaryCollectionJoin.language.toOption = some join := by decide_cbv
+private def joinRows : LanguageDef := module_language_view%
+  ((withEntry BinaryCollectionJoin.library BinaryCollectionJoin.module CheckedViews.rows).toOption)
+
+theorem join_loaded : BinaryCollectionJoin.language.toOption = some join := by
+  have source : (withEntry BinaryCollectionJoin.library BinaryCollectionJoin.module CheckedViews.rows).toOption =
+      some joinRows := by decide_cbv
+  have sorted : CheckedViews.inferOutput joinRows = some (join,[]) := by decide_cbv
+  exact (CheckedViews.of_rows source sorted).1
 
 def joinWritten : LanguageDef :=
   module_language_view% (writtenLanguage BinaryCollectionJoin.library BinaryCollectionJoin.module)

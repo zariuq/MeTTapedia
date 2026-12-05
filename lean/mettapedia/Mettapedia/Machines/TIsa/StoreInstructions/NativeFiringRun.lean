@@ -88,7 +88,7 @@ theorem fetched (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (ve
     {start refused exhausted malformed : ℕ} {state : Native} (trial : Attempt rules world)
     (tape : Tape context (Cursor.opened prior first) last) (store : context.store = storeOf world)
     (compiled : tape.instructions.map Instruction.source = FiringPremiseTape.compile trial)
-    (machine : P1WordExecution.State) (symbols : UnifierHeaders.Symbols σ) (terms : PackedTerms.Arena)
+    (machine : WordExecution.State) (symbols : UnifierHeaders.Symbols σ) (terms : PackedTerms.Arena)
     {interned : Array (Term σ)} (termRead : PackedTerms.decode symbols terms = some interned)
     (codes : context.codes = PackedTerms.codebook interned)
     (bank : Bank) (banks : Banks (bankCount trial) (storeOf world).occurrences.length)

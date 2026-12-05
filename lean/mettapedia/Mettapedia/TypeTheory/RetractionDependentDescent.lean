@@ -1,4 +1,6 @@
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Dependent section descent along a map with a supplied section
@@ -11,6 +13,8 @@ reconstruction give an equivalence of complete dependent sections.
 The section is independently supplied; the theorem does not assert that
 its composite with the readout is the identity on the retained source.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -194,7 +194,7 @@ theorem ruleWellFormed_of_check {signatures : List LogicRelationDecl} {language 
 matched rests, and it is read by the capture convention. -/
 def checkRuleCompilable (rule : RewriteRule) : Bool :=
   rule.premises.all premiseCanonical && freshFlows rule.left.freeFvarNames (kindedRests rule.left) rule.premises &&
-    Mettapedia.OSLF.MeTTaIL.ReferenceStep.readsByCapture rule
+    StepPremises.captureCompatible rule
 
 theorem ruleCompilable_iff_check {rule : RewriteRule} : RuleCompilable rule ↔ checkRuleCompilable rule = true := by
   simp only [checkRuleCompilable, Bool.and_eq_true, List.all_eq_true]

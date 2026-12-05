@@ -8,7 +8,7 @@ Fix the survivor set of the live heap. A saved heap uses the subset
 below its frontier, but links, restore addresses and marks all use the
 same rank map. The chronological source trail is transported without
 coalescing or filtering it. These laws apply before normalizing the
-source trail into conditional WAM intervals.
+source trail into intervals that omit writes outside a saved prefix.
 -/
 
 set_option autoImplicit false

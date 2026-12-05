@@ -1,4 +1,6 @@
-import Mettapedia.Logic.ModalCompanion.Derivations
+module
+
+public import Mettapedia.Logic.ModalCompanion.Derivations
 
 /-!
 # Gödel's Theorem 62: a propositional Barr theorem, as a proof transformation
@@ -55,6 +57,8 @@ proofs are derivation trees, it produces derivation trees.
   Barr's theorem*, Arch. Math. Logic 42 (2003), 389–401.
 * S. Negri and J. von Plato, *Proof Analysis*, Cambridge University Press, 2011.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

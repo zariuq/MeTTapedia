@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralLaws
 
 /-!
 # Typed substitution and context comprehension
@@ -9,6 +11,8 @@ the sealed Legacy rules and the cumulative Tower rules inherit weakening,
 typed simultaneous substitution, typed context-morphism composition, and the
 context-extension beta/eta laws.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 

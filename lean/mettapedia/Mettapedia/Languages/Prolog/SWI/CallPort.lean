@@ -43,6 +43,9 @@ Revision 3b: a clause GC that has started may give up without scanning
 (`gcAbort`: `processBarrier()` could not reach every thread); it frees
 nothing, and the results above include such runs.
 -/
+module
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option linter.unusedSectionVars false

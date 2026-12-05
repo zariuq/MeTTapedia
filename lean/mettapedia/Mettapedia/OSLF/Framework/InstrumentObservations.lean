@@ -1,5 +1,7 @@
-import Mathlib.Data.List.OfFn
-import Mathlib.Tactic
+module
+
+public import Mathlib.Data.List.OfFn
+public import Mathlib.Tactic
 
 /-!
 # Retained labelled observations of a finite-arity instrument kit
@@ -16,6 +18,8 @@ its descendants can be inspected. These results do not authorize stepping
 under a binder or identify labelled kit observations with arbitrary
 unlabelled reductions of an extended presentation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

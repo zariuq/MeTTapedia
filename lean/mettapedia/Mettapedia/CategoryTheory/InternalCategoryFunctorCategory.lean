@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalCategory
+module
+
+public import Mettapedia.CategoryTheory.InternalCategory
 
 /-!
 # The category of internal categories and complete internal functors
@@ -8,6 +10,8 @@ matching-pair maps are determined by the actual pullback projections,
 which earn preservation of the complete category composition. Equality
 of functors needs only their two arrow readings; all laws are proofs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

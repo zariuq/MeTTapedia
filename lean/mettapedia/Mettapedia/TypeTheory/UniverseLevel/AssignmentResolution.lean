@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.UniverseLevel.Algebra
+module
+
+public import Mettapedia.TypeTheory.UniverseLevel.Algebra.Core
 
 /-!
 # Resolving level assignments and substituting schema arguments
@@ -9,6 +11,8 @@ it again in the schema's parameter namespace. The two operations have different
 semantics. This executable resolver is bounded by traversal depth; it is not a
 model of a native shared instruction budget.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

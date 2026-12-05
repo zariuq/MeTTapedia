@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.CanonicalSlicePullback
-import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
+module
+
+public import Mettapedia.CategoryTheory.CanonicalSlicePullback
+public import Mathlib.CategoryTheory.Bicategory.Functor.LocallyDiscrete
 
 /-!
 # Unit triangles for the chosen slice comparisons
@@ -8,6 +10,8 @@ The natural comparisons are the pullback maps fixed by their projections.
 Their coherence is proved on the complete slice morphisms, including the
 transport induced by the base category's unit and associativity equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

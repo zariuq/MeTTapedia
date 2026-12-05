@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Certificates that record their dependencies
@@ -39,6 +41,8 @@ them (`distinct_decl_changes_answers`); a catch-all equation adds one
 (`catchall_changes_answers`); so the certificate's view is no coarser than the meaning
 allows.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

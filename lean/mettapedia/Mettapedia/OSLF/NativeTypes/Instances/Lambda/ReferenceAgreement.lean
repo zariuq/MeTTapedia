@@ -60,31 +60,31 @@ theorem mem_selectedRules {selection : Selection} {rule : RewriteRule} :
 
 /-! ## Matching the rules at encodings -/
 
-theorem beta_match (L : LanguageDef) {Γ : Ctx sig} (body : Term sig (.term :: Γ) .term) (argument : Term sig Γ .term) :
-    matchPatternForRule L betaRule (encodeTerm (appT (lamT body) argument)) =
+theorem beta_match {Γ : Ctx sig} (body : Term sig (.term :: Γ) .term) (argument : Term sig Γ .term) :
+    matchRule betaRule (encodeTerm (appT (lamT body) argument)) =
       [[("A", encodeTerm argument), ("B", encodeTerm body)]] := by
-  simp [matchPatternForRule, matchPatternForRuleUsing, betaRule, matchPattern, matchArgs, mergeBindings,
-    ReflectiveSubstitution.matchingPresentationForRule?, ReflectiveSubstitution.reflectiveRuleForRule?,
+  rw [matchRule_eq_matchPattern (by decide +kernel)]
+  simp [betaRule, matchPattern, matchArgs, mergeBindings,
     appT, lamT, encodeTerm, encodeArgs, wrapBinders]
 
-theorem lamCong_match (L : LanguageDef) {Γ : Ctx sig} (body : Term sig (.term :: Γ) .term) :
-    matchPatternForRule L lamCongRule (encodeTerm (lamT body)) = [[("B", encodeTerm body)]] := by
-  simp [matchPatternForRule, matchPatternForRuleUsing, lamCongRule, matchPattern, matchArgs, mergeBindings,
-    ReflectiveSubstitution.matchingPresentationForRule?, ReflectiveSubstitution.reflectiveRuleForRule?,
+theorem lamCong_match {Γ : Ctx sig} (body : Term sig (.term :: Γ) .term) :
+    matchRule lamCongRule (encodeTerm (lamT body)) = [[("B", encodeTerm body)]] := by
+  rw [matchRule_eq_matchPattern (by decide +kernel)]
+  simp [lamCongRule, matchPattern, matchArgs, mergeBindings,
     lamT, encodeTerm, encodeArgs, wrapBinders]
 
-theorem appCongL_match (L : LanguageDef) {Γ : Ctx sig} (function argument : Term sig Γ .term) :
-    matchPatternForRule L appCongLRule (encodeTerm (appT function argument)) =
+theorem appCongL_match {Γ : Ctx sig} (function argument : Term sig Γ .term) :
+    matchRule appCongLRule (encodeTerm (appT function argument)) =
       [[("A", encodeTerm argument), ("F", encodeTerm function)]] := by
-  simp [matchPatternForRule, matchPatternForRuleUsing, appCongLRule, matchPattern, matchArgs, mergeBindings,
-    ReflectiveSubstitution.matchingPresentationForRule?, ReflectiveSubstitution.reflectiveRuleForRule?,
+  rw [matchRule_eq_matchPattern (by decide +kernel)]
+  simp [appCongLRule, matchPattern, matchArgs, mergeBindings,
     appT, encodeTerm, encodeArgs, wrapBinders]
 
-theorem appCongR_match (L : LanguageDef) {Γ : Ctx sig} (function argument : Term sig Γ .term) :
-    matchPatternForRule L appCongRRule (encodeTerm (appT function argument)) =
+theorem appCongR_match {Γ : Ctx sig} (function argument : Term sig Γ .term) :
+    matchRule appCongRRule (encodeTerm (appT function argument)) =
       [[("A", encodeTerm argument), ("F", encodeTerm function)]] := by
-  simp [matchPatternForRule, matchPatternForRuleUsing, appCongRRule, matchPattern, matchArgs, mergeBindings,
-    ReflectiveSubstitution.matchingPresentationForRule?, ReflectiveSubstitution.reflectiveRuleForRule?,
+  rw [matchRule_eq_matchPattern (by decide +kernel)]
+  simp [appCongRRule, matchPattern, matchArgs, mergeBindings,
     appT, encodeTerm, encodeArgs, wrapBinders]
 
 /-! ## Instantiating the rules' sides -/
@@ -136,10 +136,10 @@ macro_rules
 syntax "rule_match" (Lean.Parser.Tactic.location)? : tactic
 
 macro_rules
-  | `(tactic| rule_match $[$location]?) => `(tactic| simp [matchPatternForRule, matchPatternForRuleUsing,
-      ReflectiveSubstitution.matchingPresentationForRule?, ReflectiveSubstitution.reflectiveRuleForRule?,
-      betaRule, lamCongRule, appCongLRule, appCongRRule, matchPattern, matchArgs, mergeBindings, encodeTerm,
-      encodeArgs, wrapBinders, appT, lamT] $[$location]?)
+  | `(tactic| rule_match $[$location]?) => `(tactic|
+      (rw [matchRule_eq_matchPattern (by decide +kernel)] $[$location]? <;>
+      simp [betaRule, lamCongRule, appCongLRule, appCongRRule, matchPattern, matchArgs, mergeBindings, encodeTerm,
+        encodeArgs, wrapBinders, appT, lamT] $[$location]?))
 
 theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .term) {witness : Witness} {target : Pattern},
     StepValid relEnv (selectedLanguage selection) (encodeTerm s) witness target →
@@ -158,7 +158,7 @@ theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .ter
       rcases mem_selectedRules.mp (List.mem_of_getElem? found) with
         ⟨_, rfl⟩ | ⟨enabled, rfl⟩ | ⟨_, rfl⟩ | ⟨_, rfl⟩
       · rule_match at matched
-      · change _ ∈ matchPatternForRule _ lamCongRule (encodeTerm (lamT body)) at matched
+      · change _ ∈ matchRule lamCongRule (encodeTerm (lamT body)) at matched
         rw [lamCong_match, List.mem_singleton] at matched
         subst matched
         cases premises with
@@ -192,13 +192,13 @@ theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .ter
         | .var _ => rule_match at matched
         | .op .app (.cons _ (.cons _ .nil)) => rule_match at matched
         | .op .lam (.cons body .nil) =>
-          change _ ∈ matchPatternForRule _ betaRule (encodeTerm (appT (lamT body) argument)) at matched
+          change _ ∈ matchRule betaRule (encodeTerm (appT (lamT body) argument)) at matched
           rw [beta_match, List.mem_singleton] at matched
           subst matched
           cases premises with
           | nil => exact ⟨inst body argument, beta_target body argument, .beta enabled body argument⟩
       · rule_match at matched
-      · change _ ∈ matchPatternForRule _ appCongLRule (encodeTerm (appT function argument)) at matched
+      · change _ ∈ matchRule appCongLRule (encodeTerm (appT function argument)) at matched
         rw [appCongL_match, List.mem_singleton] at matched
         subst matched
         cases premises with
@@ -215,7 +215,7 @@ theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .ter
             refine ⟨appT result argument, ?_, .appCongL enabled argument child⟩
             rule_sites
             rfl
-      · change _ ∈ matchPatternForRule _ appCongRRule (encodeTerm (appT function argument)) at matched
+      · change _ ∈ matchRule appCongRRule (encodeTerm (appT function argument)) at matched
         rw [appCongR_match, List.mem_singleton] at matched
         subst matched
         cases premises with
@@ -238,7 +238,7 @@ theorem sound (selection : Selection) : ∀ {Γ : Ctx sig} (s : Term sig Γ .ter
 /-- A step by a rule with one step premise. -/
 theorem step_of_one_premise {L : LanguageDef} {index : ℕ} {rule : RewriteRule} {source : Pattern} {initial : Bindings}
     (found : L.rewrites[index]? = some rule) (byCapture : readsByCapture rule = true)
-    (matched : initial ∈ matchPatternForRule L rule source)
+    (matched : initial ∈ matchRule rule source)
     {premise : Premise} (single : rule.premises = [premise]) {premiseSource premiseTarget : Pattern}
     (endpoints : stepEndpoints premise = some (premiseSource, premiseTarget)) {witness : Witness} {candidate : Pattern}
     (stepped : StepValid relEnv L
@@ -260,14 +260,15 @@ theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term si
   | beta enabled body argument =>
     obtain ⟨index, found⟩ := List.getElem?_of_mem (mem_selectedRules.mpr (Or.inl ⟨enabled, rfl⟩))
     have valid := StepValid.rule (relEnv := relEnv) found
-      (by rw [beta_match _ body argument]; exact List.mem_singleton_self _) (PremisesValid.nil _)
+      (by rw [beta_match body argument]; exact List.mem_singleton_self _) (PremisesValid.nil _)
       (ruleReduct?_of_readsByCapture (by decide) _)
     rw [beta_target body argument] at valid
     exact ⟨_, valid⟩
   | @lamCong Γ enabled source target child stepped =>
     obtain ⟨witness, valid⟩ := stepped
     obtain ⟨index, found⟩ := List.getElem?_of_mem (mem_selectedRules.mpr (Or.inr (Or.inl ⟨enabled, rfl⟩)))
-    have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found)) (by rw [lamCong_match _ source]; exact List.mem_singleton_self _) rfl rfl
+    have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found))
+      (by rw [lamCong_match source]; exact List.mem_singleton_self _) rfl rfl
       (by rule_sites; exact valid) (matchedTarget := [("C", encodeTerm target)])
       (final := [("C", encodeTerm target), ("B", encodeTerm source)]) (by rule_sites) (by rule_sites)
     have rendered : applyBindingsScoped (captureSites lamCongRule) [("C", encodeTerm target), ("B", encodeTerm source)] 0
@@ -280,7 +281,8 @@ theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term si
     obtain ⟨witness, valid⟩ := stepped
     obtain ⟨index, found⟩ :=
       List.getElem?_of_mem (mem_selectedRules.mpr (Or.inr (Or.inr (Or.inl ⟨enabled, rfl⟩))))
-    have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found)) (by rw [appCongL_match _ source argument]; exact List.mem_singleton_self _) rfl rfl
+    have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found))
+      (by rw [appCongL_match source argument]; exact List.mem_singleton_self _) rfl rfl
       (by rule_sites; exact valid) (matchedTarget := [("G", encodeTerm target)])
       (final := [("G", encodeTerm target), ("A", encodeTerm argument), ("F", encodeTerm source)]) (by rule_sites)
       (by rule_sites)
@@ -295,7 +297,8 @@ theorem complete (selection : Selection) {Γ : Ctx sig} {source target : Term si
     obtain ⟨witness, valid⟩ := stepped
     obtain ⟨index, found⟩ :=
       List.getElem?_of_mem (mem_selectedRules.mpr (Or.inr (Or.inr (Or.inr ⟨enabled, rfl⟩))))
-    have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found)) (by rw [appCongR_match _ function source]; exact List.mem_singleton_self _) rfl rfl
+    have result := step_of_one_premise found (selectedRules_readsByCapture (List.mem_of_getElem? found))
+      (by rw [appCongR_match function source]; exact List.mem_singleton_self _) rfl rfl
       (by rule_sites; exact valid) (matchedTarget := [("B", encodeTerm target)])
       (final := [("B", encodeTerm target), ("A", encodeTerm source), ("F", encodeTerm function)]) (by rule_sites)
       (by rule_sites)

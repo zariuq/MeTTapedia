@@ -1,3 +1,5 @@
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveAlignmentReplay
+import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.StructuralConversionPrograms
 import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAll
 import Mettapedia.TypeTheory.Calculi.CumulativePiSigmaId.Declarations.FormationSensitiveNativeVectorAllTypeEvidence
 import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveSignaturePreservation
@@ -61,27 +63,28 @@ private theorem proofEvaluationChoices_exact : NativeVectorAll.choices = proofEv
   exact congrArg (fun normalize : {n : Nat} → Nat → Tower.Tm n → Tower.Tm n =>
     {NativeVectorAll.choices with normalize := normalize}) normalizationExact
 
-private def proofConversion {n : Nat} (fuel : Nat) (left right : Tower.Tm n) :
-    Option (StructuralConversionCode.Code Tower.Head NativeVectorAll.decoder.Code n) := do
-  let first := StructuralConversionSearch.termProjection NativeVectorAll.decoder.decode NativeVectorAll.searchRoot fuel left
-  let second := StructuralConversionSearch.termProjection NativeVectorAll.decoder.decode NativeVectorAll.searchRoot fuel right
-  let middle ← StructuralConversionSearch.compareShape first second
-  let recipe := StructuralConversionCode.Code.trans
-    (StructuralConversionSearch.produce NativeVectorAll.decoder.decode NativeVectorAll.searchRoot fuel left).recipe
-    (.trans middle (.symm
-      (StructuralConversionSearch.produce NativeVectorAll.decoder.decode NativeVectorAll.searchRoot fuel right).recipe))
-  if middle.check NativeVectorAll.rules.headEq NativeVectorAll.decoder.decode first second then some recipe else none
+/-- Use the projected term where the caller observes only the normal term.
+Conversion still returns the complete original recipe. -/
+def evaluationChoicesAt
+    (search : {n : Nat} → Tower.Tm n → Option (NativeVectorAll.decoder.Code n)) :
+    FormationSensitiveElaboration.Choices Tower.Head NativeVectorAll.decoder.Code :=
+  { NativeVectorAll.choices with
+    normalize := fun fuel term =>
+      StructuralConversionSearch.termProjection NativeVectorAll.decoder.decode search fuel term
+    conversion := fun fuel left right =>
+      StructuralConversionSearch.compareProjected NativeVectorAll.rules.headEq
+        NativeVectorAll.decoder search fuel left right }
 
-private def comparisonEvaluationChoices : FormationSensitiveElaboration.Choices Tower.Head NativeVectorAll.decoder.Code :=
-  { proofEvaluationChoices with conversion := proofConversion }
+private def comparisonEvaluationChoices :
+    FormationSensitiveElaboration.Choices Tower.Head NativeVectorAll.decoder.Code :=
+  evaluationChoicesAt NativeVectorAll.searchRoot
 
 private theorem comparisonEvaluationChoices_exact : NativeVectorAll.choices = comparisonEvaluationChoices := by
-  have comparisonExact : (@proofEvaluationChoices.conversion) = @proofConversion := by
+  have comparisonExact : (@proofEvaluationChoices.conversion) =
+      (@(evaluationChoicesAt NativeVectorAll.searchRoot).conversion) := by
     funext n fuel left right
-    change StructuralConversionSearch.compare NativeVectorAll.decoder NativeVectorAll.searchRoot
-      (headEq := NativeVectorAll.rules.headEq) fuel left right = _
-    exact StructuralConversionSearch.compare_eq_projected_middle_check NativeVectorAll.rules.headEq
-      NativeVectorAll.decoder NativeVectorAll.searchRoot fuel left right
+    exact (StructuralConversionSearch.compareProjected_eq NativeVectorAll.rules.headEq
+      NativeVectorAll.decoder NativeVectorAll.searchRoot fuel left right).symm
   exact proofEvaluationChoices_exact.trans
     (congrArg (fun comparison : {n : Nat} → Nat → Tower.Tm n → Tower.Tm n →
       Option (StructuralConversionCode.Code Tower.Head NativeVectorAll.decoder.Code n) =>
@@ -323,6 +326,30 @@ def evaluationChoices : FormationSensitiveElaboration.Choices Tower.Head NativeV
 
 theorem choices_for_proof_evaluation : NativeVectorAll.choices = evaluationChoices :=
   comparisonEvaluationChoices_exact
+
+/-- The native Vector search can only select a declared application rule. -/
+def applicationSearchRoot {n : Nat} (term : Tower.Tm n) : Option (NativeVectorAll.decoder.Code n) :=
+  match term with
+  | .app _ _ => NativeVectorAll.searchRoot term
+  | _ => none
+
+theorem filteredChoices_exact :
+    NativeVectorAll.choices = evaluationChoicesAt applicationSearchRoot := by
+  have same : @NativeVectorAll.searchRoot = @applicationSearchRoot := by
+    funext n term
+    cases term <;> rfl
+  exact choices_for_proof_evaluation.trans (congrArg evaluationChoicesAt same)
+
+/-- Every selected structural comparison retains a checked recipe at the
+requested endpoints, so its replay verdict agrees with presence. -/
+theorem conversion_observation (fuel : Nat) {n : Nat} (source target : Tower.Tm n) :
+    FormationSensitiveElaboration.conversionReplayAccepted NativeVectorAll.rules NativeVectorAll.decoder
+      NativeVectorAll.choices fuel source target =
+      (NativeVectorAll.choices.conversion fuel source target).isSome :=
+  FormationSensitiveElaboration.conversionReplayAccepted_eq_isSome_of_checked
+    NativeVectorAll.rules NativeVectorAll.decoder NativeVectorAll.choices fuel source target
+    (fun recipe selected => StructuralConversionPrograms.compare_checked NativeVectorAll.decoder
+      NativeVectorAll.searchRoot fuel source target recipe selected)
 
 theorem motiveApplication_source : motiveApplication =
     .app (.app (.const vecEliminateName) (.var 4)) (allEvidenceMotive (.var 4) (.var 3)) := rfl

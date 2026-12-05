@@ -2,12 +2,12 @@ import Mettapedia.Machines.CellHeapControlState
 import Mettapedia.GSLT.Contracts.OccurrenceObservers
 
 /-!
-# Report traces of the cell and finite-environment control machines
+# Ordered-cell realization of nested environment traces
 
 The event language combines actual edits, pushes, cuts, backtracking and
 ordered reads. A read of an absent variable is an occurrence, not a missing
-report. Each successful control event occupies one logical observation tick;
-the theorem is not an equality of native instruction costs.
+report. Compression projects to a silent event in the independent semantics.
+The clock indexes this given command schedule; it is not an instruction cost.
 -/
 
 set_option autoImplicit false
@@ -16,10 +16,10 @@ namespace Mettapedia.Machines.CellHeapReportedExecution
 
 open OrderedCellHeap CellHeapTrail CellHeapEnvironment CellHeapEnvSteps CellHeapControlState
 open Mettapedia.GSLT.Contracts
+open FiniteBindingEnvironment (Report EnvironmentMachine)
 
 variable {Term : Type}
 
-abbrev Report (Term : Type) := Option (Reading Term)
 abbrev Trace (Term : Type) := Mettapedia.GSLT.Contracts.OccurrenceObservers.Trace (Report Term)
 
 inductive Command (Term : Type) where
@@ -36,12 +36,20 @@ def heapStep (machine : Machine Term) : Command Term → Option (Machine Term ×
   | .cut bypass => some (machine.cut bypass, [])
   | .read slots => some (machine, slots.map (observe machine.heap))
 
-def mapStep (state : EnvironmentMachine Term) : Command Term → Option (EnvironmentMachine Term × List (Report Term))
-  | .edit edit => (state.applyEdit edit).map fun next => (next, [])
-  | .enter => some (state.push, [])
-  | .backtrack depth => (state.backtrack depth).map fun next => (next, [])
-  | .cut bypass => some (state.cut bypass, [])
-  | .read slots => some (state, slots.map fun slot => state.current[slot]?)
+def Command.semantic : Command Term → FiniteBindingEnvironment.Command Term
+  | .edit action => (action.update.map FiniteBindingEnvironment.Command.update).getD .silent
+  | .enter => .enter
+  | .backtrack depth => .backtrack depth
+  | .cut bypass => .cut bypass
+  | .read names => .read names
+
+def mapStep (state : EnvironmentMachine Term) (command : Command Term) :
+    Option (EnvironmentMachine Term × List (Report Term)) :=
+  FiniteBindingEnvironment.step state command.semantic
+
+private theorem mapStep_edit (state : EnvironmentMachine Term) (edit : Edit Term) :
+    mapStep state (.edit edit) = (applyEdit state edit).map (fun next => (next, [])) := by
+  cases edit <;> rfl
 
 private theorem map_rel {A B C D : Type} {R : A → B → Prop} {S : C → D → Prop}
     {left : Option A} {right : Option B} (related : Option.Rel R left right)
@@ -68,12 +76,15 @@ theorem step_simulates {machine : Machine Term} {state : EnvironmentMachine Term
     Option.Rel StepRelated (heapStep machine command) (mapStep state command) := by
   cases command with
   | edit edit =>
+    rw [mapStep_edit]
     exact map_rel (edit_preserves_matches initial edit) (fun _ _ similar => ⟨similar, rfl⟩)
   | enter => exact .some ⟨push_preserves_matches initial, rfl⟩
   | backtrack depth =>
     exact map_rel (backtrack_preserves_matches initial depth) (fun _ _ similar => ⟨similar, rfl⟩)
   | cut bypass => exact .some ⟨cut_preserves_matches initial bypass, rfl⟩
-  | read slots => exact .some ⟨initial, List.map_congr_left fun slot _ => observe_eq_lookup initial.current slot⟩
+  | read slots =>
+    exact .some ⟨initial, List.map_congr_left fun slot _ =>
+      observe_eq_lookup initial.current.1 initial.current.2 slot⟩
 
 def run {State : Type} (step : State → Command Term → Option (State × List (Report Term)))
     (state : State) : List (Command Term) → Option (State × Trace Term)
@@ -156,6 +167,19 @@ theorem an_earlier_limit_does_not_claim_the_later_report :
   rw [bounded_reports starting_empty]
   rfl
 
+def twoSaves : List (Command Nat) := [.edit .allocate, .enter, .edit (.assign 0 7), .enter]
+
+/-- An undo to the outer alternative consumes the inner alternative. A
+depth reused by a new save names that new environment, not the old one. -/
+theorem nested_retry_cannot_revisit_a_discarded_alternative :
+    let start := CellHeapEnvSteps.Examples.emptyMachine
+    (run heapStep start (twoSaves ++ [.backtrack 0, .read [0]])).map
+        (fun out => OccurrenceObservers.observe .ordered out.2) = some [some (.bound 7)] ∧
+    run heapStep start (twoSaves ++ [.backtrack 1, .backtrack 0]) = none ∧
+    (run heapStep start (twoSaves ++ [.backtrack 1, .edit (.assign 0 9), .enter,
+      .backtrack 0, .read [0]])).map (fun out => OccurrenceObservers.observe .ordered out.2) =
+        some [some (.bound 9)] := ⟨rfl, rfl, rfl⟩
+
 end Examples
 
 #print axioms step_simulates
@@ -163,5 +187,6 @@ end Examples
 #print axioms at_every_demand
 #print axioms bounded_reports
 #print axioms Examples.cut_commit_then_rollback_keeps_the_exact_ordered_trace
+#print axioms Examples.nested_retry_cannot_revisit_a_discarded_alternative
 
 end Mettapedia.Machines.CellHeapReportedExecution

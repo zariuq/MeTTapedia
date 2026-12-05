@@ -1,5 +1,7 @@
-import Mettapedia.CategoryTheory.LocalSections
-import Mathlib.CategoryTheory.Category.GaloisConnection
+module
+
+public import Mettapedia.CategoryTheory.LocalSections
+public import Mathlib.CategoryTheory.Category.GaloisConnection
 
 /-!
 # Partial descriptions, refinement and reports
@@ -25,6 +27,8 @@ It commutes with reporting and changes of values. A surjective selection
 retains the complete description; repeated probes of a restricted vocabulary
 can still lose distinctions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

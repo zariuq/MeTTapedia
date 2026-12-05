@@ -5,7 +5,7 @@ import Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationInputs
 
 Operand loads, private node preparation and root publication
 share one fetched trace. A symbolic tell makes exactly one
-pending equation and returns the p1 success word. It makes no
+pending equation and returns the t-ISA success word. It makes no
 assertion about whether the enlarged problem is solvable.
 -/
 
@@ -135,7 +135,7 @@ theorem tell (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vecto
     (geometry : destination.Geometry node image codeBase)
     (levelRoot : destination.root.cell.address = input.previous.cell.address)
     (codes : PackedOccurrences.Codes (Term σ)) (knowledge : SymbolicExecution.Equations σ)
-    (st : SymbolicExecution.Frame σ) (level : ℕ) (dst : P1Source.Reg) (lhs rhs : Term σ)
+    (st : SymbolicExecution.Frame σ) (level : ℕ) (dst : SourceSyntax.Reg) (lhs rhs : Term σ)
     (old : PackedEquations.read codes arena node.older = some (st.levels level).bindings.newer)
     (l : codes.decode node.left = some lhs) (r : codes.decode node.right = some rhs)
     (fits : start + input.width + destination.width + 6 ≤ image.size)
@@ -173,6 +173,6 @@ theorem tell (other : OtherOpcodeHandlers) (extra : OtherTwoByteHandlers) (vecto
       simp [following, StoreInstructions.State.setLevel, StoreInstructions.State.write]
     rw [equals]
     exact ⟨pushed, rfl⟩
-  · simpa [following, StoreInstructions.State.setLevel, StoreInstructions.State.write, P1WordExecution.State.write] using bit
+  · simpa [following, StoreInstructions.State.setLevel, StoreInstructions.State.write, WordExecution.State.write] using bit
 
 end Mettapedia.Machines.TIsa.StoreInstructions.NativeEquationEffect

@@ -1,9 +1,11 @@
-import Mathlib.MeasureTheory.Constructions.Pi
-import Mathlib.MeasureTheory.Constructions.Projective
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
-import Mathlib.Probability.ProductMeasure
-import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-import Mathlib.Data.NNReal.Defs
+module
+
+public import Mathlib.MeasureTheory.Constructions.Pi
+public import Mathlib.MeasureTheory.Constructions.Projective
+public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProductMeasure
+public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
+public import Mathlib.Data.NNReal.Defs
 
 /-!
 # Cantor Space and Fair Coin Measure
@@ -31,6 +33,8 @@ measure such that:
 * Mathlib's `Probability.ProbabilityMassFunction.Constructions` for Bernoulli
 
 -/
+
+@[expose] public section
 
 open MeasureTheory Measure Filter
 open scoped ENNReal NNReal

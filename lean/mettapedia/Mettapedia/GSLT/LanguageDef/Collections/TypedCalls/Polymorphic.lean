@@ -1330,8 +1330,8 @@ theorem pair_once (hΓ : Functional Γ) (kind : Atom → String) {θ : String �
     · simp only [solves_singleton, Ty.bind_var', Ty.bind_map]
       rfl
   have g1 : guard (atGuard 1) S₀ ((Ty.var "a" : Ty String).map Sum.inl) (info Γ (substA θ v))
-      (kind (substA θ v)) = {S₀ ++ dr.eqs.map (Eqn.map (atGuard 1)) ++
-        [(dr.ty.map (atGuard 1), (Ty.var (Sum.inl "a") : Ty CallVar))]} := by
+      (kind (substA θ v)) = {(S₀ ++ dr.eqs.map (Eqn.map (atGuard 1)) ++
+        [(dr.ty.map (atGuard 1), (Ty.var (Sum.inl "a") : Ty CallVar))])} := by
     rw [guard_of_getType _ _ _ _ _ (by
         rw [Ty.map_var, getType_of_eff _ _ _ hre, ite_eq_left sat1]
         exact Multiset.singleton_ne_zero _),

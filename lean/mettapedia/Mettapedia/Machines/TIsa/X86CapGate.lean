@@ -1,6 +1,6 @@
 import Mettapedia.Machines.TIsa.X86ControlFlags
 import Mettapedia.Machines.TIsa.X86BranchGate
-import Mettapedia.Machines.TIsa.X86P1LoadBounds
+import Mettapedia.Machines.TIsa.X86LoadBounds
 
 /-!
 # Fetched strict unsigned cap gate
@@ -82,7 +82,7 @@ theorem compare_step_control (other : OtherOpcodeHandlers) (extra : OtherTwoByte
   refine ⟨after, flags, executed, X86Comparison.status_frame _ _ _, ?_, ?_, ?_, ?_⟩
   · rw [(pointer_frame (X86Flags.putFlags native flags) site.next).registers .rflags (by decide)]
     simp only [X86Flags.putFlags, Std.ExtDHashMap.get?_insert_self]
-  · exact X86P1LoadBounds.above_sense _ _ _ ((X86Comparison.merged_carry input.flags output).trans carry) ((X86Comparison.merged_zero input.flags output).trans zero)
+  · exact X86LoadBounds.above_sense _ _ _ ((X86Comparison.merged_carry input.flags output).trans carry) ((X86Comparison.merged_zero input.flags output).trans zero)
   · simp only [after, X86Move.putPointer, Std.ExtDHashMap.get?_insert_self]
     rfl
   · unfold X86ControlFlags.Preserved

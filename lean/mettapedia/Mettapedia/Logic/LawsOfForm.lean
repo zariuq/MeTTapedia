@@ -1,6 +1,8 @@
-import Mettapedia.Logic.LawsOfForm.Form
-import Mettapedia.Logic.LawsOfForm.Derivation
-import Mettapedia.Logic.LawsOfForm.ReEntry
+module
+
+public import Mettapedia.Logic.LawsOfForm.Form
+public import Mettapedia.Logic.LawsOfForm.Derivation
+public import Mettapedia.Logic.LawsOfForm.ReEntry
 
 /-!
 # Laws of Form

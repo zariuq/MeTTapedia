@@ -1,5 +1,7 @@
-import Mettapedia.Logic.Propositions.LogicalForm
-import Mathlib.Data.Set.Basic
+module
+
+public import Mettapedia.Logic.Propositions.LogicalForm
+public import Mathlib.Data.Set.Basic
 
 /-!
 # Two-dimensional interpretations
@@ -36,6 +38,8 @@ are the two notions of necessity that result ("Reference and Contingency",
   `necessary_ident_self`).  An identity between names is necessary exactly when
   it is true (`necessary_ident_iff`): names are rigid.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

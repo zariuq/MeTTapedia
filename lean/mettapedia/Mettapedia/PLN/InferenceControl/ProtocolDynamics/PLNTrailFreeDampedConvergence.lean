@@ -1,4 +1,6 @@
-import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDynamicsCounterexample
+module
+
+public import Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDynamicsCounterexample
 
 /-!
 # Damped SP/SPN Dynamics with Fresh-BinaryEvidence Convergence
@@ -11,6 +13,8 @@ counterexample:
 - `dampedSPNStep`: damped blend using a freshness gate,
 - constructive convergence theorem on finite state (`Bool`) under eventual fresh evidence.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.ProtocolDynamics.PLNTrailFreeDampedConvergence
 

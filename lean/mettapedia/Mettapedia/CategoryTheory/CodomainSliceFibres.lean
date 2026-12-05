@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.CodomainComprehensionFibration
+module
+
+public import Mettapedia.CategoryTheory.CodomainComprehensionFibration
 
 /-!
 # Slice categories are the complete fibres of codomain
@@ -8,6 +10,8 @@ base map. Every display arrow over the base is covered, including arrows
 whose codomain is propositionally rather than definitionally that base.
 This gives an actual `HasFibers` presentation of the codomain fibration.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

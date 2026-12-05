@@ -47,10 +47,10 @@ private def exampleState (pos : Nat) : WordState :=
 
 theorem example_ready (pos : Nat) (bound : pos ≤ 3) :
     Ready [0, 7, 7] pos (exampleState pos) := by
-  have header : P1WordExecution.Usable ((exampleState pos).regions headerRegion) 24 :=
-    show P1WordExecution.Usable ⟨4096, 24, .readWrite⟩ 24 from ⟨rfl, by decide, by decide, by decide⟩
-  have tape : P1WordExecution.Usable ((exampleState pos).regions tapeRegion) 24 :=
-    show P1WordExecution.Usable ⟨8192, 24, .readWrite⟩ 24 from ⟨rfl, by decide, by decide, by decide⟩
+  have header : WordExecution.Usable ((exampleState pos).regions headerRegion) 24 :=
+    show WordExecution.Usable ⟨4096, 24, .readWrite⟩ 24 from ⟨rfl, by decide, by decide, by decide⟩
+  have tape : WordExecution.Usable ((exampleState pos).regions tapeRegion) 24 :=
+    show WordExecution.Usable ⟨8192, 24, .readWrite⟩ 24 from ⟨rfl, by decide, by decide, by decide⟩
   refine ⟨header, tape, rfl, rfl, rfl, rfl, ?_, bound, Or.inl (by change 4096 + 24 ≤ 8192; decide)⟩
   intro i inside
   have slots : i = 0 ∨ i = 1 ∨ i = 2 := by
@@ -61,16 +61,16 @@ theorem example_ready (pos : Nat) (bound : pos ≤ 3) :
 private def run : Nat → WordState → Option (List (Word × Option Word))
   | 0, _ => some []
   | n + 1, state =>
-    match P1WordExecution.execute state ConditionCursorProgram.program with
+    match WordExecution.execute state ConditionCursorProgram.program with
     | .returned .. => none
     | .continuing after =>
       (run n after).map fun rest => (after.registers 8, offered after) :: rest
 
-theorem p1_executes_all_candidates :
+theorem tisa_executes_all_candidates :
     run 4 (exampleState 0) = some [(1, some 0), (2, some 7), (2, some 7), (0, none)] := by
   decide +kernel
 
-theorem p1_does_not_deduplicate :
+theorem tisa_does_not_deduplicate :
     run 3 (exampleState 0) ≠ some [(1, some 0), (2, some 7), (0, none)] := by
   decide +kernel
 

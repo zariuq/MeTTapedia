@@ -47,14 +47,18 @@ theorem later_right : later.right = .fvar "result" := by decide +kernel
 theorem here_premises : here.premises = [] := by decide +kernel
 theorem later_premises : later.premises = [premise] := by decide +kernel
 
+theorem here_byCapture : ReferenceStep.leftByCapture here = true := by decide +kernel
+theorem later_byCapture : ReferenceStep.leftByCapture later = true := by decide +kernel
+
 theorem match_here (fact : Pattern) (rest : List Pattern) :
-    matchPattern here.left (call (fact :: rest)) = [initial fact rest] := by
-  rw [here_left]
+    ReferenceStep.matchRule here (call (fact :: rest)) = [initial fact rest] := by
+  rw [ReferenceStep.matchRule_eq_matchPattern here_byCapture, here_left]
   simp [call,vector,initial,matchPattern,matchArgs,mergeBindings]
 
 theorem match_later (fact : Pattern) (rest : List Pattern) :
-    matchPattern later.left (call (fact :: rest)) = [initial fact rest] := by
-  rw [later_left]
+    ReferenceStep.matchRule later (call (fact :: rest)) = [initial fact rest] := by
+  rw [ReferenceStep.matchRule_eq_matchPattern later_byCapture, later_left,
+    ← ReferenceStep.matchRule_eq_matchPattern here_byCapture]
   exact match_here fact rest
 
 theorem child_instantiated (sites fact : Pattern) (rest : List Pattern) :
@@ -122,9 +126,11 @@ theorem step_member (environment : Engine.RelationEnv) (facts : List Pattern) (r
     rcases cases with rfl | rfl
     · rw [here_at] at found
       cases Option.some.inj found
+      rw [ReferenceStep.matchRule_eq_matchPattern here_byCapture] at matched
       simp [here_left,call,vector,matchPattern,matchArgs] at matched
     · rw [later_at] at found
       cases Option.some.inj found
+      rw [ReferenceStep.matchRule_eq_matchPattern later_byCapture] at matched
       simp [later_left,here_left,call,vector,matchPattern,matchArgs] at matched
   | cons fact rest ih =>
     obtain ⟨index,rule,found,bindings,matched,final,holds,output⟩ :=

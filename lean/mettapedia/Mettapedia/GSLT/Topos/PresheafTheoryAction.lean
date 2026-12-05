@@ -1,7 +1,9 @@
-import Mettapedia.GSLT.Core.LambdaTheory
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
-import Mathlib.CategoryTheory.Limits.Types.Colimits
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mettapedia.GSLT.Core.LambdaTheory
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+public import Mathlib.CategoryTheory.Limits.Types.Colimits
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Inverse image of presheaves along a theory map
@@ -11,6 +13,8 @@ direction of theories. Limits and colimits are preserved because their
 evaluation at every source object is the evaluation at its mapped object.
 No preservation of dependent products or of the classifier is asserted.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

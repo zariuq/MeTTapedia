@@ -1,6 +1,8 @@
-import Mettapedia.PLN.InferenceControl.PremiseSelection.PriorNB
-import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
-import Mettapedia.PLN.Evidence.BinaryEvidence
+module
+
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.PriorNB
+public import Mettapedia.PLN.InferenceControl.PremiseSelection.Fusion
+public import Mettapedia.PLN.Evidence.BinaryEvidence
 
 /-!
 # Selector-Spec Theorems for Normalization and Gating Defaults
@@ -13,6 +15,8 @@ This module ties practical selector defaults to the explicit proof-side checklis
 It is intentionally lightweight and theorem-facing, so implementation code can
 reference a precise, stable contract.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.InferenceControl.PremiseSelection
 

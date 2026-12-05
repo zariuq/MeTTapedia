@@ -1,7 +1,11 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-! Stable array buckets built in one traversal of a list. Each bucket is
 exactly the original list filtered by its key; order and duplicates remain. -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

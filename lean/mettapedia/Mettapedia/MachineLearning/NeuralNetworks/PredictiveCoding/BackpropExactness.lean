@@ -1,4 +1,6 @@
-import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianChain
+module
+
+public import Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding.LinearGaussianChain
 
 /-!
 # Predictive-coding backprop exactness
@@ -8,6 +10,8 @@ exact free-equilibrium error-signal recursion. The exact object is the
 precision-weighted residual force; ordinary gradient equality with forward
 backprop is not claimed at free equilibrium.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.PredictiveCoding
 

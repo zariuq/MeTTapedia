@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Comma.Over.Basic
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Relative pushouts, and least contexts as a universal property
@@ -37,6 +39,8 @@ corresponding square is a pushout **in the slice category over `Z`**.  So the
 notion is not a new invention sitting beside the categorical one; it is the
 categorical one, taken in the slice where the bound lives.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

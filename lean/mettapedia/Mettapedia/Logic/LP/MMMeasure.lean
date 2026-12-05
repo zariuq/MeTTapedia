@@ -1,5 +1,7 @@
-import Mettapedia.Logic.LP.Unification
-import Mathlib.Algebra.BigOperators.Fin
+module
+
+public import Mettapedia.Logic.LP.Unification
+public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
 # Logic Programming Kernel: Martelli-Montanari Measures
@@ -10,6 +12,8 @@ arguments:
 - structural size measure (`mmSize`)
 - rule-wise decrease bounds for delete/decompose/eliminate forms.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.LP
 

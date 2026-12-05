@@ -1,10 +1,12 @@
-import Mathlib.Data.ENNReal.Basic
-import Mathlib.Data.Finset.Basic
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Logic.Encodable.Pi
-import Mathlib.Topology.Algebra.InfiniteSum.Basic
-import Mathlib.Analysis.SpecialFunctions.Exp
-import Mettapedia.Logic.MarkovLogicFiniteRestriction
+module
+
+public import Mathlib.Data.ENNReal.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Logic.Encodable.Pi
+public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mettapedia.Logic.MarkovLogicFiniteRestriction
 
 /-!
 # Clause-Level MLN Semantics
@@ -20,6 +22,8 @@ This module adds an actual grounded-clause layer to the infinite-first MLN story
 The goal is to fix the semantic scope gap in the earlier abstract `worldWeight`
 layer without giving up the already-proved infinite-first architecture.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.MarkovLogicClauseSemantics
 

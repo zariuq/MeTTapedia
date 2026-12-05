@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # SWI-Prolog's `min` and `max`, and where CeTTa's PeTTa lane departs from them
@@ -59,6 +61,8 @@ differently.
 (`mpq_to_double`), the C by `mpq_get_d`, which truncates (`(min 1r10 0.1)` is `0.1`
 in SWI); no PeTTa program reaches a rational.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -16,12 +16,18 @@ Grounded in (real, not invented):
 This is the operational (`T`) side; the equations `E` (α/β-conversion) and rewrites `R` come from
 the kernel (`nf` / `conv` / `infer`) and are wired in later (M3, the parse→kernel bridge).
 -/
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+@[expose] public section
+
 namespace Mettapedia.GSLT.LanguageDef.LF
 
 /-- LF sorts — the kernel's `(Srt type)` / `(Srt kind)`. -/
 inductive Srt where
   | type | kind
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.LF.Srt
 
 /-- The kernel's de Bruijn λΠ term (the carrier `T` of the LF GSLT).
     `A → B` is not a separate constructor: it is `pi A (shift 0 B)` (Dedukti convention —
@@ -33,7 +39,8 @@ inductive Term where
   | pi  : Term → Term → Term
   | lam : Term → Term → Term
   | app : Term → Term → Term
-  deriving Repr, DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.LF.Term
+deriving instance DecidableEq for _root_.Mettapedia.GSLT.LanguageDef.LF.Term
 
 /-- de Bruijn shift (the kernel's `bind-shift`): lift every free variable `≥ c` by one. -/
 def shift (c : Nat) : Term → Term
@@ -90,7 +97,8 @@ resolution. `A → B` lowers to `pi A (shift 0 B)` (Dedukti: arrow = non-depende
 inductive Tok where
   | pi | lam | arr | colon | dot | lpar | rpar | type
   | id : String → Tok
-  deriving DecidableEq, Repr
+  deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.GSLT.LanguageDef.LF.Tok
 
 /-- de Bruijn index of the innermost binding of `s` in `ctx` (head = innermost). -/
 def ctxIdx : List String → String → Option Nat

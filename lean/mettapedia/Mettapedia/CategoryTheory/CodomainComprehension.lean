@@ -1,7 +1,9 @@
-import Mathlib.CategoryTheory.Comma.Arrow
-import Mathlib.CategoryTheory.Adjunction.Basic
-import Mathlib.CategoryTheory.FiberedCategory.Fibered
-import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
+module
+
+public import Mathlib.CategoryTheory.Comma.Arrow
+public import Mathlib.CategoryTheory.Adjunction.Basic
+public import Mathlib.CategoryTheory.FiberedCategory.Fibered
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 
 /-!
 # Full codomain comprehension and its unit
@@ -12,6 +14,8 @@ arrow is exactly the universal property of its commuting pullback square.
 These facts concern arbitrary arrows and maps, rather than only a chosen
 cleavage.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

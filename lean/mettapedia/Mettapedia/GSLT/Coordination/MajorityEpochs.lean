@@ -1,5 +1,7 @@
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Finset.Card
+module
+
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Owners replaced by majorities, and winner rules
@@ -37,6 +39,8 @@ earlier claim (`Proceeds`).
   wait lets two claimants proceed. A winner rule is therefore safe only under synchrony, or when
   the effect it licenses is fenced at an owner (`FencedLeases`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

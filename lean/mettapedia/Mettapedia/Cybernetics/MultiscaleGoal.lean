@@ -1,4 +1,6 @@
-import Mettapedia.Cybernetics.ObservedVariety
+module
+
+public import Mettapedia.Cybernetics.ObservedVariety
 
 /-!
 # Observer-relative goals across scales
@@ -25,6 +27,8 @@ References:
 - W. James, *The Principles of Psychology* (1890), for fixed ends reached by
   variable means as a criterion of intelligent behavior.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

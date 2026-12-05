@@ -1,11 +1,13 @@
-import Mettapedia.Combinatorics.Kuhn.Parity
-import Mathlib.Topology.UnitInterval
-import Mathlib.Topology.MetricSpace.Pseudo.Pi
-import Mathlib.Topology.UniformSpace.HeineCantor
-import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.Order.ProjIcc
-import Mathlib.Topology.MetricSpace.Bounded
-import Mathlib.Algebra.Order.Archimedean.Basic
+module
+
+public import Mettapedia.Combinatorics.Kuhn.Parity
+public import Mathlib.Topology.UnitInterval
+public import Mathlib.Topology.MetricSpace.Pseudo.Pi
+public import Mathlib.Topology.UniformSpace.HeineCantor
+public import Mathlib.Topology.Order.Compact
+public import Mathlib.Topology.Order.ProjIcc
+public import Mathlib.Topology.MetricSpace.Bounded
+public import Mathlib.Algebra.Order.Archimedean.Basic
 
 /-!
 # Brouwer's fixed-point theorem for cubes
@@ -33,6 +35,8 @@ every coordinate by less than `d`: a contradiction.
 * The Isabelle/HOL formalization `HOL-Analysis/Brouwer_Fixpoint` (Harrison;
   Himmelmann; Hölzl; Paulson) follows the same paper.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

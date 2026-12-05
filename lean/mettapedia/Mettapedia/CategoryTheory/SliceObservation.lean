@@ -1,5 +1,7 @@
-import Mathlib.CategoryTheory.Comma.Over.Basic
-import Mathlib.CategoryTheory.Types.Basic
+module
+
+public import Mathlib.CategoryTheory.Comma.Over.Basic
+public import Mathlib.CategoryTheory.Types.Basic
 
 /-!
 # Observation change in a category of representations
@@ -15,6 +17,8 @@ precisely when the observation is monic. Over types this says injective;
 for a family of observations it says jointly separating. No operational
 transition, cost model, or algorithm is inferred from a slice morphism.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

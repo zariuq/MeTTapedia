@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.RelativeClosedSyntaxRelations
+module
+
+public import Mettapedia.CategoryTheory.RelativeClosedSyntaxRelations
 
 /-!
 # Context-expression translations of local declarations
@@ -9,6 +11,8 @@ be mapped to individual target names. The raw translation is independent of
 semantic carriers. Its admission consists only of actual target derivations
 for each local object, primitive arrow and declared equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

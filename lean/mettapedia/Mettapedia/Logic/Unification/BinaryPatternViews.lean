@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # The leaf-patch view kernel
@@ -29,6 +31,8 @@ it was compiled from) is a keying discipline outside this kernel: the
 equation is a parameter here, which is exactly what revision-keying
 provides.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Logic.Unification.BinaryPatternViews
 

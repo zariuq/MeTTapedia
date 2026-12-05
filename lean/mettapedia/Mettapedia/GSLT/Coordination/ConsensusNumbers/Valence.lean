@@ -1,4 +1,6 @@
-import Mettapedia.GSLT.Coordination.ConsensusNumbers.Framework
+module
+
+public import Mettapedia.GSLT.Coordination.ConsensusNumbers.Framework
 
 /-!
 # The valence argument: which objects cannot reach consensus
@@ -52,6 +54,8 @@ end with the flag set, and the two answers are swapped, so only a third process 
   the two configurations is the same and decides the same value, which is impossible
   (`Solves.no_split`, `Solves.no_hidden_order`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.FormationSensitiveTyping
 
 /-!
 # Typed definitional equality with eta for functions and pairs
@@ -32,6 +34,8 @@ part of this definition.
 The two judgments are one inductive family indexed by a statement, so that
 structural metatheory can be proved by ordinary induction.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

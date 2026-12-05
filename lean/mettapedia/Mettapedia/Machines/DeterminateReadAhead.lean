@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # A lazy match's read-ahead passes over candidates that cannot unify
@@ -26,6 +28,8 @@ may unify now).  This file proves:
 * `last_released`: during the body of the last candidate that may unify,
   no frame is held.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,4 +1,6 @@
-import Mathlib
+module
+
+public import Mathlib
 
 /-!
 # Rectifier-aware variance transport
@@ -14,6 +16,8 @@ have supplied the scalar recurrence.  It proves finite-depth transport,
 recovers the ReLU and linear endpoints, and exposes two sharp failure
 boundaries: zero fan-in and applying the ReLU scale to a nonzero PReLU slope.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.MachineLearning.NeuralNetworks.Architecture
 

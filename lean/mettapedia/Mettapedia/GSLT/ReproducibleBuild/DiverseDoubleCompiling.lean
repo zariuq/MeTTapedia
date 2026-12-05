@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Diverse double-compiling
@@ -17,6 +19,8 @@ compiler-under-test source: equality can also hold for equal failures.
 Neither theorem establishes that the audited source is desirable or
 non-malicious.  Nor does a mismatch identify which premise failed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

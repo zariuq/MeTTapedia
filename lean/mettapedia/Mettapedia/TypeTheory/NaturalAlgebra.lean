@@ -1,5 +1,7 @@
-import Mettapedia.TypeTheory.InductionRecursionBoundary
-import Mathlib.Logic.Equiv.Defs
+module
+
+public import Mettapedia.TypeTheory.InductionRecursionBoundary
+public import Mathlib.Logic.Equiv.Defs
 
 /-!
 # Initial successor algebras and representation-independent recursion
@@ -15,6 +17,8 @@ property, and only afterwards identified with the original representations.
 Selected inverses and universal maps are noncomputable; this module does not
 claim to provide executable decoders for quotient-valued representations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

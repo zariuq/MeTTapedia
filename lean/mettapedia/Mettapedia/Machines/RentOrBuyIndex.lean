@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Reverse probes of a relation kept by its first column: rent, then buy
@@ -25,6 +27,8 @@ whether the index was bought, and proves:
 * `best_le` and `scanAlways_gap`: no choice costs less than that minimum, and
   always scanning costs `k * (rent - use) - buy` more than buying first.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

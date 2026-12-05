@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Tracing a young generation from a remembered set
@@ -32,6 +34,8 @@ roots are the frames above that mark, the call's destination and query cells.
 The remembered objects are the old cells bound, and the old slot vectors stored
 into, since the last collection.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Machines.RememberedSetTrace
 

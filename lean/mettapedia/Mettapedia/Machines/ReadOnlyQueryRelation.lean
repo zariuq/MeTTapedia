@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadOnlyQuerySafety
-import Mettapedia.Machines.QueryState
+module
+
+public import Mettapedia.Machines.ReadOnlyQuerySafety
+public import Mettapedia.Machines.QueryState
 
 /-!
 # Pairwise relations for state-threaded adaptive queries
@@ -10,6 +12,8 @@ declared answer invariant. The syntax remains the existing adaptive query
 tree. Services are compared at the current private state, not through one
 fixed answer for each key; repeated occurrences may allocate fresh replies.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

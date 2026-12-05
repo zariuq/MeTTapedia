@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.TypedEquality.Structural
 
 /-!
 # Functionality of typing
@@ -11,6 +13,8 @@ substitution law, so it holds for every rule package.
 The main use is opening a binder at two equal arguments: `B[x] ≡ B[y]` when
 `x ≡ y`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

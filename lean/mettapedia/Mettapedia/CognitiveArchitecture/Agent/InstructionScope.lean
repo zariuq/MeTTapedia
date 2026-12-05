@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Instruction inheritance by key
@@ -9,6 +11,8 @@ defines other keys does not erase inherited values. This is the pure policy
 used by the agent instruction resolver. Filesystem discovery, parsing and
 revision-consistent capture are separate obligations (see `ContextEpoch`).
 -/
+
+@[expose] public section
 
 namespace Mettapedia.CognitiveArchitecture.Agent.InstructionScope
 

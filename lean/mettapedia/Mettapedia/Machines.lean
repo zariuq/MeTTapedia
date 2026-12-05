@@ -26,6 +26,9 @@ import Mettapedia.Machines.ExecutionHints
 import Mettapedia.Machines.ProductiveFunctionalMachines
 import Mettapedia.Machines.ProductiveCoreOrdered
 import Mettapedia.Machines.Refocusing
+import Mettapedia.Machines.RefocusingSchedules
+import Mettapedia.Machines.RefocusingQueries
+import Mettapedia.Machines.RefocusingAuthored
 import Mettapedia.Machines.CategoricalAbstractMachine
 import Mettapedia.Machines.CategoricalAbstractMachineGraph
 import Mettapedia.Machines.OccurrenceMachine

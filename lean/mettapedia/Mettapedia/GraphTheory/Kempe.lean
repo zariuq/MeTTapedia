@@ -1,5 +1,9 @@
-import Mathlib.Logic.Relation
-import Mettapedia.GraphTheory.Coloring
+module
+
+public import Mathlib.Logic.Relation
+public import Mettapedia.GraphTheory.Coloring
+
+@[expose] public section
 
 set_option linter.unusedSectionVars false
 

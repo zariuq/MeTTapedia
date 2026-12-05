@@ -1,5 +1,5 @@
 import Mettapedia.Machines.TIsa.X86BoundsArithmetic
-import Mettapedia.Machines.TIsa.X86P1QwordBounds
+import Mettapedia.Machines.TIsa.X86QwordBounds
 import Mettapedia.Machines.TIsa.X86ControlFlags
 
 /-!
@@ -76,8 +76,8 @@ theorem tail_byte (layout : Layout) (index : Nat) :
 
 abbrev writes : Finset Register := {.rip,.rflags,.r14,.r15}
 theorem writes_data : writes ⊆ dataRegisters := by decide
-noncomputable abbrev baseHandlers := X86P1QwordBounds.baseHandlers
-noncomputable abbrev handlers := X86P1QwordBounds.handlers
+noncomputable abbrev baseHandlers := X86QwordBounds.baseHandlers
+noncomputable abbrev handlers := X86QwordBounds.handlers
 def position (start : BitVec 48) (offset : Nat) : BitVec 48 := address start.toInt offset
 
 structure Context (layout : Layout) (start : BitVec 48) where
@@ -517,7 +517,7 @@ theorem compare_step_control (other : OtherOpcodeHandlers) (extraHandlers : Othe
   refine ⟨after,nextFlags,run,X86Comparison.status_frame current nextFlags site.next,?_,?_,?_,?_⟩
   · rw [(pointer_frame _ site.next).registers .rflags (by decide)]
     simp only [X86Flags.putFlags,Std.ExtDHashMap.get?_insert_self]
-  · exact X86P1QwordBounds.above_sense _ _ _ ((X86Comparison.merged_carry flags output).trans carry)
+  · exact X86QwordBounds.above_sense _ _ _ ((X86Comparison.merged_carry flags output).trans carry)
       ((X86Comparison.merged_zero flags output).trans zero)
   · simp only [after,X86Move.putPointer,Std.ExtDHashMap.get?_insert_self]
     have point : site.next = position origin.address (rangeAt layout) := by
@@ -623,7 +623,7 @@ theorem offset_prefix_control (other : OtherOpcodeHandlers) (extraHandlers : Oth
       flags3 rip3
     have sense : X86BranchCondition.value .below f3 =
         decide (2 ^ 64 ≤ (input.pointer - input.base).toNat + layout.offset.val) := by
-      simp only [X86BranchCondition.value,carry3,X86P1QwordBounds.carry_bit_sense]
+      simp only [X86BranchCondition.value,carry3,X86QwordBounds.carry_bit_sense]
     rw [sense] at rip4
     refine ⟨s4,f3,?_,(frame03.trans frame4).mono (by decide),
       (frame4.lookup 14 (by decide)).trans offset3,(frame4.registers .rflags (by decide)).trans flags3,?_,
@@ -721,7 +721,7 @@ theorem borrow_prefix_control (other : OtherOpcodeHandlers) (extraHandlers : Oth
     (by intro index; rw [tail_at layout _ (13 + index.val) (by omega)]; fin_cases index <;> rfl)
     flagsRead middleRip
   have sense : X86BranchCondition.value .below flags = decide (input.length.toNat < layout.count.val) := by
-    simp only [X86BranchCondition.value,carry,X86P1QwordBounds.carry_bit_sense]
+    simp only [X86BranchCondition.value,carry,X86QwordBounds.carry_bit_sense]
   rw [sense,nextAt] at rip
   refine ⟨after,flags,?_,(framed.trans lastFrame).mono (by decide),
     (lastFrame.lookup 14 (by decide)).trans offsetRead,(lastFrame.lookup 15 (by decide)).trans lengthRead,

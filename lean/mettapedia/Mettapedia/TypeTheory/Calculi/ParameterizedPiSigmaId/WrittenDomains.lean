@@ -1,4 +1,6 @@
-import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
+module
+
+public import Mettapedia.TypeTheory.Calculi.ParameterizedPiSigmaId.Presentation
 
 /-!
 # Written λ-domains and their erasure
@@ -12,6 +14,8 @@ Erasure commutes with renaming and with simultaneous substitution. So
 instantiating a binder never makes a written domain matter for computation:
 the domain is a contract that checking honours and erasure forgets.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

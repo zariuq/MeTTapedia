@@ -1,5 +1,4 @@
 import Mettapedia.Languages.MeTTa.PeTTa.Bridges.MeTTaIL.CollectionPresentationExecution.ConstructorTyping
-import Mettapedia.GSLT.LanguageDef.BagEquationDecision
 
 /-! The native constructor predicate computes the retained producer's row
 readiness test. Membership and declaration ordinals stay in the producer's

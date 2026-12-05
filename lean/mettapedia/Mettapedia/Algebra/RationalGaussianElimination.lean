@@ -1,8 +1,10 @@
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-! # Exact rational elimination on stored rows
 
@@ -11,6 +13,8 @@ The pivot row is removed and every remaining augmented row is materialized
 in a smaller array before the recursive call. Back-substitution returns the
 entire vector, including the empty solution in dimension zero.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 namespace Mettapedia.Algebra.RationalGaussianElimination

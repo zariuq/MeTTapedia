@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.EqToHom
-import Mettapedia.GSLT.Core.ContextualFamilyMorphism
-import Mettapedia.GSLT.Core.ContextualLadderTerminal
+module
+
+public import Mathlib.CategoryTheory.EqToHom
+public import Mettapedia.GSLT.Core.ContextualFamilyMorphism
+public import Mettapedia.GSLT.Core.ContextualLadderTerminal
 
 /-!
 # Strict morphisms of contextual cores
@@ -16,6 +18,8 @@ identifies the translated extension context with the selected target
 extension context, `eqToHom` is the canonical change-of-context map used to
 state the projection and variable equations.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

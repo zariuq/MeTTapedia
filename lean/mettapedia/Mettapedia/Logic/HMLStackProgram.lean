@@ -1,4 +1,6 @@
-import Mettapedia.Logic.HMLInspection
+module
+
+public import Mettapedia.Logic.HMLInspection
 
 /-!
 # Independent stack programs for complete finite modal inspection
@@ -12,6 +14,8 @@ Execution may reject malformed stacks. The separate comparison proves that
 compiled admitted formulas execute with exactly one result above any supplied
 stack, and counts the instructions actually performed.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

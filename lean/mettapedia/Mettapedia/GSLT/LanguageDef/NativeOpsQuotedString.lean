@@ -1,4 +1,6 @@
-import Mathlib.Data.List.Basic
+module
+
+public import Mathlib.Data.List.Basic
 
 /-!
 # Quoted catalogue tokens
@@ -8,6 +10,8 @@ recognizes JSON string escapes, combines UTF-16 surrogate pairs and refuses
 isolated surrogate code points.  It supplies the decoded catalogue spelling;
 source lexing and exact catalogue authorization are separate checks.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

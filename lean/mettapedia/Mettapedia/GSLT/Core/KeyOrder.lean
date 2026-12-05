@@ -138,13 +138,13 @@ def priorityResidual : BranchingTemporal.Snapshot BranchingTemporal.Starvation.N
 theorem priority_tick_initial :
     BranchingTemporal.tick system (scheduler loopKey) (BranchingTemporal.initial roots) =
       priorityResidual := by
-  simp [BranchingTemporal.tick, scheduler, ordered, List.mergeSort, loopKey,
+  simp [BranchingTemporal.tick, scheduler, ordered, loopKey,
     system, roots, BranchingTemporal.initial, priorityResidual]
   rfl
 
 theorem priority_tick_fixed :
     BranchingTemporal.tick system (scheduler loopKey) priorityResidual = priorityResidual := by
-  simp [BranchingTemporal.tick, scheduler, ordered, List.mergeSort, loopKey,
+  simp [BranchingTemporal.tick, scheduler, ordered, loopKey,
     system, priorityResidual]
   rfl
 

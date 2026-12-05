@@ -1,8 +1,10 @@
-import Mathlib.Algebra.Order.BigOperators.Ring.Finset
-import Mathlib.Algebra.BigOperators.Field
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.FieldSimp
+module
+
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.BigOperators.Field
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Goal-weighted averages: exactly what they certify
@@ -33,6 +35,8 @@ certifies, for any error function on a finitely supported weighting.
   transfers: the expected error can be zero today and arbitrary tomorrow
   (`FiniteWeighting.exists_no_transfer`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

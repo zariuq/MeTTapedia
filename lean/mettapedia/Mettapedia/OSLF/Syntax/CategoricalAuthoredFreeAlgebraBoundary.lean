@@ -1,6 +1,8 @@
-import Mathlib.CategoryTheory.Limits.FintypeCat
-import Mathlib.CategoryTheory.Endofunctor.Algebra
-import Mathlib.Data.Fintype.Card
+module
+
+public import Mathlib.CategoryTheory.Limits.FintypeCat
+public import Mathlib.CategoryTheory.Endofunctor.Algebra
+public import Mathlib.Data.Fintype.Card
 
 /-!
 # Finite targets do not freely generate arbitrary recursive rule evidence
@@ -12,6 +14,8 @@ isomorphic to `X`, contradicting finite cardinality. The existence of
 finite limits and rule actions therefore does not by itself supply the
 free recursive event construction inside every semantic target.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

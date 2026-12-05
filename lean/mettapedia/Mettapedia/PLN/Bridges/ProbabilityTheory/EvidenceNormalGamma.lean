@@ -29,12 +29,15 @@ case (EvidenceDirichlet.lean), extending PLN to continuous domains.
 - Murphy, "Conjugate Bayesian analysis of the Gaussian distribution" (2007)
 - EvidenceDirichlet.lean (the categorical case)
 -/
+module
 
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.Order.Field.Basic
-import Mathlib.Algebra.Order.GroupWithZero.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mettapedia.PLN.Evidence.EvidenceClass
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.GroupWithZero.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mettapedia.PLN.Evidence.EvidenceClass
+
+@[expose] public section
 
 namespace Mettapedia.PLN.Bridges.ProbabilityTheory.EvidenceNormalGamma
 

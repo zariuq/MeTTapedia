@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Rows a relation takes over, moved in passes: at most five reads per row
@@ -23,6 +25,8 @@ This file proves:
 * `work_bound`: the work of every pass of any run stays within five times
   the rows counted at promotions.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

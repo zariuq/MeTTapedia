@@ -7,7 +7,7 @@ import Mettapedia.Machines.TIsa.StoreInstructions.MatchSlots
 After the structural eligibility check and operand loading, a closed
 premise is a comparison followed, on success alone, by selection of the
 constructed next match. A failed comparison leaves all match levels
-unchanged. Both paths return a p1 boolean and rejoin. This is not the
+unchanged. Both paths return a t-ISA boolean and rejoin. This is not the
 lowering of an open pattern that still has variables to bind.
 -/
 
@@ -78,7 +78,7 @@ theorem lower_closed_match_x86 (codes : PackedOccurrences.Codes (GroundTerm σ))
     (st : StoreInstructions.State (GroundTerm σ) (Bindings σ))
     {memory : PackedOccurrences.Layout} (packed : PackedOccurrences.pack codes st.store = some memory)
     (directory : MatchSlots.Directory n (GroundTerm σ) (Bindings σ)) (nextLevel : Fin n)
-    (role : Role) (pattern value : GroundTerm σ) (identity level : ℕ) (index dst : P1Source.Reg)
+    (role : Role) (pattern value : GroundTerm σ) (identity level : ℕ) (index dst : SourceSyntax.Reg)
     (isNextLevel : nextLevel.val = level + 1)
     (allowed : role.allows (st.levels level) identity = true)
     (consistent : BindingsConsistent (st.levels level).bindings)
@@ -121,7 +121,7 @@ theorem lower_closed_match_x86 (codes : PackedOccurrences.Codes (GroundTerm σ))
       materialize other extra vector no (X86BoundedLoad.physical dst) 0 code.noInside code.noFlag code.noJump
     refine ⟨after, st.write dst 0, sequence compared ran, ?_, ?_, ?_, done⟩
     · simpa [verdict] using exactEffect
-    · simpa [StoreInstructions.State.write, P1WordExecution.State.write] using status
+    · simpa [StoreInstructions.State.write, WordExecution.State.write] using status
     · exact MatchSlots.represents_memory matcher directory beforeStore unchanged
   | true =>
     have yes : At image cmpState base (start + 9) := by simpa only [verdict, Bool.true_eq, if_true] using onBranch
@@ -139,7 +139,7 @@ theorem lower_closed_match_x86 (codes : PackedOccurrences.Codes (GroundTerm σ))
     refine ⟨after, (st.setLevel (level + 1) selected).write dst 1,
       sequence compared (sequence stored ran), ?_, ?_, ?_, done⟩
     · simpa [allowed, verdict, selected] using exactEffect
-    · simpa [StoreInstructions.State.write, P1WordExecution.State.write] using status
+    · simpa [StoreInstructions.State.write, WordExecution.State.write] using status
     · have final := MatchSlots.represents_memory matcher directory newLevels unchanged
       simpa only [StoreInstructions.State.setLevel, StoreInstructions.State.write, isNextLevel, selected] using final
 

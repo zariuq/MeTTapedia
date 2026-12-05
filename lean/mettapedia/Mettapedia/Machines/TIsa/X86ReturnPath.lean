@@ -1,7 +1,7 @@
 import Mettapedia.Machines.TIsa.X86FailureHandler
 
 /-!
-# Successful p1 return through the epilogue boundary
+# Successful t-ISA return through the epilogue boundary
 
 The emitted block moves a full-width source register to RAX, stores success
 and the full result in the frame, and takes a signed relative jump to the

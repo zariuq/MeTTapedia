@@ -1,7 +1,11 @@
-import Mathlib.Tactic
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
-import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+module
+
+public import Mathlib.Tactic
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDeduction
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNDerivation
+public import Mettapedia.PLN.RuleFamilies.FirstOrder.PLNInferenceRules
+
+@[expose] public section
 
 namespace Mettapedia.PLN.TruthValues.PeTTaLibPLNTruthFunctions
 

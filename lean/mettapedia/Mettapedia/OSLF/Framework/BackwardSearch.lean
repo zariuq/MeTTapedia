@@ -1,6 +1,8 @@
-import Mettapedia.OSLF.Framework.DerivedModalities
-import Mathlib.Order.FixedPoints
-import Mathlib.Order.GaloisConnection.Basic
+module
+
+public import Mettapedia.OSLF.Framework.DerivedModalities
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Order.GaloisConnection.Basic
 
 /-!
 # Backward search: the least solution of `X = goal ∨ ◇X`
@@ -22,6 +24,8 @@ The chain needs no more than `ω` steps for a structural reason: `◇` is a left
 fixed point (`stage_iSup_chain`). No finiteness or decidability is assumed; the reduction span may
 be infinite and infinitely branching backward.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

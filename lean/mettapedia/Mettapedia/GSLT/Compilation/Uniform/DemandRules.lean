@@ -43,9 +43,10 @@ read back by the converses of the instantiation's goals (lowering for a lift, wr
 is every term the left side matches. It relates exactly the instances of the triple taken back (`converse_sound`,
 `converse_complete`).
 
-The compiler checks the shape a triple needs, by name (`tripleChecked`, `ruleClause`): a rule read by the capture
-convention, as a triple reads its metavariables (`ReferenceStep.readsByCapture`; a rule whose declaration reads
-otherwise is refused with `declaredBinding`), a right side without binder names, every rest of the right side a
+The compiler checks the shape a triple needs, by name (`tripleChecked`, `ruleClause`): every left occurrence must
+read the encountered subterm directly (`DirectLeftMatching.admits`), and the right side must be constructible
+at its capture sites (`ReferenceStep.readsByCapture`). Failure of the left check is reported as `contextualMatch`
+when the right check succeeds. Other requirements are a right side without binder names, every rest of the right side a
 rest of the left side of its kind or a name bound before it that can be spliced in (`spliceable`), and premises of
 the shapes they are read in (`flows?`). A rest of a query bound before it, of any
 kind and however it was bound, is spliced into the request by unwrapping its value, and is matched again against the
@@ -2904,7 +2905,7 @@ instantiation asks, every rule has the shape and its clause, and every clause of
 structure RuleClauses (language : LanguageDef) (program : List Clause) : Prop where
   collections : CollectionProgram program
   build : BuildClauses program
-  byCapture : ∀ rule ∈ language.rewrites, readsByCapture rule = true
+  byCapture : ∀ rule ∈ language.rewrites, StepPremises.captureCompatible rule = true
   shape : ∀ rule ∈ language.rewrites, TripleShape rule.left rule.right rule.premises
   clause : ∀ rule ∈ language.rewrites, ∃ c ∈ program,
     tripleClause stepRelation rule.left rule.right rule.premises = some c
@@ -2962,9 +2963,9 @@ theorem derives_of_stepValid (dataRows : DataRows relEnv language)
       | rule found matched passed reduced =>
         rename_i index rule initial final witnesses
         obtain ⟨top, nested⟩ := (closes_rule_iff found passed).mp closed
-        rw [matchPatternForRule_eq_syntactic] at matched
         have ruleIn := List.mem_iff_getElem?.mpr ⟨index, found⟩
-        rw [ruleReduct?_of_readsByCapture (clauses.byCapture rule ruleIn)] at reduced
+        rw [StepPremises.captureCompatible_match (clauses.byCapture rule ruleIn)] at matched
+        rw [ruleReduct?_of_readsByCapture (StepPremises.captureCompatible_reduct (clauses.byCapture rule ruleIn))] at reduced
         cases reduced
         obtain ⟨c, member, lowered⟩ := clauses.clause rule ruleIn
         obtain ⟨θ, input, output, goals⟩ := triple_complete clauses.collections clauses.build clauses.forAlls
@@ -3112,8 +3113,9 @@ closes when that value is a closed collection of the rest's kind. -/
 def spliceable (left : Pattern) (bound : List String) (pair : String × CollType) : Bool :=
   (kindedRests left).contains pair || (bound.contains pair.1 && !(kindedRests left).any (·.1 == pair.1))
 
-/-- Why a declaration is outside this compiler. A rule or equation is refused with `declaredBinding` when it carries
-a binding declaration the clauses do not read: the clauses read metavariables by the capture convention. An equation
+/-- A rule can require contextual matching of its left occurrences (`contextualMatch`), or a produced-side
+reading outside the plain clause compiler (`declaredBinding`). Equations can also require a binding reading
+outside their declared renaming and preimage clauses. An equation
 is refused with `equationSort` when neither of its sides determines the sort it is read at, so no finite set of typed
 generators reads it, with `equationUntyped` when no orientation of it is typed at the sorts its sides determine, and
 with `equationUnbound` when each orientation typed there leaves a variable of its instances unbound: in both cases its
@@ -3123,6 +3125,7 @@ inductive Refusal where
   | binderNames (name : String)
   | restOfResult (name : String)
   | declaredBinding (name : String)
+  | contextualMatch (name : String)
   | equationSort (name : String)
   | equationUntyped (name : String)
   | equationUnbound (name : String)
@@ -3155,14 +3158,14 @@ theorem tripleChecked_spec {lower : ℕ → Pattern → Pattern → List Premise
     · cases checked
   · cases checked
 
-/-- **The clause of a rule**, refused by the rule's name: a rule whose binding declaration is not read by the
-capture convention with `declaredBinding`, since its triple reads the rule by the capture convention. -/
+/-- Compile a rule whose left match and right instantiation both agree with the capture convention.
+A conflicting reading is reported with the name of the source rule. -/
 def ruleClause (rule : RewriteRule) : Except Refusal Clause :=
-  if readsByCapture rule then tripleChecked tripleClause stepRelation rule.name rule.left rule.right rule.premises
-  else .error (.declaredBinding rule.name)
+  if StepPremises.captureCompatible rule then tripleChecked tripleClause stepRelation rule.name rule.left rule.right rule.premises
+  else .error (if readsByCapture rule then .contextualMatch rule.name else .declaredBinding rule.name)
 
 theorem ruleClause_spec {rule : RewriteRule} {c : Clause} (checked : ruleClause rule = .ok c) :
-    readsByCapture rule = true ∧ TripleShape rule.left rule.right rule.premises ∧
+    StepPremises.captureCompatible rule = true ∧ TripleShape rule.left rule.right rule.premises ∧
       tripleClause stepRelation rule.left rule.right rule.premises = some c := by
   unfold ruleClause at checked
   split at checked
@@ -3180,7 +3183,7 @@ def ruleClauses : List RewriteRule → Except Refusal (List Clause)
       | .ok _, .error reason => .error reason
 
 theorem ruleClauses_spec : ∀ {rules : List RewriteRule} {cs : List Clause}, ruleClauses rules = .ok cs →
-    (∀ rule ∈ rules, readsByCapture rule = true ∧ TripleShape rule.left rule.right rule.premises ∧
+    (∀ rule ∈ rules, StepPremises.captureCompatible rule = true ∧ TripleShape rule.left rule.right rule.premises ∧
       ∃ c ∈ cs, tripleClause stepRelation rule.left rule.right rule.premises = some c) ∧
       ∀ c ∈ cs, ∃ rule ∈ rules, tripleClause stepRelation rule.left rule.right rule.premises = some c
   | [], cs, computed => by
@@ -3205,6 +3208,14 @@ theorem ruleClauses_spec : ∀ {rules : List RewriteRule} {cs : List Clause}, ru
             exact ⟨r, List.mem_cons_of_mem _ rIn, rLowered⟩
       · cases computed
       · cases computed
+
+/-- The right side of this undeclared rule reads by capture. Its two left
+occurrences of `x` need different indices under the binder, so its plain
+clause would both accept a captured term and miss a genuine instance. -/
+theorem acrossBinder_requires_contextual_match :
+    let rule := Mettapedia.OSLF.MeTTaIL.ReferenceStep.AcrossBinderControls.acrossBinder
+    readsByCapture rule = true ∧ ruleClause rule = .error (.contextualMatch rule.name) :=
+  ⟨by decide +kernel, rfl⟩
 
 end Mettapedia.GSLT.Compilation.Uniform.DemandRules
 

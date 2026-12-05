@@ -1,4 +1,7 @@
-import Init.Data.String.Lemmas.IsEmpty
+module
+
+meta import Mettapedia.Tools.ExposedRepr
+public import Init.Data.String.Lemmas.IsEmpty
 
 /-!
 # The source-obligation ledger
@@ -34,6 +37,8 @@ Conditions 20.1 (redex RPOs) and 20.2 (context congruence) are additional source
 preconditions, not rows in that denominator, and require their own certification.
 -/
 
+@[expose] public section
+
 namespace Mettapedia.Documentation.SourceLedgers.FindingMind
 
 set_option autoImplicit false
@@ -57,7 +62,8 @@ inductive Standing where
   Most of the source's remarks are of this kind; marking them open would report
   a caveat as an unbuilt construction. -/
   | respectedHere
-deriving DecidableEq, Repr
+deriving DecidableEq
+derive_exposed_repr _root_.Mettapedia.Documentation.SourceLedgers.FindingMind.Standing
 
 /-- One source obligation. -/
 structure Obligation where
@@ -83,7 +89,7 @@ structure Obligation where
   audited : Bool
   /-- Its standing here. -/
   standing : Standing
-deriving Repr
+derive_exposed_repr _root_.Mettapedia.Documentation.SourceLedgers.FindingMind.Obligation
 
 /-- Recorded counts of definitions, remarks, propositions, theorems and
 corollaries at the source revision. Numbered source conditions are not included. -/

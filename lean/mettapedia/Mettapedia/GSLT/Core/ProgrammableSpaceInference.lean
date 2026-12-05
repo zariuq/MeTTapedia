@@ -48,7 +48,7 @@ inductive Derivable : Atom → Prop where
       (premises : ∀ atom ∈ (theory.rule ruleIndex).body, Derivable atom) :
       Derivable (theory.rule ruleIndex).head
 
-def closure : Set Atom := theory.Derivable
+def closure : Set Atom := Set.ofPred theory.Derivable
 
 def Closed (support : Set Atom) : Prop :=
   ∀ ruleIndex, theory.Enabled ruleIndex support → (theory.rule ruleIndex).head ∈ support

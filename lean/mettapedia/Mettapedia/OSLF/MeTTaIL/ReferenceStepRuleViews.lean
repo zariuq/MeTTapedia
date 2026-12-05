@@ -8,7 +8,7 @@ set_option autoImplicit false
 
 namespace Mettapedia.OSLF.MeTTaIL.ReferenceStep
 
-open Syntax Match Engine ReflectiveCanonical
+open Syntax Match Engine
 
 variable (environment : RelationEnv) (language : LanguageDef)
 
@@ -54,7 +54,7 @@ theorem congruence_iff (sites : Pattern) (initial final : Bindings) (source targ
 theorem step_rule_iff (source target : Pattern) :
     Step environment language source target ↔
       ∃ (index : Nat) (rule : RewriteRule), language.rewrites[index]? = some rule ∧
-        ∃ initial, initial ∈ matchPattern rule.left source ∧
+        ∃ initial, initial ∈ matchRule rule source ∧
           ∃ final, (∃ witnesses, PremisesValid environment language (captureSites rule)
             initial rule.premises witnesses final) ∧
             ruleReduct? rule final = some target := by
@@ -62,11 +62,9 @@ theorem step_rule_iff (source target : Pattern) :
   · rintro ⟨witness, valid⟩
     cases valid with
     | rule found matched premises reduced =>
-      exact ⟨_,_,found,_,by simpa only [matchPatternForRule_eq_syntactic] using matched,
-        _,⟨_,premises⟩,reduced⟩
+      exact ⟨_,_,found,_,matched,_,⟨_,premises⟩,reduced⟩
   · rintro ⟨index, rule, found, initial, matched, final, ⟨witnesses,premises⟩, reduced⟩
-    exact ⟨.rule index initial witnesses, .rule found
-      (by simpa only [matchPatternForRule_eq_syntactic] using matched) premises reduced⟩
+    exact ⟨.rule index initial witnesses, .rule found matched premises reduced⟩
 
 #print axioms premises_nil_iff
 #print axioms premises_cons_iff

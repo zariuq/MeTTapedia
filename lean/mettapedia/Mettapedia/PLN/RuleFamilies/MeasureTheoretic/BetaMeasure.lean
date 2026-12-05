@@ -1,5 +1,7 @@
-import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.Basic
-import Mathlib.Probability.Distributions.Beta
+module
+
+public import Mettapedia.PLN.RuleFamilies.MeasureTheoretic.Basic
+public import Mathlib.Probability.Distributions.Beta
 
 /-!
 # Beta Measure for PLN BinaryEvidence
@@ -24,6 +26,8 @@ Given evidence `e = (n⁺, n⁻)` with prior `(α₀, β₀)`:
 - Mathlib.Probability.Distributions.Beta for the Beta distribution
 - de Finetti's representation theorem for exchangeable sequences
 -/
+
+@[expose] public section
 
 namespace Mettapedia.PLN.RuleFamilies.MeasureTheoretic
 

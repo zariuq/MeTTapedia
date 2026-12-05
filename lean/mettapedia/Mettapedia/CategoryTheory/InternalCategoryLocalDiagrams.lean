@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalCategory
+module
+
+public import Mettapedia.CategoryTheory.InternalCategory
 
 /-!
 # Internal categories from seven local arrow diagrams
@@ -8,6 +10,8 @@ unit diagrams and one associativity diagram on the actual composable-triple
 object earn the full category laws at every generalized context. The latter
 is derived by universal factorization, rather than required as a model field.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

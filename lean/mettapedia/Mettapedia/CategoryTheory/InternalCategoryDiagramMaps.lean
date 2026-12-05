@@ -1,4 +1,6 @@
-import Mettapedia.CategoryTheory.InternalCategoryDiagram
+module
+
+public import Mettapedia.CategoryTheory.InternalCategoryDiagram
 
 /-!+# Complete internal functors from category-valued diagram maps
 
@@ -7,6 +9,8 @@ arrow. Its ordinary naturality square earns the two presheaf actions. The
 unit and composition laws concern the whole chosen composable-edge pullback,
 including its matching equation.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false

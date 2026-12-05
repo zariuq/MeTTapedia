@@ -1,3 +1,4 @@
+import Mettapedia.Logic.Relation.RankedReachability
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.FragmentsOfTheStep.ReflectiveCalculus.ByInstantiation.Housekeeping
 import Mettapedia.Languages.ProcessCalculi.ConstraintMultisetRewriting.LogicOverTheStep.StepSpan
 
@@ -343,22 +344,18 @@ theorem heats_to_primes {s : State} {P : RhoProcess} {value : ℕ → G [] .pr}
     (represented : RepresentsBy s P value) :
     ∃ (s' : State) (value' : ℕ → G [] .pr), Relation.ReflTransGen Administers s s' ∧
       RepresentsBy s' P value' ∧ ∀ o ∈ s'.present, spine (value' o) = 0 := by
-  classical
-  induction hw : weightOf s.present value using Nat.strong_induction_on generalizing s value with
-  | _ w earlier =>
-    by_cases heated : ∀ o ∈ s.present, spine (value o) = 0
-    · exact ⟨s, value, .refl, represented, heated⟩
-    · simp only [not_forall] at heated
-      obtain ⟨o, present, positive⟩ := heated
-      obtain ⟨s₁, fires⟩ : ∃ s₁, Administers s s₁ := by
-        rcases spine_pos_shape (value o) positive with zero | empty | ⟨a, r, bag⟩
-        · exact clearZero_exists represented present zero
-        · exact clearBag_exists represented present empty
-        · exact heat_exists represented present bag
-      obtain ⟨value₁, represented₁, lighter⟩ := administration_decreases represented fires
-      obtain ⟨s', value', run, represented', heated'⟩ :=
-        earlier _ (hw ▸ lighter) represented₁ rfl
-      exact ⟨s', value', .head fires run, represented', heated'⟩
+  refine Mettapedia.Logic.Relation.reaches_with_witness_of_rank
+    (fun s value => weightOf s.present value) ?_ represented
+  intro s value represented heated
+  simp only [not_forall] at heated
+  obtain ⟨o, present, positive⟩ := heated
+  obtain ⟨s₁, fires⟩ : ∃ s₁, Administers s s₁ := by
+    rcases spine_pos_shape (value o) positive with zero | empty | ⟨a, r, bag⟩
+    · exact clearZero_exists represented present zero
+    · exact clearBag_exists represented present empty
+    · exact heat_exists represented present bag
+  obtain ⟨nextWitness, retained, drops⟩ := administration_decreases represented fires
+  exact ⟨s₁, nextWitness, fires, retained, drops⟩
 
 /-! ## Completeness -/
 

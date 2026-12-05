@@ -1,7 +1,9 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Rat.Cast.Order
-import Mathlib.Tactic
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Tactic
 
 /-! # Guessing one hidden name using equality feedback
 
@@ -11,6 +13,8 @@ the all-misses branch determine exactly the secrets for which it can win.
 The weights below are those of the secret conditional on the fixed
 information; the uniform case recovers the usual query bound.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.ProbabilityTheory.FiniteGuessing
 

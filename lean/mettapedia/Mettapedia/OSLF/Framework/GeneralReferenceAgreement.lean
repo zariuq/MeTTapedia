@@ -18,6 +18,12 @@ The directed bridges also support recursively binder-free collection schemas. Pr
 and finite-rest certificates support literal inverse reconstruction; a checked uniform carrier
 profile derives eligibility for every valid finite witness in its declared source domain.
 
+The general engines match a rule's left side plainly. The reference step matches it through the
+rule's binding reading (`ReferenceStep.matchRule`), and the two agree exactly on rows whose left
+side reads by the capture convention (`ReferenceStep.leftByCapture`,
+`ReferenceStep.matchRule_eq_matchPattern`). Every row bridged here carries that condition beside
+the reading of its right side by capture (`ReferenceStep.readsByCapture`).
+
 So on a first-order profile whose rules are aligned, the general typed semantics is the reference
 relation (`FirstOrderProfile.general_step_iff_reference`). With equations, the canonical operational
 theory of a language (`langGSLTUsing`) is the reference relation modulo equations when the rules and
@@ -871,8 +877,9 @@ theorem matching_reference_bindings {rule : RewriteRule} {bound : List TypeExpr}
       BindingAgreement rule.left.freeFvarNames captured bindings := by
   exact binderFree_matching_bindingAgreement shape.binderFree matched.matching roots
 
-/-- Every actual typed scoped firing in the recursive validation domain
-has an original reference rule witness with exactly its target and index. -/
+/-- Every actual typed scoped firing in the recursive validation domain, of a rule whose left side
+reads by the capture convention, has an original reference rule witness with exactly its target and
+index. -/
 theorem root_toReference {environment : GeneralPremise.Environment} {rule : RewriteRule}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern} {index : Nat}
     {trace : List GeneralScopedMatchMachine.BagChoice} {captured completed : Assignment}
@@ -881,6 +888,7 @@ theorem root_toReference {environment : GeneralPremise.Environment} {rule : Rewr
     (noDynamic : environment.provider.dynamicRelations = [])
     (declared : environment.language.rewrites[index]? = some rule)
     (byCapture : ReferenceStep.readsByCapture rule = true)
+    (leftByCapture : ReferenceStep.leftByCapture rule = true)
     (specified : GeneralPremise.specification? environment index =
       some (GeneralRuleBindingInference.inferredSpec rule))
     (left : FirstOrder rule.left) (right : FirstOrder rule.right)
@@ -912,8 +920,9 @@ theorem root_toReference {environment : GeneralPremise.Environment} {rule : Rewr
         (ReferenceStep.applyBindingsScoped_eq_applyBindings_of_notDeeper _ _ _ _
           (firstOrder_notDeeper _ right)).trans ordinaryRhs
       rw [← scopedRhs]
-      exact ⟨bindings,witnesses,.rule declared (by simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic]
-        using rawMatched) premisesValid (ReferenceStep.ruleReduct?_of_readsByCapture byCapture _)⟩
+      exact ⟨bindings,witnesses,.rule declared
+        (by rw [ReferenceStep.matchRule_eq_matchPattern leftByCapture]; exact rawMatched) premisesValid
+        (ReferenceStep.ruleReduct?_of_readsByCapture byCapture _)⟩
 
 #print axioms validation_toReference_bindings
 #print axioms premises_toReference_bindings
@@ -1329,7 +1338,7 @@ theorem validation_fromReference_bindings_recursive {Schema : Pattern → Prop}
             rw [finiteCollection_readout (facts.typed.rootValues zero),ordinary_lookup,agreement.lookups,selected]
             rfl
           simp only [GeneralPremise.Static.premiseFlow,Bool.and_eq_true] at staticSupported
-          split at staticSupported <;> try simp at staticSupported
+          split at staticSupported <;> simp at staticSupported
           rename_i declaredKind elementType parameterType collectionDeclared parameterDeclared
           have typeSame := staticSupported.1.2.1
           subst parameterType
@@ -1454,7 +1463,7 @@ theorem validation_fromReference_bindings {environment : GeneralPremise.Environm
             rw [finiteCollection_readout (facts.typed.rootValues zero),ordinary_lookup,agreement.lookups,selected]
             rfl
           simp only [GeneralPremise.Static.premiseFlow,Bool.and_eq_true] at staticSupported
-          split at staticSupported <;> try simp at staticSupported
+          split at staticSupported <;> simp at staticSupported
           rename_i declaredKind elementType parameterType collectionDeclared parameterDeclared
           have typeSame := staticSupported.1.2.1
           subst parameterType
@@ -1638,9 +1647,9 @@ theorem premises_fromReference_bindings {environment : GeneralPremise.Environmen
 #print axioms premises_fromReference_bindings
 
 
-/-- A reference rule witness reconstructs an actual ordinary typed scoped
-root firing. Source matching, premise readback, reduct totality and target
-typing are derived from the actual declaration and captured values. -/
+/-- A reference rule witness, of a rule whose left side reads by the capture convention,
+reconstructs an actual ordinary typed scoped root firing. Source matching, premise readback,
+reduct totality and target typing are derived from the actual declaration and captured values. -/
 theorem root_fromReference {environment : GeneralPremise.Environment} {rule : RewriteRule}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern} {index : Nat}
     {initial : Bindings} {witnesses : List ReferenceStep.Witness}
@@ -1650,6 +1659,7 @@ theorem root_fromReference {environment : GeneralPremise.Environment} {rule : Re
       environment.provider = true)
     (declared : environment.language.rewrites[index]? = some rule)
     (byCapture : ReferenceStep.readsByCapture rule = true)
+    (leftByCapture : ReferenceStep.leftByCapture rule = true)
     (specified : GeneralPremise.specification? environment index =
       some (GeneralRuleBindingInference.inferredSpec rule))
     (admitted : admittedFor rule (GeneralRuleBindingInference.inferredSpec rule) = true)
@@ -1672,7 +1682,7 @@ theorem root_fromReference {environment : GeneralPremise.Environment} {rule : Re
       subst actualRule
       rw [ReferenceStep.ruleReduct?_of_readsByCapture byCapture] at reduced
       cases reduced
-      rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic] at matched
+      rw [ReferenceStep.matchRule_eq_matchPattern leftByCapture] at matched
       have rawMatched : MatchRel rule.left source initial := matchPattern_sound matched
       have initialTyped := matching_captures_typed valid left rawMatched leftTyped
         sourceTyped.1 sourceTyped.2.1 sourceTyped.2.2.1
@@ -1734,8 +1744,8 @@ theorem root_fromReference {environment : GeneralPremise.Environment} {rule : Re
       exact ⟨trace,captured,completed,history,.fire declared specified admitted sourceTyped traced capturedTyped
         sourcePremises (read.trans (congrArg some endpoint)) targetTyped⟩
 
-/-- Whole root agreement for the recursive first-order validation domain,
-at the original rule ordinal and with the exact original target. -/
+/-- Whole root agreement for the recursive first-order validation domain, on a rule whose left side
+reads by the capture convention, at the original rule ordinal and with the exact original target. -/
 theorem root_iff_reference {environment : GeneralPremise.Environment} {rule : RewriteRule}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern} {index : Nat}
     (relEnv : Engine.RelationEnv) (reads : ReadsProvider relEnv environment.provider)
@@ -1745,6 +1755,7 @@ theorem root_iff_reference {environment : GeneralPremise.Environment} {rule : Re
     (noDynamic : environment.provider.dynamicRelations = [])
     (declared : environment.language.rewrites[index]? = some rule)
     (byCapture : ReferenceStep.readsByCapture rule = true)
+    (leftByCapture : ReferenceStep.leftByCapture rule = true)
     (specified : GeneralPremise.specification? environment index =
       some (GeneralRuleBindingInference.inferredSpec rule))
     (admitted : admittedFor rule (GeneralRuleBindingInference.inferredSpec rule) = true)
@@ -1764,10 +1775,11 @@ theorem root_iff_reference {environment : GeneralPremise.Environment} {rule : Re
       (.rule index initial witnesses) target := by
   constructor
   · rintro ⟨trace,captured,completed,history,fired⟩
-    exact root_toReference relEnv reads noDynamic declared byCapture specified left right shapes flow fired
+    exact root_toReference relEnv reads noDynamic declared byCapture leftByCapture specified left right shapes
+      flow fired
   · rintro ⟨initial,witnesses,step⟩
-    exact root_fromReference relEnv reads valid providerClosed declared byCapture specified admitted contextUnique
-      left right leftTyped rightTyped shapes flow static sourceTyped step
+    exact root_fromReference relEnv reads valid providerClosed declared byCapture leftByCapture specified admitted
+      contextUnique left right leftTyped rightTyped shapes flow static sourceTyped step
 
 #print axioms root_fromReference
 #print axioms root_iff_reference
@@ -1911,9 +1923,10 @@ theorem firstOrder_step_readback (sites : Pattern) (bindings : Bindings) {source
         (firstOrder_notDeeper sites (.constructor label arguments children))
 
 /-- Actual declared schema roles in the caller fibre, together with retained
-finite-rest flow, reconstruct a recursive root. The original rule ordinal,
-occurrence table, raw witness and exact target are preserved. This does not
-assume a whole firing equivalence or constructor-headed left side. -/
+finite-rest flow, reconstruct a recursive root of a rule whose left side reads
+by the capture convention. The original rule ordinal, occurrence table, raw
+witness and exact target are preserved. This does not assume a whole firing
+equivalence or constructor-headed left side. -/
 theorem root_fromReference_recursive {Schema : Pattern → Prop} [BinderFreeSyntax Schema]
     {environment : GeneralPremise.Environment} {rule : RewriteRule} {spec : RuleBindingSpec}
     {bound : List TypeExpr} {type : TypeExpr} {source target : Pattern} {index : Nat}
@@ -1924,6 +1937,7 @@ theorem root_fromReference_recursive {Schema : Pattern → Prop} [BinderFreeSynt
     (providerClosed : GeneralPremise.checkProviderClosed environment.language environment.free environment.provider = true)
     (declared : environment.language.rewrites[index]? = some rule)
     (byCapture : ReferenceStep.readsByCapture rule = true)
+    (leftByCapture : ReferenceStep.leftByCapture rule = true)
     (specified : GeneralPremise.specification? environment index = some spec)
     (admitted : admittedFor rule spec = true)
     (zero : GeneralPremise.checkZeroDependencies spec = true)
@@ -1952,7 +1966,7 @@ theorem root_fromReference_recursive {Schema : Pattern → Prop} [BinderFreeSynt
     subst actualRule
     rw [ReferenceStep.ruleReduct?_of_readsByCapture byCapture] at reduced
     cases reduced
-    rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic] at matched
+    rw [ReferenceStep.matchRule_eq_matchPattern leftByCapture] at matched
     have rawMatched : MatchRel rule.left source initial := matchPattern_sound matched
     have rawTyped := matching_recursive_captures_typed valid choices (BinderFreeSyntax.binderFree left)
       rawMatched leftTyped sourceTyped
@@ -2051,8 +2065,9 @@ theorem DirectedValidation.step_shape {premise : Premise} {source target : Patte
   DirectedValidationWith.step_shape shape endpoints
 
 /-- Row eligibility consists of actual source typing, binding, flow and syntax
-facts. No premise or firing agreement is assumed. Constructor heads retain the
-sort information absent from an untyped reference rule invocation. -/
+facts, and the reading of both sides by the capture convention. No premise or
+firing agreement is assumed. Constructor heads retain the sort information
+absent from an untyped reference rule invocation. -/
 structure DirectedRowWith (Schema : Pattern → Prop) (environment : GeneralPremise.Environment) (index : Nat) (rule : RewriteRule) : Prop where
   specified : GeneralPremise.specification? environment index =
     some (GeneralRuleBindingInference.inferredSpec rule)
@@ -2069,6 +2084,7 @@ structure DirectedRowWith (Schema : Pattern → Prop) (environment : GeneralPrem
   static : GeneralPremise.Static.checkRule environment.language environment.provider rule
     (GeneralRuleBindingInference.inferredSpec rule) = true
   byCapture : ReferenceStep.readsByCapture rule = true
+  leftByCapture : ReferenceStep.leftByCapture rule = true
 
 abbrev DirectedRow := DirectedRowWith FirstOrder
 
@@ -2087,7 +2103,8 @@ abbrev DirectedProfile := DirectedProfileWith FirstOrder
 
 /-- Primitive eligibility for forward source readback. Typing and matching
 validity come from the actual firing; no constructor-headed invocation or
-reverse source-typing reconstruction is required. -/
+reverse source-typing reconstruction is required. Both sides read by the
+capture convention, so the plain match of the firing is the reference match. -/
 structure DirectedForwardRow (Schema : Pattern → Prop) (environment : GeneralPremise.Environment)
     (index : Nat) (rule : RewriteRule) : Prop where
   sourceBindings : ∃ spec,GeneralPremise.specification? environment index = some spec ∧
@@ -2097,6 +2114,7 @@ structure DirectedForwardRow (Schema : Pattern → Prop) (environment : GeneralP
   right : Schema rule.right
   premises : ∀ premise ∈ rule.premises,DirectedValidationWith Schema premise
   byCapture : ReferenceStep.readsByCapture rule = true
+  leftByCapture : ReferenceStep.leftByCapture rule = true
 
 /-- The forward boundary retains only actual declaration/specification,
 recursive syntax and binding-flow facts. It does not imply reverse coverage. -/
@@ -2110,7 +2128,7 @@ theorem DirectedProfileWith.forward {Schema : Pattern → Prop} {environment : G
   ⟨profile.noDynamic,fun selected =>
     let row := profile.rows selected
     ⟨⟨GeneralRuleBindingInference.inferredSpec _,row.specified,inferred_zero _,row.flow⟩,
-      row.left,row.right,row.premises,row.byCapture⟩⟩
+      row.left,row.right,row.premises,row.byCapture,row.leftByCapture⟩⟩
 
 /-- Every rule of a forward profile is read by the capture convention. -/
 theorem DirectedForwardProfile.byCapture {Schema : Pattern → Prop} {environment : GeneralPremise.Environment}
@@ -2119,6 +2137,14 @@ theorem DirectedForwardProfile.byCapture {Schema : Pattern → Prop} {environmen
   intro rule member
   obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
   exact (profile.rows found).byCapture
+
+/-- Every rule of a forward profile reads its left side by the capture convention. -/
+theorem DirectedForwardProfile.leftByCapture {Schema : Pattern → Prop} {environment : GeneralPremise.Environment}
+    (profile : DirectedForwardProfile Schema environment) :
+    ∀ rule ∈ environment.language.rewrites, ReferenceStep.leftByCapture rule = true := by
+  intro rule member
+  obtain ⟨index, found⟩ := List.mem_iff_getElem?.mp member
+  exact (profile.rows found).leftByCapture
 
 #print axioms DirectedProfileWith.forward
 
@@ -2373,7 +2399,7 @@ theorem directed_root_toReference_of_forward {Schema : Pattern → Prop} [Binder
           (binderFree_notDeeper _ (BinderFreeSyntax.binderFree row.right))).trans ordinaryRhs
       rw [← scopedRhs]
       exact ⟨bindings,witnesses,.rule declared
-        (by simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic] using rawMatched) premisesValid
+        (by rw [ReferenceStep.matchRule_eq_matchPattern row.leftByCapture]; exact rawMatched) premisesValid
         (ReferenceStep.ruleReduct?_of_readsByCapture row.byCapture _)⟩
  termination_by structural fired
 
@@ -2613,8 +2639,9 @@ theorem directed_step_toReference {Schema : Pattern → Prop} [BinderFreeSyntax 
 #print axioms directed_premise_toReference
 #print axioms directed_elements_toReference
 
-/-- Primitive source-row obligations at one caller fibre. No target typing,
-completed continuation or child/root firing is stored in this certificate. -/
+/-- Primitive source-row obligations at one caller fibre, including the reading
+of both sides by the capture convention. No target typing, completed
+continuation or child/root firing is stored in this certificate. -/
 structure DirectedInverseRow (Schema : Pattern → Prop) (environment : GeneralPremise.Environment)
     (type : TypeExpr) (index : Nat) (rule : RewriteRule) (spec : RuleBindingSpec) : Prop where
   specified : GeneralPremise.specification? environment index = some spec
@@ -2637,6 +2664,7 @@ structure DirectedInverseRow (Schema : Pattern → Prop) (environment : GeneralP
       (GeneralPremise.Static.initialRefinement rule) rule.premises).refinement.finite
     (GeneralPremise.restCaptureNames rule.right) = true
   byCapture : ReferenceStep.readsByCapture rule = true
+  leftByCapture : ReferenceStep.leftByCapture rule = true
 
 namespace DirectedInverseEligibility
 
@@ -2726,7 +2754,7 @@ theorem directed_root_fromReference_recursive_with_bindings {Schema : Pattern �
         subst actualRule
         rw [ReferenceStep.ruleReduct?_of_readsByCapture row.byCapture] at reduced
         cases reduced
-        rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic] at matched
+        rw [ReferenceStep.matchRule_eq_matchPattern row.leftByCapture] at matched
         have rawMatched : MatchRel rule.left source initial := matchPattern_sound matched
         have rawTyped := matching_recursive_captures_typed valid choices (BinderFreeSyntax.binderFree row.left)
           rawMatched row.leftTyped sourceTyped
@@ -2789,7 +2817,6 @@ theorem directed_root_fromReference_recursive_with_bindings {Schema : Pattern �
             (read.trans (congrArg some endpoint)) (endpoint ▸ targetOpen),
           rule,spec,final,declared,row.specified,captures,premises,completedReadback⟩
  termination_by sizeOf witness
- decreasing_by all_goals simp_wf
 
 /-- Original reference premise lists reconstruct ordered actual histories
 and complete binding readback, with the original rule occurrences. -/
@@ -2858,7 +2885,6 @@ theorem directed_premises_fromReference_recursive {Schema : Pattern → Prop} [B
           tailLocations rfl admitted zero (fun later member => inputShapes later (List.mem_cons_of_mem _ member)) contextUnique nextFacts next ordinarySupported.2 staticSupported.2 eligibleTail tail
         exact ⟨final,event::history,.cons sourceHead sourceTail,completed⟩
  termination_by sizeOf witnesses
- decreasing_by all_goals simp_wf; all_goals omega
 
 /-- Literal directed source premises reconstruct their actual retained
 children. Local quantifier depths and typed source endpoints are derived. -/
@@ -2975,7 +3001,7 @@ theorem directed_premise_fromReference_recursive {Schema : Pattern → Prop} [Bi
               rw [finiteCollection_readout (facts.typed.rootValues zero),ordinary_lookup,agreement.lookups,selected]
               rfl
             simp only [GeneralPremise.Static.premiseFlow,Bool.and_eq_true] at staticSupported
-            split at staticSupported <;> try simp at staticSupported
+            split at staticSupported <;> simp at staticSupported
             rename_i declaredKind elementType parameterType collectionDeclared parameterDeclared
             have typeSame := staticSupported.1.2.1
             subst parameterType
@@ -2994,7 +3020,6 @@ theorem directed_premise_fromReference_recursive {Schema : Pattern → Prop} [Bi
               localOrdinary localStatic elementsTyped objects canonical eligibleElements bodies
             exact ⟨initial,_,.quantified read sourceElements,agreement⟩
  termination_by sizeOf witness
- decreasing_by all_goals simp_wf; all_goals omega
 
 /-- Reference bodies reconstruct local typed continuations without exporting
 local output bindings to another element or to the enclosing rule. -/
@@ -3053,7 +3078,6 @@ theorem directed_elements_fromReference_recursive {Schema : Pattern → Prop} [B
               ordinarySupported staticSupported tailTyped objects.2 canonical.2 eligibleTail tail
             exact ⟨(ordinal,_,[event])::events,.cons localTyped sourceBody sourceTail⟩
  termination_by sizeOf proofs
- decreasing_by all_goals simp_wf; all_goals omega
 end
 
 /-- The original root inverse remains the projection of the same recursive
@@ -3102,7 +3126,7 @@ theorem directed_root_fromReference {environment : GeneralPremise.Environment}
       have row := profile.rows declared
       rw [ReferenceStep.ruleReduct?_of_readsByCapture row.byCapture] at reduced
       cases reduced
-      rw [ReflectiveCanonical.matchPatternForRule_eq_syntactic] at matched
+      rw [ReferenceStep.matchRule_eq_matchPattern row.leftByCapture] at matched
       have rawMatched : MatchRel rule.left source initial := matchPattern_sound matched
       have leftSource := matchRel_correct rawMatched row.left.isMatchCorrect
       obtain ⟨label,arguments,headed⟩ := row.headed
@@ -3178,7 +3202,6 @@ theorem directed_root_fromReference {environment : GeneralPremise.Environment}
         .fire declared row.specified row.admitted sourceTyped traced capturedTyped sourcePremises
           (read.trans (congrArg some endpoint)) targetTyped⟩
  termination_by sizeOf witness
- decreasing_by all_goals simp_wf
 
 /-- Original reference premise lists reconstruct ordered actual histories
 and complete binding readback, with the original rule occurrences. -/
@@ -3234,7 +3257,6 @@ theorem directed_premises_fromReference {environment : GeneralPremise.Environmen
         tailLocations rfl specification contextUnique nextFacts next ordinarySupported.2 staticSupported.2 tail
       exact ⟨final,event::history,.cons sourceHead sourceTail,completed⟩
  termination_by sizeOf witnesses
- decreasing_by all_goals simp_wf; all_goals omega
 
 /-- Literal directed source premises reconstruct their actual retained
 children. Local quantifier depths and typed source endpoints are derived. -/
@@ -3345,7 +3367,7 @@ theorem directed_premise_fromReference {environment : GeneralPremise.Environment
             rw [finiteCollection_readout (facts.typed.rootValues zero),ordinary_lookup,agreement.lookups,selected]
             rfl
           simp only [GeneralPremise.Static.premiseFlow,Bool.and_eq_true] at staticSupported
-          split at staticSupported <;> try simp at staticSupported
+          split at staticSupported <;> simp at staticSupported
           rename_i declaredKind elementType parameterType collectionDeclared parameterDeclared
           have typeSame := staticSupported.1.2.1
           subst parameterType
@@ -3364,7 +3386,6 @@ theorem directed_premise_fromReference {environment : GeneralPremise.Environment
             localOrdinary localStatic elementsTyped objects canonical bodies
           exact ⟨initial,_,.quantified read sourceElements,agreement⟩
  termination_by sizeOf witness
- decreasing_by all_goals simp_wf; all_goals omega
 
 /-- Reference bodies reconstruct local typed continuations without exporting
 local output bindings to another element or to the enclosing rule. -/
@@ -3414,7 +3435,6 @@ theorem directed_elements_fromReference {environment : GeneralPremise.Environmen
             ordinarySupported staticSupported tailTyped objects.2 canonical.2 tail
           exact ⟨(ordinal,_,[event])::events,.cons localTyped sourceBody sourceTail⟩
  termination_by sizeOf proofs
- decreasing_by all_goals simp_wf; all_goals omega
 end
 
 #print axioms directed_root_fromReference
@@ -3466,12 +3486,14 @@ theorem directed_step_iff_reference {environment : GeneralPremise.Environment}
 
 mutual
 /-- The existing reference witness is invariant under rule changes that preserve the indexed left, right and
-premise fields, between languages whose rules are read by the capture convention: their reducts read nothing
-else. -/
+premise fields, between languages whose rules read both sides by the capture convention: their matches and
+reducts read nothing else. -/
 theorem reference_step_same_core {first second : LanguageDef}
     (sameCore : first.rewrites.map ruleCore = second.rewrites.map ruleCore)
     (firstCapture : ∀ rule ∈ first.rewrites, ReferenceStep.readsByCapture rule = true)
     (secondCapture : ∀ rule ∈ second.rewrites, ReferenceStep.readsByCapture rule = true)
+    (firstLeftByCapture : ∀ rule ∈ first.rewrites, ReferenceStep.leftByCapture rule = true)
+    (secondLeftByCapture : ∀ rule ∈ second.rewrites, ReferenceStep.leftByCapture rule = true)
     (relEnv : Engine.RelationEnv) {source target : Pattern} {witness : ReferenceStep.Witness}
     (step : ReferenceStep.StepValid relEnv first source witness target) :
     ReferenceStep.StepValid relEnv second source witness target :=
@@ -3486,10 +3508,14 @@ theorem reference_step_same_core {first second : LanguageDef}
       obtain ⟨leftEqual,rightEqual,premisesEqual⟩ := coreEqual
       have sitesEqual : ReferenceStep.captureSites other = ReferenceStep.captureSites rule := by
         simp only [ReferenceStep.captureSites,leftEqual,premisesEqual]
-      have transformed := reference_premises_same_core sameCore firstCapture secondCapture relEnv premises
+      have transformed := reference_premises_same_core sameCore firstCapture secondCapture firstLeftByCapture
+        secondLeftByCapture relEnv premises
       rw [← sitesEqual,← premisesEqual] at transformed
-      have otherMatched : initial ∈ ReflectiveCanonical.matchPatternForRule second other source := by
-        simpa only [ReflectiveCanonical.matchPatternForRule_eq_syntactic,leftEqual] using matched
+      have otherMatched : initial ∈ ReferenceStep.matchRule other source := by
+        rw [ReferenceStep.matchRule_eq_matchPattern (secondLeftByCapture other (List.mem_of_getElem? otherDeclared)),
+          leftEqual,
+          ← ReferenceStep.matchRule_eq_matchPattern (firstLeftByCapture rule (List.mem_of_getElem? declared))]
+        exact matched
       have endpoint : Match.applyBindingsScoped (ReferenceStep.captureSites rule) final 0 rule.right =
           Match.applyBindingsScoped (ReferenceStep.captureSites other) final 0 other.right := by
         rw [sitesEqual,rightEqual]
@@ -3499,23 +3525,26 @@ theorem reference_step_same_core {first second : LanguageDef}
       exact .rule otherDeclared otherMatched transformed
         (ReferenceStep.ruleReduct?_of_readsByCapture (secondCapture other (List.mem_of_getElem? otherDeclared)) final)
  termination_by sizeOf witness
- decreasing_by all_goals simp_wf
 
 /-- Premise-list transport keeps exact witnesses and completed bindings. -/
 theorem reference_premises_same_core {first second : LanguageDef}
     (sameCore : first.rewrites.map ruleCore = second.rewrites.map ruleCore)
     (firstCapture : ∀ rule ∈ first.rewrites, ReferenceStep.readsByCapture rule = true)
     (secondCapture : ∀ rule ∈ second.rewrites, ReferenceStep.readsByCapture rule = true)
+    (firstLeftByCapture : ∀ rule ∈ first.rewrites, ReferenceStep.leftByCapture rule = true)
+    (secondLeftByCapture : ∀ rule ∈ second.rewrites, ReferenceStep.leftByCapture rule = true)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {initial final : Bindings}
     {premises : List Premise} {witnesses : List ReferenceStep.Witness}
     (held : ReferenceStep.PremisesValid relEnv first sites initial premises witnesses final) :
     ReferenceStep.PremisesValid relEnv second sites initial premises witnesses final :=
   match held with
   | .nil bindings => .nil bindings
-  | .cons head tail => .cons (reference_premise_same_core sameCore firstCapture secondCapture relEnv head)
-      (reference_premises_same_core sameCore firstCapture secondCapture relEnv tail)
+  | .cons head tail => .cons
+      (reference_premise_same_core sameCore firstCapture secondCapture firstLeftByCapture secondLeftByCapture
+        relEnv head)
+      (reference_premises_same_core sameCore firstCapture secondCapture firstLeftByCapture secondLeftByCapture
+        relEnv tail)
  termination_by sizeOf witnesses
- decreasing_by all_goals simp_wf; all_goals omega
 
 /-- The transport covers the full reference premise syntax, including
 quantifiers and object-binder scopes, without changing scope instantiation. -/
@@ -3523,6 +3552,8 @@ theorem reference_premise_same_core {first second : LanguageDef}
     (sameCore : first.rewrites.map ruleCore = second.rewrites.map ruleCore)
     (firstCapture : ∀ rule ∈ first.rewrites, ReferenceStep.readsByCapture rule = true)
     (secondCapture : ∀ rule ∈ second.rewrites, ReferenceStep.readsByCapture rule = true)
+    (firstLeftByCapture : ∀ rule ∈ first.rewrites, ReferenceStep.leftByCapture rule = true)
+    (secondLeftByCapture : ∀ rule ∈ second.rewrites, ReferenceStep.leftByCapture rule = true)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {initial final : Bindings}
     {premise : Premise} {witness : ReferenceStep.Witness}
     (held : ReferenceStep.PremiseValid relEnv first sites initial premise witness final) :
@@ -3536,11 +3567,12 @@ theorem reference_premise_same_core {first second : LanguageDef}
         | _ => rfl
       exact .base shape (languageUnused ▸ member)
   | .step endpoints child matched merged => .step endpoints
-      (reference_step_same_core sameCore firstCapture secondCapture relEnv child) matched merged
+      (reference_step_same_core sameCore firstCapture secondCapture firstLeftByCapture secondLeftByCapture
+        relEnv child) matched merged
   | .forAll selected bodies =>
-      .forAll selected (reference_elements_same_core sameCore firstCapture secondCapture relEnv bodies)
+      .forAll selected (reference_elements_same_core sameCore firstCapture secondCapture firstLeftByCapture
+        secondLeftByCapture relEnv bodies)
  termination_by sizeOf witness
- decreasing_by all_goals simp_wf; all_goals omega
 
 /-- Quantified transport preserves every local source witness and its
 carrier order. It does not identify their evidence occurrences. -/
@@ -3548,31 +3580,39 @@ theorem reference_elements_same_core {first second : LanguageDef}
     (sameCore : first.rewrites.map ruleCore = second.rewrites.map ruleCore)
     (firstCapture : ∀ rule ∈ first.rewrites, ReferenceStep.readsByCapture rule = true)
     (secondCapture : ∀ rule ∈ second.rewrites, ReferenceStep.readsByCapture rule = true)
+    (firstLeftByCapture : ∀ rule ∈ first.rewrites, ReferenceStep.leftByCapture rule = true)
+    (secondLeftByCapture : ∀ rule ∈ second.rewrites, ReferenceStep.leftByCapture rule = true)
     (relEnv : Engine.RelationEnv) {sites : Pattern} {bindings : Bindings}
     {parameter : String} {body : Premise} {items : List Pattern} {witnesses : List ReferenceStep.Witness}
     (held : ReferenceStep.ForAllValid relEnv first sites bindings parameter body items witnesses) :
     ReferenceStep.ForAllValid relEnv second sites bindings parameter body items witnesses :=
   match held with
   | .nil => .nil
-  | .cons head tail => .cons (reference_premise_same_core sameCore firstCapture secondCapture relEnv head)
-      (reference_elements_same_core sameCore firstCapture secondCapture relEnv tail)
+  | .cons head tail => .cons
+      (reference_premise_same_core sameCore firstCapture secondCapture firstLeftByCapture secondLeftByCapture
+        relEnv head)
+      (reference_elements_same_core sameCore firstCapture secondCapture firstLeftByCapture secondLeftByCapture
+        relEnv tail)
  termination_by sizeOf witnesses
- decreasing_by all_goals simp_wf; all_goals omega
 end
 
 /-- Indexed rule-core equality preserves and reflects the original full reference relation, between languages whose
-rules are read by the capture convention. -/
+rules read both sides by the capture convention. -/
 theorem reference_step_same_core_iff {first second : LanguageDef}
     (sameCore : first.rewrites.map ruleCore = second.rewrites.map ruleCore)
     (firstCapture : ∀ rule ∈ first.rewrites, ReferenceStep.readsByCapture rule = true)
     (secondCapture : ∀ rule ∈ second.rewrites, ReferenceStep.readsByCapture rule = true)
+    (firstLeftByCapture : ∀ rule ∈ first.rewrites, ReferenceStep.leftByCapture rule = true)
+    (secondLeftByCapture : ∀ rule ∈ second.rewrites, ReferenceStep.leftByCapture rule = true)
     (relEnv : Engine.RelationEnv) {source target : Pattern} :
     ReferenceStep.Step relEnv first source target ↔ ReferenceStep.Step relEnv second source target := by
   constructor
   · rintro ⟨witness,step⟩
-    exact ⟨witness,reference_step_same_core sameCore firstCapture secondCapture relEnv step⟩
+    exact ⟨witness,reference_step_same_core sameCore firstCapture secondCapture firstLeftByCapture
+      secondLeftByCapture relEnv step⟩
   · rintro ⟨witness,step⟩
-    exact ⟨witness,reference_step_same_core sameCore.symm secondCapture firstCapture relEnv step⟩
+    exact ⟨witness,reference_step_same_core sameCore.symm secondCapture firstCapture secondLeftByCapture
+      firstLeftByCapture relEnv step⟩
 
 #print axioms reference_step_same_core
 #print axioms reference_premises_same_core
@@ -3778,7 +3818,8 @@ theorem checkUniformDirectedPremise_sound {environment : GeneralPremise.Environm
       exact ⟨.quantified shape, inputs, children⟩
 
 /-- Every actual row/specification is checked once. Side roles are then
-checked at each requested carrier, with finite-rest flow kept explicit. -/
+checked at each requested carrier, with finite-rest flow kept explicit, and
+both sides are checked to read by the capture convention. -/
 def checkUniformDirectedRow (environment : GeneralPremise.Environment)
     (carriers : List TypeExpr) (entry : RewriteRule × Nat) : Bool :=
   let rule := entry.1
@@ -3799,7 +3840,8 @@ def checkUniformDirectedRow (environment : GeneralPremise.Environment)
         rule.premises.all (checkUniformDirectedPremise environment carriers rule) &&
         GeneralPremise.rulePremisesAdmitted environment.language environment.provider rule spec &&
         flow.supported && GeneralPremise.namesAvailable flow.refinement.finite
-          (GeneralPremise.restCaptureNames rule.right) && ReferenceStep.readsByCapture rule
+          (GeneralPremise.restCaptureNames rule.right) && ReferenceStep.readsByCapture rule &&
+        ReferenceStep.leftByCapture rule
 
 theorem checkUniformDirectedRow_sound {environment : GeneralPremise.Environment}
     {carriers : List TypeExpr} {index : Nat} {rule : RewriteRule}
@@ -3811,8 +3853,8 @@ theorem checkUniformDirectedRow_sound {environment : GeneralPremise.Environment}
   | none => simp [checkUniformDirectedRow, found] at checked
   | some spec =>
       simp only [checkUniformDirectedRow, found, Bool.and_eq_true, decide_eq_true_eq] at checked
-      obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨admitted,zero⟩,unique⟩,left⟩,right⟩,roles⟩,premises⟩,flow⟩,static⟩,rests⟩,byCapture⟩ :=
-        checked
+      obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨admitted,zero⟩,unique⟩,left⟩,right⟩,roles⟩,premises⟩,flow⟩,static⟩,rests⟩,byCapture⟩,
+        leftByCapture⟩ := checked
       have premiseFacts := fun premise member => checkUniformDirectedPremise_sound
         (List.all_eq_true.mp premises premise member)
       refine ⟨⟨spec, ?_⟩, fun premise member => (premiseFacts premise member).2.2⟩
@@ -3821,7 +3863,7 @@ theorem checkUniformDirectedRow_sound {environment : GeneralPremise.Environment}
       exact ⟨found,admitted,zero,unique,left,right,
         binderFree_schema_restAware left selected.1, binderFree_schema_restAware right selected.2,
         fun premise member => (premiseFacts premise member).1,
-        fun premise member => (premiseFacts premise member).2.1,flow,static,rests,byCapture⟩
+        fun premise member => (premiseFacts premise member).2.1,flow,static,rests,byCapture,leftByCapture⟩
 
 /-- This check supplies proof-side source eligibility only. It does not
 select an execution backend or discharge general plan admission. -/
@@ -3871,7 +3913,6 @@ theorem UniformDirectedProfile.step_eligible {Schema : Pattern → Prop}
       exact .rule declared row
         (profile.premises_eligible row.premises (profile.children declared) premises)
 termination_by sizeOf witness
-decreasing_by all_goals simp_wf
 
 theorem UniformDirectedProfile.premises_eligible {Schema : Pattern → Prop}
     {environment : GeneralPremise.Environment} {carriers : List TypeExpr}
@@ -3890,7 +3931,6 @@ theorem UniformDirectedProfile.premises_eligible {Schema : Pattern → Prop}
       (profile.premises_eligible (fun premise present => shapes premise (List.mem_cons_of_mem _ present))
         (fun premise present => children premise (List.mem_cons_of_mem _ present)) tail)
 termination_by sizeOf witnesses
-decreasing_by all_goals simp_wf; all_goals omega
 
 theorem UniformDirectedProfile.premise_eligible {Schema : Pattern → Prop}
     {environment : GeneralPremise.Environment} {carriers : List TypeExpr}
@@ -3919,7 +3959,6 @@ theorem UniformDirectedProfile.premise_eligible {Schema : Pattern → Prop}
       | quantified bodyShape =>
           exact .quantified (profile.elements_eligible bodyShape children bodies)
 termination_by sizeOf witness
-decreasing_by all_goals simp_wf; all_goals omega
 
 theorem UniformDirectedProfile.elements_eligible {Schema : Pattern → Prop}
     {environment : GeneralPremise.Environment} {carriers : List TypeExpr}
@@ -3936,7 +3975,6 @@ theorem UniformDirectedProfile.elements_eligible {Schema : Pattern → Prop}
   | .cons head tail => .cons (profile.premise_eligible shape children head)
       (profile.elements_eligible shape children tail)
 termination_by sizeOf witnesses
-decreasing_by all_goals simp_wf; all_goals omega
 end
 
 /-- The existing forward readout consumes the same checked actual rows. -/
@@ -3947,7 +3985,8 @@ theorem UniformDirectedProfile.forward {Schema : Pattern → Prop}
   refine ⟨profile.noDynamic,?_⟩
   intro index rule declared
   obtain ⟨spec,row⟩ := profile.rows member declared
-  exact ⟨⟨spec,row.specified,row.zero,row.flow⟩,row.left,row.right,row.premises,row.byCapture⟩
+  exact ⟨⟨spec,row.specified,row.zero,row.flow⟩,row.left,row.right,row.premises,row.byCapture,
+    row.leftByCapture⟩
 
 /-- All valid literal source witnesses at a checked carrier reconstruct
 through the shared inverse. This is a root relation, without contextual or

@@ -1,5 +1,7 @@
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
-import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Receipt
+module
+
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Step
+public import Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost.Receipt
 
 /-!
 # Located purse covers
@@ -8,6 +10,8 @@ This module derives locality and funding facts from the proof-relevant purse
 decomposition used by a concrete cost-rho firing.  Locations are rho names;
 signatures remain a distinct multiset type.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.Languages.ProcessCalculi.RhoCalculus.Cost
 

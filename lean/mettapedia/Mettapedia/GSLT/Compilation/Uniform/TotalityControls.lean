@@ -452,6 +452,42 @@ theorem rho_compilable : Compilable rho := compilable_iff_check.mpr (by decide_c
 theorem rho_total (supply : List String) : ∃ program, clausesOf rho supply = .ok program :=
   clausesOf_total rho_wellFormed rho_compilable supply
 
+section
+open Mettapedia.OSLF.MeTTaIL.ReferenceStep (leftByCapture matchRule)
+
+private def pairUnderTwo (x y : Pattern) : Pattern :=
+  .lambda none (.lambda none (.apply "Pair" [x,y]))
+
+private def permutedPair (second : List Pattern) : RewriteRule where
+  name := "repeatedUnderTwo"
+  typeContext := [("x",.base "Term")]
+  premises := []
+  left := pairUnderTwo (.fvar "x") (.fvar "x")
+  right := .apply "Ok" []
+  bindings := some {
+    dependencies := [("x",[.base "Term",.base "Term"])]
+    occurrences := [⟨"x",.left,[0,0,0],[.bvar 1,.bvar 0]⟩,
+                    ⟨"x",.left,[0,0,1],second⟩] }
+
+/-- Consistently exchanging the two dependencies permits a direct match. -/
+theorem repeated_permuted_spine_matches :
+    let r := permutedPair [.bvar 1,.bvar 0]
+    leftByCapture r = true ∧ DirectLeftMatching.admits r = true ∧
+      matchRule r (pairUnderTwo (.bvar 0) (.bvar 0)) = [[("x",.bvar 0)]] := by
+  decide +kernel
+
+/-- At the same depth two different spines can read the same raw index
+differently. A genuinely matching pair then has different raw indices. -/
+theorem differing_spines_require_contextual_matching :
+    let r := permutedPair [.bvar 0,.bvar 1]
+    leftByCapture r = false ∧ DirectLeftMatching.admits r = false ∧
+      matchPattern r.left (pairUnderTwo (.bvar 0) (.bvar 0)) = [[("x",.bvar 0)]] ∧
+      matchRule r (pairUnderTwo (.bvar 0) (.bvar 0)) = [] ∧
+      matchRule r (pairUnderTwo (.bvar 0) (.bvar 1)) = [[("x",.bvar 0)]] := by
+  decide +kernel
+
+end
+
 end Mettapedia.GSLT.Compilation.Uniform.TotalityControls
 
 #print axioms Mettapedia.GSLT.Compilation.Uniform.Totality.clausesOf_total

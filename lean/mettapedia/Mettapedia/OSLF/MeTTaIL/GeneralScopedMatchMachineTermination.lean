@@ -1,3 +1,4 @@
+import Mettapedia.Logic.StableIteration
 import Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine
 
 /-!
@@ -246,12 +247,9 @@ theorem tick_cost {request : Request} {state : State} (pending : complete state 
 
 theorem finiteDrain (request : Request) (state : State) :
     ∃ fuel : Nat, complete (run request fuel state) = true := by
-  by_cases finished : complete state = true
-  · exact ⟨0, finished⟩
-  · have pending : complete state = false := Bool.eq_false_iff.mpr finished
-    obtain ⟨fuel, drained⟩ := finiteDrain request (tick request state)
-    exact ⟨fuel + 1, drained⟩
-termination_by agendaCost request state.agenda
-decreasing_by exact tick_cost pending
+  obtain ⟨fuel, _, drained⟩ := Mettapedia.Logic.StableIteration.tail_run_reachesWithin
+    (run request) (tick request) complete (fun s => agendaCost request s.agenda)
+    (fun _ => rfl) (fun _ _ => rfl) (fun _ pending => tick_cost pending) state
+  exact ⟨fuel, drained⟩
 
 end Mettapedia.OSLF.MeTTaIL.GeneralScopedMatchMachine

@@ -1,3 +1,5 @@
+module
+
 /-!
 # Multimodal categories with families
 
@@ -15,6 +17,8 @@ The separation matters: a bare modal CwF determines how contexts and types
 move along modalities, but it does not determine a quotation operation on
 terms.  Concrete languages must earn that enrichment explicitly.
 -/
+
+@[expose] public section
 
 namespace Mettapedia.TypeTheory
 

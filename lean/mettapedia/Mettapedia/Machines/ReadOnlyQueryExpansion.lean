@@ -1,5 +1,7 @@
-import Mettapedia.Machines.ReadOnlyQueryDemand
-import Mettapedia.Machines.QueryState
+module
+
+public import Mettapedia.Machines.ReadOnlyQueryDemand
+public import Mettapedia.Machines.QueryState
 
 /-!
 # Demand-preserving expansion of read services
@@ -15,6 +17,8 @@ the completed results of the lower-level services. Expansion has the same
 answer, and its lower-level certificate is exactly the concatenation of the
 service certificates selected by that high-level execution, in order.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

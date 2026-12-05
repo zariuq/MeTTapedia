@@ -1,6 +1,8 @@
-import Mettapedia.GSLT.Logic.RedexRelativeCongruence
-import Mathlib.Data.Multiset.UnionInter
-import Mathlib.Algebra.Order.Sub.Unbundled.Basic
+module
+
+public import Mettapedia.GSLT.Logic.RedexRelativeCongruence
+public import Mathlib.Data.Multiset.UnionInter
+public import Mathlib.Algebra.Order.Sub.Unbundled.Basic
 
 /-!
 # The context monoid of a parallel calculus has relative pushouts
@@ -20,6 +22,8 @@ congruence for every context.
 Nothing here is about any particular calculus; what a calculus supplies is the
 reaction rules, and the bags they are written over.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

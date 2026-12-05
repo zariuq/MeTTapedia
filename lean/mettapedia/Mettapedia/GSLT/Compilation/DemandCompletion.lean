@@ -166,9 +166,9 @@ theorem runFrom_spec {R : Relations} (source : AnswerSource R) {rules : Rules}
   | succ fuel ih =>
       by_cases done : finished source rules budget (tableAt source rules seed budget)
           (round (source.answers budget) rules (tableAt source rules seed budget)) = true
-      · rw [runFrom, if_pos done]
+      · rw [runFrom, ite_eq_left done]
         exact completed_table source executable seed budget done
-      · rw [runFrom, if_neg done]
+      · rw [runFrom, ite_eq_right done]
         simpa only [tableAt, Nat.add_assoc, Nat.add_comm 1 fuel] using ih (budget + 1)
 
 theorem run_spec {R : Relations} (source : AnswerSource R) {rules : Rules}

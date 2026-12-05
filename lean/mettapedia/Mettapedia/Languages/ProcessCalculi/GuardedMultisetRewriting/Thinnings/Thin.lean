@@ -1,4 +1,6 @@
-import Mathlib.Tactic
+module
+
+public import Mathlib.Tactic
 
 /-!
 # Thinnings
@@ -32,6 +34,8 @@ to exact thinnings (`length_comp`, `ones_comp`).
   of `U` (`sel_pull`). With `front`/`back`, which split a field's thinning into its bound and its
   outer variables, these give the edge of the smart constructor (`sel_edge`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
